@@ -1,27 +1,27 @@
 {
-  "updatedAt": "2027-01-01T06:43:53.011Z",
-  "scanned": 6345,
+  "updatedAt": "2027-01-01T10:18:16.878Z",
+  "scanned": 6417,
   "showsWithViolations": 0,
   "totalViolations": 0,
   "newSinceLastRun": 0,
   "handled": {
-    "not-shipped": 90,
-    "live-vote-kept": 2797,
+    "not-shipped": 89,
+    "live-vote-kept": 2818,
     "duplicate-not-shipped": 94,
     "rebuild-skip-audit": 30,
     "manual-clear-reason": 11,
     "prior-run-or-tour-leg": 90,
     "self-healed": 75,
     "temporal-override-low-confidence": 5,
-    "awaiting-live-vote": 1
+    "awaiting-rebuild": 1
   },
   "newViolationKeys": [],
   "violationKeys": [],
   "pendingSince": {
-    "christmas-carol-goes-wrong-west-end-2026::jackstage--venelina-peneva.json": {
-      "settler": "awaiting-live-vote",
-      "since": "2027-01-01T06:43:46.643Z",
-      "first": "2027-01-01T06:43:46.643Z"
+    "and-juliet-regional-2022::thestage--neil-bonner.json": {
+      "settler": "awaiting-rebuild",
+      "since": "2027-01-01T10:18:16.871Z",
+      "first": "2027-01-01T10:18:16.871Z"
     }
   },
   "hits": []

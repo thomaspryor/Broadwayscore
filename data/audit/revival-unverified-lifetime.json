@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2027-01-01T06:44:31.350Z",
-  "scanned": 6345,
-  "showsWithViolations": 14,
-  "totalViolations": 14,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-01T10:18:56.999Z",
+  "scanned": 6417,
+  "showsWithViolations": 15,
+  "totalViolations": 15,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "frozen-marriott-regional-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -20,6 +22,7 @@
     "a-midsummer-nights-dream-jentes-regional-2026",
     "a-clockwork-orange-a-play-with-music-regional-2026",
     "its-a-wonderful-life-off-west-end-2026",
+    "frozen-marriott-regional-2026",
     "the-christmas-schooner-regional-2026",
     "a-view-from-the-bridge-regional-2026",
     "rent-san-regional-2026",
@@ -121,6 +124,18 @@
         {
           "titleMatch": false,
           "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "frozen-marriott-regional-2026",
+      "title": "Frozen",
+      "openingDate": "2026-11-11",
+      "message": "frozen-marriott-regional-2026 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 5
         }
       ]
     },

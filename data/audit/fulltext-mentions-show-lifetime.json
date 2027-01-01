@@ -1,10 +1,14 @@
 {
-  "updatedAt": "2027-01-01T06:44:10.578Z",
-  "scanned": 6345,
-  "showsWithViolations": 766,
-  "totalViolations": 1070,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-01T10:18:35.385Z",
+  "scanned": 6417,
+  "showsWithViolations": 768,
+  "totalViolations": 1073,
+  "newSinceLastRun": 3,
+  "newViolationKeys": [
+    "whos-afraid-of-virginia-woolf-west-end-2026::theamerican--jarlath-oconnell.json",
+    "a-midsummer-nights-dream-harman-regional-2026::washpost--thomas-floyd.json",
+    "stephen-sondheims-old-friends-regional-2025::latimes--unknown.json"
+  ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -291,6 +295,7 @@
     "the-guilty-off-west-end-2026::guardian--arifa-akbar.json",
     "a-midsummer-nights-dream-off-west-end-2026::guardian--arifa-akbar.json",
     "whos-afraid-of-virginia-woolf-west-end-2026::the-jewish-chronicle--john-nathan.json",
+    "whos-afraid-of-virginia-woolf-west-end-2026::theamerican--jarlath-oconnell.json",
     "whos-afraid-of-virginia-woolf-west-end-2026::thestage--dave-fargnoli.json",
     "a-dolls-house-off-west-end-2026::guardian--arifa-akbar.json",
     "a-dolls-house-off-west-end-2026::standard--nick-curtis.json",
@@ -793,6 +798,7 @@
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
     "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json",
+    "a-midsummer-nights-dream-harman-regional-2026::washpost--thomas-floyd.json",
     "people-places-and-things-west-end-2015::onceaweektheatre--edward-lukes.json",
     "guys-and-dolls-off-west-end-2023::express-uk--neil-norman.json",
     "guys-and-dolls-off-west-end-2023::sunday-times--clive-davis.json",
@@ -1083,7 +1089,8 @@
     "jagged-little-pill-regional-2018::boston-herald--jed-gottlieb.json",
     "jersey-boys-uk-tour-regional-2026::thereviewshub--nick-wayne.json",
     "pride-and-prejudice-sort-of-uk-tour-regional-2026::fairypoweredproductions--fairypoweredproductions.json",
-    "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json"
+    "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json",
+    "stephen-sondheims-old-friends-regional-2025::latimes--unknown.json"
   ],
   "hits": [
     {
@@ -7066,7 +7073,7 @@
       "showId": "whos-afraid-of-virginia-woolf-west-end-2026",
       "title": "Who’s Afraid of Virginia Woolf?",
       "openingDate": "2026-09-30",
-      "message": "the-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Who’s Afraid of Virginia Woolf?' (2456 chars): https://www.thejc.com/life/whos-afraid-of-virginia-woolf-soho-place-review-billy-crudup-delivers-one-of-the-performances-of-the-year-lrdnttuv\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Who’s Afraid of Virginia Woolf?' (3286 chars): https://www.thestage.co.uk/reviews/whos-afraid-of-virginia-woolf-review-sohoplace-london",
+      "message": "the-jewish-chronicle/John Nathan (the-jewish-chronicle--john-nathan.json) SHIPPED but fullText never mentions 'Who’s Afraid of Virginia Woolf?' (2456 chars): https://www.thejc.com/life/whos-afraid-of-virginia-woolf-soho-place-review-billy-crudup-delivers-one-of-the-performances-of-the-year-lrdnttuv\ntheamerican/Jarlath O’Connell (theamerican--jarlath-oconnell.json) SHIPPED but fullText never mentions 'Who’s Afraid of Virginia Woolf?' (3869 chars): https://www.theamerican.co.uk/pr/rev-th-Who%E2%80%99s-Afraid-of-Virginia-Woolf-Anderson-Crudup-sohoplace\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Who’s Afraid of Virginia Woolf?' (3286 chars): https://www.thestage.co.uk/reviews/whos-afraid-of-virginia-woolf-review-sohoplace-london",
       "violations": [
         {
           "filename": "the-jewish-chronicle--john-nathan.json",
@@ -7074,6 +7081,22 @@
           "outletId": "the-jewish-chronicle",
           "criticName": "John Nathan",
           "haystackLength": 2456,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "theamerican--jarlath-oconnell.json",
+          "url": "https://www.theamerican.co.uk/pr/rev-th-Who%E2%80%99s-Afraid-of-Virginia-Woolf-Anderson-Crudup-sohoplace",
+          "outletId": "theamerican",
+          "criticName": "Jarlath O’Connell",
+          "haystackLength": 3869,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -17999,6 +18022,30 @@
       ]
     },
     {
+      "showId": "a-midsummer-nights-dream-harman-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2026-12-11",
+      "message": "washpost/Thomas Floyd (washpost--thomas-floyd.json) SHIPPED but fullText never mentions 'A Midsummer Night's Dream' (394 chars): https://www.washingtonpost.com/entertainment/theater/2026/12/23/shakespeare-theatre-midsummer-nights-dream-is-onstage-magic/",
+      "violations": [
+        {
+          "filename": "washpost--thomas-floyd.json",
+          "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/23/shakespeare-theatre-midsummer-nights-dream-is-onstage-magic/",
+          "outletId": "washpost",
+          "criticName": "Thomas Floyd",
+          "haystackLength": 394,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "people-places-and-things-west-end-2015",
       "title": "People, Places and Things",
       "openingDate": "2015-09-01",
@@ -24333,15 +24380,39 @@
           }
         }
       ]
+    },
+    {
+      "showId": "stephen-sondheims-old-friends-regional-2025",
+      "title": "Stephen Sondheim's Old Friends",
+      "openingDate": "2025-02-13",
+      "message": "latimes/Unknown (latimes--unknown.json) SHIPPED but fullText never mentions 'Stephen Sondheim's Old Friends' (327 chars): https://www.latimes.com/entertainment-arts/story/2025-02-14/review-a-luxurious-pre-broadway-celebration-of-sondheim-with-old-friends-and-new-opens-at-ahmanson",
+      "violations": [
+        {
+          "filename": "latimes--unknown.json",
+          "url": "https://www.latimes.com/entertainment-arts/story/2025-02-14/review-a-luxurious-pre-broadway-celebration-of-sondheim-with-old-friends-and-new-opens-at-ahmanson",
+          "outletId": "latimes",
+          "criticName": "Unknown",
+          "haystackLength": 327,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
     }
   ],
   "triage": {
-    "total": 1070,
+    "total": 1073,
     "counts": {
-      "excerpt": 147,
-      "unresolved": 874,
+      "excerpt": 148,
+      "unresolved": 875,
       "wrong-production": 1,
-      "truncated": 48
+      "truncated": 49
     },
     "outletPlans": [
       {
@@ -28341,12 +28412,22 @@
       },
       {
         "outletId": "latimes",
-        "total": 1,
+        "total": 2,
         "counts": {
-          "unresolved": 1
+          "unresolved": 1,
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "stephen-sondheims-old-friends-regional-2025/latimes--unknown.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "the-vertical-hour-2006/latimes--charles-mcnulty.json",
             "bucket": "unresolved",
@@ -31018,6 +31099,25 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
+        "outletId": "theamerican",
+        "total": 1,
+        "counts": {
+          "unresolved": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "whos-afraid-of-virginia-woolf-west-end-2026/theamerican--jarlath-oconnell.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -34655,9 +34755,9 @@
       },
       {
         "outletId": "washpost",
-        "total": 2,
+        "total": 3,
         "counts": {
-          "truncated": 1,
+          "truncated": 2,
           "unresolved": 1
         },
         "requiresArticleReview": true,
@@ -34669,6 +34769,15 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "a-midsummer-nights-dream-harman-regional-2026/washpost--thomas-floyd.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
