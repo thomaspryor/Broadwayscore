@@ -35,8 +35,8 @@ describe('Time Out city subdomains', () => {
   test('london.timeout.com is Time Out London', () => {
     assert.equal(outletOf('https://london.timeout.com/theatre/some-play-review'), 'timeout-london');
   });
-  test('another city or non-edition subdomain resolves to neither registered edition', () => {
-    assert.equal(outletOf('https://chicago.timeout.com/theater/some-play-review'), null);
+  test('another city or non-edition subdomain resolves to no registered edition; Chicago is registered (BRO-10429)', () => {
+    assert.equal(outletOf('https://chicago.timeout.com/theater/some-play-review'), 'timeout-chicago');
     assert.equal(outletOf('https://losangeles.timeout.com/theater/x'), null);
     assert.equal(outletOf('https://hongkong.timeout.com/theater/x'), null);
     assert.equal(outletOf('https://media.timeout.com/images/x'), null);
