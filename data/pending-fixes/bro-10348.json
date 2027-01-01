@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10348",
   "planId": "4c86e049-508b-458c-86d3-2a81730620aa",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T18:56:07.627Z",
   "submitter": {
     "name": null,
@@ -39,5 +39,25 @@
         "description": "Roundup page of the 2015 show"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T19:29:12.250Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted grease-2007/newsday--linda-winer.json",
+      "removed": "grease-2007/newsday--linda-winer.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "colin-quinn-long-story-short-2010/newsday--linda-winer.json bwwExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "colin-quinn-long-story-short-2010/newsday--linda-winer.json bwwRoundupUrl: \"https://www.broadwayworld.com/article/Review-Roundup-COLIN-QUINN-THE-NEW-YORK-STORY-Opens-Off-Broadway-20150723\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
