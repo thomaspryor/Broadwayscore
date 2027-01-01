@@ -260,5 +260,33 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-31T23:42:35.130Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor#0eb5a01c89",
+    "title": "Test red on main: nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure] (outlet-fulltext.test.mjs)",
+    "description": "scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-4117-tracked-test. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53057560022",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53057560022"
+      }
+    ],
+    "queuedAt": "2027-01-01T00:33:50.922Z"
   }
 ]
