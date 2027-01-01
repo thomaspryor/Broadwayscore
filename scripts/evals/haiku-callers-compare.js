@@ -46,6 +46,7 @@ const { execFileSync } = require('child_process');
 const { CLAUDE_HAIKU: OLD, CLAUDE_HAIKU_5: NEW } = require('../lib/models');
 const { createMeter } = require('../lib/capped-spend-meter');
 const { hasHelpFlag } = require('../lib/cli-help.js');
+const { isBroadwayCategory } = require('../lib/venue-classification');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CONCURRENCY = 4;
@@ -151,7 +152,7 @@ function touringJob() {
     inputs(n) {
       // Half are live candidates (mostly correct), half already flagged, so both verdicts are exercised.
       const live = spread(t.generateCandidates(), Math.ceil(n / 2));
-      const flagged = pick(shows().filter(s => s.category === 'broadway'), Math.floor(n / 2), (s) => {
+      const flagged = pick(shows().filter(isBroadwayCategory), Math.floor(n / 2), (s) => {
         const dir = path.join(t.REVIEW_TEXTS_DIR, s.id);
         if (!fs.existsSync(dir)) return null;
         for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
