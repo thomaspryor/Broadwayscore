@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { extractArticleTextFromUrl, extractTheAmericanBody, hasOutletExtractor } = require('./article-extractor.js');
+const { extractTextFromHtml } = require('../collect-review-texts.js');
 
 const URL = 'https://www.theamerican.co.uk/pr/rev-th-Example-Play';
 const prose = (lead) => `${lead} synthetic sentence about a revival,  its cast and its staging. `.repeat(6).trim();
@@ -48,7 +49,9 @@ test('open layout: the marker is closed and the text is printed after it', () =>
 });
 
 test('an embed page with no text in the markup is a failed extraction, never captions and a footer', () => {
-  assert.equal(extractArticleTextFromUrl(page(`${EMBED}<!-- BODY TEXT -->`), URL), null);
+  const html = page(`${EMBED}<!-- BODY TEXT -->`);
+  assert.equal(extractArticleTextFromUrl(html, URL), null);
+  assert.equal(extractTextFromHtml(html, URL), '', 'the collector path too');
 });
 
 test('2022 layout without the End Image label still ends before the footer', () => {
@@ -74,7 +77,6 @@ test('other hosts never read a body out of a comment', () => {
 
 test('the collector keeps this body even when the page header is long next to a short review', () => {
   assert.equal(hasOutletExtractor(URL), true);
-  const { extractTextFromHtml } = require('../collect-review-texts.js');
   const header = `<p>${'Header credit line naming many people, a venue and the dates of the run. '.repeat(8)}</p>`;
   const text = extractTextFromHtml(page(`${header}${EMBED}<!-- BODY TEXT ${prose('Short')} -->`), URL);
   assert.match(text, /^Short synthetic/);
