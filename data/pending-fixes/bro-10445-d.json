@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10445-d",
   "planId": "82f7c8d5-b590-4a7b-abb1-32175181485a",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2027-01-01T08:00:01.410Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,40 @@
         "description": "the-ritz-2007/ew--david-barbour.json: wrongAttribution"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T09:43:41.139Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "slave-play-2021/ew--maureen-lee-lenker.json wrongProductionReason: null -> \"Reviews the 2022 Los Angeles run at the Mark Taper Forum, not the Broadway return\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "slave-play-2021/splash-magazines--elaine-mura.json wrongProduction: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "slave-play-2021/splash-magazines--elaine-mura.json wrongProductionReason: null -> \"Reviews the 2022 Los Angeles run at the Mark Taper Forum, not the Broadway return\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-ritz-2007/ew--david-barbour.json criticName: \"David Barbour\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-ritz-2007/ew--david-barbour.json wrongAttribution: true -> false",
+      "reviewUrl": "https://ew.com/article/2007/10/26/ritz/?srsltid=AfmBOopTnKzAaRaNoNf98C-LIVyMbGELtBsUb6pxMygF2c61oHSYjNVM"
+    }
+  ],
+  "executedIn": "ci"
 }
