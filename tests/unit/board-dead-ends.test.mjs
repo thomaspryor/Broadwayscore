@@ -1,5 +1,6 @@
 // BRO-9895: 21 started cards sat with nobody on them because automatic closers and the reclaim
 // sweep each left them to the other. These pin the ways out.
+import { realNowMs } from '../helpers/clock-shift.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -85,7 +86,7 @@ const old = execFileSync('find', [t, '-mmin', '+110', '-mmin', '-130'], { encodi
 console.log(JSON.stringify({ fresh, old }));`);
     const r = spawnSync(process.execPath, ['--import', path.join(ROOT, 'tests/helpers/clock-shift.mjs'), f], { encoding: 'utf8', env: { ...process.env, BSC_CLOCK_SHIFT_DAYS: '30', BSC_CLOCK_SHIFT_FILES: '1' } });
     assert.deepEqual(JSON.parse(r.stdout), { fresh: true, old: true }, r.stderr);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('time-bomb audit: a finding needs both shifted runs to fail, and an unusable second run drops nothing', () => {
@@ -107,5 +108,20 @@ test('time-bomb audit: the confirming run puts a node child on the same clock as
 test('child agrees', () => { assert.ok(Math.abs(Date.now() - Number(execFileSync('node', ['-e', 'console.log(Date.now())']))) < 60000); });`);
     assert.equal(runSuite(process.execPath, [], [f], 45).totals.fail, 1, 'the plain shifted run flags it');
     assert.equal(runSuite(process.execPath, [], [f], 45, { fileTimes: true }).totals.fail, 0, 'the confirming run clears it');
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('time-bomb audit: the confirming run dates a commit the test makes on the test\'s own clock, and still catches a fixed date (BRO-10489)', () => {
+  const { runSuite } = require('../../scripts/audit-time-bomb-tests.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clockgit-'));
+  try {
+    const f = path.join(dir, 'git.test.mjs');
+    fs.writeFileSync(f, `import { test } from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
+const git = (...a) => execFileSync('git', ['-C', ${JSON.stringify(dir)}, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' });
+test('a commit made now is recent', () => { git('init', '-q'); git('commit', '-q', '--allow-empty', '-m', 'x'); assert.ok(Number(git('log', '-1', '--format=%ct')) * 1000 > Date.now() - 3600000); });
+test('a fixed stamp goes stale', () => { assert.ok(Date.now() - ${realNowMs()} < 30 * 86400000); });`);
+    const failed = (opts) => [...runSuite(process.execPath, [], [f], 45, opts).failures.values()].map((x) => x.name).sort();
+    assert.deepEqual(failed({}), ['a commit made now is recent', 'a fixed stamp goes stale']);
+    assert.deepEqual(failed({ fileTimes: true }), ['a fixed stamp goes stale']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

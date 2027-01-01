@@ -113,7 +113,8 @@
  * reads as a time bomb but is not one. Each candidate therefore runs again with file
  * times moved too (clock-shift.mjs) and is reported only if it still fails; the ones
  * that pass are listed as "file times only", never dropped in silence. That second run
- * also shifts any node child the test spawns (NODE_OPTIONS). A bash, jq or python child
+ * also shifts any node child the test spawns (NODE_OPTIONS) and the date of any commit it
+ * makes (GIT_COMMITTER_DATE). A bash, jq or python child
  * stays on the real clock: stamp what it reads from realNowMs() (clock-shift.mjs).
  */
 
@@ -339,6 +340,8 @@ function runSuite(command, baseArgs, files, shiftDays, { fileTimes = false } = {
   env.BSC_CLOCK_SHIFT_FILES = fileTimes ? '1' : '0';
   // A node child the test spawns must be on the same clock as the test, or a stamp made "now" looks N days off to it.
   if (shiftDays && fileTimes) env.NODE_OPTIONS = `${env.NODE_OPTIONS || ''} --import ${PRELOAD}`.trim();
+  // So must a commit it makes: git reads the system clock, which would make the commit N days old here (BRO-10489).
+  if (shiftDays && fileTimes) env.GIT_COMMITTER_DATE = env.GIT_AUTHOR_DATE = `@${Math.floor(Date.now() / 1000) + shiftDays * 86400} +0000`;
   // Matches test.yml: keeps unit fixtures out of the committed prod
   // stage-latency telemetry.
   env.BSC_STAGE_LATENCY_MUTE = '1';
