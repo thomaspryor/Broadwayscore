@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { validateShowMentioned, extractByline, matchesCritic, computeContentFingerprint } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { clearSidebarBylineFlag } = require('./lib/sidebar-byline-flag-repair');
 const { evaluateShowMentionGuard, pickShowTitleForHeuristic } = require('./lib/review-guards');
 
 const { pickFingerprintOwners, duplicateTextTarget } = require('./lib/fingerprint-owner');
@@ -196,6 +197,8 @@ for (const showId of showDirs) {
           modified = true;
         }
       }
+
+      if (!bylineResult.found && clearSidebarBylineFlag(data, fullText)) modified = true;
 
       // 1C: Content hash dedup
       const fingerprint = computeContentFingerprint(fullText);

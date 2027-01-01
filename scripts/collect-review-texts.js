@@ -5615,6 +5615,10 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     }
   }
 
+  if (!bylineResult.found) {
+    require('./lib/sidebar-byline-flag-repair').clearSidebarBylineFlag(data, fullTextBeforeUpdate);
+  }
+
   // 1B-iii. AUTHOR ENRICHMENT — resolve "Unknown" critics from HTML metadata
   // Skip if criticNameManual is set — this means the name was manually verified and should not be overwritten
   // The Guardian Content API returns no page, only fields; its byline field is the critic (BRO-9989).
