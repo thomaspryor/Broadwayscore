@@ -92,3 +92,17 @@ test('a dropped image download rejects and leaves no partial file', (t) => {
   assert.match(r.stdout, /SETTLED/);
   assert.deepEqual(fs.readdirSync(dir), []);
 });
+
+test('a Scrapingdog answer dropped mid-body rejects and books exactly one ledger row, at the price of a 200', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resp-err-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const ledger = path.join(dir, 'ledger.jsonl'); // never the real spend ledger
+  const r = dropped(`const { fetchViaScrapingDog } = require('./scripts/lib/reddit-api.js');
+    await fetchViaScrapingDog('https://www.reddit.com/a.json').then(() => console.log('NO ERROR'), (e) => console.log('REJECTED ' + e.message));`,
+  { SCRAPINGDOG_API_KEY: 'fake', SCRAPER_SPEND_LEDGER_PATH: ledger });
+  assert.match(r.stdout, /REJECTED aborted/, r.stdout.slice(-300) + r.stderr.slice(-300));
+  const rows = fs.readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((x) => x.provider === 'scrapingdog');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].success, false);
+  assert.ok(rows[0].credits > 0, JSON.stringify(rows[0]));
+});
