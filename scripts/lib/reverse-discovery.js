@@ -121,10 +121,10 @@ function extractGuardianReview(item) {
     if (lead.includes(',')) return null;
   }
   if (tags.includes('london') || slugTokens.includes('london') || tags.some(t => GUARDIAN_LONDON_VENUE_TAGS.has(t))) {
-    return { title, market: 'west-end' };
+    return { title, market: 'west-end', ...(lead ? { lead } : {}), ...(alsoAs ? { alsoAs } : {}) };
   }
   const slug = slugTokens.join('-');
-  if (tags.some(t => GUARDIAN_NYC_TAGS.has(t)) || /(^|-)new-york(-|$)/.test(slug)) return { title, market: 'nyc' };
+  if (tags.some(t => GUARDIAN_NYC_TAGS.has(t)) || /(^|-)new-york(-|$)/.test(slug)) return { title, market: 'nyc', ...(alsoAs ? { alsoAs } : {}) };
   // Flagship UK house outside London (RSC, Chichester, ...): the noteworthy-
   // regional trigger (BRO-4923). Checked AFTER London so an RSC run at the
   // Barbican stays a West End item. Every other regional UK review is still

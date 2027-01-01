@@ -79,6 +79,11 @@ test('the Guardian alarm sounds when the theatre line disappears, not only when 
   assert.equal(guardianReaderBlind({ stage: 3, seen: 0, read: 0 }), false);
 });
 
+test('a person in front of a one-word title is never read as the show', () => {
+  const r = extractGuardianReview({ title: 'Eddie Redmayne is a thrilling host', link: 'https://www.theguardian.com/stage/2026/dec/01/eddie-redmayne-cabaret-royal-exchange-theatre-manchester', description: '<p><strong>Royal Exchange theatre, Manchester</strong><br>A dark night</p>', categories: ['Theatre', 'Stage'] });
+  assert.equal(r, null);
+});
+
 const RUN = { now: '2027-01-01T12:00:00Z' };
 const listings = Object.fromEntries(['thereviewshub', 'whatsonstage', 'guardian', 'thestage', 'telegraph', 'standard', 'artsdesk', 'british-theatre'].map((o) => [o, '2027-01-01T10:00:00Z']));
 

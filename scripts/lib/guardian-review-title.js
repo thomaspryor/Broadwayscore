@@ -56,8 +56,8 @@ function phrasesIn(text, slug) {
   return out;
 }
 
-// Words the Guardian puts between a title and the theatre that are no part of a longer name.
-const AFTER_TITLE = new Set(['the', 'a', 'new', 'musical', 'play', 'drama', 'comedy', 'cabaret', 'panto', 'pantomime', 'show', 'revival', 'one', 'part', 'production']);
+// Words the Guardian puts between a title and the theatre. Not "cabaret" or "show": "eddie-redmayne-cabaret" is a person and a title.
+const AFTER_TITLE = new Set(['the', 'a', 'new', 'musical', 'panto', 'pantomime', 'production', 'revival', 'one', 'part']);
 
 /** { title, alsoAs } for a sentence headline, or null. alsoAs puts the tagged person or company in front. `slug` is the address's last part, `tags` the item's keyword names. */
 function titleFromSentence({ headline, description, slug, tags = [] }) {
