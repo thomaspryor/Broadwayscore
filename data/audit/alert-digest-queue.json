@@ -288,5 +288,36 @@
       }
     ],
     "queuedAt": "2027-01-01T00:33:50.922Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10430-pulitzer-credits",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10430-pulitzer-credits",
+    "description": "land.yml did not land land/bro-10430-pulitzer-credits: the unit-tests-node gate went red at 764f48bc3c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53063536698",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10430-pulitzer-credits"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "764f48bc3c97e898843b9aab6086e9358e867445"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53063536698"
+      }
+    ],
+    "queuedAt": "2027-01-01T00:46:28.760Z"
   }
 ]
