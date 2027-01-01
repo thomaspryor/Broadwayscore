@@ -41861,21 +41861,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.437Z",
-      "incidentOpenedAt": "2026-12-29T10:16:56.041Z",
+      "incidentOpenedAt": "2027-01-01T20:48:27.377Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:22:44.783Z",
-      "lastNotifiedAt": "2026-12-29T09:59:51.000Z",
-      "lastSurfacedAt": "2026-12-29T09:59:51.000Z",
-      "notifyCount": 9,
+      "lastSeen": "2027-01-01T20:48:27.377Z",
+      "lastNotifiedAt": "2027-01-01T20:48:27.377Z",
+      "lastSurfacedAt": "2027-01-01T20:48:27.377Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-29T10:51:07.275Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": null
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "open",
@@ -41884,13 +41881,13 @@
       "firstSeen": "2026-11-10T15:36:09.456Z",
       "incidentOpenedAt": "2027-01-01T17:05:05.607Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T20:25:29.294Z",
+      "lastSeen": "2027-01-01T20:48:27.418Z",
       "lastNotifiedAt": "2027-01-01T16:26:45.298Z",
       "lastSurfacedAt": "2027-01-01T16:26:45.298Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
       "status": "resolved",
