@@ -183,8 +183,9 @@ function corrected(d, pageName, now = new Date().toISOString()) {
  * @returns {{shown: object, twin: string, twinRecord: object}|null}
  */
 function takeName(d, file, pageName, siblings, held, now = new Date().toISOString()) {
-  const twins = (siblings || []).filter(([, s]) => s && held(s));
-  const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, wrongProduction: undefined, wrongShow: undefined }]));
+  // Held for the shared link by the settler, or already marked a copy of this very file (Home, 2024, after its release).
+  const twins = (siblings || []).filter(([, s]) => s && (held(s) || s.duplicateOf === file));
+  const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, duplicateOf: undefined, wrongProduction: undefined, wrongShow: undefined }]));
   if (!twin) return null;
   return { shown: { ...corrected(d, pageName, now), criticName: pageName }, twin,
     twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };

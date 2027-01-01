@@ -211,6 +211,10 @@ test('a shown file under the wrong name takes the right one from the file held a
   assert.deepEqual([t.twin, t.twinRecord.duplicateOf, t.twinRecord.wrongProduction], ['nytg--kathleen-campion.json', 'nytg--william-wolf.json', true]);
   assert.equal(take(right), null, 'held for a reason of its own: left alone');
   assert.equal(take({ ...held, url: 'https://www.newyorktheatreguide.com/reviews/other' }), null);
+  // Already marked a copy of the shown file (Vulture's Home, 2024): the name moves over and it stays the copy.
+  const copyAlready = { ...right, duplicateOf: 'nytg--william-wolf.json' };
+  assert.deepEqual([take(copyAlready).shown.criticName, take(copyAlready).twinRecord.duplicateOf], ['Kathleen Campion', 'nytg--william-wolf.json']);
+  assert.equal(take({ ...right, duplicateOf: 'nytg--other.json' }), null, 'a copy of some other file says nothing here');
 });
 
 test('publishedDoubts lists both files of a shared link and both of one critic at two outlets, and nothing else', () => {
