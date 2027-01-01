@@ -69724,7 +69724,7 @@
       "resolvedAt": "2027-01-01T14:56:18.506Z"
     },
     "land:land/bro-10449-round-up-pages": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10449-round-up-pages",
       "firstSeen": "2027-01-01T14:51:47.661Z",
@@ -69734,7 +69734,8 @@
       "lastSurfacedAt": "2027-01-01T14:51:47.661Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T16:11:03.052Z"
     },
     "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7": {
       "status": "open",
@@ -69742,13 +69743,26 @@
       "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2027-01-01T15:13:15.597Z",
       "incidentOpenedAt": "2027-01-01T15:13:15.597Z",
-      "lastSeen": "2027-01-01T15:57:45.549Z",
+      "lastSeen": "2027-01-01T16:11:03.216Z",
       "lastNotifiedAt": "2027-01-01T15:13:15.597Z",
       "lastSurfacedAt": "2027-01-01T15:13:15.597Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 3
+    },
+    "land:land/bro-10500-signin-renewals": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10500-signin-renewals",
+      "firstSeen": "2027-01-01T16:07:13.314Z",
+      "incidentOpenedAt": "2027-01-01T16:07:13.314Z",
+      "lastSeen": "2027-01-01T16:07:13.314Z",
+      "lastNotifiedAt": "2027-01-01T16:07:13.314Z",
+      "lastSurfacedAt": "2027-01-01T16:07:13.314Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages": {
       "status": "open",
@@ -69760,19 +69774,6 @@
       "lastSeen": "2027-01-01T16:09:47.680Z",
       "lastNotifiedAt": "2027-01-01T16:09:47.680Z",
       "lastSurfacedAt": "2027-01-01T16:09:47.680Z",
-      "notifyCount": 1,
-      "cardId": null,
-      "linearIdentifier": null
-    },
-    "land:land/bro-10500-signin-renewals": {
-      "status": "open",
-      "disposition": "digest",
-      "title": "Landing blocked: unit-tests-node red on land/bro-10500-signin-renewals",
-      "firstSeen": "2027-01-01T16:07:13.314Z",
-      "incidentOpenedAt": "2027-01-01T16:07:13.314Z",
-      "lastSeen": "2027-01-01T16:07:13.314Z",
-      "lastNotifiedAt": "2027-01-01T16:07:13.314Z",
-      "lastSurfacedAt": "2027-01-01T16:07:13.314Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
