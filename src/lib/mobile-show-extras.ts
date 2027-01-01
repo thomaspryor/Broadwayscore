@@ -16,7 +16,7 @@ import { computeShowTBD } from './show-score-tbd';
 import { getShowFAQs, getShowFAQExtras } from './seo';
 import { castEventDateParts, castEventLabel, castHistoryDateText, castShownRole, castUpdatesForDisplay } from './cast-updates-display';
 import { hasEnoughReviews } from '@/config/score-buckets';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg } from '@/config/scoring';
 import { versionedImagePath } from '../../scripts/lib/versioned-image-path';
 import { getComparisonsForShow } from '@/config/comparisons';
 
@@ -112,7 +112,7 @@ export function mobileOtherProductions(showId: string): MobileProductionRow[] {
     if (c) {
       // Same gate as the web's Other Productions card (MiniShowCard): review
       // count only, so the app shows a score exactly where that card does.
-      const q = hasEnoughReviews(c.reviewCount, s.category, (c.tier1Count || 0) + (c.tier2Count || 0), scoreGateArg(s));
+      const q = hasEnoughReviews(c.reviewCount, s.category, (c.tier1Count || 0) + (c.tier2Count || 0), scoreDisplayArg(s));
       row.cs = c.score;
       row.cr = { s: c.score, rc: c.reviewCount, l: c.label, t1: c.tier1Count || 0, t2: c.tier2Count || 0, q: q ? 1 : 0 };
     }

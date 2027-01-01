@@ -27,11 +27,16 @@ function startOf(s: { id: string; previewsStartDate?: string | null; openingDate
  */
 export function buildTripCityFile(city: TripCity, generatedAt = new Date().toISOString()): TripCityFile {
   const source = city === 'london' ? getAllLondonShows() : [...getBroadwayShows(), ...getOffBroadwayShows()];
+  // Only a score that clears the ranking gate orders the list; a score public on few reviews prints, but the show keeps its
+  // place among the unscored ones (BRO-10437).
+  const ranks = new Map<string, number>();
   const shows: TripShow[] = source
     .filter((s) => s.status === 'open' || s.status === 'previews' || (s.status === 'upcoming' && !!(isoDay(s.previewsStartDate) || isoDay(s.openingDate))))
     .map((s) => {
       const poster = s.images?.poster || s.images?.thumbnail;
-      const reviewed = s.status === 'open' && displaysCriticScore(s) && s.criticScore?.score != null;
+      const ranked = displaysCriticScore(s);
+      const reviewed = s.status === 'open' && (ranked || !!s.scorePublic) && s.criticScore?.score != null;
+      if (reviewed && ranked) ranks.set(s.id, Math.round(s.criticScore!.score!));
       // Absent rather than null: about 300 rows a city, and the app downloads the file on a phone.
       return {
         id: s.id,
@@ -48,7 +53,7 @@ export function buildTripCityFile(city: TripCity, generatedAt = new Date().toISO
       };
     })
     // Best reviewed first; unscored shows after, by title so the order is stable.
-    .sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.title.localeCompare(b.title));
+    .sort((a, b) => (ranks.get(b.id) ?? -1) - (ranks.get(a.id) ?? -1) || a.title.localeCompare(b.title));
 
   // From the day before the build in that city, so an evening build still covers today.
   const from = addDays(getMarketDate(city === 'london' ? 'west-end' : 'broadway', new Date(generatedAt)), -1);
