@@ -394,6 +394,62 @@
     "queuedAt": "2027-01-01T17:02:16.951Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure]",
+    "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
+    "description": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10503-votes-respect-fixes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:44:09.115Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 w#453c1ff4eb",
+    "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
+    "description": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10503-votes-respect-fixes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:44:09.165Z"
+  },
+  {
     "conditionKey": "corpus-drift:cv-flag-contradiction",
     "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff) (still open — BRO-5563)",
     "description": "Still firing after 68 notifications since it was filed. Tracked at BRO-5563.\n\ncheck-corpus-drift.js audit \"cv-flag-contradiction\" (node scripts/audit-cv-flag-contradiction.js --window=30 --strict) has been drifting. Latest output:\n\nFlag-vs-CV contradiction sweep: 276 shows in the last 30d window, 8 contradiction(s) found.\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json (2310w)\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json (350w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json (567w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 135 of 7805 corpus show(s) (1796 review file(s) parsed).\n  --window=30d selected 276 show(s): 117 already opened, 159 not yet opened (the window filter has no upper bound).\n  141 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n  7670 corpus show(s) were NOT examined, of which 428 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\n  A clean result above covers only the examined shows. It is not a statement about the corpus.\n\n(0 baselined, 8 new)\n\n⚠️  NEW flag-vs-CV contradiction(s), not in the baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/cv-flag-contradiction-baseline.json):\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json\n\nInvestigate, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-cv-flag-contradiction.js --update-baseline",
@@ -434,20 +490,6 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-01T17:40:31.187Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T17:40:31.201Z"
   },
   {
     "conditionKey": "feedback-outcomes:2027-01-01T17:37:56.988586+00:00",
