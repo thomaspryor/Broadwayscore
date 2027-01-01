@@ -12,7 +12,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const TITLES = ['Crowds Shun', 'Miss Saigon', 'Saigon', 'Midnight at the Never Get', 'Midnight', 'A View from the Bridge',
-  'The Bridge', 'Love Me', 'Love', 'Mary Jane', 'Mary', "All the World's a Stage", 'All the World', 'The Boy from Oz', 'The Boy', 'Hamlet', 'Oh, Mary!', 'Hamilton'];
+  'The Bridge', 'Love Me', 'Love', 'Mary Jane', 'Mary', "All the World's a Stage", 'All the World', 'The Boy from Oz', 'The Boy', 'Hamlet', 'Oh, Mary!', 'Hamilton',
+  'Stranger Things: The First Shadow', 'The First', 'A 24 Hr Day', '24 Hr'];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10459-'));
 const previous = process.env.SHOWS_JSON_PATH;
 process.env.SHOWS_JSON_PATH = path.join(dir, 'shows.json');
@@ -62,6 +63,11 @@ test('a longer title the matcher misses still counts once, through the shorter o
   const listing = detectMultiShowContent(review('Oh, Mary! Hamlet. Hamilton.'), SHOW);
   assert.deepEqual(listing.showsFound.sort(), ['hamilton', 'hamlet', 'mary']);
   assert.equal(listing.detected, true);
+});
+
+test('the show under review owns its subtitle when the show id is shorter than the title', () => {
+  const r = detectMultiShowContent(review('Stranger Things: The First Shadow is back.'), 'stranger-things-2024');
+  assert.deepEqual(r.showsFound, []);
 });
 
 test('a long title skipped only by the loose expected-show test does not hide the short one', () => {
