@@ -1157,6 +1157,14 @@ function classifyReviewUrl(url) {
   return { ok: true, reason: null };
 }
 
+/**
+ * BRO-10446: a booking or listing page on an outlet's own site (telegraph.co.uk/theatre/tickets/london/<show>), which the outlet
+ * poller filed as a review. "review" in the address keeps it: radiotimes.com/going-out/tickets/<show>-review/ are real ones.
+ */
+function isBookingPageUrl(url) {
+  return classifyReviewUrl(url).reason === 'non-review-path' && !/(?<!p)review/i.test(String(url));
+}
+
 
 /**
  * Why a URL submitted through the review form (source submit-review-form) is
@@ -1430,4 +1438,5 @@ module.exports = {
   hostOf,
   nonReviewHostMatch,
   classifyReviewUrl,
+  isBookingPageUrl,
 };

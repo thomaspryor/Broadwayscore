@@ -1,10 +1,13 @@
 name: Outlet Listing Poller
 # Keep tests out of the live queue and out of the successful-run history used by cron health.
-run-name: "Outlet Listing Poller${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}"
+run-name: "Outlet Listing Poller${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}${{ github.event.schedule == '30 15 * * 6' && ' (weekly 45 days)' || '' }}"
 
 on:
   schedule:
     - cron: '0 11 * * *'  # Daily at 11 AM UTC (≤noon requirement, complements 9am per-show SERP)
+    # BRO-10446: Saturdays, the same read 45 days back. A show added after its reviews came out is past the daily 7 days, so it
+    # never got them: the first such run (Jan 1 2027) filed about 42 real reviews in 20 minutes.
+    - cron: '30 15 * * 6'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -61,7 +64,7 @@ env:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60 # the 45-day run took 30
     outputs:
       new_stubs: ${{ steps.poll.outputs.new_stubs }}
 
@@ -97,7 +100,7 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}  # BRO-7148: census guardian-api source
           GITHUB_OUTPUT: ${{ env.GITHUB_OUTPUT }}
-          INPUT_LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days }}
+          INPUT_LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || (github.event.schedule == '30 15 * * 6' && '45') || '' }}
           INPUT_OUTLETS: ${{ github.event.inputs.outlets }}
           # BRO-7083: census listing items are filed (owner: every review per show). Capped per run
           # (CENSUS_MAX_ADDS, CENSUS_PAID_MAX). Turn off without a land: repo variable
