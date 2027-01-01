@@ -1188,7 +1188,7 @@ function googleNewsAdapter({ maxUnwrap = 8, decodeImpl = null, maxDecode = 3 * m
       const searchFetch = withTimeout(fetchText, searchTimeoutMs);
       // Press titles too (show.akaTitles): critics reviewed Billy Crystal 860 as "860", and the listing-title search
       // found 1 of 13 (BRO-5891 fixed it in the regular pipeline's google-news-rss.js; BRO-5993 here).
-      const { searchTitles, headlineNamesShow } = require('../google-news-rss');
+      const { searchTitles, headlineNamesShow, headlineWithoutPublisher } = require('../google-news-rss');
       const titles = searchTitles(show);
       const locale = { hl: london ? 'en-GB' : 'en-US', gl: london ? 'GB' : 'US', ceid: london ? 'GB:en' : 'US:en' };
       const q = new URLSearchParams({ q: `${titles.map((t) => `"${t}"`).join(' OR ')} review`, ...locale });
@@ -1212,7 +1212,7 @@ function googleNewsAdapter({ maxUnwrap = 8, decodeImpl = null, maxDecode = 3 * m
           if (outsideNightWindow(grab('pubDate'), night, timeZone)) continue;
           if (site) {
             if (!hostMatches(hostOf(sourceUrl), [site])) continue; // a site search keeps only that outlet's items
-          } else if (!headlineNamesShow(title, show)) {
+          } else if (!headlineNamesShow(headlineWithoutPublisher({ title, sourceName: grab('source').replace(/&amp;/g, '&') }), show)) {
             // BRO-7793: a refusal here was silent; a review-like headline from a known outlet that still partly names the
             // show is reported (never admitted), as the feed and index paths do.
             const nm = nearMissFind({ url: link, title }, show, nearBudget, { outletUrl: sourceUrl, outletId: outlet.outletId, via: 'google-news', source: 'google-news' });

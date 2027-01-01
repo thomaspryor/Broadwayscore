@@ -962,8 +962,12 @@ test('reviews.json: no new included review stores an aggregator-page url', () =>
   const { isBlockedReviewUrl } = require('./domain-filters.js');
   const PENDING_BLOCKED_VENUE = /^https?:\/\/foxcitiespac\.com\//i;
   assert.ok(all.filter(r => PENDING_BLOCKED_VENUE.test(r.url)).length <= 1, 'the BRO-5823 venue allowance only ever shrinks (1 row)');
+  // BRO-10446: two Theatre in LA listing pages (Oklahoma!, Stereophonic tours), live when the host became
+  // blocked like its Chicago and DC sisters; the next rebuild drops them. Only ever shrink (2 rows).
+  const PENDING_LISTING = /^https?:\/\/www\.theatreinla\.com\//i;
+  assert.ok(all.filter(r => PENDING_LISTING.test(r.url)).length <= 2, 'the BRO-10446 listing allowance only ever shrinks (2 rows)');
   const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url)) && isRoundupPageAsReview(r))
-    && !(PENDING_BLOCKED_VENUE.test(r.url) && isBlockedReviewUrl(r.url)));
+    && !((PENDING_BLOCKED_VENUE.test(r.url) || PENDING_LISTING.test(r.url)) && isBlockedReviewUrl(r.url)));
   assert.equal(rows.length, 0, `aggregator-page urls on live reviews: ${rows.map(r => `${r.showId}/${r.outletId} ${r.url}`).join('; ')}`);
 });
 

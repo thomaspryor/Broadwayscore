@@ -12,7 +12,7 @@ on:
         default: ''
         type: string
       dry_run:
-        description: 'Dry run (no files written, no fetches for candidates)'
+        description: 'Dry run (no files written)'
         required: false
         default: false
         type: boolean
@@ -75,7 +75,7 @@ jobs:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
-          # Real batch-wide SERP cost cap: 1 query/show, at most 60 shows a run; ScrapingBee may serve 7 of them
+          # Real batch-wide SERP cost cap: 1 to 5 queries a show, at most 60 shows a run; ScrapingBee may serve 7 of them
           # (175cr) if Bright Data fails. Google News is free. Of those 7, the worst case is that every query falls through to
           # SB (Bright Data is the default primary provider, so real usage
           # should be near 0). SB_CREDIT_BUDGET below only bounds the page-fetch

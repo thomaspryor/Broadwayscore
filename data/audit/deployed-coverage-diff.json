@@ -1,46 +1,51 @@
 {
-  "generatedAt": "2027-01-01T09:18:06.713Z",
+  "generatedAt": "2027-01-01T11:58:39.150Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 326,
-  "clean": 324,
+  "checked": 322,
+  "clean": 320,
   "defective": 2,
   "byType": {
-    "score-drift": 2
+    "missing-from-prod": 2
   },
   "shows": [
     {
-      "showId": "odyssey-regional-2026",
-      "title": "Odyssey",
-      "openingDate": "2026-12-20",
+      "showId": "anything-goes-regional-2026",
+      "title": "Anything Goes",
+      "openingDate": "2026-11-19",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 74.33)"
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: adventuresintheatreland, theatre-vibe"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 2,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-01T09:17:59.608Z"
+      "missingFromProd": [
+        "adventuresintheatreland",
+        "theatre-vibe"
+      ],
+      "localCount": 16,
+      "deployedCount": 14,
+      "firstDefectAt": "2027-01-01T11:58:30.958Z"
     },
     {
-      "showId": "a-christmas-carol-off-broadway-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-12-03",
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 85.47 vs local 83.1 (Δ2.37)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 6,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-01T09:17:59.608Z"
+      "missingFromProd": [
+        "theatreandtonic"
+      ],
+      "localCount": 11,
+      "deployedCount": 10,
+      "firstDefectAt": "2027-01-01T11:58:30.958Z"
     }
   ],
   "persistentDefective": 0,

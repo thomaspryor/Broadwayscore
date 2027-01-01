@@ -8,6 +8,8 @@ const censusListing = require('./outlet-listing-census');
 const { jsonLdReviewAuthor } = require('./outlet-census');
 const { laneFeedAccepts } = require('./daily-lane-feeds');
 const { settleContestedTitles } = require('./contested-title'); // BRO-9420
+const { matchesElsewhere } = require('./title-match-elsewhere'); // BRO-10446
+const { isBookingPageUrl } = require('./non-review-url-patterns');
 const { toDateMs } = require('./date-utils');
 const {
   findMatchingShows, venueHeadlineMatches, slugReviewNominee, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
@@ -83,13 +85,18 @@ function htmlHasBylinedReview(html) {
  *   isFiled(showId) (this url is filed there), isHeld() / holdItem() (this item's page was read for its byline and is not to be read again for a week), skipCandidate(showId) (already filed / rejected / recently unconfirmed), and
  *   confirm(url, candidates, opts) -> the shows the article page confirms (confirmOnPage); opts.lateOnly says every
  *   candidate is past the outlet's normal window, so the caller can hold those checks to their own small budget.
- *   readPage(url) / holdShow(showId): free page read and refusal memory for same-titled shows (contested-title.js); optional.
+ *   readPage(url) / holdShow(showId): free page read and refusal memory for title-only matches (contested-title.js); optional.
+ *   isElsewhere(showId) / holdElsewhere(showId): the same memory for title-match-elsewhere.js; optional.
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
  */
 async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, isFiled = () => false, isHeld = () => false, holdItem = () => {}, confirm } = ctx;
+  if (isBookingPageUrl(url)) { // BRO-10446
+    log(`  [booking-page] not filed: ${url}`);
+    return { matchedShows: [], stubDate: publishDate };
+  }
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
   // BRO-8126: a config's `markets` says which shows its items can be about (BroadwayWorld's London feed is never a Broadway review).
   const basePool = ow.poolForMarkets(viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool), viaCensus ? null : outletCfg.markets);
@@ -199,6 +206,16 @@ async function decideFiling(item, ctx) {
       feedMatched = feedMatched.filter((s) => !drop.includes(s));
       matchedShows.splice(0, matchedShows.length, ...matchedShows.filter((s) => !drop.includes(s)), ...add);
     }
+  }
+  // BRO-10446: nor does it say the staging is one of ours at all; the page does, for a search result as much as a feed item.
+  const unsettled = matchedShows.filter((s) => !settled.has(s.id));
+  const elsewhere = await matchesElsewhere({ url, headline, urlSlug }, unsettled, {
+    readPage: ctx.readPage, otherShows: rivalPool, allShows, isFiled, isElsewhere: ctx.isElsewhere, holdElsewhere: ctx.holdElsewhere, nowMs: toDateMs(publishDate) || now, log,
+  });
+  if (elsewhere.length) {
+    for (const s of elsewhere) settled.add(s.id);
+    feedMatched = feedMatched.filter((s) => !elsewhere.includes(s));
+    matchedShows.splice(0, matchedShows.length, ...matchedShows.filter((s) => !elsewhere.includes(s)));
   }
 
   // BRO-6921: subtitled or short titles the headline alone cannot prove.

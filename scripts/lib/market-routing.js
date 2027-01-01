@@ -188,6 +188,7 @@ function buildSiblingIndex(shows) {
       title: s.title || null,
       category: s.category || null,
       venue: s.venue || null,
+      stillOpen: s.status === 'open' || s.status === 'previews',
       siblings: sibs.map(x => siblingEntry(x)).filter(x => x.year || x.openingDate),
       // Head-keyed siblings (buildLabelledPairs): read by the venue-in-URL rule only.
       labelledSiblings: labelled,
@@ -690,6 +691,59 @@ function namesOwnVenueDuringRun(sibData, url, publishDate) {
   return phrases.some(p => !title.includes(`-${p}-`) && urlNamesPhrase(path, p));
 }
 
+/**
+ * BRO-10427: the same test on the review's own words. A fan site's review of the London Producers names the Garrick
+ * Theatre in its first sentence but carries no theatre in its link, so the date vote sent it to an
+ * Illinois staging that had opened four weeks before. The full name only ("garrick theatre"): "garrick" alone could be anyone.
+ * A name many cities share ("Lyceum Theatre") still counts, because it is only weighed against the other run's house.
+ */
+function textNamesHouse(text, venue, { oneWord = false } = {}) {
+  const full = houseSlug(venue);
+  const words = full.split('-').filter(Boolean);
+  if (words[0] === 'broadway') return false; // "a new Broadway theatre company" is prose, not the Broadway Theatre
+  if (words.length < (oneWord ? 1 : 2) || words.every(w => VENUE_STOPWORDS.has(w))) return false;
+  const spelled = str => str.replace(/-theater-/g, '-theatre-');
+  return spelled(urlPathSlug(String(text || '').replace(/[\/?#]/g, ' '))).includes(spelled(`-${words.join('-')}-`));
+}
+/** A review of the other run often recalls this one's house ("it opened at the Phoenix in London in 2023"), so a word for the other run's city keeps the date vote. */
+function textNamesOtherCity(text, sib, currentPool) {
+  // A regional run shares New York's pool, so its own city ("Ahmanson Theatre, Los Angeles, CA") is what tells it apart.
+  if (sib.category === 'regional') {
+    const words = urlPathSlug(text.replace(/[\/?#]/g, ' '));
+    if (String(sib.venue || '').split(',').slice(1).map(x => x.trim()).some(x => x.length > 3 && words.includes(urlPathSlug(x)))) return true;
+  }
+  const pool = getShowMarketPool(sib);
+  if (pool === currentPool) return false;
+  if (pool === 'london') return /\b(?:london|west end|uk)\b/i.test(text);
+  return sib.category !== 'regional' && /\b(?:broadway|new york)\b/i.test(text);
+}
+function textAtOwnVenueDuringRun(sibData, text, publishDate) {
+  const start = sibData && (sibData.previewsStartDate || sibData.openingDate);
+  const pub = publishDate instanceof Date ? validDate(publishDate) : parseDate(typeof publishDate === 'string' ? publishDate : null);
+  if (!text || !start || !pub || pub < start || (sibData.closingDate && pub > sibData.closingDate)) return false;
+  // Many closed rows store no closing date; only a show we know is on counts as running years later.
+  if (!sibData.closingDate && !sibData.stillOpen && pub - start > UNKNOWN_CLOSING_DAYS * DAY) return false;
+  return textNamesHouse(text, sibData.venue);
+}
+
+/** One answer for the router and the class-A date guards: the text places the review in this run's house and not in `sib`'s house or city. */
+function textPicksRunOver(text, sibData, sib, publishDate) {
+  // A tour-stop review recalls the home theatre and names a stop we do not store, so a tour never loses its vote to the text.
+  if (!sib || sib.category === 'tour' || isUkTourVenue(sib.venue) || /\btour(?:s|ing)?\b/i.test(text)) return false;
+  return Boolean(sib.venue) && !shareHouseName(sib.venue, sibData.venue)
+    && textAtOwnVenueDuringRun(sibData, text, publishDate)
+    && !textNamesHouse(text, sib.venue, { oneWord: true }) && !textNamesOtherCity(text, sib, getShowMarketPool(sibData));
+}
+/** The same for two shows.json rows. */
+function textPicksShowOver(text, show, sib, publishDate) {
+  if (!show || !sib) return false;
+  return textPicksRunOver(text, {
+    // venue-write-guard-ok: an in-memory index read by the router, never written to shows.json.
+    venue: show.venue, category: show.category, previewsStartDate: validDate(show.previewsStartDate), openingDate: validDate(show.openingDate),
+    closingDate: validDate(show.closingDate), stillOpen: show.status === 'open' || show.status === 'previews',
+  }, sib, publishDate);
+}
+
 /** Why a writer must set wrongProduction on a review it stores after classifyMarketRouting's accept-with-flag. null when there is no flag. */
 function routingFlagFields(decision) {
   if (!decision || decision.action !== 'accept' || decision.flag !== 'wrongProduction') return null;
@@ -710,6 +764,7 @@ function classifyMarketRouting(args) {
     allowCrossMarket = false,
     visited,
     siblingIndex,
+    text = null, // the review's own words, when the caller has them
   } = args;
 
   if (allowCrossMarket) {
@@ -762,7 +817,8 @@ function classifyMarketRouting(args) {
   const atOwnVenue = namesOwnVenueDuringRun(sibData, url, publishDate);
   const dateSibData = sibData && {
     ...sibData,
-    siblings: sibData.siblings.filter(s => !(atOwnVenue && s.venue && !shareHouseName(s.venue, sibData.venue)) && !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
+    siblings: sibData.siblings.filter(s => !(atOwnVenue && s.venue && !shareHouseName(s.venue, sibData.venue))
+      && !(text && textPicksRunOver(text, sibData, s, publishDate)) && !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
   };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---
@@ -978,6 +1034,8 @@ function resolveWriteTarget(args) {
 }
 
 module.exports = {
+  textAtOwnVenueDuringRun,
+  textPicksShowOver,
   namesOwnVenueDuringRun,
   isInheritedRun,
   isStrictlyUkUrl,

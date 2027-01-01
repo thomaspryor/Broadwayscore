@@ -83,7 +83,7 @@ function articleProse(html) {
 // Inside the opening window a headline needs no "review" (isReviewHeadline), which also lets news about the show through.
 const NEWS_HEADLINE = /^(?:video|photos?|watch|listen)\b|\b(?:cast|dates?) set for\b|\bnow playing\b|\bopens (?:this|next|on|at|in|hallowe?en|tonight|\w+day)\b|\bannounc\w+|\bround[- ]?ups?\b|\bsitzprobe\b|\b(?:4k|blu-?ray|dvd)\b|\btickets?\b|\bto (?:star|open|play|return)\b/i;
 // "Little Shop of Horrors at Liverpool Playhouse": a place named like this, and not ours, is another staging.
-const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
+const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|\(|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
 
 // "Sylvia at Theatre Royal Plymouth": a UK tour plays a new theater each week, and the shared headline rule reads a
 // theater that is not the title's London house as another staging. Ask it about the headline without the stop; the
@@ -157,6 +157,61 @@ function hasCityTwin(show, shows) {
     && s.openingDate && show.openingDate && s.openingDate <= end(show) && show.openingDate <= end(s));
 }
 
+const NEAR = 60 * DAY;
+/** A title other houses stage too: one listed near this run, or two at any time ("A Christmas Carol"). */
+function sharesTitle(show, shows) {
+  const others = (shows || []).filter((s) => s.id !== show.id && s.venue && fold(s.title) === fold(show.title) && fold(s.venue) !== fold(show.venue));
+  const from = (s) => Date.parse(s.previewsStartDate || s.openingDate || '');
+  const to = (s) => (s.closingDate ? Date.parse(s.closingDate) : Infinity);
+  return others.length >= 2 || others.some((s) => from(s) <= to(show) + NEAR && from(show) <= to(s) + NEAR);
+}
+
+const OPENING = 1500; // later mentions are mostly where the cast or the show played before
+const houseCache = new WeakMap();
+/** Every two-word-or-longer theater name we list, so "Musical Theatre" or "A Christmas Carol Theater Review" is never one. */
+function listedHouses(shows) {
+  if (!houseCache.has(shows)) houseCache.set(shows, [...new Set(shows.flatMap((s) => housePhrases(s.venue)))]);
+  return houseCache.get(shows);
+}
+// A house we do not list ("transports Rubicon Theatre audiences"), one to three capitalised words long.
+const PRINTED_HOUSE = /\b[A-Z][a-z]+(?: [A-Z][a-z]+){0,2} (?:Theat(?:re|er)|Playhouse|Hippodrome|Opera House)\b(?! (?:Review|Critic|Editor|Reporter|News|Arts))/g;
+const NO_HOUSE = new Set(['musical', 'live', 'community', 'regional', 'national', 'american', 'british', 'broadway', 'london', 'drama', 'children', 'childrens', 'youth', 'professional', 'local', 'great', 'good', 'best', 'this', 'that', 'chief', 'dance', 'physical', 'immersive', 'dinner', 'movie', 'puppet', 'black', 'comedy', 'christmas', 'holiday']);
+/** The opening of an article names a listed theater that shares no word of its own with this show's. */
+function opensAtAnotherHouse(prose, show, shows) {
+  const ownWords = new Set(fold(show.venue).trim().split(' ').filter((w) => !GENERIC_HOUSE.has(w)));
+  const opening = String(prose || '').slice(0, OPENING).replace(/['\u2019]s\b/g, '');
+  const hay = fold(opening);
+  const titleWords = new Set(fold(show.title).trim().split(' '));
+  const printed = (opening.match(PRINTED_HOUSE) || []).map((h) => fold(h).trim()).filter((h) => !h.split(' ').some((w) => NO_HOUSE.has(w) || titleWords.has(w)));
+  return [...listedHouses(shows).filter((p) => hay.includes(` ${p} `)), ...printed].some((p) => {
+    const words = p.split(' ').filter((w) => w.length > 2 && !GENERIC_HOUSE.has(w));
+    return words.length > 0 && !words.some((w) => ownWords.has(w));
+  });
+}
+
+const PARODY = /\bgoes wrong\b/i; // "Christmas Carol Goes Wrong" is its own show
+const BOOK = /\b(?:novel|book|audiobook) review\b/i; // "'Body Language' novel review"
+/**
+ * Whether a page the paid search found reviews a different staging, by its headline, and for a title other houses stage
+ * too (sharesTitle) by its opening.
+ * First real catch-up run, 2027-01-01: of 3 pages filed on South Coast Repertory's "A Christmas Carol", one reviewed
+ * the Rubicon's and one "Christmas Carol Goes Wrong". A page that names no house at all is kept: about 1 real review
+ * in 10 never does. `readPage(url)` gives the page's HTML, read only when the headline and snippet name no place.
+ */
+async function reviewsAnotherStaging(show, { url, title, snippet }, { shows = [], readPage, isLocal = () => false }) {
+  if (isUkTourVenue(show.venue)) return false; // every stop is another house
+  const headline = String(title || '').replace(/\s+[-|\u2013\u2014]\s+[^-|\u2013\u2014]*$/, ''); // the site's name, which can read as a theater
+  if ((PARODY.test(headline) && !PARODY.test(show.title)) || BOOK.test(headline)) return true;
+  const opts = { houseOnly: hasCityTwin(show, shows) };
+  if (namesPlace(title, show, opts) || namesPlace(snippet, show, opts) || isLocal(url)) return false;
+  if (headlineNamesElsewhere(headline, show, shows)) return true;
+  if (!sharesTitle(show, shows)) return false;
+  const html = await readPage(url).catch(() => null);
+  if (!html) return false; // the ingest decides on a page we could not read
+  const prose = articleProse(html);
+  return !namesPlace(prose.replace(/['\u2019]s\b/g, ''), show, opts) && opensAtAnotherHouse(prose, show, shows);
+}
+
 /**
  * @returns {Promise<{ok:boolean, items:Array<{url,title,description,publishDate,fromNews:true}>, unproven:number}>}
  *   ok=false: the feed did not load. `skipUrl(url)` lets the caller drop a page before it is read;
@@ -190,4 +245,4 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
   return { ok: true, items, unproven, stopped };
 }
 
-module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, discoverRegionalNews };
+module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, sharesTitle, opensAtAnotherHouse, reviewsAnotherStaging, discoverRegionalNews };

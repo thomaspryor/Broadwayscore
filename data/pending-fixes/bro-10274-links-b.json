@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10274-links-b",
   "planId": "bbb58db9-2589-4f36-99f1-c487c5559a6f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T09:22:39.125Z",
   "submitter": {
     "name": null,
@@ -92,5 +92,39 @@
         "fullTextHash": "d1537fc4af3c9ea43c1b5cd505e9df04453dde608ea7fb6330165a84f8ea865f"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T10:39:51.848Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "top-hat-west-end-2012/financialtimes--sarah-hemming.json url corrected; stored review preserved"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "measure-for-measure-off-west-end-2021/thestage--natasha-tripney.json url corrected; stored review preserved"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-dolls-house-west-end-2013/timeout-london--daisy-bowie-sell.json url corrected; stored review preserved"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-of-a-salesman-west-end-2015/timeout-london--andrzej-lukowski.json url corrected; stored review preserved"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-west-end-2018/timeout-london--andrzej-lukowski.json url corrected; stored review preserved"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "translations-west-end-2018/timeout-london--andrzej-lukowski.json url corrected; stored review preserved"
+    }
+  ],
+  "executedIn": "ci"
 }

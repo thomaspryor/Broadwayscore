@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2027-01-01T10:18:43.484Z",
-  "scanned": 6417,
-  "showsWithViolations": 236,
-  "totalViolations": 263,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-01T11:03:11.070Z",
+  "scanned": 6440,
+  "showsWithViolations": 237,
+  "totalViolations": 264,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "titanique-2026::https://www.theverdictnyc.com/post/review-titan%C3%ADque"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -16,6 +18,7 @@
     "the-christians-regional-2023::https://www.chicagotheatrereview.com/2023/03/no-such-thing-as-hell/"
   ],
   "violationKeys": [
+    "titanique-2026::https://www.theverdictnyc.com/post/review-titan%C3%ADque",
     "sunset-boulevard-2024::https://www.interestedbystander.com/2024/11/theater-reviews-capsule-reviews-of-drag.html",
     "mj-2022::https://apnews.com/article/entertainment-music-reviews-arts-and-entertainment-michael-jackson-46719c4c14753f3f01008318fe3c1057",
     "west-side-story-2020::https://theaternewsonline.com/NYTheaterReviews/NOTTHETIMENOTTHEPLACE.cfm",
@@ -281,6 +284,21 @@
     "war-paint-regional-2016::http://www.chicagotheatrereview.com/2016/07/there-are-no-ugly-women-only-lazy-ones/"
   ],
   "hits": [
+    {
+      "showId": "titanique-2026",
+      "title": "Titanique",
+      "openingDate": "2026-04-12",
+      "message": "Review URL for theverdictnyc/null does not mention show slug (checked: titanique): https://www.theverdictnyc.com/post/review-titan%C3%ADque",
+      "violations": [
+        {
+          "outletId": "theverdictnyc",
+          "criticName": null,
+          "url": "https://www.theverdictnyc.com/post/review-titan%C3%ADque",
+          "urlSlug": "post review-titan%c 3%a dque",
+          "namesOtherShow": null
+        }
+      ]
+    },
     {
       "showId": "sunset-boulevard-2024",
       "title": "Sunset Boulevard",

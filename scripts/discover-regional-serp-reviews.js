@@ -32,7 +32,8 @@
  * Each run also reads Google News for free (lib/regional-news-discovery.js, BRO-10446) and searches every current
  * show every 4 to 5 days (lib/regional-search-pick.js).
  *
- * Cost: one SERP query per show, at most 60 a day (about $3 a month). Bright
+ * Cost: one SERP query per show plus up to 4 follow-ups for hidden links (lib/regional-hidden-results.js), at most
+ * 60 shows a day: typically 180 queries, 300 at worst (about $9 to $15 a month). Bright
  * Data is the default primary provider (see url-discovery.js), so ScrapingBee
  * usage should stay near zero. The workflow sets SERP_SB_MAX_CALLS_PER_RUN to
  * bound worst-case batch-wide SERP cost — SB_CREDIT_BUDGET only bounds the
@@ -57,7 +58,8 @@ const { _parseDomain } = require('./lib/outlet-canonicalize');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
-const { discoverRegionalNews } = require('./lib/regional-news-discovery');
+const { discoverRegionalNews, reviewsAnotherStaging } = require('./lib/regional-news-discovery');
+const { addHiddenResults } = require('./lib/regional-hidden-results');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // Hard cap on ingest subprocess wall time. A slow/paywalled fetch (WSJ took
@@ -105,7 +107,7 @@ function getExistingUrls(showId) {
     if (!file.endsWith('.json')) continue;
     try {
       const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-      if (data.url) urls.add(data.url.toLowerCase().replace(/\/$/, ''));
+      for (const u of [data.url, ...(Array.isArray(data.alternateUrls) ? data.alternateUrls : [])]) if (u) urls.add(u.toLowerCase().replace(/\/$/, ''));
     } catch {
       // skip unreadable file
     }
@@ -150,19 +152,30 @@ async function processShow(show) {
 
   console.log(`\n${show.id} — query: ${query}`);
 
+  const allShows = require(path.join(ROOT, 'data', 'shows.json')).shows;
   const dateRange = buildDiscoveryDateRange(show);
   const existingUrls = getExistingUrls(show.id);
-  const serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false });
-  let results = serp;
+  const hiddenRows = [];
+  let serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false, hiddenRows });
   // Null means every provider failed. News pages are still ingested, but the show is not marked as searched, and a run
   // where the paid search failed for every show still goes red.
   const serpFailed = serp === null || serp === undefined;
   let newsOk = null;
   let unfinished = false;
+  if (!serpFailed && show.market !== 'tour') {
+    const h = await addHiddenResults(show, serp, hiddenRows, {
+      // The same dates as the first search: a headline can open like an earlier staging's review on the same site.
+      search: (q) => serpQuery(q, { nbResults: 5, dateRange, preferSpeed: false }),
+      isOutlet: (u) => !!resolveRegisteredOutlet(u), knownUrls: existingUrls, budget,
+    });
+    if (h.followed) console.log(`  hidden links: ${hiddenRows.length}, looked up ${h.followed}, found ${h.found}`);
+    serp = h.results;
+  }
+  let results = serp;
   // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
   if (newsOn && show.market !== 'tour') {
     const news = await discoverRegionalNews(show, {
-      shows: require(path.join(ROOT, 'data', 'shows.json')).shows,
+      shows: allShows,
       skipUrl: (u) => existingUrls.has(normalizeUrl(u)) || isNonReviewUrl(u),
       isLocal: (u) => isLocalOutlet(show, u),
       fetchPageImpl: (u) => require('./lib/scraper').fetchPage(u, { directOnly: true }),
@@ -226,6 +239,15 @@ async function processShow(show) {
       console.log(`  · unregistered domain (candidate for onboarding): ${domain} — ${url}`);
       newOutletCandidates.push({ url, domain, title: r.title || null, ...(r.fromNews ? { fromNews: true } : {}) });
       skippedUnregistered++;
+      continue;
+    }
+
+    // News pages were checked above; a national tour has its own search by stop.
+    if (!r.fromNews && show.market !== 'tour' && await reviewsAnotherStaging(show, candidate, {
+      shows: allShows, isLocal: (u) => isLocalOutlet(show, u), readPage: async (u) => (await require('./lib/scraper').fetchPage(u, { directOnly: true }) || {}).content,
+    })) {
+      console.log(`  · rejected (another staging or a book): ${url}`);
+      skippedNotReview++;
       continue;
     }
 

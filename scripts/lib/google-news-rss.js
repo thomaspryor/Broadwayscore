@@ -359,4 +359,5 @@ async function discoverGoogleNewsReviews(show, options = {}) {
   return results;
 }
 
-module.exports = { baseSearchTitle, googleNewsRecencyUrl, articleNamesShow, isHeadlineFreeCandidate, searchTitles, headlineNamesShow, headlineNamesPressTitle, discoverGoogleNewsReviews, googleNewsRssUrl, parseGoogleNewsItems, publisherUrlFromPage, isReviewHeadline };
+module.exports = {
+  headlineWithoutPublisher, baseSearchTitle, googleNewsRecencyUrl, articleNamesShow, isHeadlineFreeCandidate, searchTitles, headlineNamesShow, headlineNamesPressTitle, discoverGoogleNewsReviews, googleNewsRssUrl, parseGoogleNewsItems, publisherUrlFromPage, isReviewHeadline };

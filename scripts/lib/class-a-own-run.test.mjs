@@ -111,3 +111,20 @@ test('no ping-pong: the prior-run clearer never picks up a class-A flag', () => 
   const skip = src.indexOf('if (data.wrongProductionReason === CLASS_A_FLAG_REASON) continue;');
   assert.ok(skip > 0 && skip < src.indexOf('if (isLikelyStaleWrongProduction(data, show))'), 'nor does the stale-flag path');
 });
+
+// BRO-10427: a review someone added to the London run by hand, naming its theatre, was quarantined at the next step because an
+// Illinois staging had just opened. The router had already been taught to leave it alone; this guard asks the same question.
+test('a hand-added review whose text names only this run\'s theatre is not a leak', () => {
+  const { isClassAExempt } = require('./cross-market-contamination.js');
+  const london = { id: 'producers-london', title: 'The Producers', category: 'west-end', venue: 'Garrick Theatre', openingDate: '2025-09-15', closingDate: '2026-09-19' };
+  const aurora = { id: 'producers-aurora', title: 'The Producers', category: 'regional', venue: 'Paramount Theatre, Aurora, IL', openingDate: '2026-06-16', closingDate: '2026-08-01' };
+  const added = { outletId: 'theverdictnyc', ingestSource: 'manual', publishDate: '2026-07-15', fullText: 'A loud, silly night at the Garrick Theatre.' };
+  const leak = (d = {}, sib = {}) => makeClassAVeto([london, { ...aurora, ...sib }], parseDate)({ ...added, ...d }, london);
+  assert.equal(leak(), false);
+  assert.equal(isClassAExempt(london, added.publishDate, parseDate, { data: added, shows: [london, aurora] }), true, 'the write guard agrees');
+  assert.equal(leak({ ingestSource: undefined }), true, 'a scraped one keeps the strict rules');
+  assert.equal(leak({ fullText: 'A riot from start to finish.' }), true);
+  assert.equal(leak({ fullText: `${added.fullText} Aurora has its own staging.` }), true);
+  assert.equal(leak({ publishDate: '2026-06-20', fullText: 'After the Garrick Theatre comes the Paramount Theatre.' }), true);
+  assert.equal(leak({}, { category: 'tour', venue: 'UK Tour' }), true);
+});

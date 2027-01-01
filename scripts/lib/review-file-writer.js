@@ -918,6 +918,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
       allowCrossMarket: fields.allowCrossMarket === true,
       visited,
       siblingIndex: _getSiblingIndex(),
+      text: fields.fullText || null,
     });
     if (decision.action === 'reject') {
       console.warn(`  ⛔ Cross-market guard: rejecting ${outletId}/${input.criticName || 'Unknown'} for ${showId} — ${decision.reason}`);

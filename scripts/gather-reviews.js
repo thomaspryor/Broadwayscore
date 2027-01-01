@@ -3476,6 +3476,7 @@ function createReviewFile(showId, reviewData, options = {}) {
       siblingIndex: getSiblingIndex(),
       skipCrossShowDupe: getSkipCrossShowDupeIds().has(showId),
       requireUrlOrDate: true,
+      text: reviewData.fullText || null,
       recordMisroute: _recordMarketMisroute,
       file: filename,
     });

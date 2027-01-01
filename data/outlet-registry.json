@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2027-01-01T10:20:29.376Z",
+    "lastUpdated": "2027-01-01T11:39:35.540Z",
     "version": "2.1.0",
-    "lastChange": "BRO-9223: added brooklyn-rail (BRO-9589: The Brooklyn Rail (arts and culture monthly) published a review of Mano A Mano (La MaMa, Feb 2026); outlet was)"
+    "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -491,8 +491,8 @@
       "region": "los-angeles",
       "accessModel": "metered",
       "coverageExpectation": "reviews",
-      "coverageExpectationDecidedAt": "2026-12-18",
-      "coverageEvidence": "S4-T4: Charles McNulty remains LA Times' chief theatre critic, actively reviewing through 2026 (e.g. Brigadoon at Pasadena Playhouse, Center Theatre Group coverage). Broadway coverage is selective (LA-based critic), so gaps are expected on many shows -- not a registry suppression, a normal low-cadence outlet. S5-T2 (card #640): re-decided via scripts/audit-standing-coverage.js --coverage-expectation — measured 15.2% overall 3-season Broadway coverage, consistent with the S4-T4 determination (LA-based critic, selective Broadway coverage). Not contradicted. S6-T2 (BRO-2297): re-probed after the 14-day decay window — measured 15.4% overall, unchanged from S5-T2; still consistent, decidedAt refreshed. Re-probed 2026-12-18 after the 17-day-old decision decayed (scheduled mechanical re-probe (audit-standing-coverage --auto-refresh)): measured 17.3% overall 3-season Broadway coverage; claim unchanged, decidedAt refreshed."
+      "coverageExpectationDecidedAt": "2027-01-01",
+      "coverageEvidence": "S4-T4: Charles McNulty remains LA Times' chief theatre critic, actively reviewing through 2026 (e.g. Brigadoon at Pasadena Playhouse, Center Theatre Group coverage). Broadway coverage is selective (LA-based critic), so gaps are expected on many shows -- not a registry suppression, a normal low-cadence outlet. S5-T2 (card #640): re-decided via scripts/audit-standing-coverage.js --coverage-expectation — measured 15.2% overall 3-season Broadway coverage, consistent with the S4-T4 determination (LA-based critic, selective Broadway coverage). Not contradicted. S6-T2 (BRO-2297): re-probed after the 14-day decay window — measured 15.4% overall, unchanged from S5-T2; still consistent, decidedAt refreshed. Re-probed 2027-01-01 after the 14-day-old decision decayed (scheduled mechanical re-probe (audit-standing-coverage --auto-refresh)): measured 17.1% overall 3-season Broadway coverage; claim unchanged, decidedAt refreshed."
     },
     "usatoday": {
       "displayName": "USA Today",
@@ -613,8 +613,8 @@
       ],
       "accessModel": "free",
       "coverageExpectation": "reviews",
-      "coverageExpectationDecidedAt": "2026-12-18",
-      "coverageEvidence": "S4-T4: still publishing 'The Broadway Review' franchise as of July 2026 (broadwaynews.com/author/brittani, weekly Broadway Pipeline posts through 2026-07-15). Our corpus is stale since 2025-04-28 -- a retrieval/discovery gap, not outlet cessation; accessModel already 'free' so no cookie auth needed. See scripts/lib/outlet-cadence.js red flag. S5-T2 (card #640): re-decided via scripts/audit-standing-coverage.js --coverage-expectation — measured 52.4% overall 3-season Broadway coverage. Latest-season rate is the one to watch (corpus staleness flagged separately by outlet-cadence.js S4-T1); coverage is real, not zero, so this remains a retrieval gap, not outlet cessation. Not contradicted. S6-T2 (BRO-2297): re-probed after the 14-day decay window — measured 53.8% overall, unchanged from S5-T2; still consistent, decidedAt refreshed. Re-probed 2026-12-18 after the 17-day-old decision decayed (scheduled mechanical re-probe (audit-standing-coverage --auto-refresh)): measured 46.4% overall 3-season Broadway coverage; claim unchanged, decidedAt refreshed. Checked 2027-01-01 (BRO-10359) against the site's own sitemap (6,870 posts): the last 'The Broadway Review' posts are dated 2025-04-28, and we hold them. The outlet stopped reviewing; nothing is missing here, so this is not a retrieval gap."
+      "coverageExpectationDecidedAt": "2027-01-01",
+      "coverageEvidence": "S4-T4: still publishing 'The Broadway Review' franchise as of July 2026 (broadwaynews.com/author/brittani, weekly Broadway Pipeline posts through 2026-07-15). Our corpus is stale since 2025-04-28 -- a retrieval/discovery gap, not outlet cessation; accessModel already 'free' so no cookie auth needed. See scripts/lib/outlet-cadence.js red flag. S5-T2 (card #640): re-decided via scripts/audit-standing-coverage.js --coverage-expectation — measured 52.4% overall 3-season Broadway coverage. Latest-season rate is the one to watch (corpus staleness flagged separately by outlet-cadence.js S4-T1); coverage is real, not zero, so this remains a retrieval gap, not outlet cessation. Not contradicted. S6-T2 (BRO-2297): re-probed after the 14-day decay window — measured 53.8% overall, unchanged from S5-T2; still consistent, decidedAt refreshed. Checked 2027-01-01 (BRO-10359) against the site's own sitemap (6,870 posts): the last 'The Broadway Review' posts are dated 2025-04-28, and we hold them. The outlet stopped reviewing; nothing is missing here, so this is not a retrieval gap. Re-probed 2027-01-01 after the 14-day-old decision decayed (scheduled mechanical re-probe (audit-standing-coverage --auto-refresh)): measured 55.9% overall 3-season Broadway coverage; claim unchanged, decidedAt refreshed."
     },
     "playbill": {
       "displayName": "Playbill",
@@ -11830,6 +11830,7 @@
         "theverdictnyc"
       ],
       "domain": "theverdictnyc.com",
+      "region": "dual",
       "domainAliases": [
         "theverdictnyc.wixsite.com"
       ]
@@ -13371,15 +13372,6 @@
         "rochestermedia"
       ],
       "domain": "rochestermedia.com",
-      "displayNameReviewed": true
-    },
-    "theatreinla": {
-      "displayName": "Theatre in LA",
-      "tier": 3,
-      "aliases": [
-        "theatreinla"
-      ],
-      "domain": "theatreinla.com",
       "displayNameReviewed": true
     },
     "ctxlivetheatre": {

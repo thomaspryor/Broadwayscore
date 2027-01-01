@@ -537,6 +537,29 @@ function isCreditedFirstNameMention(text, mn, rests) {
   return false;
 }
 
+// Another show named only as an actor's earlier job ("coming off a run in “Hamilton,”", "‘Hamilton’ star
+// Ann Actor") is not reviewed here. Two of those cut the LA Times review of Amélie in half and filed the rest on
+// Hamilton (BRO-10427).
+// Narrow on purpose: "“Anon” stars Kate Smith" and "known for his dry wit, directs “Anon”" are reviews of Anon.
+const PAST_CREDIT_BEFORE_RE = /\b(?:coming off|(?:fresh|hot) (?:off|from)|best known (?:for|from)|starred in|(?:last|previously|recently) seen in|alum(?:ni|nus|na)? of)\b[^.!?;,]{0,50}$/i;
+const PAST_CREDIT_AFTER_RE = /^["”’',]{0,2} (?:star|alum(?:nus|na)?)\s+[A-Z]/;
+function isPastCreditMention(text, mn) {
+  return PAST_CREDIT_AFTER_RE.test(text.slice(mn.end, mn.end + 20))
+    || PAST_CREDIT_BEFORE_RE.test(text.slice(Math.max(0, mn.at - 90), mn.at));
+}
+
+/** Ids of the split's other shows whose every mention in the whole article is an earlier credit. */
+function onlyPastCredits(data, shows) {
+  const out = new Set();
+  for (const id of data.multiShowSplitChildShowIds || []) {
+    const show = shows.find((s) => s.id === id);
+    const m = show && buildJointMatcher(show);
+    const ms = m ? jointMentions(m, data.fullText) : [];
+    if (ms.length && ms.every((mn) => isPastCreditMention(data.fullText, mn))) out.add(id);
+  }
+  return out;
+}
+
 function normTitle(t) {
   return String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ').trim();
@@ -655,6 +678,8 @@ function jointSections(text, shows, ownShowId, publishDate, opts = {}) {
     captionMentions.push(...raw.filter(isCaption));
     if (people.given.has(key)) ms = ms.filter((mn) => !isCreditedPersonMention(text, mn, people.given.get(key)));
     if (people.first.has(key)) ms = ms.filter((mn) => !isCreditedFirstNameMention(text, mn, people.first.get(key)));
+    // skipLedeComparison turns this off too, so a split made before this rule is undone when the whole article comes back.
+    if (show.id !== ownShowId && !opts.skipLedeComparison) ms = ms.filter((mn) => !isPastCreditMention(text, mn));
     if (ms.length >= 2) byShow.set(show.id, { show, mentions: ms });
   }
   if (byShow.size < 2 || !byShow.has(ownShowId)) return [];
@@ -1493,7 +1518,7 @@ function applyMultiShowFanoutToFile(filePath, opts = {}) {
     } else if (!dryRun && isStaleJointSplitOnWholeText(data, shows, ownShowId)) {
       // BRO-8272: a joint split the planner no longer makes (a lede that only compares to
       // the other show) left a parent holding the whole article again with split markers.
-      result.unsplit = unsplitArticle(filePath, data, reviewTextsDir, ownShowId, { combined: false });
+      result.unsplit = unsplitArticle(filePath, data, reviewTextsDir, ownShowId, { combined: false, notReviewed: onlyPastCredits(data, shows) });
     }
     return result;
   }
@@ -1621,7 +1646,7 @@ const SPLIT_FIELDS = [
  */
 function unsplitArticle(filePath, data, reviewTextsDir, ownShowId, opts = {}) {
   const combined = opts.combined !== false;
-  const { safeWriteReview } = require('./review-write-guard');
+  const { safeWriteReview, invalidateWrongShowAutoClear } = require('./review-write-guard');
   const now = new Date().toISOString();
   const allShows = [ownShowId, ...(data.multiShowSplitChildShowIds || [])];
   const strip = (rec) => {
@@ -1664,6 +1689,13 @@ function unsplitArticle(filePath, data, reviewTextsDir, ownShowId, opts = {}) {
     }
     const next = strip(child);
     next.fullText = data.fullText;
+    if (opts.notReviewed && opts.notReviewed.has(childShowId)) {
+      // Named only as a performer's earlier job: this show was never reviewed here, so the whole article is not its review.
+      // lane-exempt: takes back a file this splitter made itself; the article's own review stays on its own show.
+      invalidateWrongShowAutoClear(next);
+      next.wrongShow = true;
+      next.wrongShowReason = 'multi-show-split undone: named only as an earlier credit';
+    }
     safeWriteReview(childPath, next, { merge: false, force: true });
     children.push(childShowId);
   }

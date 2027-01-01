@@ -1234,3 +1234,14 @@ test('BRO-6872: an old Google date no longer claims a URL, so a feed sighting of
     adapters: [d.googleNewsAdapter({ decodeImpl: async () => NYT_RAW, maxUnwrap: 0, maxDecode: 5 }), d.rssAdapter({ feeds: [{ url: FEED, outletId: 'nytimes', name: 'NYT' }] })] });
   assert.deepEqual(r.admitted.map((a) => a.key), [NYT], JSON.stringify(r.rejected));
 });
+
+test('Google News adapter: a publisher named like the show does not name it through the " - <Publisher>" suffix (BRO-9604)', async () => {
+  const item = (title) => `<rss><channel><item><title>${title}</title><link>${GN_LINK}</link><pubDate>Mon, 19 Oct 2026 03:00:00 GMT</pubDate><source url="https://www.nytimes.com">Other Desert Cities</source></item></channel></rss>`;
+  const run = async (title) => {
+    const map = pages({ [GN_FEED_URL]: item(title), [GN_LINK]: `<link rel="canonical" href="${NYT_RAW}">` });
+    const r = await d.runDiscoveryPass({ show: SHOW, night: NIGHT, now: T0 + 2 * HOUR, startedAt: T0, adapters: [d.googleNewsAdapter()], ...map });
+    return r.admitted.length;
+  };
+  assert.equal(await run('How bees vote - Other Desert Cities'), 0);
+  assert.equal(await run('Other Desert Cities review: a family reckoning - Other Desert Cities'), 1);
+});

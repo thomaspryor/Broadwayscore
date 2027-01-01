@@ -1,0 +1,124 @@
+{
+  "issueNumber": "bro-10427-verdict",
+  "planId": "0a3daf1a-6d62-4068-b0be-f4f01a6f1593",
+  "status": "partial",
+  "createdAt": "2027-01-01T09:10:41.954Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Show two London reviews hidden as another city's, drop half an Amelie review filed on Hamilton, and correct the Stereophonic description (Tony, not Pulitzer)",
+    "steps": [
+      "shows.json: stereophonic-2024.synopsis",
+      "shows.json: stereophonic-tour-2025.synopsis",
+      "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json: wrongProduction",
+      "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json: wrongProductionManualClear",
+      "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json: wrongProduction",
+      "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json: wrongProductionManualClear",
+      "hamilton-regional-2016/latimes--charles-mcnulty.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stereophonic-2024",
+        "field": "synopsis",
+        "oldValue": "Set in a 1970s recording studio, this Pulitzer Prize-winning play follows a rock band creating their masterpiece as personal tensions threaten to tear them apart.",
+        "newValue": "Set in a 1970s recording studio, this Tony Award-winning play follows a rock band creating their masterpiece as personal tensions threaten to tear them apart.",
+        "description": "shows.json: stereophonic-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stereophonic-tour-2025",
+        "field": "synopsis",
+        "oldValue": "Set in a 1970s recording studio, this Pulitzer Prize-winning play follows a rock band creating their masterpiece as personal tensions threaten to tear them apart.",
+        "newValue": "Set in a 1970s recording studio, this Tony Award-winning play follows a rock band creating their masterpiece as personal tensions threaten to tear them apart.",
+        "description": "shows.json: stereophonic-tour-2025.synopsis"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-west-end-2026/theverdictnyc--the-verdict.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "paddington-the-musical-west-end-2025/theverdictnyc--the-verdict.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-regional-2016/latimes--charles-mcnulty.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-regional-2016/latimes--charles-mcnulty.json: wrongShow"
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T11:26:33.968Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for stereophonic-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for stereophonic-tour-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.theverdictnyc.com/post/review-jesus-christ-superstar"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.theverdictnyc.com/post/review-paddington-the-musical"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-regional-2016/latimes--charles-mcnulty.json wrongShow: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

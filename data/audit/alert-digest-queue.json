@@ -1,67 +1,5 @@
 [
   {
-    "conditionKey": "land:land/bro-10427-reader-outcome-check",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10427-reader-outcome-check",
-    "description": "land.yml did not land land/bro-10427-reader-outcome-check: the unit-tests-node gate went red at fe979e0931. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53052194076",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10427-reader-outcome-check"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "fe979e0931798534c63cf3d3f7af2424c52a0263"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53052194076"
-      }
-    ],
-    "queuedAt": "2026-12-31T23:10:38.642Z"
-  },
-  {
-    "conditionKey": "land:land/bro-10429-outlets",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10429-outlets",
-    "description": "land.yml did not land land/bro-10429-outlets: the unit-tests-node gate went red at 1025b3cf53. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53078739386",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10429-outlets"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "1025b3cf53a1189c67cf17fa385fd8b1dd594e60"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53078739386"
-      }
-    ],
-    "queuedAt": "2027-01-01T04:15:24.739Z"
-  },
-  {
     "conditionKey": "land:land/long-listing-reread",
     "title": "Landing blocked: e2e-local red on land/long-listing-reread",
     "description": "land.yml did not land land/long-listing-reread: the e2e-local gate went red at b85242680d. The branch ref was left in place and nothing was pushed to main. First failure: land/long-listing-reread was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53087159962). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962",
@@ -122,160 +60,6 @@
       }
     ],
     "queuedAt": "2027-01-01T06:42:51.265Z"
-  },
-  {
-    "conditionKey": "express-retry-still-thin:la-fanciulla-del-west-off-broadway-2026",
-    "title": "Opening Night Express retry still found thin review coverage for la-fanciulla-del-west-off-broadway-2026",
-    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T06:54:52.434Z"
-  },
-  {
-    "conditionKey": "health-check:Data: approved-fix drift",
-    "title": "BSC Daily: Data: approved-fix drift — still happening after 3 days",
-    "description": "Filed BRO-10464: this has been happening for 3+ days without clearing.\n\n1 unexplained approved-fix drift(s) across 11343 files with approvals\n\nnode scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-10464",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data: approved-fix drift"
-      }
-    ],
-    "queuedAt": "2027-01-01T06:53:06.880Z"
-  },
-  {
-    "conditionKey": "land:land/bro-10461-older-nyt-picks",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10461-older-nyt-picks",
-    "description": "land.yml did not land land/bro-10461-older-nyt-picks: the unit-tests-node gate went red at e770d0945f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53101710068",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10461-older-nyt-picks"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "e770d0945f22508aa974ddd546b5f4f4175f3aa3"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53101710068"
-      }
-    ],
-    "queuedAt": "2027-01-01T07:27:56.751Z"
-  },
-  {
-    "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
-    "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
-    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10458-test-clock. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110"
-      }
-    ],
-    "queuedAt": "2027-01-01T08:34:46.287Z"
-  },
-  {
-    "conditionKey": "land:land/long-listing-reread-v2",
-    "title": "Landing blocked: colocated-tests red on land/long-listing-reread-v2",
-    "description": "land.yml did not land land/long-listing-reread-v2: the colocated-tests gate went red at 678a1bbacb. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/long-listing-reread-v2 @ 678a1bbacb (origin/land/long-listing-reread-v2) → origin/main @ c88919109b [land] attempt 1/3: rebased onto 0e65887d9e, 14 file(s) changed — running checks [land] verified-base: main moved b7fa83b2a7 → 0e65887d9e across 1805 file(s), substantive — re-checking on the merged tree (+4 test file(s) changed on main since the verified base); full re-check: branch and Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53097415249",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/long-listing-reread-v2"
-      },
-      {
-        "name": "gate",
-        "value": "colocated-tests"
-      },
-      {
-        "name": "tip",
-        "value": "678a1bbacbdb9c0f98a78f5f38a3799a186ccd06"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53097415249"
-      }
-    ],
-    "queuedAt": "2027-01-01T07:57:10.682Z"
-  },
-  {
-    "conditionKey": "land:land/bro-10129-excerpt-labels",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10129-excerpt-labels",
-    "description": "land.yml did not land land/bro-10129-excerpt-labels: the unit-tests-node gate went red at 387dbd6097. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53105867950",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10129-excerpt-labels"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "387dbd6097f092a3c2fd3b51d30e62f44616e35f"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53105867950"
-      }
-    ],
-    "queuedAt": "2027-01-01T08:27:30.774Z"
   },
   {
     "conditionKey": "land:land/bro-10436-roundup",
@@ -340,20 +124,6 @@
     "queuedAt": "2027-01-01T09:29:01.497Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T10:13:44.378Z"
-  },
-  {
     "conditionKey": "land:land/bro-10464-approved-stays",
     "title": "Landing blocked: rebase red on land/bro-10464-approved-stays",
     "description": "land.yml did not land land/bro-10464-approved-stays: the rebase gate went red at 205038077c. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10464-approved-stays @ 205038077c (origin/land/bro-10464-approved-stays) → origin/main @ f8ef85ed16 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ c65816627e: Rebasing (1/2) error: could not apply 78e9f4b9bf4e... fix(BRO-10464, BRO-10359): an approved fix stays, a ticketed report is not waiting, a refused branch trial is not a lost push hint: Resolve all confli Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53117299536",
@@ -383,5 +153,219 @@
       }
     ],
     "queuedAt": "2027-01-01T10:12:46.566Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10429-outlets",
+    "title": "Landing blocked: lint-workflows red on land/bro-10429-outlets",
+    "description": "land.yml did not land land/bro-10429-outlets: the lint-workflows gate went red at e6ce54432f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53121761692",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10429-outlets"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "e6ce54432ff2f3ccb1d8e658ae42bf9f194889d4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53121761692"
+      }
+    ],
+    "queuedAt": "2027-01-01T10:42:51.035Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10436-roundup-2",
+    "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup-2",
+    "description": "land.yml did not land land/bro-10436-roundup-2: the colocated-tests gate went red at 234e7ba245. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10436-roundup-2 @ 234e7ba245 (origin/land/bro-10436-roundup-2) → origin/main @ 46bb3646af [land] attempt 1/3: rebased onto 46bb3646af, 4 file(s) changed — running checks [land] verified-base: main moved 8da3d5c54a → 46bb3646af across 281 file(s), substantive — re-checking on the merged tree (+8 test file(s) changed on main since the verified base); full re-check: branch and main bo Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53125203593",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10436-roundup-2"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "234e7ba245009b6abcfe3ce4d9d4cc90408bfb50"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53125203593"
+      }
+    ],
+    "queuedAt": "2027-01-01T12:36:25.396Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10272-batch1a",
+    "title": "Landing blocked: deadline red on land/bro-10272-batch1a",
+    "description": "land.yml did not land land/bro-10272-batch1a: the deadline gate went red at 3da3e8a720. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10272-batch1a @ 3da3e8a720 (origin/land/bro-10272-batch1a) → origin/main @ fc3d60f2c5 [land] train: + land/bro-10359-ticketed-not-waiting @ d61b870343 (1 commit(s)) [land] train: + land/bro-9604-lane-suffix @ 8b35a7e812 (3 commit(s)) [land] train: + land/bro-10436-roundup-2 @ 234e7ba245 (2 commit(s)) [land] attempt 1/3: rebased onto fc3d60f2c5, 38 file(s) changed (train: land/bro-1 Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53121888625",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10272-batch1a"
+      },
+      {
+        "name": "gate",
+        "value": "deadline"
+      },
+      {
+        "name": "tip",
+        "value": "3da3e8a7200a6aaf736bcfce3deea1de13d0dd93"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53121888625"
+      }
+    ],
+    "queuedAt": "2027-01-01T12:33:49.508Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10359-ticketed-not-waiting",
+    "title": "Landing blocked: colocated-tests red on land/bro-10359-ticketed-not-waiting",
+    "description": "land.yml did not land land/bro-10359-ticketed-not-waiting: the colocated-tests gate went red at d61b870343. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10359-ticketed-not-waiting @ d61b870343 (origin/land/bro-10359-ticketed-not-waiting) → origin/main @ eb6a83bb31 [land] attempt 1/3: rebased onto eb6a83bb31, 7 file(s) changed — running checks [land] verified-base: main moved 576de21e52 → eb6a83bb31 across 397 file(s), substantive — re-checking on the merged tree (+9 test file(s) changed on main since the verified base); small re-ch Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53124520766",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10359-ticketed-not-waiting"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "d61b870343d6b0b2191dad9efbf0e18629bfd2c0"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53124520766"
+      }
+    ],
+    "queuedAt": "2027-01-01T12:10:45.192Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10449-strict-replacements",
+    "title": "Landing blocked: deadline red on land/bro-10449-strict-replacements",
+    "description": "land.yml did not land land/bro-10449-strict-replacements: the deadline gate went red at a8aec327f1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10449-strict-replacements @ a8aec327f1 (origin/land/bro-10449-strict-replacements) → origin/main @ b9a64fb551 [land] train: + land/bro-10359-ticketed-not-waiting @ d61b870343 (1 commit(s)) [land] train: + land/bro-9604-lane-suffix @ 8b35a7e812 (3 commit(s)) [land] train: + land/bro-10436-roundup-2 @ 234e7ba245 (2 commit(s)) [land] attempt 1/3: rebased onto fa932cb0dd, 18 file(s) ch Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10449-strict-replacements"
+      },
+      {
+        "name": "gate",
+        "value": "deadline"
+      },
+      {
+        "name": "tip",
+        "value": "a8aec327f1690c67fa2b823942edf673eb19d3bd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
+      }
+    ],
+    "queuedAt": "2027-01-01T11:54:16.897Z"
+  },
+  {
+    "conditionKey": "land:land/regional-hidden-results",
+    "title": "Landing blocked: rebase red on land/regional-hidden-results",
+    "description": "land.yml did not land land/regional-hidden-results: the rebase gate went red at a0e144e8de. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53084153167",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/regional-hidden-results"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "a0e144e8deaf6ebc844bf520b8e32db562bf7e20"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53084153167"
+      }
+    ],
+    "queuedAt": "2027-01-01T11:32:38.822Z"
+  },
+  {
+    "conditionKey": "corpus-drift:self-contradictory-clears",
+    "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
+    "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 107159 review file(s) scanned, 30 contradiction(s).\n    30 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 25 more\n\nBaseline 11 (±15) — now 30 (+19).\n\nFAIL: 30 self-contradictory clear(s) is 19 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T12:20:33.290Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T12:20:33.468Z"
   }
 ]

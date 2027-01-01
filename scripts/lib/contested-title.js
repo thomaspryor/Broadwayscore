@@ -114,4 +114,4 @@ async function settleContestedTitles({ url, headline = '', urlSlug = '', publish
   return { drop, add: added };
 }
 
-module.exports = { runningSameTitleRivals, pageStatesHouse, settleByHouse, settleContestedTitles };
+module.exports = { runningSameTitleRivals, pageNamesHouseShort, pageStatesHouse, settleByHouse, settleContestedTitles };
