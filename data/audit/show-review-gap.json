@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T00:05:45.034Z",
+  "generatedAt": "2027-01-01T00:55:42.014Z",
   "windowDays": 1095,
-  "targets": 25,
-  "auditedThisRun": 25,
-  "carriedForward": 3561,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3581,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -36520,10 +36520,10 @@
         "count": 96,
         "byReason": {
           "not-http-url": 20,
-          "production-database-listing": 9,
-          "aggregator-section-root": 5,
           "aggregator-internal-nav": 38,
+          "aggregator-section-root": 5,
           "non-review-host": 21,
+          "production-database-listing": 9,
           "non-stage-review": 2,
           "bare-host": 1
         }
@@ -36570,7 +36570,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 6), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -36585,7 +36585,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 1), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -36801,7 +36801,7 @@
         "liveCount": 1,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-31T12:42:30.242Z"
+      "computedAt": "2027-01-01T00:55:42.014Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -317656,7 +317656,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T00:55:42.014Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -408821,7 +408821,7 @@
         "liveCount": 24,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-31T12:42:30.242Z"
+      "computedAt": "2027-01-01T00:55:42.014Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -426594,82 +426594,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Penelope: An Epic New Musical\" review classic",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 302,
+        "count": 297,
         "byReason": {
-          "non-review-host": 27,
           "not-http-url": 54,
           "aggregator-internal-nav": 213,
           "aggregator-section-root": 4,
-          "roundup-page": 2,
-          "show-listing-page": 1,
-          "non-stage-review": 1
+          "non-review-host": 24,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
@@ -426741,7 +426676,7 @@
         "liveCount": 8,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-31T11:35:05.661Z"
+      "computedAt": "2027-01-01T00:55:42.014Z"
     },
     {
       "showId": "penelope-regional-2024",
@@ -535702,6 +535637,46 @@
       "computedAt": "2026-10-27T23:59:53.509Z"
     },
     {
+      "showId": "the-crimes-of-pete-off-west-end-2027",
+      "title": "The Crimes of Pete",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-west-end",
+      "previewsStartDate": "2027-01-04",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-01T00:55:42.014Z"
+    },
+    {
       "showId": "the-crucible-crucible-regional-2024",
       "title": "The Crucible",
       "openingDate": "2024-03-08",
@@ -611222,7 +611197,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-31T12:42:30.242Z"
+      "computedAt": "2027-01-01T00:55:42.014Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -684467,24 +684442,20 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T00:05:45.034Z",
+    "at": "2027-01-01T00:55:42.013Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "six-tour-2022",
-      "desire-under-the-elms-off-west-end-2026",
-      "sophies-surprise-christmas-party-off-west-end-2026",
-      "the-little-match-girl-off-west-end-2026"
+      "penelope-an-epic-new-musical-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "punch-2025",
-      "stick-man-off-west-end-2026"
+      "the-smartest-giant-in-town-west-end-2026"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "six-tour-2022",
-      "computedAt": "2026-10-11T21:47:22.687Z",
-      "ageHours": 1946.1
+      "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+      "computedAt": "2026-12-31T11:35:05.661Z",
+      "ageHours": 13.3
     },
     "oldestDueRowAfterRun": null
   }
