@@ -185,6 +185,16 @@ jobs:
             echo "::warning::near-opening IBDB refresh exited $status; shows.json restored, status update continues"
           fi
 
+      # BRO-10381: update-show-status.js reads data/review-texts for its open-signal,
+      # date-correction and press-wave checks, which were dead without this checkout.
+      # Removed again right after, so no later step changes behaviour. A failed clone
+      # must not block the status update (the script warns when the directory is absent).
+      - name: Checkout review-texts (for status checks)
+        continue-on-error: true
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
       # Step 1: Update existing show statuses
       # ShowScore refresh runs on weekly Wed schedule or manual include_showscore=true
       - name: Update show statuses
@@ -209,6 +219,10 @@ jobs:
             echo "ShowScore refresh enabled (manual toggle)"
           fi
           node scripts/update-show-status.js $SS_FLAG
+
+      - name: Remove review-texts
+        if: always()
+        run: rm -rf data/review-texts
 
       # BRO-5071: persist the closed flip for shows past closingDate. The
       # test.yml step of the same name only mutated its CI checkout, and
