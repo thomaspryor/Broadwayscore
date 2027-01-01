@@ -397,7 +397,20 @@ const WORK_IN_OTHER_REPO_RE = new RegExp(
 
 /** True when any of these texts says the card's work lives in a repo this routine cannot reach. */
 function workInUnreachableRepo(texts) {
-  return (texts || []).some((t) => WORK_IN_OTHER_REPO_RE.test(String(t || '')));
+  // Markdown around the repo name or the sentence does not change what it says.
+  return (texts || []).some((t) => WORK_IN_OTHER_REPO_RE.test(String(t || '').replace(/[`*]/g, '').replace(/^[ \t]*(?:[-+]|\d+\.)\s+/gm, '')));
+}
+
+/** The comment form of the same test: a person's later comment (no session marker) lifts it. */
+function commentsSayUnreachableRepo(nodes) {
+  const ordered = (nodes || []).filter(Boolean).slice().sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  let skip = false;
+  for (const { body } of ordered) {
+    const text = String(body || '');
+    if (workInUnreachableRepo([text])) skip = true;
+    else if (skip && !/<!-- session:/.test(text) && !MACHINE_COMMENT_RE.test(text) && !MACHINE_TAG_RE.test(text)) skip = false;
+  }
+  return skip;
 }
 
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
@@ -411,7 +424,7 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // (autofix-canary.js). A cloud worker closing it would do the test's job.
   // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
   if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
-  if (workInUnreachableRepo([issue.description, ...((issue.comments && issue.comments.nodes) || []).map((c) => c && c.body)])) return 'other-repo';
+  if (workInUnreachableRepo([issue.description])) return 'other-repo';
   if (AGGREGATE_METRIC_RE.test(String(issue.title || ''))) return 'aggregate-metric';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
@@ -523,13 +536,14 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
  * (BRO-5407). `nodes` are the card's comments. -> reason string or null
  */
 function historySkipReason(issue, nodes, nowMs, { cloudLane = false } = {}) {
-  if (workInUnreachableRepo((nodes || []).map((c) => c && c.body))) return 'other-repo';
   const paused = pausedHistorySkipReason(nodes || [], nowMs, { priority: issue && issue.priority, pausedBacklog: isPausedBacklog(issue), cloudLane, description: (issue && issue.description) || '' });
   if (paused) return paused;
   // BRO-7116: the same cap linear-next.js enforces at dispatch, so queues skip the card
   // instead of picking it and being refused (ld.strandedRepeatGuard).
   const ld = require('./linear-dispatch.js');
-  return ld.strandedRepeatCount({ comments: { nodes: nodes || [] } }) >= ld.STRANDED_REPEAT_LIMIT ? 'stranded-repeatedly' : null;
+  if (ld.strandedRepeatCount({ comments: { nodes: nodes || [] } }) >= ld.STRANDED_REPEAT_LIMIT) return 'stranded-repeatedly';
+  // BRO-10326: last, so it never hides a pause hold other dispatchers act on.
+  return commentsSayUnreachableRepo(nodes) ? 'other-repo' : null;
 }
 
 /**

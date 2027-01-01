@@ -34,3 +34,15 @@ test('attached repos, and cards that only talk about another repo, are still pic
     assert.equal(skipReason(card(text), now, { tier: 'p2' }), null, text);
   }
 });
+
+test('Markdown forms count, a person lifts a comment skip, and pause holds still win', () => {
+  for (const text of ['Attach `thomaspryor/tech-scorecard` first.', '- Attach thomaspryor/tech-scorecard first.',
+    '**Attach thomaspryor/tech-scorecard first.**']) {
+    assert.equal(workInUnreachableRepo([text]), true, text);
+  }
+  const said = { body: 'Attach thomaspryor/tech-scorecard first.', createdAt: '2026-12-26T00:00:00Z' };
+  const person = { body: 'Moved into this repo, go ahead.', createdAt: '2026-12-27T00:00:00Z' };
+  assert.equal(historySkipReason(card('Plain card.'), [said, person], now), null);
+  const report = { body: '**Session report (paused)**\n\nBlocked: The work is in thomaspryor/tech-scorecard.\n\n<!-- session: x -->', createdAt: '2027-01-01T11:00:00Z' };
+  assert.equal(historySkipReason(card('Plain card.'), [report], now), 'recently-paused');
+});

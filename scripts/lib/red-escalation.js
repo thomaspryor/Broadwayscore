@@ -45,7 +45,7 @@ const NO_DISPATCH_RE = /^\s*NO-DISPATCH\s*:/im;
 const HOLD_HISTORY_REASONS = new Set(['awaiting-owner', 'recheck-pending', 'reclaimed-to-backlog', 'backlog-unexplained']);
 // Holds that keep the priority bump but get no START-NOW: another cloud attempt
 // would hit the same wall the last one reported.
-const NO_STAMP_HISTORY_REASONS = new Set(['paused-repeatedly', 'lane-unworkable']);
+const NO_STAMP_HISTORY_REASONS = new Set(['paused-repeatedly', 'lane-unworkable', 'other-repo']);
 
 /**
  * PURE. Should this open red-signature condition put its card in front now?
