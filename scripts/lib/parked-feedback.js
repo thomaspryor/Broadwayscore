@@ -13,6 +13,7 @@
 
 const CARDED_LABEL = 'carded';
 const PARKED_LABEL = 'needs-review';
+const { NOT_DONE_LABEL } = require('./reader-outcome-check.js');
 const BUG_LABEL = 'bug-diagnosis';
 const MIN_AGE_MS = 60 * 60 * 1000; // longer than the auto-fix run (40 min), which files the card itself
 
@@ -42,6 +43,8 @@ function selectParkedIssues(issues, now = Date.now(), minAgeMs = MIN_AGE_MS) {
     if (labels.includes(CARDED_LABEL) && !isReopenedReport(i)) return false;
     const parked = labels.includes(PARKED_LABEL) && (labels.includes('feedback-digest') || /needs review/i.test(i.title || ''));
     if (!parked && !labels.includes(BUG_LABEL)) return false;
+    // Sent here by the end check (check-reader-outcomes.js): no auto-fix run is working on it, so do not wait the hour.
+    if (labels.includes(NOT_DONE_LABEL)) return true;
     const created = Date.parse(i.created_at);
     return Number.isFinite(created) && now - created >= minAgeMs;
   });

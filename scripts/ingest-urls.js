@@ -176,7 +176,7 @@ async function main() {
     }
   }
 
-  const results = { created: 0, updated: 0, skipped: 0, failed: 0, warnings: [], touchedPaths: [], fanShowIds: new Set(), heldOut: {} };
+  const results = { created: 0, updated: 0, skipped: 0, failed: 0, warnings: [], touchedPaths: [], fanShowIds: new Set(), heldOut: {}, refusals: [] };
 
   for (let i = 0; i < entries.length; i++) {
     let { url, outletOverride, listedCritic } = entries[i];
@@ -372,6 +372,7 @@ async function main() {
     // in only where the page gave none: TIC has its own typos ("Carey Sullivan"), and
     // the two site-wide-author hosts now return no page byline. Joint or implausible
     // names stay out.
+    if (!ingestCaller) criticName = require('./lib/creative-as-critic').dropCreditedByline(show, criticName);
     const byline = chooseIngestByline(criticName, listedCritic, isPlausiblePersonName);
 
     // Create/merge review file
@@ -463,6 +464,7 @@ async function main() {
       if (verbose) console.log(`    ✓ Updated: ${path.basename(writeResult.filepath || '')}`);
     } else {
       results.skipped++;
+      if (writeResult.reason && !/^(no-changes|onMerge-aborted)/.test(writeResult.reason)) results.refusals.push(`${writeResult.reason}: ${url}`);
       if (verbose) console.log(`    — Skipped: ${writeResult.reason || 'already exists'}`);
     }
 
@@ -522,6 +524,12 @@ async function main() {
   // run (BRO-4185: Box Office Radio was skipped as an unknown outlet and the
   // workflow reported success). Not a job failure: the next step commits the
   // URLs that did succeed.
+  // A refused write counts too (BRO-10427: two reader-sent reviews were refused
+  // by a guard, "Skipped: 1", with nothing on the run page).
+  const refused = results.refusals;
+  if (process.env.GITHUB_ACTIONS && refused.length > 0) {
+    console.log(`::warning::${refused.length} URL(s) refused for ${showId}, not on the site: ${refused.join(' | ').slice(0, 900)}`);
+  }
   if (process.env.GITHUB_ACTIONS && results.failed > 0) {
     console.log(`::warning::${results.failed} URL(s) not ingested for ${showId} — ${results.warnings.join(' | ').slice(0, 900)} (for an unknown outlet, re-dispatch with "URL outlet-id")`);
   }

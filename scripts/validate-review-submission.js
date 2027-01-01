@@ -232,7 +232,7 @@ async function validateSubmission(issueBody) {
   // prior run is overruled (same production; date-guard enforces the window).
   let claudeValidation = finalizeLlmRecommendation(
     approveDeclaredRunReview(rawClaudeValidation, matchedShowCandidates,
-      extractDateFromUrl(submissionData.reviewUrl)?.date || null), matchedOutlet);
+      extractDateFromUrl(submissionData.reviewUrl)?.date || null), matchedOutlet, matchedShowCandidates);
   // BRO-9449: a re-run with the show three models agreed on (settle-review-submissions.js).
   const voted = votedShow(process.env.SUBMISSION_SHOW_ID, shows);
   if (process.env.SUBMISSION_SHOW_ID && !voted) console.log(`::warning::SUBMISSION_SHOW_ID ${process.env.SUBMISSION_SHOW_ID} is not a listed show; ignored`);

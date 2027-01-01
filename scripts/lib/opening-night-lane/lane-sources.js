@@ -84,7 +84,7 @@ const LANE_FEEDS = [
   { url: 'https://therecs.co.uk/feed/', outletId: 'the-recs', name: 'The Recs' },
   { url: 'https://www.stageandcinema.com/feed/', outletId: 'stageandcinema', name: 'Stage and Cinema' },
   // Wix blog feed, probed 2026-11-21: 200 with /post/review-... items (much-ado-about-nothing-2026 reviewed on time).
-  { url: 'https://theverdictnyc.wixsite.com/theverdict/blog-feed.xml', outletId: 'theverdictnyc', name: 'The Verdict NYC' },
+  { url: 'https://www.theverdictnyc.com/blog-feed.xml', outletId: 'theverdictnyc', name: 'The Verdict NYC' },
   { url: 'https://www.theaterscene.net/feed/', outletId: 'theater-scene', name: 'Theater Scene' },
   // BRO-7435: the same outlet publishes /reviews/<slug>/ on theaterscene.com (Parcel from America, 2:22 - A Ghost Story).
   { url: 'https://theaterscene.com/feed/', outletId: 'theater-scene', name: 'Theater Scene (.com)' },

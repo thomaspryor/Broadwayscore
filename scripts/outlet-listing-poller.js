@@ -127,7 +127,7 @@ const {
 
 const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const REVIEWS_PATH = path.join(__dirname, '..', 'data', 'reviews.json');
-const { feedHealthLists, FEED_FAIL_STREAK } = require('./lib/outlet-feed-health-lists');
+const { feedHealthLists, movedFeedHost, FEED_FAIL_STREAK } = require('./lib/outlet-feed-health-lists');
 const FEED_HEALTH_PATH = path.join(__dirname, '..', OUTLET_FEED_HEALTH_REL);
 const REGISTRY_PATH = path.join(__dirname, '..', 'data', 'outlet-registry.json');
 const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
@@ -1265,6 +1265,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     const matching = (xml ? applyRssFilters(parseRssFeed(xml, new Date(0)), config) : []).concat(extraMatching);
     health.newestAny = newestItemDate(all);
     health.oldestAny = oldestItemDate(all);
+    // Unfiltered items: a urlFilter that names the old address would hide the move. A Google News link names Google, not the outlet.
+    health.movedHost = config.googleNews ? null : movedFeedHost(all, (u) => require('./lib/url-discovery').validateUrlDomain(u, outletId).valid);
     health.newestFiltered = newestItemDate(matching);
     health.filteredCount = matching.length;
   }

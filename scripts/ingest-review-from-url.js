@@ -584,7 +584,9 @@ if (!show) {
     criticArg: criticArg || (iso.action === 'isolated' && sectionCriticFor(url, iso, extractByline(html, { outletId, text })).creditsSection
       ? sectionCriticFor(url, iso, extractByline(html, { outletId, text })).criticName : null),
     lsaCritic,
-    byline: extractByline(html, { outletId, text }),
+    byline: getArg('caller') === 'process-review-submission'
+      ? require('./lib/creative-as-critic').dropCreditedByline(show, extractByline(html, { outletId, text }))
+      : extractByline(html, { outletId, text }),
     stageCritic: stageMeta && stageMeta.criticName,
     outletEntry: (require('../data/outlet-registry.json').outlets || {})[outletId],
     outletId,

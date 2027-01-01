@@ -18,4 +18,27 @@ function feedHealthLists(outlets, now) {
   };
 }
 
-module.exports = { feedHealthLists, OUTLET_ALIVE_DAYS, FEED_FAIL_STREAK };
+/**
+ * The host a feed's own links now sit on when the outlet is not registered there, else null.
+ * A blog that moves keeps its old feed address working by redirect, so the feed looks healthy
+ * while every new review is refused as a domain mismatch (The Verdict, Dec 2026, BRO-10427).
+ * @param {Array<{url: string}>} items
+ * @param {(url: string) => boolean} isRegistered
+ */
+function movedFeedHost(items, isRegistered) {
+  const urls = (items || []).map((i) => i && i.url).filter((u) => /^https?:/.test(u || ''));
+  if (urls.length === 0 || urls.some(isRegistered)) return null;
+  try { return new URL(urls[0]).hostname.replace(/^www\./, ''); } catch { return null; }
+}
+
+/** `[{outletId, host}]` for every feed row carrying a moved host. */
+function movedFeeds(outlets) {
+  return Object.entries(outlets || {}).filter(([, h]) => h && h.movedHost).map(([outletId, h]) => ({ outletId, host: h.movedHost }));
+}
+
+/** movedFeeds() over the poller's saved snapshot in `auditDir`. */
+function readMovedFeeds(auditDir) {
+  return movedFeeds(JSON.parse(require('fs').readFileSync(require('path').join(auditDir, 'outlet-feed-health.json'), 'utf8')).outlets);
+}
+
+module.exports = { readMovedFeeds, movedFeedHost, movedFeeds, feedHealthLists, OUTLET_ALIVE_DAYS, FEED_FAIL_STREAK };

@@ -1618,6 +1618,10 @@ function checkQuality() {
         return { name: 'Quality: outlet domain moves', status: 'warn', message: `Unknown-outlet census is ${formatAge(age)} old (>48h)`, hint: 'The census that this check mines may be stale — check what writes data/audit/unknown-aggregator-outlets.json' };
       }
       const moves = findProbableDomainMoves(outlets, census?.outlets || []);
+      // BRO-10427: a feed that redirects to a new address reads as healthy while every review in it is refused.
+      let feedMoves = [];
+      try { feedMoves = require('./lib/outlet-feed-health-lists').readMovedFeeds(AUDIT_DIR); } catch { /* no feed snapshot yet */ }
+      moves.unshift(...feedMoves);
       if (moves.length === 0) {
         return { name: 'Quality: outlet domain moves', status: 'pass', message: `No probable domain moves in ${census?.outlets?.length || 0} unregistered host(s)` };
       }

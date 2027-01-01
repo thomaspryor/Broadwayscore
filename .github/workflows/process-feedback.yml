@@ -575,6 +575,36 @@ jobs:
           GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: node scripts/verify-feedback-requests-live.js
 
+      # BRO-10427: the last word. Every step above can lose a message in its own way; this compares the reader's own
+      # words with the live pages and sends a lost one back to work. Before the card step (which files what it reopens)
+      # and before the "it's fixed" email. Off: repo variable READER_OUTCOME_CHECK_DISABLED=1. Advisory (§19).
+      - name: Check each reader got what they asked for
+        id: outcomes
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          READER_OUTCOME_CHECK_DISABLED: ${{ vars.READER_OUTCOME_CHECK_DISABLED }}
+          FORMSPREE_TOKEN: ${{ secrets.FORMSPREE_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
+        run: node scripts/check-reader-outcomes.js
+
+      # A report the check just opened wakes a worker in the next step, and that worker reads the message from here.
+      - name: Push reader details found by the check
+        if: always() && steps.outcomes.outputs.submitter_store_changed == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: feedback submitter store (reader outcome check)'
+
       # Backstop: any open reader report (needs-review or bug-diagnosis) with no
       # worker card after an hour gets one, then the `carded` label (BRO-10023).
       # Advisory (CLAUDE.md §19); at most 5 cards per run.
@@ -637,7 +667,7 @@ jobs:
       # below, after which the reader's details would exist nowhere.
       - name: Push reader details to private core data (retry)
         id: store_push_retry
-        if: always() && steps.process.outputs.submitter_store_changed == 'true'
+        if: always() && (steps.process.outputs.submitter_store_changed == 'true' || steps.outcomes.outputs.submitter_store_changed == 'true')
         continue-on-error: true
         uses: ./.github/actions/push-core-data
         with:
@@ -679,6 +709,7 @@ jobs:
           git add data/audit/processed-feedback.json
           git add data/audit/pending-bug-diagnoses.json 2>/dev/null || true
           git add data/audit/feedback-request-ledger.json 2>/dev/null || true
+          git add data/audit/reader-outcomes.json 2>/dev/null || true
           git add data/audit/alert-ledger.json 2>/dev/null || true
           git add data/audit/alert-digest-queue.json 2>/dev/null || true
           # BRO-3662: logDispatchAttempt() rewrites this TRACKED file on every
@@ -695,6 +726,14 @@ jobs:
 
             bash scripts/lib/push-with-retry.sh 20 main
           fi
+
+      # The check itself is advisory so the steps after it still run, but a crash must not pass in silence:
+      # it is the last thing standing between a lost message and the reader. After the state commit above.
+      - name: Fail loudly if the reader check did not run
+        if: always() && steps.outcomes.outcome == 'failure'
+        run: |
+          echo "::error::The check that each reader got what they asked for crashed or timed out; see its step log."
+          exit 1
 
       - name: Ensure owner is not watching repo (prevents GitHub notification emails)
         env:

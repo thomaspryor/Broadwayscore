@@ -1,6 +1,7 @@
 // BRO-6518: ingest-urls lines carry an optional listed critic; a bare "|" stays part of the URL.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { parseIngestLine, formatIngestLine } = require('./ingest-url-line.js');
@@ -48,4 +49,22 @@ test('chooseIngestByline: page name wins, a label or no name yields to the listi
   assert.deepEqual(pick(null, 'Kerry Reid and Dan Jakes'), { criticName: 'Unknown', bylineFromOwnPage: false, bylineFromListing: false });
   assert.equal(pick('Submitted by', null).criticName, 'Submitted by');
   assert.deepEqual(pick(null, null), { criticName: 'Unknown', bylineFromOwnPage: false, bylineFromListing: false });
+});
+
+test('a hand-picked review is kept without a critic when its byline is the playwright (BRO-10427)', () => {
+  const { dropCreditedByline } = require('./creative-as-critic.js');
+  const show = { id: 'x', creativeTeam: [{ name: 'Edward Albee', role: 'Playwright' }], cast: [{ name: 'Billy Crudup' }] };
+  assert.equal(dropCreditedByline(show, 'Edward Albee'), null);
+  assert.equal(dropCreditedByline(show, 'Jarlath O\'Connell'), 'Jarlath O\'Connell');
+  assert.equal(dropCreditedByline(show, 'Billy Crudup'), 'Billy Crudup');
+  assert.equal(dropCreditedByline(show, null), null);
+  assert.equal(dropCreditedByline(null, 'Edward Albee'), 'Edward Albee');
+  const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  for (const f of ['ingest-urls.js', 'ingest-review-from-url.js']) assert.match(src(f), /dropCreditedByline\(show,/);
+});
+
+test('a refused URL shows on the run page (BRO-10427)', () => {
+  const src = fs.readFileSync(new URL('../ingest-urls.js', import.meta.url), 'utf8');
+  assert.match(src, /results\.refusals\.push/);
+  assert.match(src, /::warning::\$\{refused\.length\}/);
 });

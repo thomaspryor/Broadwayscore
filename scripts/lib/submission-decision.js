@@ -35,16 +35,21 @@ function alreadyListedResult(duplicateCheck, show) {
   };
 }
 
-// The LLM may only close a submission outright when the outlet is unknown to
-// us. A registered outlet's review is in scope by definition, so a reject
-// there is the classifier's doubt, not a verdict.
-function finalizeLlmRecommendation(llm, matchedOutlet) {
-  if (!llm || llm.recommendation !== 'reject' || !matchedOutlet) return llm;
+// The LLM may only close a submission outright when neither the outlet nor the
+// show is known to us. It sees the link, never the page, so a reject of a
+// registered outlet's review, or of a review of a show we list, is the
+// classifier's doubt, not a verdict. BRO-10427: 6 of 192 submissions were
+// closed this way with a real review of a listed show ("Off-Broadway, not
+// Broadway", "future date", "critic name equals outlet").
+function finalizeLlmRecommendation(llm, matchedOutlet, candidates = []) {
+  if (!llm || llm.recommendation !== 'reject') return llm;
+  if (!matchedOutlet && !candidates.length) return llm;
+  const known = matchedOutlet ? `${matchedOutlet.displayName || matchedOutlet.id} is an outlet we track` : `${candidates[0].title} is a show we list`;
   return {
     ...llm,
     // person-hold-ok: classifier fallback; settle-review-submissions.js settles it by a three-model vote within 6h (BRO-9449)
     recommendation: 'needs-manual-review',
-    reasoning: `Automatic check doubted this review, but ${matchedOutlet.displayName || matchedOutlet.id} is an outlet we track, so a person decides. Classifier said: ${llm.reasoning || '(no reason given)'}`,
+    reasoning: `Automatic check doubted this review, but ${known}, so three models vote on it. Classifier said: ${llm.reasoning || '(no reason given)'}`,
   };
 }
 
