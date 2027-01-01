@@ -36,6 +36,7 @@ test('home row: eight at most, always one with a link, nothing without one (BRO-
   const ids = (linked: number) => homeRow(list(linked)).map((p) => p.show.id).join(' ');
   assert.equal(ids(-1), '');
   assert.equal(ids(7), 's0 s1 s2 s3 s4 s5 s6 s7');
+  assert.equal(ids(8), 's0 s1 s2 s3 s4 s5 s6 s8');
   assert.equal(ids(10), 's0 s1 s2 s3 s4 s5 s6 s10');
 });
 
