@@ -7260,11 +7260,12 @@
       "ingested": 0
     },
     "boop-tour-2026|2026-10-20|Cincinnati": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 9,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 6,
+      "ingested": 0
     },
     "the-wiz-tour-2026|2026-10-20|Morgantown": {
       "at": "2027-01-01",
@@ -9985,10 +9986,11 @@
       "ingested": 6
     },
     "boop-tour-2026|2026-10-27|St. Louis": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
+      "attempts": 1,
+      "candidates": 7,
       "ingested": 1
     },
     "hadestown-tour-2024|2026-10-27|Pittsburgh": {
@@ -15831,10 +15833,11 @@
       "ingested": 4
     },
     "boop-tour-2026|2026-11-10|Hartford": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "hamilton-tour-2024|2026-11-10|Fort Lauderdale": {
@@ -19085,10 +19088,11 @@
       "ingested": 1
     },
     "boop-tour-2026|2026-11-17|Philadelphia": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
+      "attempts": 1,
+      "candidates": 3,
       "ingested": 0
     },
     "hadestown-tour-2024|2026-11-17|Portland": {
@@ -46497,11 +46501,30 @@
     "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T14:05:39.830Z",
+    "at": "2027-01-01T14:11:42.937Z",
     "searched": 4,
-    "ingested": 0,
-    "outOfWindow": 1,
-    "stops": []
+    "ingested": 1,
+    "outOfWindow": 0,
+    "stops": [
+      {
+        "key": "boop-tour-2026|2026-10-27|St. Louis",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"Boop! The Musical\" review St. Louis",
+        "candidates": 7,
+        "ingested": [
+          {
+            "url": "https://marqueebymarquis.com/2026/11/boop-the-musical-fox-theater-review/",
+            "outletId": "marqueebymarquis",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50613,7 +50636,14 @@
     "broadwayworld.com|the great gatsby takes the stage at shea": "2027-01-01",
     "motifri.com|touring gatsby musical at ppac swaps sub": "2027-01-01",
     "theatermania.com|original great gatsby broadway cast memb": "2027-01-01",
-    "broadwayworld.com|review the great gatsby at blumenthal pe": "2027-01-01"
+    "broadwayworld.com|review the great gatsby at blumenthal pe": "2027-01-01",
+    "leagueofcincytheatres.info|review boop has something for everyone a": "2027-01-01",
+    "broadwayworld.com|review roundup boop the musical kicks of": "2027-01-01",
+    "marqueebymarquis.com|boop the musical fox theater review marq": "2027-01-01",
+    "broadwayworld.com|review broadway in cincinnati presents b": "2027-01-01",
+    "news.frombroadway.com|review roundup boop the musical north am": "2027-01-01",
+    "leagueofcincytheatres.info|review boop the musical bursts into colo": "2027-01-01",
+    "broadwayworld.com|boop the betty boop musical touring revi": "2027-01-01"
   },
   "refusedV": 3
 }
