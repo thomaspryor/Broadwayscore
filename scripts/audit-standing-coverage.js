@@ -229,7 +229,7 @@ function evaluateStandingCoverage(shows, reviews, outlets, nowMs, { category = '
  * claim at all (nothing to re-decide).
  *
  *   active       — claim decided within COVERAGE_EXPECTATION_DECAY_DAYS, not contradicted
- *   decayed      — decidedAt missing or older than the decay window; needs a re-probe
+ *   decayed      — decidedAt missing or older than the decay window (only a "no review expected" claim then needs a re-probe)
  *   contradicted — a "no review expected" claim (coverageExpectation:'none' /
  *                  reviewsTheater:false) but measured coverage is non-trivial —
  *                  the suppression is hiding a real gap. Fires regardless of
@@ -293,7 +293,10 @@ function evaluateCoverageExpectationDrift(shows, reviews, outlets, nowMs) {
     });
   }
   rows.sort((a, b) => (b.ageDays ?? Infinity) - (a.ageDays ?? Infinity) || a.outletId.localeCompare(b.outletId));
-  const needsReprobe = rows.filter((r) => r.status === 'decayed' || r.status === 'contradicted').map((r) => r.outletId).sort();
+  // Only a "no review expected" claim hides gaps, so only that one goes stale in a way somebody must settle. A "reviews" claim is the
+  // default: no code reads it, and its age changes nothing. Asking for it anyway put the same three outlets on the digest every 14 days
+  // (BRO-10359). An outlet that goes quiet is the outlet heartbeat's job.
+  const needsReprobe = rows.filter((r) => r.status === 'contradicted' || (r.status === 'decayed' && r.isNoReviewClaim)).map((r) => r.outletId).sort();
   return { rows, needsReprobe };
 }
 

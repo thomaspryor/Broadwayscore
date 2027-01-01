@@ -271,7 +271,7 @@ describe('evaluateCoverageExpectationDrift', () => {
     assert.deepEqual(r.needsReprobe, []);
   });
 
-  test('needsReprobe collects both decayed and contradicted, sorted', () => {
+  test('needsReprobe collects stale and contradicted "no review" claims, never an old "reviews" claim (BRO-10359)', () => {
     const shows = [];
     const reviews = [];
     for (let s = 0; s < 3; s++) {
@@ -282,7 +282,9 @@ describe('evaluateCoverageExpectationDrift', () => {
     }
     const registry = {
       zzz: { tier: 1, coverageExpectation: 'none', coverageExpectationDecidedAt: iso(1) }, // contradicted
-      aaa: { tier: 1, coverageExpectation: 'reviews', coverageExpectationDecidedAt: iso(COVERAGE_EXPECTATION_DECAY_DAYS + 5) }, // decayed
+      aaa: { tier: 1, coverageExpectation: 'none', coverageExpectationDecidedAt: iso(COVERAGE_EXPECTATION_DECAY_DAYS + 5) }, // decayed
+      // ap, latimes and broadwaynews, 2027-01-01: "reviews" is the default, nothing reads it, so its age is no problem to report
+      quiet: { tier: 1, coverageExpectation: 'reviews', coverageExpectationDecidedAt: iso(COVERAGE_EXPECTATION_DECAY_DAYS + 5) },
     };
     const r = evaluateCoverageExpectationDrift(shows, reviews, registry, NOW);
     assert.deepEqual(r.needsReprobe, ['aaa', 'zzz']);

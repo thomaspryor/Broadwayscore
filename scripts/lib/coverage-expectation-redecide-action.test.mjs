@@ -103,14 +103,13 @@ test('refuses below the coverage floor and replaces its own previous note instea
   test('autoRefreshDecayedClaims refreshes decayed reviews claims and leaves the rest', () => {
     const { shows, reviews } = fixture();
     const reg = registry();
-    const before = evaluateCoverageExpectationDrift(shows, reviews, reg.outlets, NOW).needsReprobe;
-    assert.ok(before.includes('full'), 'fixture must start with a decayed reviews claim');
+    const statusOf = () => evaluateCoverageExpectationDrift(shows, reviews, reg.outlets, NOW).rows.find((r) => r.outletId === 'full').status;
+    assert.equal(statusOf(), 'decayed', 'fixture must start with a decayed reviews claim');
     const { refreshed } = autoRefreshDecayedClaims(reg, { shows, reviews, nowMs: NOW });
     assert.ok(refreshed.includes('full'));
     assert.ok(!refreshed.includes('gone'), 'a "no review expected" claim is never auto-refreshed');
     assert.equal(reg.outlets.full.coverageExpectationDecidedAt, '2026-10-24');
-    const after = evaluateCoverageExpectationDrift(shows, reviews, reg.outlets, NOW).needsReprobe;
-    assert.ok(!after.includes('full'), 'drift row must clear after the auto-refresh');
+    assert.equal(statusOf(), 'active', 'the claim must be fresh after the auto-refresh');
   });
   test('autoRefreshDecayedClaims skips a decayed claim below the auto floor (BRO-7519)', () => {
     const { shows, reviews } = fixture();
