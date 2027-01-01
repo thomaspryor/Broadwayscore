@@ -147,7 +147,11 @@ function guardianSlugTail(url, title) {
  * it names none or more than one. Whole slug-phrase matches only.
  */
 function oweHouseFromGuardianUrl(url, title) {
-  const tail = guardianSlugTail(url, title);
+  return oweHouseInSlug(guardianSlugTail(url, title));
+}
+
+/** The one curated house a slug phrase names, or null. Also reads the theatre line of a review ("Bush theatre, London"). */
+function oweHouseInSlug(tail) {
   if (!tail) return null;
   const padded = `-${tail}-`;
   const pairs = [];
@@ -255,7 +259,8 @@ function stageOweGuardianCandidates(candidates, ctx = {}) {
     if (!c.title || !c.url) continue;
     const skip = (reason) => skipped.push({ title: c.title, url: c.url, reason });
     if (tombstones.has(c.url)) { skip('tombstoned: already dropped from staging by the promoter'); continue; }
-    const house = oweHouseFromGuardianUrl(c.url, c.title);
+    // The theatre line first: a sentence headline's address often has no "-review-" to read past (BRO-10515).
+    const house = oweHouseInSlug(slugify(c.lead || '')) || oweHouseFromGuardianUrl(c.url, c.title);
     if (!house) { skip('review URL names no curated Off-West End house (or more than one)'); continue; }
     const openingDate = londonDate(c.date);
     if (!openingDate) { skip('no review publish date'); continue; }

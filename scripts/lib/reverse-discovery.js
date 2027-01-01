@@ -20,6 +20,7 @@
 
 const { normalizeTitle } = require('./title-match');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { venueLead, titleFromSentence } = require('./guardian-review-title');
 const { ukFlagshipVenueFor } = require('./uk-regional-guardian');
 const { aliasNorms } = require('./aka-title-match');
 
@@ -54,7 +55,8 @@ function extractShowTitleFromWetRoundup(postTitle) {
  * Guardian's theatre-reviews feed is a single critic review per item, which
  * is itself proof a reviewed production exists.
  *
- * Headline shapes: "<Title> review – <standfirst>" and "<Title> – review: ...".
+ * Headline shapes: "<Title> review – <standfirst>", "<Title> – review: ..." and, since autumn 2026, a plain
+ * sentence, read by guardian-review-title.js. The standfirst's bold theatre line decides the market when there is one.
  * Market: 'west-end' for a London production (a "London" or London-venue
  * keyword tag, or the Guardian's own "-london" slug suffix), 'nyc' for New York (Broadway /
  * Off-Broadway / New York tags, or a new-york slug), 'uk-regional' (plus
@@ -86,9 +88,9 @@ function extractGuardianReview(item) {
   if (!item || !item.title) return null;
   const decoded = decodeDiscoveryText(item.title).replace(/\s+/g, ' ').trim();
   const m = decoded.match(GUARDIAN_REVIEW_TITLE_RE);
-  if (!m) return null;
-  const title = m[1].replace(/[\s\u2013\u2014:-]+$/, '').trim();
-  if (!title || /^review/i.test(title)) return null;
+  let title = m ? m[1].replace(/[\s\u2013\u2014:-]+$/, '').trim() : '';
+  if (m && (!title || /^review/i.test(title))) return null;
+  let alsoAs = null;
   let slugTokens = [];
   try {
     const parts = new URL(item.link).pathname.split('/').filter(Boolean);
@@ -100,6 +102,22 @@ function extractGuardianReview(item) {
   } catch { /* no/invalid link: tags alone decide */ }
   const tags = (item.categories || [])
     .map(c => decodeDiscoveryText(String(c)).replace(/[\u2018\u2019]/g, "'").trim().toLowerCase());
+  const lead = venueLead(item.description);
+  if (!title) {
+    // A sentence headline (BRO-10515). Stand-up and ballet share the stage section; only theatre is ours.
+    if (!tags.includes('theatre')) return null;
+    const read = titleFromSentence({ headline: decoded, description: item.description, slug: slugTokens.join('-'), tags });
+    if (!read) return null;
+    title = read.title;
+    alsoAs = read.alsoAs;
+  }
+  if (lead) {
+    // The bold theatre line says where it was seen, so it outranks tags: the RSC is tagged on its tours too.
+    if (/\blondon\b/i.test(lead)) return { title, market: 'west-end', lead, ...(alsoAs ? { alsoAs } : {}) };
+    if (/\bnew york\b/i.test(lead)) return { title, market: 'nyc', ...(alsoAs ? { alsoAs } : {}) };
+    const house = ukFlagshipVenueFor({ slug: `review ${lead}` });
+    return house ? { title, market: 'uk-regional', venue: house.venue } : null;
+  }
   if (tags.includes('london') || slugTokens.includes('london') || tags.some(t => GUARDIAN_LONDON_VENUE_TAGS.has(t))) {
     return { title, market: 'west-end' };
   }
@@ -115,7 +133,26 @@ function extractGuardianReview(item) {
 }
 
 /**
- * Guardian RSS XML -> [{ title, link, pubDate, categories }] (raw strings;
+ * Is the Guardian reader going blind? `seen` counts the recent reviews (items whose standfirst opens with a theatre),
+ * `read` the ones a title came out of. The old alarm asked only whether any headline said "review", so two leftovers
+ * of twenty kept it quiet for months (BRO-10515).
+ */
+function guardianReaderBlind({ seen, read }) {
+  return seen >= 5 && read < seen / 2;
+}
+
+/** { seen, read } for one feed item: does it carry a theatre line, and did a title come out of it (whatever the town)? */
+function guardianReadable(item) {
+  const lead = venueLead(item && item.description);
+  const tags = ((item && item.categories) || []).map((c) => decodeDiscoveryText(String(c)).trim().toLowerCase());
+  if (!lead || !/\/stage\//.test(item.link || '') || !tags.includes('theatre')) return { seen: false, read: false };
+  const headline = decodeDiscoveryText(item.title).replace(/\s+/g, ' ').trim();
+  const slug = (item.link || '').split('?')[0].split('/').filter(Boolean).pop();
+  return { seen: true, read: GUARDIAN_REVIEW_TITLE_RE.test(headline) || !!titleFromSentence({ headline, description: item.description, slug, tags }) };
+}
+
+/**
+ * Guardian RSS XML -> [{ title, link, pubDate, description, categories }] (raw strings;
  * extractGuardianReview decodes entities).
  * @param {string} xml
  */
@@ -125,6 +162,7 @@ function parseGuardianReviewsRss(xml) {
     title: field(it, 'title'),
     link: field(it, 'link'),
     pubDate: field(it, 'pubDate'),
+    description: field(it, 'description'),
     categories: [...it.matchAll(/<category[^>]*>([^<]*)<\/category>/g)].map(m => m[1]),
   }));
 }
@@ -1030,7 +1068,7 @@ function isCandidateStillMissing(c, ctx, opts = {}) {
   const index = c.market === 'west-end' ? weIndex : nycIndex;
   const bww = c.source === 'bww-roundup' && c.market !== 'west-end';
   if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows, c.date)) return false;
-  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true, capsRun: true, asOf: c.date } : { asOf: c.date })) return false;
+  if ([c.title, c.alsoAs].some((t) => t && titleMatchesIndex(t, index, bww ? { allowClosedRevival: true, capsRun: true, asOf: c.date } : { asOf: c.date }))) return false;
   // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
   if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
   if (opts.rowOnly) {
@@ -1046,6 +1084,8 @@ module.exports = {
   extractShowTitleFromWetRoundup,
   extractGuardianReview,
   parseGuardianReviewsRss,
+  guardianReadable,
+  guardianReaderBlind,
   extractShowTitleFromBwwRoundup,
   extractShowTitleFromPlaybillRoundup,
   isPlaybillNonNycRoundup,

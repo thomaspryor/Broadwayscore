@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+'use strict';
+// venue-write-guard-ok: writes only the report named by --out; never shows.json
+/**
+ * uk-show-gaps-weekly.js (BRO-10515): the weekly check for shows at ONE theatre outside London, and first stops of
+ * tours, that several outlets reviewed and we have no page for.
+ *
+ * Runs right after uk-tour-gaps-weekly.js in the `census` job of .github/workflows/audit-census-recall.yml, over the
+ * review listings that job has just read (data/audit/outlet-census/london) plus, with --leads, the Mail+ reviews
+ * discover-mailplus-reviews.js could not match to a page. With --card it files ONE Linear card for the board worker,
+ * each show with the venue, dates and review links an add-show plan needs. Shows the tour finder lists are left to it.
+ * Exits 1 when the listings were not refreshed in this run, so a blind week cannot read as "nothing missing".
+ *
+ * FREE: reads local files. The one outbound call is the Linear card.
+ */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
+const fs = require('fs');
+const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help');
+const { missingShows } = require('./lib/uk-show-gaps');
+const { missingTours } = require('./lib/uk-tour-gaps');
+const { loadListings } = require('./uk-tour-gaps-weekly');
+const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
+
+const ROOT = path.join(__dirname, '..');
+const DAY = 86400000;
+const FRESH_DAYS = 2;
+const HUB = 'thereviewshub';
+const MIN_FRESH = 8; // of the 14 outlets the workflow refreshes
+const CARD_TITLE = 'UK shows outside London that several outlets reviewed and we do not list';
+const USAGE = 'Usage: node scripts/uk-show-gaps-weekly.js [--card] [--max-new=12] [--recent-days=60] [--leads=FILE] [--reports-dir=DIR] [--shows=FILE] [--dispositions=FILE] [--now=ISO] [--out=FILE]';
+
+function parseArgs(argv) {
+  const o = { card: false, maxNew: 12, recentDays: 60, now: new Date().toISOString(), out: null, leads: null,
+    reportsDir: path.join(ROOT, 'data', 'audit', 'outlet-census', 'london'),
+    shows: path.join(ROOT, 'data', 'shows.json'),
+    dispositions: path.join(ROOT, 'data', 'audit', 'uk-tour-dispositions.json') };
+  const files = { 'reports-dir': 'reportsDir', shows: 'shows', dispositions: 'dispositions', leads: 'leads', out: 'out' };
+  for (const a of argv) {
+    const [k, v] = a.replace(/^--/, '').split(/=(.*)/s);
+    if (k === 'card') o.card = true;
+    else if (k === 'max-new') o.maxNew = Math.max(1, Number(v) || 12);
+    else if (k === 'recent-days') o.recentDays = Number(v) || 60;
+    else if (k === 'now') o.now = new Date(v).toISOString();
+    else if (files[k] && v) o[files[k]] = path.resolve(v);
+    else throw new Error(`unknown option --${k}\n${USAGE}`);
+  }
+  return o;
+}
+
+const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
+const keyOf = (g) => `${g.key}|${g.town}`;
+
+/** { ok, problems, week, shows, capped }: shows reviewed in the last recentDays, minus tours and decided ones. */
+function buildPlan({ rows, listings, leads = [] }, shows, { now, recentDays = 60, maxNew = 12, dispositions = {} }) {
+  const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
+  const fresh = Object.entries(listings || {}).filter(([, d]) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).map(([o]) => o);
+  const problems = [];
+  if (!shows.length) problems.push('shows.json unreadable or empty');
+  if (!fresh.includes(HUB)) problems.push('The Reviews Hub listing was not refreshed in this run');
+  if (fresh.length < MIN_FRESH) problems.push(`only ${fresh.length} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
+  if (problems.length) return { ok: false, problems, week: isoWeek(now), shows: [], capped: [] };
+  const tours = new Set(missingTours(rows, shows).map((t) => t.key));
+  // Reviews start up to two months before the last one, so read a little further back than we report.
+  const from = new Date(Date.parse(now) - (recentDays + 60) * DAY).toISOString().slice(0, 10);
+  const decided = (g) => { const d = dispositions[keyOf(g)]; return !!d && (!d.decidedAt || g.first <= d.decidedAt); };
+  const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows).filter((g) => g.last >= since && !tours.has(g.key) && !decided(g));
+  return { ok: true, problems, week: isoWeek(now), shows: all.slice(0, maxNew), capped: all.slice(maxNew).map(keyOf) };
+}
+
+function cardNotes(plan) {
+  const lines = [
+    `Weekly list (${plan.week}): ${plan.shows.length} show(s) outside London that three or more outlets reviewed and data/shows.json has no page for.`, '',
+    'For each: (1) open the links and confirm they review the same production; (2) read the run dates on the theatre\'s own site; (3) add it with an add-show approved-fix plan (data/pending-fixes/bro-10515.json is the model: id `<title>-<house>-regional-<year>`, or `<title>-uk-tour-regional-<year>` with tags `regional`, `uk-tour` and the tour\'s officialUrl when it goes on to other theatres); (4) send the links through ingest-urls.yml, one per outlet, and confirm the page shows a score. "theatre not in our table" means data/uk-regional-venues.json, data/venue-metros.json and scripts/lib/venue-addresses.js need the house first, or the page lands on the wrong shelf. If the page exists already, or this is opera, dance or a one-off, add {"shows": {"<key>": {"decision": "...", "reason": "...", "decidedAt": "YYYY-MM-DD"}}} to data/audit/uk-tour-dispositions.json so it is not listed again.', '',
+  ];
+  plan.shows.forEach((g, i) => {
+    const where = g.entry ? `${g.entry.venue || g.entry.match} (house key ${g.entry.idKey})` : `${g.house || g.town}, theatre not in our table`;
+    lines.push(`${i + 1}. ${g.title || g.key} at ${where} (key: ${keyOf(g)}; ${g.outlets.length} outlets; ${g.first} to ${g.last}${g.towns.length > 1 ? `; also reviewed in ${g.towns.filter((t) => t !== g.town).join(', ')}, so perhaps a tour` : ''})`);
+    const seen = new Set();
+    for (const r of g.reviews) if (!seen.has(r.o)) { seen.add(r.o); lines.push(`   ${r.d} ${r.o} ${r.u}`); }
+  });
+  if (plan.capped.length) lines.push('', `Over this week's cap, listed again next week: ${plan.capped.join('; ')}.`);
+  lines.push('', 'Closes when every show above is added (PR-EVIDENCE on the add-show land) or has a disposition entry.');
+  return lines.join('\n');
+}
+
+function main(argv, file = fileListCard) {
+  if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
+  let o;
+  try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
+  const j = readJson(o.shows, []);
+  const leads = o.leads ? readJson(o.leads, null) : [];
+  const plan = buildPlan({ ...loadListings(o.reportsDir), leads: leads || [] }, Array.isArray(j) ? j : j.shows || [], { ...o, dispositions: (readJson(o.dispositions, {}) || {}).shows || {} });
+  const md = [`### UK shows outside London we do not list (${plan.week})`, `${plan.shows.length} listed, ${plan.capped.length} over the cap.`,
+    ...plan.shows.map((g) => `- ${g.title || g.key}, ${g.town}: ${g.outlets.length} outlets (${g.first} to ${g.last})`)];
+  if (!plan.ok) md.push('', `HEALTH: ${plan.problems.join('; ')}`);
+  if (!leads) md.push('', 'HEALTH: the Mail+ leads were not written, so Daily Mail reviews were not counted');
+  console.log(md.join('\n'));
+  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
+  if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
+  if (!plan.ok) return 1;
+  if (o.card && plan.shows.length) {
+    const r = file({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
+    console.log(`card: ${JSON.stringify(r)}`);
+    if (/failed$/.test(r.action)) { console.error(`::error::UK show card step failed (${r.action})`); return 1; }
+  }
+  return leads ? 0 : 1;
+}
+
+if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
+
+module.exports = { main, parseArgs, buildPlan, cardNotes, CARD_TITLE };

@@ -23,6 +23,7 @@
  *        [--max-articles=30] [--dry-run] [--ingest] [--plan-out=FILE]
  *        [--index-html=FILE] [--article-html-dir=DIR]   (offline fixtures, tests)
  *   --ingest       run ingest-urls.js for every matched show (CI). Without it: report only.
+ *   --leads-out    write the reviews of shows we do not list, for uk-show-gaps-weekly.js.
  *   --plan-out     write { showId: [{url, outlet, critic}] } (dispatch-ingest-batch.js plan).
  */
 
@@ -164,6 +165,12 @@ async function addOlderIndexPages(items, since, pageHtml) {
   return items;
 }
 
+/** Review sections about a show we have no page for, as rows for uk-show-gaps.js. */
+function unlistedShows(unmatched) {
+  return unmatched.filter((u) => u.section && u.url && u.date && !u.why)
+    .map((u) => ({ o: u.outlet, d: String(u.date).slice(0, 10), h: `${u.section} review${u.venue ? `, ${u.venue}` : ''}`, u: u.url }));
+}
+
 async function fetchHtml(url, { directOnly }) {
   const { fetchPage } = require('./lib/scraper');
   const r = await fetchPage(url, directOnly ? { directOnly: true } : { tiers: ['cookies-plain'] });
@@ -256,7 +263,7 @@ async function main() {
     for (const sec of sections) {
       const hit = sec.showId ? { show: showList.find((s) => s.id === sec.showId), how: 'text' }
         : mp.matchSectionToShow({ title: sec.title, venue: sec.venue, date: article.printDate || item.date }, showList, deps);
-      if (!hit) { report.unmatched.push({ id: item.id, headline: item.headline, section: sec.title, venue: sec.venue }); continue; }
+      if (!hit) { report.unmatched.push({ id: item.id, headline: item.headline, section: sec.title, venue: sec.venue, url: item.url, outlet, date: article.printDate || item.date }); continue; }
       if (hit.ambiguous) { report.ambiguous.push({ id: item.id, section: sec.title, shows: hit.ambiguous.map((s) => s.id) }); continue; }
       const cut = isolateMultiShowSection(item.url, bodyText, hit.show.title);
       if (column && cut.action !== 'isolated') {
@@ -289,6 +296,11 @@ async function main() {
     process.exitCode = 1;
   }
 
+  // A reviewed show we do not list: the weekly UK finder counts it next to the other papers (BRO-10515).
+  const leadsOut = arg('leads-out');
+  // No file on a failed read: the finder reports that rather than counting no Daily Mail reviews.
+  if (leadsOut && !process.exitCode) fs.writeFileSync(leadsOut, JSON.stringify(unlistedShows(report.unmatched), null, 2) + '\n');
+
   if (!ingest) return;
   let failed = 0;
   for (const [showId, entries] of Object.entries(plan)) {
@@ -301,7 +313,7 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-module.exports = { articleSections, outletForArticle, filedArticleShows, filedShowOutlets, isColumnItem, addOlderIndexPages };
+module.exports = { unlistedShows, articleSections, outletForArticle, filedArticleShows, filedShowOutlets, isColumnItem, addOlderIndexPages };
 
 if (require.main === module) {
   // --help prints the header comment and exits before any fetch.

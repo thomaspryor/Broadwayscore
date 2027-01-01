@@ -84,7 +84,7 @@ async function main(argv = process.argv.slice(2)) {
   const path = require('path');
   const { fetchPage, fetchJSON } = require('./lib/scraper');
   const {
-    extractShowTitleFromWetRoundup, extractGuardianReview, parseGuardianReviewsRss, titleFromDtliSlug, extractShowTitleFromBwwRoundup,
+    extractShowTitleFromWetRoundup, extractGuardianReview, parseGuardianReviewsRss, guardianReadable, guardianReaderBlind, titleFromDtliSlug, extractShowTitleFromBwwRoundup,
     extractShowTitleFromPlaybillRoundup, isPlaybillNonNycRoundup, resolveMatchedShowId,
     isBwwNonStageTieIn, isBwwNonNycRoundup, extractOpeningsFromNytheaterPost,
     buildShowTitleIndex, isCandidateStillMissing, resolveBwwRoundupUrlShowId, candidateKey,
@@ -150,21 +150,26 @@ async function main(argv = process.argv.slice(2)) {
       const feed = parseGuardianReviewsRss(xml);
       if (feed.length === 0) throw new Error('Guardian reviews RSS had no <item>s');
       let routed = 0, recent = 0, reviewHeadlines = 0;
+      const reader = { seen: 0, read: 0 };
       for (const it of feed) {
         const ts = Date.parse(it.pubDate);
         if (!Number.isFinite(ts) || ts < cutoff) continue;
         recent++;
         if (/\breview\b/i.test(it.title)) reviewHeadlines++;
+        const readable = guardianReadable(it);
+        if (readable.seen) reader.seen++;
+        if (readable.read) reader.read++;
         // null = other regional UK / tour / unparseable: no catalogue market to check.
         const r = extractGuardianReview(it);
         if (!r) continue;
         routed++;
-        items.push({ title: r.title, source: 'guardian-review', url: it.link, date: new Date(ts).toISOString(), market: r.market, ...(r.venue ? { venue: r.venue } : {}) });
+        items.push({ title: r.title, source: 'guardian-review', url: it.link, date: new Date(ts).toISOString(), market: r.market, ...(r.venue ? { venue: r.venue } : {}), ...(r.lead ? { lead: r.lead } : {}), ...(r.alsoAs ? { alsoAs: r.alsoAs } : {}) });
       }
-      // Every item in this feed is a "<Title> review" headline; none in a
-      // non-empty recent window is format drift, not a quiet week.
-      if (recent > 0 && reviewHeadlines === 0) throw new Error(`Guardian title-format drift: ${recent} recent items, 0 "review" headlines`);
-      console.log(`Guardian: ${routed} London/NYC/flagship-UK reviews of ${recent} within ${days}d`);
+      // A review whose title we cannot read is a show we cannot notice. Under half read is format drift, and so is a
+      // feed with neither a theatre line nor a "review" headline.
+      if (recent > 0 && reader.seen === 0 && reviewHeadlines === 0) throw new Error(`Guardian title-format drift: ${recent} recent items, no theatre line and no "review" headline`);
+      if (guardianReaderBlind(reader)) throw new Error(`Guardian title-format drift: a title came out of only ${reader.read} of ${reader.seen} recent reviews`);
+      console.log(`Guardian: ${routed} London/NYC/flagship-UK reviews of ${recent} within ${days}d; title read on ${reader.read} of ${reader.seen} reviews`);
       sourcesOk++;
     } catch (e) {
       console.error(`Guardian source failed: ${e.message}`);
