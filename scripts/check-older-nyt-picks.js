@@ -22,7 +22,7 @@ const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { readShowReviews } = require('./lib/nyt-pick-refresh-needed');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { articlePath, articlesToCheck, recordOutcome } = require('./lib/nyt-older-pick-check');
-const { isCriticsPickPage, looksLikeArticlePage } = require('./lib/nyt-review-page-pick');
+const { isCriticsPickPage, reviewBoxItems, looksLikeArticlePage } = require('./lib/nyt-review-page-pick');
 
 const ROOT = path.join(__dirname, '..');
 const PICKS_PATH = path.join(ROOT, 'data', 'nyt-critics-picks.json');
@@ -79,19 +79,22 @@ function explain(html) {
   const strip = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' | ').replace(/[\s|]+\|/g, ' |').replace(/\s+/g, ' ').trim();
   const h = html.indexOf('data-testid="headline"');
   const mentions = [...html.matchAll(/critic(?:s)?(?:&#x27;|&rsquo;|[’'‘])?s?.pick/gi)].slice(0, 6).map(m => html.slice(Math.max(0, m.index - 90), m.index + 50).replace(/\s+/g, ' '));
-  return { length: html.length, title: (/<title[^>]*>([^<]*)/.exec(html) || [])[1] || '', aroundHeadline: h < 0 ? null : strip(html.slice(Math.max(0, h - 900), h + 250)).slice(-260), mentions };
+  return { length: html.length, box: reviewBoxItems(html), title: (/<title[^>]*>([^<]*)/.exec(html) || [])[1] || '', aroundHeadline: h < 0 ? null : strip(html.slice(Math.max(0, h - 900), h + 250)).slice(-200), mentions: mentions.slice(0, 3) };
 }
 
 /**
- * 'pick', 'no', 'unclear', or null when the page is not the article. A label
- * somewhere other than above the headline is never counted as a pick and never
- * settled as a "no" either: an older page layout would look like that.
+ * 'pick'; 'no' (the review box says it is not one); 'silent' (an old page with
+ * no box and no label, which proves nothing either way); 'unclear' (the label is
+ * somewhere we do not trust, or a roundup names several shows and only some are
+ * picks); null when the page is not the article.
  */
 function judge(html, url) {
   if (!looksLikeArticlePage(html, url)) return null;
   if (isCriticsPickPage(html)) return 'pick';
+  const items = reviewBoxItems(html);
   const text = html.replace(/[‘’ʼ]|&#x27;|&#39;|&#8217;|&rsquo;|&apos;/gi, "'");
-  return /critic's pick(?!s)|nyt critics' pick/i.test(text) ? 'unclear' : 'no';
+  if (items.some(i => i.isPick) || /critic's pick(?!s)|nyt critics' pick|col\W{1,6}criticspick/i.test(text)) return 'unclear';
+  return items.length ? 'no' : 'silent';
 }
 
 /**
@@ -99,7 +102,7 @@ function judge(html, url) {
  * page, so a stopped run keeps what it learned.
  */
 async function checkArticles({ todo, read, onOutcome, canStart = () => true, gapMs = PAGE_GAP_MS, canary = CANARY_URL, onPage = () => {} }) {
-  const counts = { pick: 0, no: 0, unclear: 0, failed: 0, blocked: false };
+  const counts = { pick: 0, no: 0, silent: 0, unclear: 0, failed: 0, blocked: false };
   let pendingFails = [];
   for (const article of todo) {
     if (!canStart()) break;
@@ -119,7 +122,7 @@ async function checkArticles({ todo, read, onOutcome, canStart = () => true, gap
       pendingFails = [];
       counts[verdict]++;
       onOutcome(article, verdict);
-      console.log(`  ${{ pick: '+ PICK', no: '- no', unclear: '? unclear' }[verdict]} ${article.fetchUrl}`);
+      console.log(`  ${{ pick: '+ PICK', no: '- no', silent: '. silent', unclear: '? unclear' }[verdict]} ${article.fetchUrl}`);
     } else {
       counts.failed++;
       pendingFails.push(article);
@@ -185,7 +188,8 @@ async function main(argv = process.argv.slice(2)) {
   } finally {
     await reader.close();
   }
-  console.log(`${dryRun ? '[DRY RUN] ' : ''}Read ${counts.pick + counts.no + counts.unclear}: ${counts.pick} pick(s), ${counts.no} not, ${counts.unclear} unclear; ${counts.failed} unreadable; ${all.todo.length - counts.pick - counts.no - counts.unclear} left`);
+  const read = counts.pick + counts.no + counts.silent + counts.unclear;
+  console.log(`${dryRun ? '[DRY RUN] ' : ''}Read ${read}: ${counts.pick} pick(s), ${counts.no} not, ${counts.silent} silent, ${counts.unclear} unclear; ${counts.failed} unreadable; ${all.todo.length - read} left`);
   if (counts.blocked) { console.error('::error::Stopped early: NYT pages could not be read (blocked or session cap).'); process.exitCode = 1; }
 }
 
