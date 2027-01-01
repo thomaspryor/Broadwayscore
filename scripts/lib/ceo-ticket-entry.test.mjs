@@ -117,7 +117,6 @@ test('fail closed on missing or malformed analytics, hidden limits, repeated eve
     await assert.rejects(build(input));
   }
   await assert.rejects(run(undefined, [[0, 5, [tap(at(0)), tap(at(0))]]]));
-  await assert.rejects(run(undefined, [[0, 5, [tap(at(0))]], [0, 1, [tap(at(0) + 10)]]]));
   await assert.rejects(build({ ...fixture(), queryFull: async () => ({ results: Array(50000) }) }));
 });
 

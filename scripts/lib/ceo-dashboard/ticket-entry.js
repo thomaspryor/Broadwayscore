@@ -12,12 +12,18 @@ const CAP = 50000;
 const clean = v => typeof v === 'string' ? v.trim() : '';
 const seller = v => clean(v).toLowerCase();
 
-// Select the first site view *before* testing Google and the entry path.
-// Retain competing clicks even on days without a qualifying entry. Never
+// Select the first site view of each visit *before* testing Google and the
+// entry path. A visit is the PostHog session, so one that crosses 00:00 UTC is
+// one entry (BRO-10286); its day is the day it began. The click beacon sends no
+// session id, so a click joins the session of that browser's last pageview in
+// the previous 30 minutes. Events with no session fall back to the UTC day.
+// Partner clicks include non-Impact sellers while orders are Impact only, so
+// read that before comparing pages.
+// Retain competing clicks even in visits without a qualifying entry. Never
 // send a customer identifier back in a query. The window count detects
 // silent row truncation as well as a cap hit.
 function query({ start, end }) {
-  return `SELECT toString(dt) AS dayUTC,
+  return `SELECT toString(toDate(startTs,'UTC')) AS dayUTC,
    multiIf(nPage=0 OR NOT (match(ref, '^(www[.])?google[.]([a-z]{2,3}|co[.][a-z]{2}|com[.][a-z]{2})$') OR ref='com.google.android.googlequicksearchbox'), -1,
      entry IN ('/best/highest-rated','/best/highest-rated/'), 1,
      entry IN ('/browse/best-off-broadway-shows','/browse/best-off-broadway-shows/'), 2,
@@ -27,26 +33,43 @@ function query({ start, end }) {
      entry IN ('/guides/best-broadway-shows-for-teens','/guides/best-broadway-shows-for-teens/'), 6, 0) AS g,
    if(nClick>0,did,'') AS tapper,firstView, nClick,toJSONString(taps) AS payload, count() OVER () AS totalRows
 FROM (
- SELECT did,dt,countIf(ev='$pageview') AS nPage,countIf(ev='ticket_click') AS nClick,
+ SELECT did,visit,min(ts) AS startTs,countIf(ev='$pageview') AS nPage,countIf(ev='ticket_click') AS nClick,
    argMinIf(route,tuple(ts,uid),ev='$pageview') AS entry,
    argMinIf(source,tuple(ts,uid),ev='$pageview') AS ref,
    minIf(toUnixTimestamp64Milli(ts),ev='$pageview') AS firstView,
    groupArrayIf(tuple(toUnixTimestamp64Milli(ts),seller,partner,
      toInt(ifNull(route=lastRoute AND notEmpty(route) AND isSite AND eligibleDevice,false)),uid),ev='ticket_click') AS taps
  FROM (
-  SELECT distinct_id AS did,toDate(timestamp,'UTC') AS dt,event AS ev,timestamp AS ts,toString(uuid) AS uid,
-   lower(coalesce(properties.$referring_domain,'')) AS source,
-   if(event='$pageview',coalesce(properties.$pathname,''),path(properties.$current_url)) AS route,
-   coalesce(properties.platform,'') AS seller, toInt(ifNull(properties.is_affiliate=true,false)) AS partner,
-   domain(properties.$current_url)='broadwayscorecard.com' AS isSite,
-   (${REAL_USERS_WHERE}) AS eligibleDevice,
-   argMaxIf(coalesce(properties.$pathname,''),tuple(timestamp,toString(uuid)),event='$pageview')
-    OVER (PARTITION BY distinct_id,toDate(timestamp,'UTC') ORDER BY timestamp,toString(uuid) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS lastRoute
-  FROM events
-  WHERE timestamp>=toDateTime('${day(start)} 00:00:00','UTC') AND timestamp<toDateTime('${day(end)} 00:00:00','UTC')
-    AND distinct_id NOT IN ('anonymous','')
-    AND (event='ticket_click' OR (event='$pageview' AND properties.$host='broadwayscorecard.com' AND ${REAL_USERS_WHERE}))
- ) GROUP BY did,dt
+  SELECT did,visit,ts,ev,uid,source,route,seller,partner,isSite,eligibleDevice,
+   argMaxIf(route,tuple(ts,uid),ev='$pageview')
+    OVER (PARTITION BY did,visit ORDER BY ts,uid ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS lastRoute
+  FROM (
+   SELECT did,ts,ev,uid,source,route,seller,partner,isSite,eligibleDevice,
+    multiIf(ev='$pageview' AND sid!='', sid,
+      ev='ticket_click' AND priorSid!='' AND toUnixTimestamp(ts)-toUnixTimestamp(priorTs)<=1800, priorSid,
+      concat('day:',toString(toDate(ts,'UTC')))) AS visit
+   FROM (
+    SELECT did,ts,ev,uid,source,route,seller,partner,isSite,eligibleDevice,sid,
+     argMaxIf(sid,tuple(ts,uid),ev='$pageview')
+      OVER (PARTITION BY did ORDER BY ts,uid ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS priorSid,
+     argMaxIf(ts,tuple(ts,uid),ev='$pageview')
+      OVER (PARTITION BY did ORDER BY ts,uid ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS priorTs
+    FROM (
+     SELECT distinct_id AS did,event AS ev,timestamp AS ts,toString(uuid) AS uid,
+      coalesce(toString(properties.$session_id),'') AS sid,
+      lower(coalesce(properties.$referring_domain,'')) AS source,
+      if(event='$pageview',coalesce(properties.$pathname,''),path(properties.$current_url)) AS route,
+      coalesce(properties.platform,'') AS seller, toInt(ifNull(properties.is_affiliate=true,false)) AS partner,
+      domain(properties.$current_url)='broadwayscorecard.com' AS isSite,
+      (${REAL_USERS_WHERE}) AS eligibleDevice
+     FROM events
+     WHERE timestamp>=toDateTime('${day(start)} 00:00:00','UTC') AND timestamp<toDateTime('${day(end)} 00:00:00','UTC')
+       AND distinct_id NOT IN ('anonymous','')
+       AND (event='ticket_click' OR (event='$pageview' AND properties.$host='broadwayscorecard.com' AND ${REAL_USERS_WHERE}))
+    )
+   )
+  )
+ ) GROUP BY did,visit
 ) WHERE nClick>0 OR g>=0 LIMIT ${CAP}`;
 }
 
@@ -56,7 +79,7 @@ function indexDays(response, report, { start, end }) {
     !response.hasMore && !response.has_more && !response.next && !response.error &&
     !response.is_partial && !response.truncated && !response.query_status?.error &&
     !response.query_status?.failed && response.query_status?.complete !== false);
-  const coverage = new Set(), clicks = new Map(), uuids = new Set(), visitorDays = new Set();
+  const coverage = new Set(), clicks = new Map(), uuids = new Set();
   for (const row of rows) {
     check(Array.isArray(row) && row.length === 7);
     const [iso, g, id, view, n, payload, total] = row;
@@ -66,10 +89,6 @@ function indexDays(response, report, { start, end }) {
     check(Number.isSafeInteger(view) && ((view >= t && view < t + DAY) || (!view && g === -1)));
     const taps = JSON.parse(payload);
     check(Array.isArray(taps) && n === taps.length && (n ? clean(id) && id === clean(id) : id === '' && g >= 0));
-    if (n) {
-      check(!visitorDays.has(iso + id));
-      visitorDays.add(iso + id);
-    }
     const band = bands[Math.floor((t - start) / (4 * WEEK))];
     const page = g < 0 ? null : report[band][groups[g]];
     if (page) { page.entries++; coverage.add(iso); }
@@ -77,7 +96,7 @@ function indexDays(response, report, { start, end }) {
     for (const tuple of taps) {
       check(Array.isArray(tuple) && tuple.length === 5);
       const [ms, platform, partner, sameRoute, uuid] = tuple;
-      check(Number.isSafeInteger(ms) && ms >= t && ms < t + DAY && typeof platform === 'string' &&
+      check(Number.isSafeInteger(ms) && ms >= t && ms < t + 3 * DAY && typeof platform === 'string' &&
         [0, 1].includes(partner) && [0, 1].includes(sameRoute) && clean(uuid) && !uuids.has(uuid));
       uuids.add(uuid);
       const eligible = page && partner && sameRoute && seller(platform) && ms >= view && ms - view <= 1800000;
