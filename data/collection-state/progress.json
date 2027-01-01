@@ -1,40 +1,28 @@
 {
   "processed": [
-    "on-the-town-2014/wsj--terry-teachout.json"
+    "my-fair-lady-2018/nytimes--jesse-green.json",
+    "my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json"
   ],
   "failed": [
-    "on-the-town-2014/washpost--peter-marks.json"
+    "my-fair-lady-2018/rocknycliveandrecorded--iman-lababedi.json"
   ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
-    "amp": [],
-    "browserbase": [
-      "data/review-texts/on-the-town-2014/wsj--terry-teachout.json",
-      "on-the-town-2014/wsj--terry-teachout.json"
+    "playwright": [
+      "my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json"
     ],
+    "amp": [],
+    "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/on-the-town-2014/washpost--peter-marks.json"
-    ],
-    "archive": []
+    "archiveToday": [],
+    "archive": [
+      "my-fair-lady-2018/nytimes--jesse-green.json"
+    ]
   },
-  "startTime": "2027-01-01T21:07:19.097Z",
-  "lastProcessed": "on-the-town-2014/wsj--terry-teachout.json",
-  "log": [
-    {
-      "t": "2027-01-01T21:07:42.583Z",
-      "event": "bb-session",
-      "session": "06f23821",
-      "url": "http://www.wsj.com/articles/on-the-town-finally-returns-to-broadway-thanks-to-ma"
-    },
-    {
-      "t": "2027-01-01T21:07:43.584Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    }
-  ]
+  "startTime": "2027-01-01T21:07:32.034Z",
+  "lastProcessed": "my-fair-lady-2018/rocknycliveandrecorded--iman-lababedi.json",
+  "log": []
 }
