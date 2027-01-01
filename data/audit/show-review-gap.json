@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T02:40:58.766Z",
+  "generatedAt": "2027-01-01T03:48:48.708Z",
   "windowDays": 1095,
-  "targets": 15,
-  "auditedThisRun": 15,
-  "carriedForward": 3573,
+  "targets": 13,
+  "auditedThisRun": 13,
+  "carriedForward": 3576,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 743,
-    "missingCurrentRun": 1972,
+    "withGap": 742,
+    "missingCurrentRun": 1970,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 897,
-    "totalRecoverable": 43,
-    "totalRecovered": 285,
+    "totalFlaggedMisses": 898,
+    "totalRecoverable": 44,
+    "totalRecovered": 286,
     "humanExcluded": 70,
-    "automatedExcluded": 926,
-    "automatedExcludedListed": 727,
-    "priorProductionCitations": 10817
+    "automatedExcluded": 927,
+    "automatedExcludedListed": 728,
+    "priorProductionCitations": 10827
   },
   "results": [
     {
@@ -33918,22 +33918,22 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-27",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-Arthur-Millers-A-VIEW-FROM-THE-BRIDGE-Revival-Opens-Off-Broadway-20261214"
+        "https://www.broadwayworld.com/article/Review-Roundup-Arthur-Millers-A-VIEW-FROM-THE-BRIDGE-Revival-Opens-Off-Broadway-20261214",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway"
       ],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+        "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
+        "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
+        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
+        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
         "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
         "https://culturesauce.com/a-view-from-the-bridge-sam-rockwell-off-broadway-review/",
-        "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
-        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
-        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
-        "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
+        "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
         "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
-        "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
         "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/",
         "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
-        "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
         "https://www.theaterscene.net/plays/offbway-plays/a-view-from-the-bridge-2/victor-gluck/",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
         "https://www.curtainup.com/viewsec7",
@@ -34227,9 +34227,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
-          "host": "larchmontbuzz.com",
-          "outletId": "larchmont-buzz",
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -34239,7 +34239,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Cross-market reroute: a-view-from-the-bridge-off-broadway-2026 → a-view-from-the-bridge-regional-2023 (sibling opening 12d from publishDate vs current 1199d)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-view-from-the-bridge-regional-2023/larchmont-buzz--laura-foti-cohen.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/\",\n  \"incomingPublishDate\": \"2017-10-03\"\n}\n\nManual remediation required: rename or clear the"
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.curtainup.com/viewsec7",
@@ -34254,7 +34269,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=curtainup.com): Scrapingdog HTTP 400: {\"message\":\"The site could not be reached securely: the certificate has expired for \\\"www.curtainup.com\\\". This is a problem with the target site's SSL certificate, not with the scrape, and it will ke\n⚠️  Playwright failed: page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://www.curtainup.com/viewsec7\nCall log:\n  - navigating to \"https://www.curtainup.com/viewsec7\", waiting until \"domcontentloaded\"\n\nFetch failed: fetch failed: All scraping me"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Playwright failed: page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://www.curtainup.com/viewsec7\nCall log:\n  - navigating to \"https://www.curtainup.com/viewsec7\", waiting until \"domcontentloaded\"\n\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://stageraw.com/a-view-from-the-bridge-2/",
@@ -34285,33 +34300,18 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-arthur-millers-a-view-from-the-bridge-gets-a-view-of-the-harbor_1732440/",
-          "host": "theatermania.com",
-          "outletId": "theatermania",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-off-broadway-2026: https://www.theatermania.com/news/review-arthur-millers-a-view-from-the-bridge-gets-a-view-of-the-harbor_1732440/ dated 2024-03-07, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "url": "https://www.theatermania.com/news/review-arthur-millers-a-view-from-the-bridge-gets-a-view-of-the-harbor_1732440/",
+          "host": "theatermania.com",
+          "outletId": "theatermania"
         },
         {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog"
+          "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
+          "host": "larchmontbuzz.com",
+          "outletId": "larchmont-buzz"
         }
       ],
       "listedGapSince": {},
@@ -34385,6 +34385,36 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T13:38:10.260Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T13:38:10.260Z"
+          },
+          {
+            "url": "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
+            "outletId": "nysun.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T07:23:03.164Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T07:23:03.164Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T07:23:03.164Z"
+          },
+          {
             "url": "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
             "outletId": "cititour.com",
             "state": "live",
@@ -34397,28 +34427,10 @@
             "firstSeenAt": "2026-12-14T07:23:03.164Z"
           },
           {
-            "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
-            "outletId": "vulture.com",
+            "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
+            "outletId": "singleticket.substack.com",
             "state": "live",
-            "firstSeenAt": "2026-12-14T13:38:10.260Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T07:23:03.164Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T07:23:03.164Z"
-          },
-          {
-            "url": "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
-            "outletId": "nysun.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T07:23:03.164Z"
+            "firstSeenAt": "2026-12-14T15:41:13.127Z"
           },
           {
             "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
@@ -34433,12 +34445,6 @@
             "firstSeenAt": "2026-12-14T07:23:03.164Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T13:38:10.260Z"
-          },
-          {
             "url": "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/",
             "outletId": "t2conline.com",
             "state": "live",
@@ -34449,12 +34455,6 @@
             "outletId": "thewrap.com",
             "state": "live",
             "firstSeenAt": "2026-12-14T19:46:39.871Z"
-          },
-          {
-            "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
-            "outletId": "singleticket.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T15:41:13.127Z"
           },
           {
             "url": "https://www.theaterscene.net/plays/offbway-plays/a-view-from-the-bridge-2/victor-gluck/",
@@ -34561,7 +34561,7 @@
         "liveCount": 14,
         "candidateCount": 23
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "a-view-from-the-bridge-regional-2026",
@@ -80251,6 +80251,507 @@
       "computedAt": "2026-10-31T17:11:01.350Z"
     },
     {
+      "showId": "beaches-regional-2024",
+      "title": "Beaches, A New Musical",
+      "openingDate": "2024-05-24",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-05-18",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2026/04/22/theater/beaches-review-broadway.html",
+        "https://www.timeout.com/newyork/news/broadway-review-beaches-be-trippin-042326",
+        "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
+        "https://www.theatrely.com/post/despite-jessica-vosk-beaches-is-beached-review",
+        "https://nystagereview.com/2026/04/22/beaches-maudlin-and-middling/",
+        "https://nystagereview.com/2026/04/22/beaches-much-loved-novel-and-movie-bursts-into-so-so-songs/",
+        "https://joshatthemovies.com/2026/04/22/theater-review-beaches-a-new-musical/",
+        "https://deadline.com/2026/04/beaches-musical-broadway-review-1236866946/",
+        "https://www.thewrap.com/creative-content/theater/beaches-broadway-review-bette-midler-musical/",
+        "https://variety.com/2026/legit/reviews/beaches-broadway-review-awful-musical-remake-bette-midler-film-1236727693/",
+        "https://www.newyorktheatreguide.com/reviews/beaches-broadway-review",
+        "https://exeuntnyc.com/reviews/review-beaches-at-the-winter-garden-theatre/",
+        "https://1minutecritic.com/beaches-musical-broadway-review/",
+        "https://culturesauce.com/2026/04/22/beaches-musical-broadway-review/",
+        "https://www.theguardian.com/stage/2026/apr/22/beaches-review-broadway-musical",
+        "https://people.com/broadway-beaches-musical-review-11953683",
+        "https://ew.com/beaches-broadway-review-you-will-laugh-and-cry-11955759",
+        "https://nypost.com/2026/04/22/entertainment/beaches-a-new-musical-review-schlocky-friendship-show-arrives-during-broadways-low-tide/",
+        "https://www.slantmagazine.com/theater/beaches-review/",
+        "https://www.chicagotribune.com/2026/04/22/review-beaches-broadway/",
+        "https://mashable.com/article/beaches-the-musical-broadway-review"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2026/04/22/theater/beaches-review-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/news/broadway-review-beaches-be-trippin-042326",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/despite-jessica-vosk-beaches-is-beached-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/04/22/beaches-maudlin-and-middling/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/04/22/beaches-much-loved-novel-and-movie-bursts-into-so-so-songs/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://joshatthemovies.com/2026/04/22/theater-review-beaches-a-new-musical/",
+          "host": "joshatthemovies.com",
+          "knownOutletId": "josh-at-the-movies",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2026/04/beaches-musical-broadway-review-1236866946/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/creative-content/theater/beaches-broadway-review-bette-midler-musical/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2026/legit/reviews/beaches-broadway-review-awful-musical-remake-bette-midler-film-1236727693/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/beaches-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-beaches-at-the-winter-garden-theatre/",
+          "host": "exeuntnyc.com",
+          "knownOutletId": "exeunt-magazine",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://1minutecritic.com/beaches-musical-broadway-review/",
+          "host": "1minutecritic.com",
+          "knownOutletId": "one-minute-critic",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://culturesauce.com/2026/04/22/beaches-musical-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2026/apr/22/beaches-review-broadway-musical",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://people.com/broadway-beaches-musical-review-11953683",
+          "host": "people.com",
+          "knownOutletId": "people",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/beaches-broadway-review-you-will-laugh-and-cry-11955759",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2026/04/22/entertainment/beaches-a-new-musical-review-schlocky-friendship-show-arrives-during-broadways-low-tide/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/beaches-review/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/04/22/review-beaches-broadway/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/beaches-the-musical-broadway-review",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 376,
+        "byReason": {
+          "not-http-url": 136,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 211,
+          "non-review-host": 25
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-BEACHES-Opens-on-Broadway-20260422",
+          "publishDate": "2026-04-22"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2026/04/22/theater/beaches-review-broadway.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/news/broadway-review-beaches-be-trippin-042326",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/despite-jessica-vosk-beaches-is-beached-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2026/04/22/beaches-maudlin-and-middling/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2026/04/22/beaches-much-loved-novel-and-movie-bursts-into-so-so-songs/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://joshatthemovies.com/2026/04/22/theater-review-beaches-a-new-musical/",
+          "host": "joshatthemovies.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2026/04/beaches-musical-broadway-review-1236866946/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/creative-content/theater/beaches-broadway-review-bette-midler-musical/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2026/legit/reviews/beaches-broadway-review-awful-musical-remake-bette-midler-film-1236727693/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/beaches-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-beaches-at-the-winter-garden-theatre/",
+          "host": "exeuntnyc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://1minutecritic.com/beaches-musical-broadway-review/",
+          "host": "1minutecritic.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturesauce.com/2026/04/22/beaches-musical-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2026/apr/22/beaches-review-broadway-musical",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://people.com/broadway-beaches-musical-review-11953683",
+          "host": "people.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/beaches-broadway-review-you-will-laugh-and-cry-11955759",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2026/04/22/entertainment/beaches-a-new-musical-review-schlocky-friendship-show-arrives-during-broadways-low-tide/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/beaches-review/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/04/22/review-beaches-broadway/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/beaches-the-musical-broadway-review",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-01T03:48:48.708Z"
+    },
+    {
       "showId": "bear-grease-off-broadway-2025",
       "title": "Bear Grease",
       "openingDate": "2025-06-19",
@@ -115787,8 +116288,8 @@
         "count": 13,
         "byReason": {
           "non-review-host": 10,
-          "show-hub": 1,
           "roundup-page": 1,
+          "show-hub": 1,
           "static-asset": 1
         }
       },
@@ -115805,7 +116306,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T07:41:58.631Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -164462,7 +164963,6 @@
         "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
         "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
-        "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
         "https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
         "https://www.hamhigh.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
@@ -164470,24 +164970,13 @@
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
         "https://firstnightmagazine.com/2026/12/24/review-of-a-dickens-of-a-christmas-composite-adaptation-features-two-tales-of-one-city-and-its-sensationally-good/",
         "https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
+        "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
         "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/"
       ],
-      "dirFiles": 9,
-      "dirClean": 7,
-      "inReviewsJson": 7,
+      "dirFiles": 10,
+      "dirClean": 8,
+      "inReviewsJson": 8,
       "missing": [
-        {
-          "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
-          "host": "londonbornandbred.co.uk",
-          "knownOutletId": "londonbornandbred",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
           "host": "theatrebythelake.com",
@@ -164519,7 +165008,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -164554,67 +165044,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"A Dickens of a Christmas\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Dickens of a Christmas\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 2,
         "byReason": {
-          "non-review-host": 1,
-          "census-junk-host": 1,
-          "bare-host": 3,
           "write-path-blocked": 2
         }
       },
@@ -164645,35 +165080,12 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
-          "host": "londonbornandbred.co.uk",
-          "outletId": "londonbornandbred",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "londonbornandbred",
-            "outlet": "londonbornandbred",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens"
-          },
           {
             "outletId": "theatrebythelake.com",
             "outlet": "theatrebythelake.com",
@@ -164746,9 +165158,8 @@
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
-            "outletId": "londonbornandbred",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "londonbornandbred.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-12-31T07:41:58.631Z"
           },
           {
@@ -164761,10 +165172,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 9,
+        "liveCount": 10,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-31T07:41:58.631Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -318300,197 +318711,37 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-        "https://www.fandango.com/critic-reviews"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "knownOutletId": "fandango",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"La Fanciulla del West\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 2
-          },
-          {
-            "arm": "naive-p0",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 3,
-          "cast-album-review": 1,
-          "bare-host": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fandango.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "fandango",
-            "outlet": "fandango",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.fandango.com/critic-reviews"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://www.fandango.com/critic-reviews",
-            "outletId": "fandango",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2027-01-01T02:40:58.766Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "host": "nytimes.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 0
       },
-      "computedAt": "2027-01-01T02:40:58.766Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -355734,7 +355985,7 @@
         "https://www.telegraph.co.uk/dance/what-to-see/matthew-bournes-cinderella-review-perfect-christmas-dance/",
         "https://www.ft.com/content/6e873766-ea5f-47e9-ae66-00d0b3b75efd"
       ],
-      "dirFiles": 46,
+      "dirFiles": 47,
       "dirClean": 33,
       "inReviewsJson": 33,
       "missing": [
@@ -355864,8 +356115,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -356198,7 +356448,7 @@
         "liveCount": 26,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -433693,28 +433943,30 @@
       "category": "broadway",
       "previewsStartDate": "2025-04-04",
       "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-pirates-the-penzance-musical-on-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-PIRATES-THE-PENZANCE-MUSICAL-Opens-On-Broadway-Starring-Ramin-Karimloo-Jinkx-Monsoon-and-More-20250424"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2025/04/24/theater/pirates-penzance-musical-review.html",
-        "https://www.timeout.com/newyork/theater/pirates-the-penzance-musical-broadway-review-penzance-gilbert-sullivan-david-hyde-pierce-rupert-holmes",
+        "https://www.chicagotribune.com/2025/04/24/review-pirates-the-penzance-musical-is-a-delightful-bit-of-gilbert-and-sullivan-back-on-broadway/",
+        "https://cititour.com/NYC_Broadway/The-Pirates-of-Penzance/1299",
         "https://deadline.com/2025/04/pirates-the-penzance-musical-broadway-review-1236375003/",
-        "https://nystagereview.com/2025/04/24/pirates-the-penzance-musical-not-for-purists-but-fun-for-everyone-else/",
+        "https://www.digitaljournal.com/entertainment/review-pirates-the-penzance-musical-starring-ramin-karimloo-jinkx-monsoon-and-david-hyde-pierce-sets-sail-on-broadway/article",
+        "https://nypost.com/2025/04/24/entertainment/pirates-the-penzance-musical-review-hilarious-high-seas-hijinks-with-david-hyde-pierce/",
         "https://nystagereview.com/2025/04/24/pirates-the-penzance-musical-bright-and-breezy-in-the-big-easy/",
+        "https://nystagereview.com/2025/04/24/pirates-the-penzance-musical-not-for-purists-but-fun-for-everyone-else/",
         "https://newyorktheater.me/2025/04/24/pirates-the-penzance-musical-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/pirates-the-penzance-musical-broadway-review-david-hyde-pierce-jinkx-monsoon-ramin-karimloo",
+        "https://www.nytimes.com/2025/04/24/theater/pirates-penzance-musical-review.html",
+        "https://www.theatermania.com/news/review-pirates-the-penzance-musical-a-jambalaya-with-too-many-cooks_1773596/",
+        "https://www.timeout.com/newyork/theater/pirates-the-penzance-musical-broadway-review-penzance-gilbert-sullivan-david-hyde-pierce-rupert-holmes",
         "https://variety.com/2025/legit/reviews/pirates-the-penzance-musical-review-broadway-1236377063/",
         "https://www.thewrap.com/pirates-the-penzance-musical-broadway-review/",
-        "https://nypost.com/2025/04/24/entertainment/pirates-the-penzance-musical-review-hilarious-high-seas-hijinks-with-david-hyde-pierce/",
-        "https://cititour.com/NYC_Broadway/The-Pirates-of-Penzance/1299",
-        "https://www.newyorktheatreguide.com/reviews/pirates-the-penzance-musical-broadway-review-david-hyde-pierce-jinkx-monsoon-ramin-karimloo",
         "https://www.vulture.com/article/theater-review-pirates-penzance-musical.html",
-        "https://www.theatermania.com/news/review-pirates-the-penzance-musical-a-jambalaya-with-too-many-cooks_1773596/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=SVLM9L",
         "https://www.talkinbroadway.com/page/world/Pirates.html",
         "https://www.theaterscene.net/musicals/broadway/pirates-the-penzance-musical/victor-gluck/",
         "https://culturesauce.com/2025/04/24/pirates-get-your-booty-to-this-candy-colored-musical-broadway-review/",
-        "https://pagesonstages.com/2025/04/25/pirates-penzance-musical/",
-        "https://www.digitaljournal.com/entertainment/review-pirates-the-penzance-musical-starring-ramin-karimloo-jinkx-monsoon-and-david-hyde-pierce-sets-sail-on-broadway/article"
+        "https://pagesonstages.com/2025/04/25/pirates-penzance-musical/"
       ],
       "dirFiles": 34,
       "dirClean": 30,
@@ -433764,6 +434016,39 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://www.chicagotribune.com/2025/04/24/review-pirates-the-penzance-musical-is-a-delightful-bit-of-gilbert-and-sullivan-back-on-broadway/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--chris-jones.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2025/04/24/review-pirates-the-penzance-musical-is-a-delightful-bit-of-gilbert-and-sullivan-back-on-broadway/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "knownSyndicationSecondary"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "syndication-primary-held"
+          ],
+          "copyOfLiveReview": true,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-pirates-the-penzance-musical-on-broadway"
+            }
+          ],
+          "reverify": false
+        },
+        {
           "url": "https://culturesauce.com/2025/04/24/pirates-get-your-booty-to-this-candy-colored-musical-broadway-review/",
           "host": "culturesauce.com",
           "knownOutletId": "culturesauce",
@@ -433801,31 +434086,28 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 311,
+        "count": 424,
         "byReason": {
-          "non-review-host": 25,
-          "aggregator-internal-nav": 210,
-          "not-http-url": 72,
-          "aggregator-section-root": 4
+          "not-http-url": 78,
+          "production-database-listing": 10,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 278,
+          "non-review-host": 48,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2025/04/24/theater/pirates-penzance-musical-review.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.timeout.com/newyork/theater/pirates-the-penzance-musical-broadway-review-penzance-gilbert-sullivan-david-hyde-pierce-rupert-holmes",
-            "outletId": "timeout.com",
+            "url": "https://cititour.com/NYC_Broadway/The-Pirates-of-Penzance/1299",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -433836,8 +434118,14 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nystagereview.com/2025/04/24/pirates-the-penzance-musical-not-for-purists-but-fun-for-everyone-else/",
-            "outletId": "nystagereview.com",
+            "url": "https://www.digitaljournal.com/entertainment/review-pirates-the-penzance-musical-starring-ramin-karimloo-jinkx-monsoon-and-david-hyde-pierce-sets-sail-on-broadway/article",
+            "outletId": "digitaljournal.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://nypost.com/2025/04/24/entertainment/pirates-the-penzance-musical-review-hilarious-high-seas-hijinks-with-david-hyde-pierce/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -433848,8 +434136,38 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
+            "url": "https://nystagereview.com/2025/04/24/pirates-the-penzance-musical-not-for-purists-but-fun-for-everyone-else/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
             "url": "https://newyorktheater.me/2025/04/24/pirates-the-penzance-musical-broadway-review/",
             "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/pirates-the-penzance-musical-broadway-review-david-hyde-pierce-jinkx-monsoon-ramin-karimloo",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2025/04/24/theater/pirates-penzance-musical-review.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-pirates-the-penzance-musical-a-jambalaya-with-too-many-cooks_1773596/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/theater/pirates-the-penzance-musical-broadway-review-penzance-gilbert-sullivan-david-hyde-pierce-rupert-holmes",
+            "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -433866,32 +434184,8 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nypost.com/2025/04/24/entertainment/pirates-the-penzance-musical-review-hilarious-high-seas-hijinks-with-david-hyde-pierce/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/The-Pirates-of-Penzance/1299",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/pirates-the-penzance-musical-broadway-review-david-hyde-pierce-jinkx-monsoon-ramin-karimloo",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://www.vulture.com/article/theater-review-pirates-penzance-musical.html",
             "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-pirates-the-penzance-musical-a-jambalaya-with-too-many-cooks_1773596/",
-            "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -433918,16 +434212,15 @@
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-11-02T20:39:48.261Z"
-          },
-          {
-            "url": "https://www.digitaljournal.com/entertainment/review-pirates-the-penzance-musical-starring-ramin-karimloo-jinkx-monsoon-and-david-hyde-pierce-sets-sail-on-broadway/article",
-            "outletId": "digitaljournal.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
+          {
+            "url": "https://www.chicagotribune.com/2025/04/24/review-pirates-the-penzance-musical-is-a-delightful-bit-of-gilbert-and-sullivan-back-on-broadway/",
+            "host": "chicagotribune.com",
+            "reason": "confirmed-non-review"
+          },
           {
             "url": "https://culturesauce.com/2025/04/24/pirates-get-your-booty-to-this-candy-colored-musical-broadway-review/",
             "host": "culturesauce.com",
@@ -433937,7 +434230,7 @@
         "liveCount": 17,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-18T03:06:56.363Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "pivot-regional-2026",
@@ -444643,39 +444936,9 @@
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://newyorknotebook.substack.com/p/punch",
-          "host": "newyorknotebook.substack.com",
-          "outletId": "new-york-notebook",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "punch-west-end-2025: https://newyorknotebook.substack.com/p/punch is already owned by punch-2025 — one of the two is contaminated. Inspect data/review-texts/punch-2025/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://therecs.co.uk/punch/",
-          "host": "therecs.co.uk",
-          "outletId": "the-recs",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "punch-west-end-2025: https://therecs.co.uk/punch/ is already owned by punch-2025 — one of the two is contaminated. Inspect data/review-texts/punch-2025/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/punch-broadway-play-review-will-harrison-james-graham",
-          "host": "timeout.com",
-          "outletId": "timeout",
+          "url": "https://www.newyorktheatreguide.com/reviews/punch-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -444685,65 +444948,70 @@
           "expectedReason": "cross-market",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "punch-west-end-2025: https://www.timeout.com/newyork/theater/punch-broadway-play-review-will-harrison-james-graham was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://nystagereview.com/2025/09/29/punch-a-play-that-speaks-to-our-divided-times/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "punch-west-end-2025: https://nystagereview.com/2025/09/29/punch-a-play-that-speaks-to-our-divided-times/ is already owned by punch-2025 — one of the two is contaminated. Inspect data/review-texts/punch-2025/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://nystagereview.com/2025/09/29/punch-sin-redemption-delivered-with-emotional-wallop/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "punch-west-end-2025: https://nystagereview.com/2025/09/29/punch-sin-redemption-delivered-with-emotional-wallop/ is already owned by punch-2025 — one of the two is contaminated. Inspect data/review-texts/punch-2025/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/punch-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
+          "reason": "punch-west-end-2025: https://www.newyorktheatreguide.com/reviews/punch-broadway-review was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://newyorktheater.me/2025/09/29/punch-broadway-review/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "punch-west-end-2025: https://newyorktheater.me/2025/09/29/punch-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://www.chicagotribune.com/2025/09/29/review-punch-broadway/",
           "host": "chicagotribune.com",
-          "outletId": "chicagotribune"
+          "outletId": "chicagotribune",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "punch-west-end-2025: https://www.chicagotribune.com/2025/09/29/review-punch-broadway/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://1minutecritic.com/punch-broadway-review-jacob-dunne/",
           "host": "1minutecritic.com",
-          "outletId": "one-minute-critic"
+          "outletId": "one-minute-critic",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "punch-west-end-2025: https://1minutecritic.com/punch-broadway-review-jacob-dunne/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://cititour.com/NYC_Broadway/Punch/1325",
           "host": "cititour.com",
-          "outletId": "cititour"
-        },
+          "outletId": "cititour",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "punch-west-end-2025: https://cititour.com/NYC_Broadway/Punch/1325 was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://www.nytimes.com/2025/09/29/theater/punch-review-james-graham.html",
           "host": "nytimes.com",
@@ -444783,8 +445051,34 @@
           "url": "https://www.thewrap.com/punch-broadway-review-right-from-wrong/",
           "host": "thewrap.com",
           "outletId": "thewrap"
+        },
+        {
+          "url": "https://nystagereview.com/2025/09/29/punch-a-play-that-speaks-to-our-divided-times/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://nystagereview.com/2025/09/29/punch-sin-redemption-delivered-with-emotional-wallop/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://newyorknotebook.substack.com/p/punch",
+          "host": "newyorknotebook.substack.com",
+          "outletId": "new-york-notebook"
+        },
+        {
+          "url": "https://therecs.co.uk/punch/",
+          "host": "therecs.co.uk",
+          "outletId": "the-recs"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/punch-broadway-play-review-will-harrison-james-graham",
+          "host": "timeout.com",
+          "outletId": "timeout"
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -445055,7 +445349,7 @@
         "liveCount": 1,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-18T03:06:56.363Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "puppet-up-off-broadway-2026",
@@ -489726,7 +490020,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "spring-dances-2026-off-broadway-2026",
@@ -515204,7 +515498,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -515241,7 +515535,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -588194,13 +588488,13 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://chicagoreader.com/performing-arts/theater/theater-review/other-cinderella-2026-black-ensemble-theater/",
-        "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2",
         "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2/",
-        "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
         "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella",
+        "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
+        "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2",
         "https://www.spotlightonlake.com/posts/other-cinderella-review-carol-moore"
       ],
-      "dirFiles": 4,
+      "dirFiles": 5,
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
@@ -588223,19 +588517,118 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "recoverable": true,
+          "recoverableFile": "chicago-reader--unknown.json",
+          "recoverableOutletId": "chicago-reader",
+          "recoverableCritic": "Unknown",
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicago-reader--unknown.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "noTextOrScoreSignal"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The Other Cinderella\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Other Cinderella\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Other Cinderella\" review black",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 2,
+          "bare-host": 1,
+          "no-review-evidence": 3,
+          "ticketing-reseller": 3,
+          "census-junk-host": 3
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
@@ -588255,6 +588648,19 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
+          "host": "chicagoreader.com",
+          "file": "chicago-reader--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0
+        }
+      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
@@ -588265,6 +588671,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.spotlightonlake.com/posts/other-cinderella-review-carol-moore"
+          },
+          {
+            "outletId": "chicago-reader",
+            "outlet": "chicago-reader",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater"
           }
         ],
         "suppressedMissing": [],
@@ -588276,20 +588689,8 @@
             "firstSeenAt": "2026-12-29T00:29:53.149Z"
           },
           {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2",
-            "outletId": "aroundthetownchicago.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T00:29:53.149Z"
-          },
-          {
             "url": "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2/",
             "outletId": "aroundthetownchicago.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T00:29:53.149Z"
-          },
-          {
-            "url": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
-            "outletId": "chicagoreader.com",
             "state": "live",
             "firstSeenAt": "2026-12-29T00:29:53.149Z"
           },
@@ -588300,8 +588701,21 @@
             "firstSeenAt": "2026-12-29T00:29:53.149Z"
           },
           {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T00:29:53.149Z"
+          },
+          {
             "url": "https://www.spotlightonlake.com/posts/other-cinderella-review-carol-moore",
             "outletId": "spotlightonlake",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T00:29:53.149Z"
+          },
+          {
+            "url": "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
+            "outletId": "chicago-reader",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-29T00:29:53.149Z"
@@ -588310,9 +588724,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 2,
-        "candidateCount": 3
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "the-other-place-off-broadway-2026",
@@ -609242,24 +609656,8 @@
       "openingDate": "2026-12-11",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival",
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-SECRET-GARDEN-at-Theatre-Under-The-Stars-20171016",
-        "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
-        "https://www.broadwayworld.com/los-angeles/article/Review-THE-SECRET-GARDEN-at-Ahmanson-Theatre-20230227",
-        "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
-        "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
-        "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
-        "https://stagescenela.com/2023/02/the-secret-garden-2/",
-        "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
-        "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
-        "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
-        "http://www.houstonchronicle.com/entertainment/arts-theater/article/Metaphors-of-Secret-Garden-remain-secret-12276766.php",
-        "http://www.houstonpress.com/arts/review-the-secret-garden-at-the-hobby-center-9874524",
-        "https://splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
         "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
         "https://1minutecritic.com/secret-garden-musical-review-signature-theatre/",
         "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
@@ -609273,173 +609671,6 @@
       "dirClean": 9,
       "inReviewsJson": 9,
       "missing": [
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
-          "host": "laexcites.com",
-          "knownOutletId": "la-excites",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
-          "host": "queerty.com",
-          "knownOutletId": "queerty",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
-          "host": "splashmags.com",
-          "knownOutletId": "splash-magazines",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://stagescenela.com/2023/02/the-secret-garden-2/",
-          "host": "stagescenela.com",
-          "knownOutletId": "stagescenela",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
-          "host": "weliveentertainment.com",
-          "knownOutletId": "weliveentertainment",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ]
-        },
-        {
-          "url": "http://www.houstonchronicle.com/entertainment/arts-theater/article/Metaphors-of-Secret-Garden-remain-secret-12276766.php",
-          "host": "houstonchronicle.com",
-          "knownOutletId": "houston-chronicle",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-SECRET-GARDEN-at-Theatre-Under-The-Stars-20171016"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.houstonpress.com/arts/review-the-secret-garden-at-the-hobby-center-9874524",
-          "host": "houstonpress.com",
-          "knownOutletId": "houston-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-SECRET-GARDEN-at-Theatre-Under-The-Stars-20171016"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
-          "host": "splashmags.com",
-          "knownOutletId": "splash-magazines",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://thelittletheatre.co.uk/review-the-secret-garden-the-musical",
           "host": "thelittletheatre.co.uk",
@@ -609475,179 +609706,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"The Secret Garden\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Secret Garden\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Secret Garden\" review signature",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 714,
-        "byReason": {
-          "not-http-url": 134,
-          "production-database-listing": 11,
-          "aggregator-section-root": 12,
-          "aggregator-internal-nav": 478,
-          "non-review-host": 76,
-          "non-stage-review": 2,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival",
-          "publishDate": "2023-02-28"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-SECRET-GARDEN-at-Theatre-Under-The-Stars-20171016",
-          "publishDate": "2017-10-16"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228",
-          "publishDate": "2023-02-28"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
-          "host": "laexcites.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
-          "host": "queerty.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
-          "host": "splashmags.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://stagescenela.com/2023/02/the-secret-garden-2/",
-          "host": "stagescenela.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
-          "host": "weliveentertainment.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.houstonchronicle.com/entertainment/arts-theater/article/Metaphors-of-Secret-Garden-remain-secret-12276766.php",
-          "host": "houstonchronicle.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.houstonpress.com/arts/review-the-secret-garden-at-the-hobby-center-9874524",
-          "host": "houstonpress.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
-          "host": "splashmags.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://thelittletheatre.co.uk/review-the-secret-garden-the-musical",
           "host": "thelittletheatre.co.uk",
@@ -609672,12 +609741,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.broadwayworld.com/los-angeles/article/Review-THE-SECRET-GARDEN-at-Ahmanson-Theatre-20230227",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-31T03:14:00.865Z"
-          },
           {
             "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
             "outletId": "broadwayworld.com",
@@ -609733,7 +609796,7 @@
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-31T15:17:36.990Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "the-secret-garden-royal-bath-regional-2026",
@@ -669630,8 +669693,10 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-20",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -669653,8 +669718,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -669678,17 +669742,100 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"West End Does: Christmas 2026\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"West End Does: Christmas 2026\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"West End Does: Christmas 2026\" review marylebone",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 5,
+          "bare-host": 2,
+          "write-path-blocked": 3,
+          "ticketing-listing": 2,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
+          "host": "bestoftheatre.co.uk",
+          "knownOutletId": "bestoftheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-09-23"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -669697,11 +669844,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
+            "host": "bestoftheatre.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T07:41:58.631Z"
+      "computedAt": "2027-01-01T03:48:48.708Z"
     },
     {
       "showId": "west-side-story-paper-mill-playhouse-regional-2026",
@@ -685314,22 +685467,21 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T02:40:58.766Z",
+    "at": "2027-01-01T03:48:48.707Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "mother-russia-off-west-end-2026",
-      "sherlocks-last-tape-off-west-end-2026",
-      "monument-west-end-2026"
+      "spring-awakening-off-broadway-2026",
+      "punch-west-end-2025"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "galileo-regional-2024"
+      "beaches-regional-2024"
     ],
     "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "computedAt": "2026-12-31T05:39:03.275Z",
-      "ageHours": 20.8
+      "showId": "pirates-the-penzance-musical-2025",
+      "computedAt": "2026-12-18T03:06:56.363Z",
+      "ageHours": 336.5
     },
     "oldestDueRowAfterRun": null
   }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T02:44:41.190Z",
+  "generatedAt": "2027-01-01T03:52:49.743Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,12 +13,12 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "plays-international",
+      "error": "HTTP 502 for https://playsinternational.org.uk/feed/"
     },
     {
       "outletId": "theupcoming",
@@ -45,7 +45,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1003,
+  "itemsScanned": 1006,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
