@@ -307,5 +307,36 @@
       }
     ],
     "queuedAt": "2027-01-01T08:38:38.005Z"
+  },
+  {
+    "conditionKey": "land:land/bro10447-sunday-times",
+    "title": "Landing blocked: unit-tests-node red on land/bro10447-sunday-times",
+    "description": "land.yml did not land land/bro10447-sunday-times: the unit-tests-node gate went red at 4f64cf43ba. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53116852857",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro10447-sunday-times"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4f64cf43ba4e3e9688a682c931f65a6332c7eaa9"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53116852857"
+      }
+    ],
+    "queuedAt": "2027-01-01T09:29:01.497Z"
   }
 ]
