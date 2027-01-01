@@ -381,5 +381,36 @@
     "tracked": "BRO-10484",
     "fields": [],
     "queuedAt": "2027-01-01T12:39:21.447Z"
+  },
+  {
+    "conditionKey": "land:land/best-of-email-final",
+    "title": "Landing blocked: rebase red on land/best-of-email-final",
+    "description": "land.yml did not land land/best-of-email-final: the rebase gate went red at ead5e9c851. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53139824503",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/best-of-email-final"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "ead5e9c851b67560b375ca5e76f5feef152ae1da"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53139824503"
+      }
+    ],
+    "queuedAt": "2027-01-01T12:45:14.634Z"
   }
 ]
