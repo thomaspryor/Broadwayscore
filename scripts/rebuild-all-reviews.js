@@ -3389,7 +3389,7 @@ const processShowBody = (showId) => {
   // secondary on its primary, an unknown-outlet shadow on the named-outlet
   // copy) is processed after it, so the decision below can use what was
   // really emitted instead of guessing from the file on disk.
-  const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId }]));
+  const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId, url: r.url, showDir }]));
   // BRO-10319: a copy whose original may drop out follows it, so the copy gates below know whether that one shipped.
   const files = orderWithCopies(allJsonFiles, (f, list) => [
     ...primaryFilesFor(f, dedupMetaByFile.get(f), list, { show: showById[showId] }),
@@ -5121,7 +5121,7 @@ const processShowBody = (showId) => {
       // BRO-7416: a headtopics/newsbreak copy whose byline names an outlet defers to that outlet's file (same shield
       // as the per-critic rule above, so rebuild and explainExclusion agree when the primary dies at a later gate).
       if (isBylinelessPortalOutlet(normalizeOutletCanonical(data.outletId || data.outlet || ''))) {
-        const primFiles = bylinelessPortalPrimaryFiles(files, { criticName: data.criticName, fileName: file }, normalizeOutletCanonical);
+        const primFiles = bylinelessPortalPrimaryFiles(files, { criticName: data.criticName, fileName: file, url: data.url, showDir }, normalizeOutletCanonical);
         const shield = syndicationShieldDecision({
           primaryFiles: primFiles,
           processed: processedFiles,

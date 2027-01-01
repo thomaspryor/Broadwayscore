@@ -89,7 +89,7 @@ function primaryFilesFor(file, meta, files, { show } = {}) {
   const byCritic = primaries.length ? files.filter(f => f !== file && isPrimaryFileFor(f, primaries, critic)) : [];
   // BRO-7416: headtopics/newsbreak copy whose byline/filename names an outlet defers to that outlet's files
   const named = isBylinelessPortalOutlet(meta.outletKey)
-    ? bylinelessPortalPrimaryFiles(files, { criticName: meta.criticName, fileName: file }, norm) : [];
+    ? bylinelessPortalPrimaryFiles(files, { criticName: meta.criticName, fileName: file, url: meta.url, showDir: meta.showDir }, norm) : [];
   return [...new Set([...byCritic, ...named])];
 }
 

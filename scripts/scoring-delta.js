@@ -1583,7 +1583,7 @@ function decideInclusion(review, show, guards, filePath) {
       const dir = path.dirname(filePath);
       let names = [];
       try { names = require('fs').readdirSync(dir); } catch { /* unreadable */ }
-      const prims = synd.bylinelessPortalPrimaryFiles(names, { criticName: review.criticName, fileName: path.basename(filePath) }, normalize);
+      const prims = synd.bylinelessPortalPrimaryFiles(names, { criticName: review.criticName, fileName: path.basename(filePath), url: review.url, showDir: dir }, normalize);
       if (prims.length && synd.hasLiveBylinelessPortalPrimary(dir, prims, {
         portalDate: review.publishDate,
         extraCheck: (p, pPath) => typeof guards.explainExclusion !== 'function' || guards.explainExclusion(p, show?.raw || show, pPath) === null,
