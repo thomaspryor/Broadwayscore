@@ -73,7 +73,7 @@ test('every hasEnoughReviews / reviewsRemainingForScore caller passes the gate a
 const BADGE_OK: Record<string, string> = {
   'src/components/tony-noms/CategorySection.tsx': 'Tony nominees carry no market or tier data; nominees with a score have 5+ reviews',
   'src/components/show-cards/BlendedTrioDisplay.tsx': 'the same Tony nominees (predictions page)',
-  'src/app/list/[slug]/SharedListClient.tsx': 'reads the per-show file, whose score is already null when the site hides it',
+  'src/app/list/[slug]/SharedListClient.tsx': 'reads the per-show file, which carries a score (cs or ps) only when the page prints one',
 };
 test('every score badge fed a review count uses scoreDisplayArg, and every hand-built card carries scorePublic', () => {
   const bad: string[] = [];
@@ -82,10 +82,21 @@ test('every score badge fed a review count uses scoreDisplayArg, and every hand-
     if (!rel.endsWith('.tsx') || BADGE_OK[rel]) continue;
     const src = fs.readFileSync(f, 'utf8');
     for (const m of src.matchAll(/<ScoreBadge\b[\s\S]*?\/>/g)) {
-      if (!/reviewCount=\{[^}]*(criticScore\?\.reviewCount|\breviewCount\})/.test(m[0])) continue;
+      if (!/reviewCount=\{[^}]*\breviewCount\b/.test(m[0].replace(/reviewCount=\{/, 'reviewCount={ '))) continue;
       if (!/scoreDisplayArg\(|scorePublic|isCuratedHistoricalShow/.test(m[0])) bad.push(`${rel}:${src.slice(0, m.index).split('\n').length} badge`);
     }
     if (/audienceCombinedScore:/.test(src) && /tier1Count: show\.criticScore\.tier1Count/.test(src) && !/scorePublic: show\.scorePublic/.test(src)) bad.push(`${rel} card data`);
   }
   assert.deepEqual(bad, [], 'pass isCuratedHistorical={scoreDisplayArg(show)} / scorePublic: show.scorePublic');
+});
+
+test('the cards print with scoreDisplayArg, and every prebuilt card file carries scorePublic', () => {
+  for (const f of ['show-cards/ShowListCard.tsx', 'show-cards/MiniShowCard.tsx', 'FeaturedRowServer.tsx', 'RelatedShows.tsx']) {
+    const src = fs.readFileSync(path.join(ROOT, 'src/components', f), 'utf8');
+    assert.ok(src.includes('scoreDisplayArg(show)') && !src.includes('scoreGateArg('), `${f} must ask scoreDisplayArg`);
+  }
+  const writers = ['scripts', 'scripts/lib'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => path.join(d, f)))
+    .filter((f) => /entry\.criticScore = criticScore/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  assert.ok(writers.length >= 2, 'the archive writers moved: update this test');
+  for (const f of writers) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), /entry\.scorePublic = true/, f);
 });

@@ -17,6 +17,8 @@ const { computeCriticScore: _computeRaw } = require('./compute-critic-score');
 const { loadReviewsWithBlog } = require('./load-reviews-with-blog');
 const { offOffBroadwayFor } = require('./off-off-broadway');
 const { computeSlimCriticScore } = require('./slim-critic-score');
+const { publicScoreBelowMinimum } = require('./score-public');
+const { loadCoverageFloorInputs } = require('./coverage-floor-inputs');
 
 const dataDir = path.join(__dirname, '../../data');
 const outputDir = path.join(__dirname, '../../public/data');
@@ -121,6 +123,7 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     console.warn('⚠ audience-buzz.json not found — audience grades will be null');
   }
 
+  const floorInputs = loadCoverageFloorInputs(dataDir);
   const reviewsByShow = {};
   for (const review of reviews) {
     if (!reviewsByShow[review.showId]) reviewsByShow[review.showId] = [];
@@ -213,6 +216,7 @@ function generateMarketArchive({ outputFilename, entryCategory, belongsToMarket,
     if (show.creativeTeam?.length > 0) entry.creativeTeam = show.creativeTeam;
     if (show.images) entry.images = show.images;
     if (criticScore) entry.criticScore = criticScore;
+    if (criticScore && publicScoreBelowMinimum({ ...show, category }, showReviews, outletRegistry, floorInputs) != null) entry.scorePublic = true;
 
     const reviewYearNote = getReviewYearNote(show, showReviews);
     if (reviewYearNote) entry.reviewYearNote = reviewYearNote;

@@ -23,6 +23,8 @@ const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
 const { formatOriginalRating } = require('./lib/format-original-rating');
 const { getTier: getAuthoritativeTier } = require('./lib/outlet-tiers');
 const { computeSlimCriticScore } = require('./lib/slim-critic-score');
+const { publicScoreBelowMinimum } = require('./lib/score-public');
+const { loadCoverageFloorInputs } = require('./lib/coverage-floor-inputs');
 const { isTopCriticReview } = require('./lib/compute-critic-score');
 const { consensusDisplayCount } = require('./lib/consensus-display-count');
 const { getCriticsTakeDisplayMode } = require('./lib/critics-take-display');
@@ -243,7 +245,15 @@ function computeGlobalHash() {
   });
 }
 function computePerShowHash(show, globalHash, ctx) {
-  return mobileDetailHash.computePerShowHash(show, globalHash, ctx, { root: ROOT_DIR });
+  const hash = mobileDetailHash.computePerShowHash(show, globalHash, ctx, { root: ROOT_DIR });
+  // The page-only score also depends on the coverage files, which are not among the hashed inputs.
+  const pageScore = pageOnlyScore(show);
+  return pageScore == null ? hash : `${hash}:${pageScore}`;
+}
+let floorInputs;
+function pageOnlyScore(show) {
+  floorInputs = floorInputs || loadCoverageFloorInputs(path.join(ROOT_DIR, 'data'));
+  return publicScoreBelowMinimum(show, reviewsByShow[show.id], outletRegistry, floorInputs);
 }
 
 // sha256 of the exact bytes written to a show's output file. Stored
@@ -844,6 +854,11 @@ for (const show of visibleShows) {
   if (slimCs != null) {
     detail.cs = slimCs;
     detail.rc = slimRc;
+  } else {
+    // ps: the show page prints this score although the show is below the minimum (BRO-10437). Kept apart from cs,
+    // which is the Critic Score for claims and rankings.
+    const pageScore = pageOnlyScore(show);
+    if (pageScore != null) detail.ps = pageScore;
   }
 
   // Score breakdown (always include if reviews exist — shows review sentiment even pre-score)

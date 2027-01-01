@@ -145,6 +145,9 @@ const archiveShows = shows.filter(show => {
   return showReviews.length >= 5;
 });
 
+const { publicScoreBelowMinimum } = require('./lib/score-public');
+const floorInputs = require('./lib/coverage-floor-inputs').loadCoverageFloorInputs(path.join(__dirname, '../data'));
+
 const archiveData = archiveShows.map(show => {
   const showReviews = reviewsByShow[show.id] || [];
 
@@ -188,6 +191,7 @@ const archiveData = archiveShows.map(show => {
   if (show.creativeTeam?.length > 0) entry.creativeTeam = show.creativeTeam;
   if (show.images) entry.images = show.images;
   if (criticScore) entry.criticScore = criticScore;
+  if (criticScore && publicScoreBelowMinimum(show, showReviews, outletRegistry, floorInputs) != null) entry.scorePublic = true;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
 
   const reviewYearNote = getReviewYearNote(show, showReviews);

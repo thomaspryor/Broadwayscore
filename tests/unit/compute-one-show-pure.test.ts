@@ -13,6 +13,7 @@ import fs from 'fs';
 import { computeOneShow, type ComputeOneShowDeps } from '../../src/lib/compute-one-show';
 import { buildCoverageFloorInputs } from '../../scripts/lib/coverage-floor-inputs';
 import { getMarketDate } from '../../src/lib/date-utils';
+import { publicScoreBelowMinimum } from '../../scripts/lib/score-public';
 import { scoreDisplayArg, scoreGateArg } from '../../src/config/scoring';
 import type { RawShow, RawReview } from '../../src/lib/engine';
 
@@ -103,4 +104,9 @@ test('a score the page keeps public on few reviews is marked for the cards, and 
   const many = Array.from({ length: 9 }, (_, i) => review(show, i, 80, 'fixture-outlet-a'));
   assert.equal(computeOneShow(show, many, deps({ coverageFloorInputs: pub })).scorePublic, undefined, 'enough reviews need no mark');
   assert.equal(scoreDisplayArg({ id: 'x' }), scoreGateArg({ id: 'x' }));
+  // The prebuilt files (closed-show archives, per-show files) decide with the same inputs in plain JS.
+  const none = buildCoverageFloorInputs({ gapAudit: { results: [] }, stamps: {}, acks: [] }, {} as NodeJS.ProcessEnv);
+  assert.equal(typeof publicScoreBelowMinimum(show, two, {}, pub), 'number');
+  assert.equal(publicScoreBelowMinimum(show, two, {}, none), null);
+  assert.equal(publicScoreBelowMinimum(show, many, {}, pub), null);
 });
