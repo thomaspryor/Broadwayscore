@@ -52,9 +52,33 @@ const MIN_JUDGE_CHARS = 200;
 const MAX_TEXT_CHARS = 24000; // was 14000: 600 stored texts are longer than that, 126 longer than this (BRO-10359)
 const TEASER_REASON_PREFIX = 'auto (not a review): ';
 
+/** What a verdict is about: url + the text judged. approvedFixBinding reads fullText only, so a parked body is hashed here
+ *  too; otherwise a better copy parked later would keep the verdict on the old one (ship-check, BRO-10475). */
 function binding(d) {
   const b = approvedFixBinding(d);
-  return `${b.url}|${b.contentHash}`;
+  const judged = judgedText(d);
+  return `${b.url}|${judged && judged.parked ? `parked:${approvedFixBinding({ fullText: judged.text }).contentHash}` : b.contentHash}`;
+}
+
+/** The wrong-show / wrong-production flags still standing on a record (no clear marker beside them). */
+function standingFlags(d) {
+  return Object.keys(FLAG_RULES).filter((f) => d && d[f] === true && d[`${f}ManualClear`] !== true);
+}
+
+/**
+ * Someone already ruled that this page belongs elsewhere: a person, an approved plan, or another settler's live vote.
+ * This vote never overturns those (ship-check, BRO-10475: a hand-checked Pasadena review on a Broadway page).
+ */
+function flagsSettledElsewhere(d, flags, now) {
+  if (!flags.length) return false;
+  const { isWrongProductionHeld, isWrongShowHeld } = require('./wrong-production-autoclear');
+  const held = { wrongShow: isWrongShowHeld, wrongProduction: isWrongProductionHeld };
+  // A reason starting "manual" is how a person's verdict is recorded (held-out-queue.js HUMAN_REASON_FIELDS).
+  const byPerson = d.heldOutFlagStands === true || flags.some((f) => held[f](d) || /^\s*manual/i.test(String(d[`${f}Reason`] || '')) || !canChangeApprovedField(d, f, false));
+  if (byPerson) return true;
+  const heldOut = require('./held-out-settlement');
+  return heldOut.CLASSES.some((c) => (heldOut.liveSettlement(d, c, now) || { verdict: 'review' }).verdict !== 'review')
+    || ['./live-wrong-production-settlement', './unnamed-show-settlement'].some((m) => (require(m).liveSettlement(d, now) || {}).verdict === 'other_production');
 }
 
 /**
@@ -226,9 +250,10 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
   }
   if (row.cls === 'C') return planNeverScored(row, d, { tally, now });
   if (row.cls !== 'B') return { action: 'skip' };
-  const flagEdits = FLAG_RULES[row.blockedBy] || null;
-  // An approved plan that set the flag for this text outranks the vote (the write guard would refuse the edit anyway).
-  if ((!CLEARING_RULES.has(row.blockedBy) && !flagEdits) || (flagEdits && !canChangeApprovedField(d, row.blockedBy, false))) {
+  // Every standing flag goes with the release: lifting one of two would leave the file off the site and out of this queue.
+  const flags = standingFlags(d);
+  const flagEdits = flags.length ? Object.assign({}, ...flags.map((f) => FLAG_RULES[f])) : null;
+  if ((!CLEARING_RULES.has(row.blockedBy) && !flags.includes(row.blockedBy)) || flagsSettledElsewhere(d, flags, now)) {
     return { action: 'kept-other-rule', stamp: stampOf(d, 'B', { verdict: 'blocked-by-other-rule', reason: `excluded by ${row.blockedBy}, not by the rejection`, recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
   // The vote only decides "is this a review of this production". A rejection for another reason (garbage text, wrong
@@ -270,7 +295,7 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
         ...(d.contentVerification && d.contentVerification.wrongArticle === true && votes.review === tally.answered ? { wrongArticleManualClear: true } : {}),
       },
       approvedFix: { field: 'isNonReview', newValue: false },
-      ...(flagEdits ? { alsoApproved: [{ field: row.blockedBy, newValue: false }] } : {}),
+      ...(flagEdits ? { alsoApproved: flags.map((field) => ({ field, newValue: false })) } : {}),
       ...(judged.parked ? { restoreBody: true } : {}),
       votes,
     };

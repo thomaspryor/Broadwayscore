@@ -70,3 +70,33 @@ test('a unanimous release also clears the verifier\'s wrong-article verdict, a 2
   assert.equal(edits('review', 'review', 'not_review').wrongArticleManualClear, undefined);
   assert.equal(S.planRow(row('nonReview'), rejected(), { tally: votes('review', 'review'), now: NOW }).edits.wrongArticleManualClear, undefined);
 });
+
+test('a wrong-show or wrong-production flag a person or another vote settled is never put to this vote', () => {
+  const settled = [
+    { humanReviewedWrongProduction: true },
+    { wrongProductionProvenance: 'manual' },
+    { wrongProductionReason: 'manual: Pasadena staging' },
+  ];
+  const flagged = (extra) => rejected({ wrongProduction: true, ...extra });
+  const lwp = require('../../scripts/lib/live-wrong-production-settlement.js');
+  settled.push({ [lwp.STAMP]: { verdict: 'other_production', boundTo: lwp.binding(flagged()), at: new Date(NOW).toISOString() } });
+  for (const extra of settled) assert.equal(S.planRow(row('wrongProduction'), flagged(extra), { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
+});
+
+test('a page flagged both wrong show and wrong production is released with both, never half', () => {
+  const d = rejected({ wrongShow: true, wrongProduction: true });
+  const next = S.applyPlan(structuredClone(d), S.planRow(row('wrongProduction'), d, { tally: votes('review', 'review', 'review'), now: NOW }), NOW);
+  assert.deepEqual([next.wrongShow, next.wrongProduction, next.wrongShowManualClear, next.wrongProductionManualClear], [false, false, true, true]);
+  assert.equal(next.approvedFixes.length, 3);
+});
+
+test('a verdict on a parked body ends when another body is parked', () => {
+  const d = rejected({ fullText: null, wrongFullText: body });
+  const kept = S.applyPlan(structuredClone(d), S.planRow(row('nonReview'), d, { tally: votes('not_review', 'not_review'), now: NOW }), NOW);
+  assert.ok(S.liveSettlement(kept, 'B', NOW));
+  assert.equal(S.liveSettlement({ ...kept, wrongFullText: `${body} A longer copy.` }, 'B', NOW), null);
+  assert.notEqual(S.binding(d), S.binding({ ...d, wrongFullText: `${body} A longer copy.` }), 'the changed-during-the-vote check sees it too');
+  const none = rejected({ fullText: null });
+  const empty = S.applyPlan(structuredClone(none), S.planRow(row('nonReview'), none, { now: NOW }), NOW);
+  assert.equal(S.liveSettlement({ ...empty, wrongFullText: body }, 'B', NOW), null, 'text arriving re-opens a no-text verdict');
+});
