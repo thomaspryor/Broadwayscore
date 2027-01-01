@@ -184,8 +184,8 @@ const BWW_WESTEND_REVIEW_URL_FILTER = /broadwayworld\.com\/westend\/article\/(?:
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // BRO-9246: the100wordreview.com review slugs end "-at-<venue>" or carry "-presented-by-". Exported for the class guard.
 const THE_100_WORD_REVIEW_URL_FILTER = /the100wordreview\.com\/[a-z0-9-]*(-at-|-presented-by-)[a-z0-9-]+$/;
-// BRO-9466: theatrely's /category/reviews holds its reviews; "Review Refreshers" revisit long-runners and roundups cover several shows. Exported for the class guard.
-const THEATRELY_REVIEW_URL_FILTER = /theatrely\.com\/post\/(?![a-z0-9-]*(?:refreshers?|round-?up))[a-z0-9-]+\/?$/;
+// BRO-9466: theatrely's /category/reviews holds its reviews; "Review Refreshers" revisit long-runners and roundups (and "-reviews" slugs) cover several shows. Exported for the class guard.
+const THEATRELY_REVIEW_URL_FILTER = /theatrely\.com\/post\/(?![a-z0-9-]*(?:refreshers?|round-?up|-reviews\/?$))[a-z0-9-]+\/?$/;
 // BRO-9179: LBO individual review URLs, never round-ups (exported for the class guard).
 const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(?!review-round-?up)(?:review-[^/?#]+|[^/?#]+-review)\/?$/i;
 

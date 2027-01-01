@@ -78,6 +78,12 @@ test('the headline is the story title, never the "read more" button', async () =
   assert.ok(!items.some((i) => /round-?up/.test(i.url)), 'multi-show roundups are never one show\'s review');
 });
 
+test('multi-show slugs are not listed', () => {
+  const re = require('./outlet-listing-poller.js').THEATRELY_REVIEW_URL_FILTER;
+  assert.ok(!re.test('https://www.theatrely.com/post/journeys-of-the-soul-a-christmas-carol-and-interstate-reviews'));
+  assert.ok(re.test('https://www.theatrely.com/post/an-excellent-downstate-has-moved-to-broadway-review'));
+});
+
 test('a common-word title needs capitals in the headline and a credit on the page', async () => {
   const c = CASES[0];
   const now = Date.parse(c.posted) + HOUR;
