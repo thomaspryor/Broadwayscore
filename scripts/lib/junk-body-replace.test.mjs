@@ -263,6 +263,16 @@ test('BRO-10453: a page shell rejected as not_a_review is replaced by the same-u
   assert.equal(d.rejectedBy, null);
   assert.equal(d.needsRescore, true);
   assert.equal(ingestOver(stored, WHOLE, 'https://www.whatsonstage.com/news/other-show-review_200002/').fullText, footer, 'different url');
+  const tiny = ingestOver({ ...stored, fullText: footer.split(' ').slice(0, 40).join(' ') }, WHOLE);
+  assert.equal(tiny.fullText, WHOLE);
+  assert.equal(tiny.rejectionReason, null, 'a teaser-sized shell lapses its verdict too');
+});
+
+test('BRO-10453: a longer copy of a real non-review keeps its not_a_review verdict', () => {
+  const preview = { ...REJECTED, fullText: PAGE_ONE.slice(0, 2000), contentTier: 'truncated', rejectionReason: 'not_a_review' };
+  const d = ingestOver(preview, WHOLE);
+  assert.equal(d.fullText, WHOLE);
+  assert.equal(d.rejectionReason, 'not_a_review');
 });
 
 test('a longer copy over a PARTIAL garbage_text body also parks the old score, not just the reason', () => {
