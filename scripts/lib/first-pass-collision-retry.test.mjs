@@ -116,7 +116,7 @@ test('British Theatre\'s round-up of other critics is not a review: still refuse
 const byOutlet = (id) => CASES.find((c) => c.outletId === id);
 test('another production of the same title never files: its house is not this show\'s, so its page is never read', async (t) => {
   const others = [
-    ['Theatre Royal Windsor', 'The Arts Theatre Cambridge', 'Lyric Hammersmith', 'Emerald Theatre', 'Empire Theatre'].map((h) => [byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('JACK AND THE BEANSTALK', '★★★★', h) }]),
+    ['Theatre Royal Windsor', 'The Arts Theatre Cambridge', 'Lyric Hammersmith', 'Emerald Theatre', 'Empire Theatre', 'Hackney Empire Studio', 'Hackney Empire Hall'].map((h) => [byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('JACK AND THE BEANSTALK', '★★★★', h) }]),
     // The adults' version at the same house is another production.
     [[byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('JACK AND THE BEANSTALK (Adult Version)', '★★★★', 'Hackney Empire') }]],
     [[byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('CINDERELLA', '★★★★', 'Hackney Empire') }]],
@@ -127,6 +127,10 @@ test('another production of the same title never files: its house is not this sh
       [byOutlet('british-theatre'), { description: 'Theatre review of Cinderella (X) from Players at Lyric Hammersmith Theatre at Crewe Lyceum - reviewer: Simon Sladen' }],
       [byOutlet('british-theatre'), { headline: 'Matthew Bourne\'s Cinderella', description: btg('Matthew Bourne\'s Cinderella', 'Lyric Hammersmith Theatre', 'Karen Bussell') }],
       [byOutlet('british-theatre'), { description: '' }],
+      // A qualifier only the description prints.
+      ...['- The Adults Only Panto (Joel Horwood)', '(Adult Version) (Joel Horwood)', '(Adult Version)', 'Rocks (Joel Horwood)']
+        .map((q) => [byOutlet('british-theatre'), { description: `Theatre review of Cinderella ${q} from Players at Lyric Hammersmith Theatre - reviewer: Simon Sladen` }]),
+      [byOutlet('artsdesk'), { headline: 'A Christmas Carol, New Vic review - a cheery Scrooge' }],
       [byOutlet('artsdesk'), { headline: 'A Christmas Carol, Bristol Old Vic review - a cheery Scrooge' }],
       [byOutlet('artsdesk'), { headline: 'A Christmas Carol, Alexandra Palace review - a ghostly Scrooge' }],
       [byOutlet('artsdesk'), { headline: 'A Christmas Carol(ish), Old Vic review - a daft Scrooge' }],
@@ -146,6 +150,7 @@ test('title and house only earn the page read: the page must still prove date an
     // Last year's staging at the same house (The Old Vic revives its Carol every winter).
     const old = { ...c, publishDate: null, html: c.html.replace(/content="2026/, 'content="2025') };
     assert.equal((await retryOf(setup(t, c), old, refuse)).reason, 'not-dated-in-run', id);
+    assert.equal((await retryOf(setup(t, c), { ...old, publishDate: c.publishDate || c.pageDate }, refuse)).reason, 'not-dated-in-run', `${id}: posted again with a fresh feed date`);
     const star = { artsdesk: 'Giles Terera', 'the-spy-in-the-stalls': 'Clive Rowe', 'british-theatre': 'Lauryn Redding' }[id];
     const nobody = { ...c, html: c.html.replaceAll(star, 'Someone Else'), headline: c.headline.replace(star, 'Someone Else') };
     assert.equal((await retryOf(setup(t, c), nobody, refuse)).reason, 'page-not-confirmed', id);

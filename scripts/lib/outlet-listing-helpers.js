@@ -591,8 +591,11 @@ function headlineIsMarketReview(headline, show) {
  * Theatre"), so the caller must still prove the production on the page; the page alone is not enough, since a review of
  * the title elsewhere can name one of our cast ("Cranford at The Lowry").
  */
+const HOUSE_OPTIONAL_WORDS = new Set(['the', 'at', 'of', 'and', 'london', 'theatre', 'theater', 'theatres', 'theaters']);
 function houseNameWords(phrase) {
-  return [...new Set(hyphenSpaced(phrase).split(/\s+/).filter((w) => w.length >= 2 && !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w)))].sort().join(' ');
+  // Only words an outlet drops freely. "Old"/"New" (Old Vic, New Vic) and "Studio"/"Hall" (Hackney Empire Studio) name another stage (BRO-10421).
+  const words = [...new Set(hyphenSpaced(phrase).split(/\s+/).filter((w) => w.length >= 2 && !HOUSE_OPTIONAL_WORDS.has(w)))].sort();
+  return words.some((w) => !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w)) ? words.join(' ') : '';
 }
 function headlineIsLabelledReview(headline, show) {
   const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
@@ -628,9 +631,12 @@ function itemIsTitleHouseReview({ headline, description }, show) {
   const aroundStars = text.split(RATING_GLYPHS_RE).map((x) => x.trim()).filter(Boolean);
   if (aroundStars.length === 2) cuts.push(aroundStars);
   const credit = decodeEntities(String(description || '')).trim().match(/^theatre review of (.+) - reviewer: \S.*$/i);
+  const afterTitle = credit && text && credit[1].toLowerCase().startsWith(text.toLowerCase()) ? credit[1].slice(text.length) : '';
   // The house is whatever follows an " at " up to the end; the company ("from Lyric Hammersmith Theatre at ...") never counts.
-  if (credit && text && credit[1].toLowerCase().startsWith(text.toLowerCase())) {
-    for (const m of credit[1].slice(text.length).matchAll(/\s+at\s+/gi)) cuts.push([text, credit[1].slice(text.length + m.index + m[0].length)]);
+  // Between title and company only the writers' bracket may stand: anything else ("- The Adults Only Panto", a second bracket) is another title.
+  const writers = afterTitle.match(/^\s*(?:\(([^()]*)\)\s*)?from\s/i);
+  if (writers && !/\b(?:adults?|version|edition|panto|only|relaxed|schools?)\b/i.test(writers[1] || '')) {
+    for (const m of afterTitle.matchAll(/\s+at\s+/gi)) cuts.push([text, afterTitle.slice(m.index + m[0].length)]);
   }
   return cuts.some((cut) => isTitleAndHouse(cut, show));
 }
@@ -2140,8 +2146,10 @@ async function collisionBylineRetry({ show, url, headline, outletId, publishDate
   if (!html) return { retried: false, reason: 'fetch-failed' };
   let date = publishDate || null;
   if (!byHouse) {
-    date = date || require('./article-extractor').extractPublishDate(String(html), url) || null;
-    if (!date || !publishedInRunWindow(show, date)) return { retried: false, reason: 'not-dated-in-run' };
+    // The page's own date counts even when the feed has one: an old review posted again carries a fresh feed date (BRO-10421).
+    const pageDate = require('./article-extractor').extractPublishDate(String(html), url) || null;
+    date = date || pageDate;
+    if (!date || !publishedInRunWindow(show, date) || (pageDate && !publishedInRunWindow(show, pageDate))) return { retried: false, reason: 'not-dated-in-run' };
     if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows, headline })) return { retried: false, reason: 'page-not-confirmed' };
   }
   // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
