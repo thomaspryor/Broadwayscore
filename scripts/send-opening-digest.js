@@ -323,9 +323,21 @@ function describeQualifyGaps(q) {
   return gaps.join(', ');
 }
 
-function getAudience(audienceBuzz, showId, showInfo) {
+/**
+ * BRO-10467: has anyone seen this show yet? 'previews' (playing before its official opening: audiences rate it, critics wait),
+ * 'not-yet' (first performance still ahead, so a grade can only be another production's) or null (opened). Pure.
+ */
+function previewState(show, today = todayUTC()) {
+  const day = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || '')) ? daysBetween(String(d).slice(0, 10), today) : null);
+  const opening = day(show && show.openingDate);
+  if (opening === null || opening <= 0) return null;
+  const first = day(show.previewsStartDate);
+  return first !== null && first <= 0 ? 'previews' : 'not-yet';
+}
+
+function getAudience(audienceBuzz, showId, showInfo, today) {
   const row = audienceBuzz?.shows?.[showId];
-  if (!row) return null;
+  if (!row || (showInfo && previewState(showInfo, today) === 'not-yet')) return null;
   const totalReviews = require('./lib/audience-review-count').countVisibleAudienceReviews(row.sources, showInfo);
   // Parity with the live site: no audience letter grade below MIN_AUDIENCE_REVIEWS.
   const enoughForGrade = totalReviews >= MIN_AUDIENCE_REVIEWS;
@@ -390,6 +402,7 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
         qualifies: q.ok,
         qualifyGap: q.ok ? null : describeQualifyGaps(q),
         audience,
+        previewsSince: previewState(s, today) === 'previews' ? s.previewsStartDate : null,
         broadcastSent,
         broadcastDiscarded,
         broadcastOverdue,
@@ -594,7 +607,9 @@ function renderRecentSecondary(row) {
 
 // Upcoming: secondary line shows when opening + expected count
 function renderUpcomingSecondary(row) {
-  const when = `<span style="color:${TOKENS.textDim};">${esc(whenLabel(row.daysFromToday))} · ${esc(formatHumanDate(row.date))}</span>`;
+  // A grade beside a future date reads as a mistake unless the line says audiences are already in (BRO-10467).
+  const previews = row.previewsSince ? `<br>In previews since ${esc(formatHumanDate(row.previewsSince))}` : '';
+  const when = `<span style="color:${TOKENS.textDim};">${row.previewsSince ? 'Opens ' : ''}${esc(whenLabel(row.daysFromToday)).replace(/^./, (c) => (row.previewsSince ? c.toLowerCase() : c))} · ${esc(formatHumanDate(row.date))}${previews}</span>`;
   let expected;
   if (row.expected) {
     expected = `<span style="color:${TOKENS.textMuted};">Expects <strong style="color:${TOKENS.text};">${row.expected}</strong> reviews <span style="color:${TOKENS.textDim};">(typical ${row.expectedRange})</span></span>`;
@@ -974,6 +989,7 @@ module.exports = {
   isBroadcastOverdue,
   classifyRows,
   getAudience,
+  previewState,
   MIN_AUDIENCE_REVIEWS,
   buildSubject,
   buildDigestLead,

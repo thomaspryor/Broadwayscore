@@ -90,3 +90,18 @@ test('overdue broadcast lands in needsHelp with the gap, even when otherwise fin
   assert.deepEqual(out.needsHelp[0].helpReasons, ['broadcast overdue', 'short: T1 1/3']);
   assert.ok(!out.needsHelp.some(r => r.id === 'b'));
 });
+
+// BRO-10467: Awake and Sing! showed a B- six days before opening night. It had been in paid previews for weeks.
+test('a grade needs a performance: previews keep it, a show nobody has seen never gets one', () => {
+  const { previewState } = require('../../scripts/send-opening-digest.js');
+  const today = new Date('2027-01-01T00:00:00Z');
+  const inPreviews = { previewsStartDate: '2026-12-15', openingDate: '2027-01-07' };
+  const unseen = { previewsStartDate: '2027-01-05', openingDate: '2027-01-20' };
+  assert.equal(previewState(inPreviews, today), 'previews');
+  assert.equal(previewState(unseen, today), 'not-yet');
+  assert.equal(previewState({ openingDate: '2027-01-20' }, today), 'not-yet', 'no first performance on file');
+  assert.equal(previewState({ previewsStartDate: '2026-12-15', openingDate: '2026-12-30' }, today), null);
+  const buzz = { shows: { x: { designation: 'B-', combinedScore: 78, sources: { showScore: { score: 78, reviewCount: MIN + 50 } } } } };
+  assert.equal(getAudience(buzz, 'x', inPreviews, today).score, 78);
+  assert.equal(getAudience(buzz, 'x', unseen, today), null);
+});

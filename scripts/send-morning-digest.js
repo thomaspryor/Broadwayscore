@@ -507,13 +507,13 @@ const SUBJECT_LIMIT = 120; // digest-content-invariants.js: subject must be < 12
 // Same 60s budget as fetchOpenBoard above; the job has a 20-minute cap.
 const LINEAR_BOARD_READ_TIMEOUT_MS = 60_000;
 
-function buildSubject({ health = null, autofixRows = null, awaitingOwner = null, needsYou = null, inReviewBacklog = null, loopDead = false, decisionsUnknown = false, now = new Date() } = {}) {
+function buildSubject({ health = null, autofixRows = null, awaitingOwner = null, needsYou = null, inReviewBacklog = null, loopDead = false, decisionsUnknown = false, inboxCheck = null, projectAsks, now = new Date() } = {}) {
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
   }).format(now);
   // loopDead must match buildHtml's (composeDigestEmail computes it once):
   // it decides which visitor rows count as handled (BRO-5430).
-  const view = buildOwnerView({ health, autofixRows, needsYou, awaitingOwner, inReviewBacklog, loopDead, nowMs: now.getTime() });
+  const view = buildOwnerView({ health, autofixRows, needsYou, awaitingOwner, inReviewBacklog, loopDead, nowMs: now.getTime(), inboxCheck, projectAsks });
   let site;
   if (view.siteState === 'affected') {
     const names = visitorProblemNames(view);
@@ -533,7 +533,11 @@ function buildSubject({ health = null, autofixRows = null, awaitingOwner = null,
   } else {
     site = 'site check missing';
   }
-  const ask = view.decisions ? `${view.decisions} decision${view.decisions === 1 ? '' : 's'} for you${decisionsUnknown ? ' (list may be incomplete)' : ''}` : (decisionsUnknown ? "couldn't check decisions" : 'nothing needs you');
+  // BRO-10468: one number for everything waiting on him, called "decisions" only when that is all there is.
+  const n = view.waitingTotal;
+  const what = view.otherWaiting.count ? `${n} thing${n === 1 ? '' : 's'} waiting on you` : `${n} decision${n === 1 ? '' : 's'} for you`;
+  const ask = n ? `${what}${decisionsUnknown ? ' (list may be incomplete)' : ''}`
+    : decisionsUnknown ? "couldn't check decisions" : view.otherWaiting.chatUnchecked ? 'project chat not checked' : 'nothing needs you';
   // BRO-2425 (BRO-420 follow-up): a 48h+ stale awaiting-owner item is
   // PREPENDED, not appended — mobile/notification previews truncate long
   // subjects, and this is the owner-actionable part that must not be cut off.
@@ -675,6 +679,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const view = buildOwnerView({
     health: sections.health, autofixRows, needsYou: sections.needsYou, awaitingOwner: sections.awaitingOwner,
     inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, nowMs: now.getTime(),
+    inboxCheck: sections.inboxCheck, projectAsks: sections.projectAsks,
   });
   // Without autofix rows the fallback count also folds freshness/stuck in,
   // exactly like the technical "issues detected" line below.
@@ -759,10 +764,12 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   if (boardNumbersData) {
     try {
       const bn = require('./lib/board-numbers.js');
-      const m = bn.buildBoardNumbers({ data: boardNumbersData, waiting: sections.boardWaitingUnknown ? boardWaitingFallback(boardReport, view.decisions) : view.decisions, stuck: sections.boardStuckUnknown ? null : stuckCount, technicalInReview: sections.inReviewTechnicalCount });
+      const m = bn.buildBoardNumbers({ data: boardNumbersData, waiting: sections.boardWaitingUnknown ? boardWaitingFallback(boardReport, view.waitingTotal) : view.waitingTotal, stuck: sections.boardStuckUnknown ? null : stuckCount, technicalInReview: sections.inReviewTechnicalCount });
       // BRO-6870: one Stuck number everywhere: the table's started-idle row also feeds the Technical details line.
       const idle = boardStartedIdle(boardReport);
       if (idle !== null) { m.stuckCards = idle; m.stuckCardsFloor = false; }
+      m.waitingOther = view.otherWaiting.count;
+      m.chatUnchecked = view.otherWaiting.chatUnchecked;
       // BRO-6081: the owner reads a verdict, a 7-day chart and four tiles; the
       // full numbers table moves under Technical details.
       boardNumbersTableHtml = bn.renderBoardNumbersHtml(m, esc);
@@ -1150,7 +1157,7 @@ function composeDigestEmail({
   }
 
   const loopDeadMsg = digestLoopDeadMessage({ sections, autofixRows, stuckCount, pipelineIssues, skipMacLocal, now });
-  const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), now });
+  const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), inboxCheck: sections.inboxCheck, projectAsks: sections.projectAsks, now });
   const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, fixHeld, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, boardHealth, loopDeadMsg, reportOnly, skipMacLocal, now });
   // html = every section (tests, previews, invariants). bodyHtml is what the owner's inbox shows; reportHtml is the attachment.
   return { subject, html: parts.full, bodyHtml: parts.body, reportHtml: parts.report };
@@ -2084,6 +2091,13 @@ async function main() {
     sections.inboxCheck = null;
     sections.inboxCheckReadFailed = true;
     console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
+  }
+  // BRO-10468: questions open in the project chat, saved this morning by a scheduled task that can read it. null = no list.
+  try {
+    sections.projectAsks = await withTimeout(require('./lib/waiting-on-owner.js').readProjectAsks({ graphql: require('./lib/linear-client.js').graphql }), 30_000, { message: 'timed out after 30000ms' });
+  } catch (err) {
+    sections.projectAsks = null;
+    console.error(`[digest] WARN project chat asks read failed: ${String(err.message).slice(0, 120)}`);
   }
   if (sections.inboxCheck) {
     try {

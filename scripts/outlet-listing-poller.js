@@ -99,7 +99,7 @@ const {
   collisionBylineRetry, // BRO-7821
   looksLikeFeed,
   looksLikeSitemap,
-  parseWpApiPosts,
+  parseWpApiPosts, sitemapYearsDone,
   parseSitemapXml,
   extractListingUrls,
   buildSerpQuery,
@@ -441,7 +441,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // New York Classical Review: classical music + opera + some Broadway; show matching guards non-theater
   'new-york-classical-review': { strategy: 'rss', url: 'https://www.newyorkclassicalreview.com/feed/' },
   // Operawire: opera news + reviews; show matching keeps only matched Broadway/WE opera productions
-  operawire:                { strategy: 'rss', url: 'https://operawire.com/feed/' },
+  // OperaWire: WP_API_CONFIG below (BRO-10468). Its feed is the last 10 posts of any kind, under a day's worth.
   // Stage and Cinema: theater + film coverage; findMatchingShows guards film-only items
   stageandcinema:           { strategy: 'rss', url: 'https://www.stageandcinema.com/feed/' },
   // Slant Magazine: film + music + theater criticism. The /theater/ feed is Cloudflare-blocked on every
@@ -462,7 +462,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // (thejc, lightingandsoundamerica) and forums (theatreboard) on SERP.
   'off-off-online':          { strategy: 'rss', url: 'https://offoffonline.com/offoffonline?format=rss' },
   'this-week-in-new-york':   { strategy: 'rss', url: 'https://twi-ny.com/feed/' },
-  'la-voce-di-new-york':     { strategy: 'rss', url: 'https://lavocedinewyork.com/feed/' },
+  // La Voce di New York: WP_API_CONFIG below (BRO-10468). Its RSS feed holds one post, usually Italian news.
   'the-interested-bystander': { strategy: 'rss', url: 'https://www.interestedbystander.com/feeds/posts/default' },
   'firstnightmagazine':      { strategy: 'rss', url: 'https://firstnightmagazine.com/feed/' },
   'london-unattached':       { strategy: 'rss', url: 'https://www.london-unattached.com/feed/' },
@@ -675,6 +675,24 @@ const WP_API_CONFIG = {
     apiBase: 'https://gaycitynews.com/wp-json/wp/v2/posts',
     params: 'categories=24&per_page=50&_fields=link,date,title&orderby=date&order=desc',
     titleLedReviews: true,
+    keepSerp: true,
+  },
+  // La Voce di New York (BRO-10468): the RSS feed holds ONE post of the whole bilingual paper, so its English theater
+  // reviews were only ever found by search. Tag 14367 = "New York theater". Its critics often review two or three shows
+  // under a headline that names none ("Three Shows at the SoHo Playhouse ..."): countRoundups reads those pages.
+  'la-voce-di-new-york': {
+    apiBase: 'https://lavocedinewyork.com/wp-json/wp/v2/posts',
+    params: 'tags=14367&per_page=50&_fields=link,date,title&orderby=date&order=desc',
+    urlFilter: /\/en\//,
+    countRoundups: true,
+    keepSerp: true,
+  },
+  // OperaWire (BRO-10468): category 73 = Stage Reviews. Houses everywhere stage the same titles (Wexford's Much Ado
+  // About Nothing matched Broadway's), so every match is checked on the page.
+  operawire: {
+    apiBase: 'https://operawire.com/wp-json/wp/v2/posts',
+    params: 'categories=73&per_page=100&_fields=link,date,title&orderby=date&order=desc',
+    pageConfirmAll: true,
     keepSerp: true,
   },
   'nyt-theater': {
@@ -1090,7 +1108,7 @@ function stubCriticName(showId, outletId, feedCritic, url, reviewTextsDir = REVI
   try { return normalizeUrl(data.url) === normalizeUrl(url) ? feedCritic : 'Unknown'; } catch { return 'Unknown'; }
 }
 
-function createStub(showId, outletId, outletDisplayName, url, headline, publishDate, isMultiShow, nytCriticsPick, dryRun, criticName = null) {
+function createStub(showId, outletId, outletDisplayName, url, headline, publishDate, isMultiShow, nytCriticsPick, dryRun, criticName = null, { allowCrossShowUrl = false } = {}) {
   // Route through the shared writer so the cross-market/same-title classifier
   // (classifyMarketRouting in market-routing.js) runs on every poller stub.
   // Without this the poller can file an article under the wrong production of
@@ -1100,6 +1118,8 @@ function createStub(showId, outletId, outletDisplayName, url, headline, publishD
   };
   if (isMultiShow) fields.isMultiShowReview = true;
   if (nytCriticsPick) fields.nytCriticsPick = true;
+  // The page was read and reviews each of these shows (BRO-10468): one address, several shows, all real.
+  if (allowCrossShowUrl) fields.allowCrossShowUrl = true;
 
   const result = createOrMergeReviewFile(showId, {
     outletId,
@@ -1341,8 +1361,11 @@ async function fetchViaWpApi(outletId, config, cutoff) {
 
 async function fetchViaSitemap(outletId, config, cutoff, { proxyRetry = true, health } = {}) {
   const thisYear = new Date().getFullYear();
-  // Try current year first; if no matching entries, check prior year (reviews near year boundary)
+  // Try current year first; if no matching entries, check prior year (reviews near year boundary).
+  // BRO-10468: when the window itself reaches into last year, read both. On Jan 1 Vulture's new file already held two
+  // matching articles, so the run stopped there and December's last reviews were never read.
   const tried = new Set();
+  const found = [];
   for (const year of [thisYear, thisYear - 1]) {
     const url = config.urlTemplate(year);
     if (tried.has(url)) continue; // year-independent sitemap (observer): fetch once
@@ -1359,13 +1382,15 @@ async function fetchViaSitemap(outletId, config, cutoff, { proxyRetry = true, he
       }
       if (health) recordSitemapHealth(health, xml, config.urlFilter);
       console.log(`  [sitemap] ${items.length} items in window (${year})`);
-      if (items.length > 0) return items;
+      found.push(...items);
+      if (sitemapYearsDone(found, cutoff, thisYear)) return found;
     } catch (err) {
       console.log(`  [sitemap] ${year} failed: ${err.message}`);
     }
   }
   if (health && health.filteredCount === undefined) health.error = 'every sitemap fetch failed';
-  return [];
+  const seen = new Set();
+  return found.filter((i) => !seen.has(i.url) && seen.add(i.url));
 }
 
 // Merge one sitemap file's cutoff-free newest dates into `health` (the poller
@@ -2063,7 +2088,7 @@ async function main() {
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
       // The filing decision is scripts/lib/outlet-item-filing.js; this loop owns the budgets, caches and writes.
-      const { matchedShows, stubDate } = await decideFiling(article, {
+      const { matchedShows, stubDate, roundup } = await decideFiling(article, {
         outletId, outletCfg, win, activeShows, lateShows, feedPool: outletPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
         isFiled: (showId) => alreadyFiled(showId, outletId, url),
         ...bylinedHold(unconfirmedCache, url, { write: !censusDry }),
@@ -2110,7 +2135,7 @@ async function main() {
           : { censusDry, itemDry };
         // BRO-7471: a cross-show article names one critic too; SERP/census items carry no byline (null → Unknown).
         const feedCritic = fromFeed && !viaCensus ? feedItemCritic(outletId, { description, author }) : null;
-        let result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url));
+        let result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url), { allowCrossShowUrl: !!roundup });
         // BRO-7821: the unknown slot is held by a flagged file with another url. An item naming this show's own
         // house is filed under the critic read from its page instead of waiting for the sweep. So is one naming its title and
         // market ("'Spring Awakening' Off-Broadway review"), when its page proves the production (BRO-9494).

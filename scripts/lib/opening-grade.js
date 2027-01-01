@@ -861,7 +861,15 @@ function summarize(grades) {
 }
 
 /** Digest tally line, e.g. "Openings in the last 14 days that ran on their own: Broadway 2 of 3, West End 1 of 1." */
-function tallyLine(summary, days) {
+const NAMED_MAX = 8;
+/** "Secret Diary, One Night and 2 more": BRO-10468, a count alone never said which shows, so nobody could check them. */
+function nameShows(grades) {
+  const names = [...new Set(grades.map((g) => g.title || g.showId))];
+  const shown = names.slice(0, NAMED_MAX);
+  return names.length > NAMED_MAX ? `${shown.join(', ')} and ${names.length - NAMED_MAX} more` : shown.join(', ');
+}
+
+function tallyLine(summary, days, grades = []) {
   // Denominator is graded openings only: a show with no reviews yet, or with
   // missing edit history, neither passed nor failed.
   // An incomplete opening is graded (it failed), so it counts in the denominator.
@@ -871,7 +879,10 @@ function tallyLine(summary, days) {
   // BRO-7161 F18: openings left out of the denominator are named, never silent.
   const sum = (k) => MARKETS.reduce((n, m) => n + ((summary[m] && summary[m][k]) || 0), 0);
   const notes = [];
-  if (sum('noReviewsClosed')) notes.push(`${sum('noReviewsClosed')} ended opening week with no reviews found`);
+  if (sum('noReviewsClosed')) {
+    const names = nameShows((grades || []).filter((g) => g.verdict === 'no-reviews' && g.windowClosed && summary[g.category]));
+    notes.push(`${sum('noReviewsClosed')} ended opening week with no reviews found${names ? ` (${names})` : ''}`);
+  }
   if (sum('coverageUnknown')) notes.push(`${sum('coverageUnknown')} not graded clean (missing-review check stale or absent)`);
   const extra = notes.length ? ` Not counted: ${notes.join('; ')}.` : '';
   return (parts.length ? `Openings in the last ${days} days that ran on their own: ${parts.join(', ')}.` : `No graded openings in the last ${days} days.`) + extra;
@@ -916,7 +927,7 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
   const rows = shown.map((g) => `<div style="margin:0 0 6px;font-size:14px;"><span style="color:${DOT[g.verdict] || '#999'};">&#9679;</span> ${esc(gradeLine(g))}</div>`).join('\n    ');
   const rawDays = Math.round((Date.parse(`${snapshot.to}T00:00:00Z`) - Date.parse(`${snapshot.from}T00:00:00Z`)) / 86400000);
   const days = Number.isFinite(rawDays) && rawDays >= 1 ? rawDays : 14;
-  const tally = tallyLine(snapshot.summary || summarize(snapshot.grades), days);
+  const tally = tallyLine(snapshot.summary || summarize(snapshot.grades), days, snapshot.grades);
   return `<div style="margin:0 0 16px;">
     <p style="font-size:14px;font-weight:700;margin:0 0 8px;">${title}</p>
     ${rows || (moreLine ? '' : '<div style="margin:0 0 6px;font-size:14px;">No openings with reviews in the last week.</div>')}${moreLine}

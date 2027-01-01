@@ -295,8 +295,9 @@ function tilesFor(m, { startedIdle = null, compact = false } = {}) {
     // landedPerLane counts card ids in landed commit subjects, per lane.
     ['Cards with code shipped', shipped === null ? 'n/a' : String(shipped),
       lanes7 ? `last 7 days; ${lanes1 ? `${lanes1.codex + lanes1.claude} in the last day; ` : ''}Claude ${lanes7.claude}, Codex ${lanes7.codex}` : 'not available'],
-    ['Waiting on you', m.waiting === null ? 'n/a' : m.waiting === 0 ? 'Nothing' : plural(m.waiting, 'decision'),
-      m.waiting === null ? 'could not be read' : m.waiting ? 'listed at the top of this email' : 'no decisions pending'],
+    ['Waiting on you', m.waiting === null ? 'n/a' : m.waiting === 0 ? 'Nothing' : plural(m.waiting, m.waitingOther ? 'thing' : 'decision'),
+      // BRO-10468: "Nothing" only when the project chat was looked at too.
+      m.waiting === null ? 'could not be read' : m.waiting ? 'listed at the top of this email' : m.chatUnchecked ? 'on the board or by mail; project chat not checked' : 'no decisions, mail or chat questions pending'],
     // BRO-6870: with the board table present the tile IS its "Started, but no update for 2+ days" row (one number, two places).
     Number.isFinite(startedIdle)
       // BRO-9301: the compact note used to say "(the attached report lists them)", which the owner

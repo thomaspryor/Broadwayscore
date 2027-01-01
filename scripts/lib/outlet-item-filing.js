@@ -15,7 +15,7 @@ const {
   findMatchingShows, venueHeadlineMatches, slugReviewNominee, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, titleOnlyAtOpening, titleMentions, commonTitlePrinted, creditNames, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
-  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, pageIsStarRated, starLineNamesRun,
+  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, pageIsStarRated, starLineNamesRun, pageConfirmsShow,
 } = require('./outlet-listing-helpers');
 
 // BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
@@ -68,6 +68,29 @@ function bylinedReviewCandidates({ headline }, outletCfg, shows, { now, isFiled 
   return near.map((show) => ({ show, needsPageDate: true }));
 }
 
+// BRO-10468: "Three Shows at the SoHo Playhouse Bring Anarchic Creativity to the Stage" names no show at all.
+const COUNT_ROUNDUP_RE = /\b(?:two|three|four|five|six|[2-6])\s+(?:[\w’'-]+\s+){0,3}?(?:shows|plays|musicals|productions|revivals|solo shows|operas|one-acts)\b/i;
+const ROUNDUP_MAX_SHOWS = 6;
+const ROUNDUP_DAYS_PAST = 60;
+const ROUNDUP_DAYS_AHEAD = 14;
+/**
+ * PURE. Shows a counted round-up reviews: each opened in the last weeks, and the page prints its title at least twice and
+ * names its people or house. More than six is a guide to what is on, and one alone is not a round-up: neither is filed.
+ */
+function countRoundupShows({ headline, publishDate }, text, shows, { now, rivalShows = shows }) {
+  if (!COUNT_ROUNDUP_RE.test(headline || '') || !text) return [];
+  const at = toDateMs(publishDate) || now;
+  const near = shows.filter((s) => {
+    const first = Date.parse(s.previewsStartDate || s.openingDate || '');
+    const opened = Date.parse(s.openingDate || s.previewsStartDate || '');
+    return Number.isFinite(first) && first <= at + ROUNDUP_DAYS_AHEAD * DAY && (opened >= at - ROUNDUP_DAYS_PAST * DAY)
+      && (!s.closingDate || Date.parse(s.closingDate) >= at - ROUNDUP_DAYS_PAST * DAY);
+  });
+  // An everyday word ("Disruption", "KEVIN!!!!!") must be printed once as a title, and the word itself come up again.
+  const hit = near.filter((s) => commonTitlePrinted(text, s) !== 0 && titleMentions(text, s) >= 2 && pageConfirmsShow(text, s, { nowMs: at, otherShows: rivalShows }));
+  return hit.length >= 2 && hit.length <= ROUNDUP_MAX_SHOWS ? hit : [];
+}
+
 /** A headline (or slug) as it is matched: the outlet's headlineAliases rewrites applied in order. Never what is stored. */
 function applyHeadlineAliases(text, outletCfg) {
   return ((outletCfg && outletCfg.headlineAliases) || []).reduce((x, [re, to]) => x.replace(re, to), String(text || ''));
@@ -87,7 +110,7 @@ function htmlHasBylinedReview(html) {
  *   candidate is past the outlet's normal window, so the caller can hold those checks to their own small budget.
  *   readPage(url) / holdShow(showId): free page read and refusal memory for title-only matches (contested-title.js); optional.
  *   isElsewhere(showId) / holdElsewhere(showId): the same memory for title-match-elsewhere.js; optional.
- * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
+ * @returns {Promise<{matchedShows: Array, stubDate: string|null, roundup?: boolean}>} roundup: the page was read and reviews every show returned
  */
 async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
@@ -232,6 +255,16 @@ async function decideFiling(item, ctx) {
   ];
   // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
+  // BRO-10468: nothing matched and the headline only counts the shows ("Three Shows at ..."): the page says which.
+  if (fromFeed && !viaCensus && (outletCfg.reviewsOnly || outletCfg.countRoundups) && titleMatched.length === 0 && ctx.readPage && COUNT_ROUNDUP_RE.test(headline || '')
+    && !headlineLooksLikeNews(headline) && !headlineReadsAsFeature(headline)) {
+    const byId = new Map([...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)].map((s) => [s.id, s]));
+    const shows = countRoundupShows({ headline, publishDate }, await ctx.readPage(url), [...byId.values()], { now, rivalShows: rivalPool });
+    if (shows.length) {
+      log(`  Counted round-up: "${headline.slice(0, 80)}" → ${shows.map((s) => s.id).join(', ')}`);
+      return { matchedShows: shows, stubDate: publishDate, roundup: true };
+    }
+  }
   const byline = bylined && named.length === 0 && !slugNominee && titleMatched.length === 0 && !isHeld()
     ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...allShows], { now, isFiled }) : [];
   const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !settled.has(c.show.id) && !slugOtherHouse(c.show);
@@ -314,4 +347,4 @@ function pageBudgetFor({ viaCensus, lateOnly }, { main, late, census }) {
   return viaCensus ? census : lateOnly ? late : main;
 }
 
-module.exports = { applyHeadlineAliases, decideFiling, pageBudgetFor, htmlHasBylinedReview };
+module.exports = { countRoundupShows, applyHeadlineAliases, decideFiling, pageBudgetFor, htmlHasBylinedReview };

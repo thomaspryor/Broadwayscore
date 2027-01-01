@@ -982,7 +982,13 @@ function headerSections(text, shows, ownShowId, publishDate) {
   RATING_HEAD_RE.lastIndex = 0;
   let rm;
   while ((rm = RATING_HEAD_RE.exec(text))) ratingHeads.push({ at: rm.index, end: rm.index + rm[0].length, title: rm[1].trim(), listing: false, rating: true });
-  if (ratingHeads.length >= 2) {
+  // BRO-10468: with a byline between the title and its stars, the rating heading would read "JK Clarke" as the show.
+  const { findRunLineHeadings, runLineSpans } = require('./run-line-headings');
+  const lines = findRunLineHeadings(text);
+  const bylined = lines.length >= 2 && !!lines[0].bylined;
+  if (bylined) {
+    heads = [];
+  } else if (ratingHeads.length >= 2) {
     heads = ratingHeads;
   } else {
     for (const re of [HEADER_RE, LISTING_HEAD_RE]) {
@@ -998,7 +1004,7 @@ function headerSections(text, shows, ownShowId, publishDate) {
   // Public", BRO-6736: the Liberation post stayed whole under a wrong-production
   // flag). The section extractor's own headings bound every section; the show
   // name is the heading text before " at ".
-  if (heads.length < 2) {
+  if (heads.length < 2 && !bylined) {
     const { findSectionHeadings } = require('./multi-show-section-extract');
     const bys = findSectionHeadings(text);
     // A generic heading the bystander headings do not cover is a boundary the
@@ -1011,12 +1017,19 @@ function headerSections(text, shows, ownShowId, publishDate) {
       });
     }
   }
+  // BRO-10468: billing-line headings (Adrian Dimanlig, La Voce di New York).
+  if (heads.length < 2) {
+    if (lines.length >= 2 && heads.every((h) => lines.some((l) => h.at >= l.at - 5 && h.at <= l.end))) {
+      const spans = runLineSpans(text, lines);
+      heads = lines.map((l, i) => ({ at: l.at, end: l.end, start: spans[i].start, stop: spans[i].end, title: l.title, tail: l.tail, listing: false, runLine: true }));
+    }
+  }
   heads.sort((a, b) => a.at - b.at);
   if (heads.length < 2) return none;
   // Pull each header back over the photo that opens its section: a
   // "<Title> (c) Photographer" caption, or a WordPress [caption]...[/caption].
   heads.forEach((h, i) => {
-    if (h.bystander) return; // already opens at its caption
+    if (h.bystander || h.runLine) return; // already opens where its section does
     h.start = h.at;
     const floor = i ? heads[i - 1].end : 0;
     const before = text.slice(floor, h.at);
@@ -1072,6 +1085,23 @@ function headerSections(text, shows, ownShowId, publishDate) {
       }
     }
   }
+  // A run line's title is the last words before it ("... Photo: JT Anderson KEVIN!!!!!"), and the section opens there.
+  // A capitals title may carry a performer or a subtitle round a colon ("RACHEL KALY: HOSPITAL HOUR").
+  for (const h of heads) {
+    if (!h.runLine || byTitle.has(normalizeTitle(h.title))) continue;
+    const parts = h.tail
+      ? [...h.title.matchAll(/\S+/g)].map((w) => h.title.slice(w.index))
+      : h.title.includes(':') ? [h.title.slice(h.title.indexOf(':') + 1).trim(), h.title.split(':')[0].trim()] : [];
+    const hit = parts.find((x) => byTitle.has(normalizeTitle(x)));
+    if (!hit) continue;
+    if (h.tail) {
+      const shift = h.title.lastIndexOf(hit);
+      for (const o of heads) if (o.stop === h.at) o.stop = h.at + shift;
+      if (h.start === h.at) h.start = h.at + shift;
+      h.at += shift;
+    }
+    h.title = hit;
+  }
   const sections = [];
   const seen = new Set();
   heads.forEach((h, i) => {
@@ -1084,7 +1114,7 @@ function headerSections(text, shows, ownShowId, publishDate) {
       if (hits.length === 1) show = hits[0];
     }
     if (!show || seen.has(show.id)) return;
-    const sectionText = text.slice(h.start, i + 1 < heads.length ? heads[i + 1].start : text.length).trim();
+    const sectionText = text.slice(h.start, h.runLine ? h.stop : i + 1 < heads.length ? heads[i + 1].start : text.length).trim();
     if (sectionText.length < MIN_SECTION_CHARS) return;
     seen.add(show.id);
     sections.push({ showId: show.id, showTitle: show.title, sectionText, anchorKind: 'header' });
@@ -1402,12 +1432,18 @@ function urlKey(u) {
     .replace(/^https?:\/\/(?:www\.)?/i, '').replace(/^[^/]+/, (h) => h.toLowerCase());
 }
 
+/** An automated "not a review" whose reason is that the article reviews ANOTHER of its own sections' shows. */
+function wholeArticleNonReview(data, otherSections) {
+  return data.isNonReview === true && /^CV-promoted\b/.test(String(data.isNonReviewReason || ''))
+    && verdictNamesOtherSection({ wrongShowReason: `${data.isNonReviewReason} ${data.wrongShowReason || ''}` }, otherSections);
+}
+
 /**
  * A held sibling (same article already filed under that show) still holds the
  * whole article when its text is well past its section and opens with it.
  * Never a record a person or another verdict owns.
  */
-function heldSiblingNeedsTrim(existing, sec, parentShowId) {
+function heldSiblingNeedsTrim(existing, sec, parentShowId, otherSections = []) {
   if (!existing || existing.unreadable || typeof existing.fullText !== 'string') return false;
   // A child THIS parent's split created, whose text a re-collect put back to the
   // whole article (BRO-7044: the opening-night poller refetched the WSJ joint review
@@ -1418,7 +1454,9 @@ function heldSiblingNeedsTrim(existing, sec, parentShowId) {
   // Only a hand score or lock stops a TEXT trim; a manual production clear is
   // about the production, not the text, and survives rewriteParent.
   if (existing._locked === true || existing.humanReviewScore != null || existing.manualContentTier
-    || existing.duplicateOf || existing.isNonReview === true) return false;
+    || existing.duplicateOf) return false;
+  // "Not a review of this show, it reviews The Steel Man": an automated verdict read off the whole article (BRO-10468).
+  if (existing.isNonReview === true && !wholeArticleNonReview(existing, otherSections)) return false;
   // A person's REJECT (override, owner note, human-reviewed wrong production) blocks the trim;
   // only the manual-clear flags are let through.
   const { wrongShowManualClear, wrongProductionManualClear, ...rest } = existing; // eslint-disable-line no-unused-vars
@@ -1471,6 +1509,11 @@ function parentWithRestoredText(parent, child) {
 
 function trimHeldSibling(childPath, existing, sec, otherShowIds, now) {
   const trimmed = rewriteParent(existing, sec, otherShowIds, now);
+  // heldSiblingNeedsTrim let it through only because that verdict was about the rest of the article.
+  if (existing.isNonReview === true) {
+    for (const k of ['isNonReview', 'isNonReviewReason', 'rejectionReason', 'rejectedBy', 'rejectedAt', 'rejectionReasoning']) delete trimmed[k];
+    if (trimmed.contentVerification) trimmed.contentVerification = { ...trimmed.contentVerification, articleType: 'review', isValid: true };
+  }
   // A restored child of this split stays a child, not a second parent.
   if (existing.multiShowSplitChild === true) {
     delete trimmed.multiShowSplitParent;
@@ -1528,6 +1571,8 @@ function applyMultiShowFanoutToFile(filePath, opts = {}) {
       // BRO-8272: a joint split the planner no longer makes (a lede that only compares to
       // the other show) left a parent holding the whole article again with split markers.
       result.unsplit = unsplitArticle(filePath, data, reviewTextsDir, ownShowId, { combined: false, notReviewed: onlyPastCredits(data, shows) });
+    } else if (opts.joint !== false) {
+      fileJointCopies(filePath, data, { shows, reviewTextsDir, ownShowId, dryRun, result });
     }
     return result;
   }
@@ -1555,7 +1600,7 @@ function applyMultiShowFanoutToFile(filePath, opts = {}) {
       // BRO-6736: the sibling already holds this URL, but possibly as the WHOLE
       // article (stored before any split); leaving it whole scores the other
       // sections into it and keeps a "review of <other show>" verdict alive.
-      if (heldSiblingNeedsTrim(existing, sec, ownShowId)) {
+      if (heldSiblingNeedsTrim(existing, sec, ownShowId, [plan.ownSection, ...plan.otherSections.filter((o) => o.showId !== sec.showId)])) {
         result.children[result.children.length - 1].action = 'held-trim';
         if (!dryRun) {
           trimHeldSibling(childPath, existing, sec, [ownShowId, ...plan.otherSections.map((o) => o.showId).filter((id) => id !== sec.showId)], now);
@@ -1595,6 +1640,64 @@ function applyMultiShowFanoutToFile(filePath, opts = {}) {
   // llmScore/ensembleData really go; the guard's other checks still apply.
   if (!dryRun) safeWriteReview(filePath, parent, { merge: false, force: true });
   return result;
+}
+
+/**
+ * BRO-10468: an article the planner cannot cut, whose own address names another show it reviews, is filed whole under
+ * that show too, as a joint review. Runs inside the one fan-out every text path already calls, so the collector, both
+ * ingest scripts and the recent-article sweep (flag-combined-reviews.js) all do it.
+ */
+function fileJointCopies(filePath, data, { shows, reviewTextsDir, ownShowId, dryRun, result }) {
+  const { jointArticleShows, buildJointCopy } = require('./joint-article-copies');
+  const others = jointArticleShows(data, shows, ownShowId);
+  if (!others.length) return;
+  const { loadBlocklist, findBlockedEntry } = require('./poller-blocklist');
+  const { safeWriteReview } = require('./review-write-guard');
+  const fileName = path.basename(filePath);
+  const filed = [];
+  for (const show of others) {
+    const dir = path.join(reviewTextsDir, show.id);
+    let action = 'create';
+    let stub = null;
+    let target = path.join(dir, fileName);
+    let files = [];
+    try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { /* no folder yet */ }
+    for (const f of files) {
+      let d;
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { if (f === fileName) action = 'skip'; continue; }
+      if (!d) continue;
+      // Any file for this article there is that show's own record, whatever was decided about it; only a textless one is filled.
+      if (d.url && urlKey(d.url) === urlKey(data.url)) {
+        const decision = childWriteDecision(d, data);
+        action = decision === 'fill' && !(d.wrongShow || d.wrongProduction || d.isNonReview || d.duplicateOf || d._locked) ? 'fill' : 'held';
+        if (action === 'fill') { stub = d; target = path.join(dir, f); }
+        break;
+      }
+      if (f === fileName) {
+        action = childWriteDecision(d, data);
+        if (action === 'fill') stub = d;
+      }
+    }
+    if (data.url && findBlockedEntry(loadBlocklist(dir), data.url)) action = 'blocked';
+    const row = { showId: show.id, action, chars: data.fullText.length };
+    result.children.push(row);
+    if (action === 'held') filed.push(show.id);
+    if (action !== 'create' && action !== 'fill') continue;
+    filed.push(show.id);
+    if (dryRun) continue;
+    const copy = buildJointCopy(data, show.id, [ownShowId, ...others.map((o) => o.id)], ownShowId);
+    fs.mkdirSync(dir, { recursive: true });
+    const w = safeWriteReview(target, stub ? { ...stub, ...copy, source: stub.source || copy.source } : copy);
+    if (w && w.wrote === false) { row.action = `refused:${w.skipped || 'write-guard'}`; filed.pop(); }
+  }
+  const wrote = result.children.some((c) => c.action === 'create' || c.action === 'fill');
+  if (!wrote) return;
+  result.applied = true;
+  result.strategy = 'joint-copy';
+  if (dryRun) return;
+  // The filed show's own record carries the same link, or the rebuild counts the copies as one review.
+  const combinedWith = [...new Set([...(data.combinedWith || []), ...filed])].filter((id) => id !== ownShowId).sort();
+  safeWriteReview(filePath, { ...data, isCombinedReview: true, combinedWith });
 }
 
 /**
