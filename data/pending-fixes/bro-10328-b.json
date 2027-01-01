@@ -1,0 +1,136 @@
+{
+  "issueNumber": "bro-10328-b",
+  "planId": "0c8ea10d-4a8f-4c72-bc7f-d76d8057c1a0",
+  "status": "pending",
+  "createdAt": "2027-01-01T13:00:54.844Z",
+  "afterPlan": "bro-10328",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Exclude 18 individually checked foreign-production excerpt stubs; remove only the foreign quote from one mixed Blueberries stub (part 2 of 2)",
+    "steps": [
+      "BRO-10328",
+      "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/telegraph--dominic-cavendish.json",
+      "BRO-10328",
+      "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json",
+      "BRO-10328",
+      "BRO-10328: quote matches english-2025/guardian--gloria-oladipo.json",
+      "BRO-10328",
+      "BRO-10328: quote matches english-2025/nytimes--jesse-green.json",
+      "BRO-10328",
+      "BRO-10328: quote matches english-2025/observer--david-cote.json",
+      "BRO-10328",
+      "BRO-10328: quote matches english-2025/wsj--charles-isherwood.json",
+      "BRO-10328: quote belongs to here-there-are-blueberries-2026/nytimes--helen-shaw.json; the file's own BWW excerpt stays"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/telegraph--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches my-neighbour-totoro-off-west-end-2022/telegraph--dominic-cavendish.json (published 2022-10-18)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/telegraph--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/telegraph--dominic-cavendish.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/thestage--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json (published October 19th, 2022)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/thestage--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/guardian--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches english-2025/guardian--gloria-oladipo.json (published 2025-01-23)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/guardian--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches english-2025/guardian--gloria-oladipo.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/nytimes--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches english-2025/nytimes--jesse-green.json (published January 23, 2025)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/nytimes--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches english-2025/nytimes--jesse-green.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/observer--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches english-2025/observer--david-cote.json (published January 23rd, 2025)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/observer--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches english-2025/observer--david-cote.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/wsj--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches english-2025/wsj--charles-isherwood.json (published January 23rd, 2025)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "english-off-broadway-2022/wsj--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches english-2025/wsj--charles-isherwood.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "here-there-are-blueberries-off-broadway-2024/nytimes--unknown.json",
+        "field": "nycTheatreExcerpt",
+        "oldValueHash": "96e6446a675ad112cc155e56f9a7f038892f0e1e3e5e7953fa64d8a57d184096",
+        "newValue": null,
+        "description": "BRO-10328: quote belongs to here-there-are-blueberries-2026/nytimes--helen-shaw.json; the file's own BWW excerpt stays"
+      }
+    ]
+  }
+}

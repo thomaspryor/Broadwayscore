@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10328",
+  "planId": "bfebce30-5015-41cf-9605-a03e07d01c37",
+  "status": "pending",
+  "createdAt": "2027-01-01T13:00:54.844Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Exclude 18 individually checked foreign-production excerpt stubs; remove only the foreign quote from one mixed Blueberries stub (part 1 of 2)",
+    "steps": [
+      "BRO-10328",
+      "BRO-10328: quote matches other-desert-cities-2026/deadline--greg-evans.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/dailybeast--tim-teeman.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/ew--emlyn-travis.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/nydailynews--chris-jones.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/nysr--steven-suskin.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/nytg--amelia-merrill.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/theatermania--kenji-fujishima.json",
+      "BRO-10328",
+      "BRO-10328: quote matches once-upon-a-mattress-2024/theatrely--joey-sims.json",
+      "BRO-10328",
+      "BRO-10328: quote matches othello-2025/nydailynews--chris-jones.json",
+      "BRO-10328",
+      "BRO-10328: quote matches othello-2025/nypost--johnny-oleksinski.json",
+      "BRO-10328",
+      "BRO-10328: quote matches othello-2025/nysr--roma-torre.json",
+      "BRO-10328",
+      "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "other-desert-cities-2011/deadline--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches other-desert-cities-2026/deadline--greg-evans.json (published 2026-10-19)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "other-desert-cities-2011/deadline--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches other-desert-cities-2026/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/dailybeast--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/dailybeast--tim-teeman.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/dailybeast--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/dailybeast--tim-teeman.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/ew--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/ew--emlyn-travis.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/ew--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/ew--emlyn-travis.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nydailynews--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/nydailynews--chris-jones.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nydailynews--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/nydailynews--chris-jones.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nysr--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/nysr--steven-suskin.json (published 2024-08-12T21:56:26)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nysr--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/nysr--steven-suskin.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nytg--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/nytg--amelia-merrill.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/nytg--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/nytg--amelia-merrill.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/theatermania--kenji-fujishima.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/theatermania--kenji-fujishima.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/theatrely--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches once-upon-a-mattress-2024/theatrely--joey-sims.json (published August 12, 2024)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-mattress-1996/theatrely--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches once-upon-a-mattress-2024/theatrely--joey-sims.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nydailynews--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches othello-2025/nydailynews--chris-jones.json (published March 23, 2025)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nydailynews--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches othello-2025/nydailynews--chris-jones.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nypost--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches othello-2025/nypost--johnny-oleksinski.json (published March 23, 2025)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nypost--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches othello-2025/nypost--johnny-oleksinski.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nysr--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches othello-2025/nysr--roma-torre.json (published 2025-03-23T23:58:01)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/nysr--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches othello-2025/nysr--roma-torre.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/london-box-office--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-10328: excerpt-only stub whose quote matches my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json (published 2022-10-19)",
+        "description": "BRO-10328"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-west-end-2025/london-box-office--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10328: quote matches my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json"
+      }
+    ]
+  }
+}
