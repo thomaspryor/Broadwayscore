@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10436",
   "planId": "70ef77c9-d466-4198-b899-f007fe8608b6",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2027-01-01T04:44:08.669Z",
   "submitter": {
     "name": null,
@@ -48,5 +48,36 @@
         "description": "The review is headed 'at Studio Seaview', the New York run; two models agreed (siblingRefile) but its sitemap date is after that run, so the automatic move cannot act (BRO-10436)"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T08:45:38.189Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved a-christmas-carol-the-musical-off-broadway-2026/front-row-center--brittany-crowell.json → a-christmas-carol-off-broadway-2026/front-row-center--brittany-crowell.json; auto-cleared contentVerification that named a-christmas-carol-the-musical-off-broadway-2026",
+      "cleared": [
+        "contentVerification"
+      ],
+      "removed": "a-christmas-carol-the-musical-off-broadway-2026/front-row-center--brittany-crowell.json",
+      "reviewUrl": "https://thefrontrowcenter.com/2026/12/a-christmas-carol-4/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.the100wordreview.com/garry-starr-classic-penguins-at-studio-seaview-1-2"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Destination exists: garry-starr-classic-penguins-off-broadway-2026/the-100-word-review--unknown.json (delete it first or set overwrite: true)",
+      "reviewUrl": "https://www.the100wordreview.com/garry-starr-classic-penguins-at-studio-seaview-1-2"
+    }
+  ],
+  "executedIn": "ci"
 }
