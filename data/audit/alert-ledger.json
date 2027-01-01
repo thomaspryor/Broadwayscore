@@ -107,20 +107,18 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Secrets: health": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "BSC Daily: Secrets: health",
       "firstSeen": "2026-07-24T07:50:33.259Z",
-      "incidentOpenedAt": "2026-10-06T13:41:36.086Z",
+      "incidentOpenedAt": "2027-01-01T03:43:56.788Z",
       "deferredAuto": true,
-      "lastSeen": "2026-10-06T13:41:36.086Z",
-      "lastNotifiedAt": "2026-10-06T13:41:36.086Z",
-      "lastSurfacedAt": "2026-10-06T13:41:36.086Z",
-      "notifyCount": 2,
+      "lastSeen": "2027-01-01T03:43:56.788Z",
+      "lastNotifiedAt": "2027-01-01T03:43:56.788Z",
+      "lastSurfacedAt": "2027-01-01T03:43:56.788Z",
+      "notifyCount": 3,
       "cardId": "3a7637c5-416f-812c-98aa-dbb17100001e",
-      "linearIdentifier": null,
-      "resolvedAt": "2026-10-13T05:05:39.809Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Credits: ScrapingDog": {
       "status": "resolved",
@@ -66936,7 +66934,7 @@
       "resolvedAt": "2026-12-28T01:43:19.576Z"
     },
     "feedback-outcomes:2026-12-28T01:22:39.283545+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -66947,7 +66945,9 @@
       "lastSurfacedAt": "2026-12-28T01:25:22.554Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T03:43:56.892Z",
+      "resolveReason": "absent"
     },
     "review-gap:opening-window:a-wonderful-life-regional-2026": {
       "status": "open",
