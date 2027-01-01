@@ -160,5 +160,36 @@
       }
     ],
     "queuedAt": "2027-01-01T04:15:24.739Z"
+  },
+  {
+    "conditionKey": "land:land/long-listing-reread",
+    "title": "Landing blocked: e2e-local red on land/long-listing-reread",
+    "description": "land.yml did not land land/long-listing-reread: the e2e-local gate went red at b85242680d. The branch ref was left in place and nothing was pushed to main. First failure: land/long-listing-reread was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53087159962). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/long-listing-reread"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "b85242680dccab7b3161b1e1aa661e57157f235e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962"
+      }
+    ],
+    "queuedAt": "2027-01-01T05:42:12.359Z"
   }
 ]
