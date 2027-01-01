@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10320-daily",
   "planId": "b48dfc55-6950-4561-b1e5-3eeb59ff97e8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T12:45:05.232Z",
   "submitter": {
     "name": null,
@@ -40,5 +40,27 @@
         "description": "the day was read off the page by the discovery prefetch, which did not record it"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T14:42:50.974Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aint-too-proud-regional-2017/the-daily--lynn-zhou.json outletId: \"the-daily\" -> \"daily-cal\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved aint-too-proud-regional-2017/the-daily--lynn-zhou.json → aint-too-proud-regional-2017/daily-cal--lynn-zhou.json",
+      "cleared": [],
+      "removed": "aint-too-proud-regional-2017/the-daily--lynn-zhou.json",
+      "reviewUrl": "http://www.dailycal.org/2017/09/18/aint-too-proud-berkeley-rep-temptations/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "latin-history-for-morons-regional-2016/washpost--peter-marks.json dateSource: null -> \"html-page\""
+    }
+  ],
+  "executedIn": "ci"
 }
