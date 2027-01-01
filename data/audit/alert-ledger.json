@@ -10023,12 +10023,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T01:25:41.117Z",
+      "lastSeen": "2027-01-01T03:47:04.483Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18879,12 +18880,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T01:28:22.382Z",
+      "lastSeen": "2027-01-01T03:50:14.707Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
-      "linearIdentifier": "BRO-10125"
+      "linearIdentifier": "BRO-10125",
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40548,16 +40550,16 @@
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2027-01-01T01:26:01.685Z",
+      "lastSeen": "2027-01-01T03:47:26.384Z",
       "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "default-critic-diversity:unflagged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
@@ -40567,7 +40569,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 30,
       "cardId": null,
-      "linearIdentifier": "BRO-10320"
+      "linearIdentifier": "BRO-10320",
+      "resolvedAt": "2027-01-01T03:48:16.684Z",
+      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -69273,7 +69277,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor#0eb5a01c89": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure] (outlet-fulltext.test.mjs)",
       "firstSeen": "2027-01-01T00:33:50.922Z",
@@ -69284,7 +69288,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2027-01-01T03:48:48.360Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10432-desktop-stars": {
       "status": "resolved",
@@ -69348,12 +69354,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T01:28:22.537Z",
+      "lastSeen": "2027-01-01T03:50:14.731Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",

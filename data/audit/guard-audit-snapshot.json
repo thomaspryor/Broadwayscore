@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T01:28:20.668Z",
+  "generatedAt": "2027-01-01T03:50:13.344Z",
   "window": {
     "since": "2026-12-26",
     "until": "2027-01-01"
@@ -47,11 +47,11 @@
         "note": "n/a (no skip label)"
       },
       "drift": {
-        "ceiling": 3000,
+        "ceiling": 2750,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 14,
+        "median14d": 13,
         "drift": false,
         "note": null
       }
@@ -74,11 +74,11 @@
         "caveat": "'bd-budget' also marks per-run budget skips"
       },
       "drift": {
-        "ceiling": 3000,
+        "ceiling": 2750,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 1430,
+        "median14d": 1486,
         "drift": false,
         "note": null
       }
@@ -155,11 +155,11 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 835693,
+        "ceiling": 1140599,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 118328,
+        "median14d": 105613,
         "drift": false,
         "note": null
       }
