@@ -221,3 +221,18 @@ test('inFlight: a review the models released today waits for the scorer, however
   assert.equal(h.inFlight('C', d, { scorer: 'no_scorable_text' }, now), null);
   assert.equal(h.inFlight('C', d, { scorer: 'queued' }, now + 4 * 864e5), null, 'three days without a score is a stall');
 });
+
+test('BRO-5825: a review whose new text the scorer just refused waits for the settler, not for a person', () => {
+  const now = Date.parse('2026-12-31T15:26:32Z');
+  const d = base({ firstSeenAt: '2026-11-09T14:58:57Z', textFetchedAt: '2026-12-31T14:53:20Z', fullText: 'Culture. Four stars for a tense evening.' });
+  const row = { scorer: 'terminal_text_gate_block', hasText: true };
+  assert.equal(h.inFlight('C', d, row, now).verdict, 'in-flight');
+  // The same wait covers a release by vote the scorer then refuses.
+  const released = { ...d, textFetchedAt: null, approvedFixes: [{ field: 'wrongShow', newValue: false, at: '2026-12-31T14:00:00Z' }] };
+  assert.equal(h.inFlight('C', released, row, now).verdict, 'in-flight');
+  assert.equal(h.inFlight('C', d, { ...row, hasText: false }, now), null, 'the settler cannot vote on a row with no text');
+  assert.equal(h.inFlight('C', d, row, now + 2 * 864e5), null, 'four missed settler runs are a stall');
+  const { STAMP, binding } = require('../../scripts/lib/coverage-hole-settlement.js');
+  const failed = { ...d, [STAMP]: { C: { verdict: null, failures: 1, boundTo: binding(d) } } };
+  assert.equal(h.inFlight('C', failed, row, now), null, 'a failed vote on this text stays visible');
+});

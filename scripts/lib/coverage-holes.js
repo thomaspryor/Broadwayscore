@@ -208,6 +208,8 @@ const IN_FLIGHT_DAYS = 7;
 const QUEUED_IN_FLIGHT_DAYS = 14;
 /** A review only just made scoreable (its text arrived, or a vote released it) waits for the next nightly scoring runs. */
 const READY_IN_FLIGHT_DAYS = 3;
+/** A review whose new text the scorer just refused goes to the settler's model vote, which runs every 6 hours. */
+const REFUSED_IN_FLIGHT_DAYS = 1;
 
 /** When an old file last became scoreable: its text was fetched, or a vote cleared the flag that hid it (ms, or NaN). */
 function becameScoreableAt(d, nowMs) {
@@ -234,6 +236,12 @@ function inFlight(cls, d, row, now = Date.now()) {
   // BRO-10359: an old file a vote released an hour before the check read as "never scored" for its first-seen date.
   if (cls === 'C' && row && row.scorer === 'queued' && nowMs - becameScoreableAt(d, nowMs) < READY_IN_FLIGHT_DAYS * 86400000) {
     return { verdict: 'in-flight', reason: `became scoreable in the last ${READY_IN_FLIGHT_DAYS}d; the scorer has it queued` };
+  }
+  // BRO-5825: The Lives of Others, 2026-12-31: a reader's review from November was fetched again and refused by the scorer
+  // 33 minutes before the check, and was listed before the settler had its turn. Once the settler failed on this text, it is a stall.
+  if (cls === 'C' && row && row.scorer !== 'queued' && row.hasText === true && nowMs - becameScoreableAt(d, nowMs) < REFUSED_IN_FLIGHT_DAYS * 86400000
+    && !require('./coverage-hole-settlement').failureCount(d, 'C')) {
+    return { verdict: 'in-flight', reason: 'its text or its release is new and the scorer refused it; the settler votes on it next' };
   }
   const first = Date.parse((d && d.firstSeenAt) || '');
   if (!Number.isFinite(first) || !Number.isFinite(nowMs)) return null;
