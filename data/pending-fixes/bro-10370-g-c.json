@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-c",
   "planId": "82daed58-1a58-44cf-8b9a-55d767824f6e",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-b",
   "submitter": {
@@ -204,5 +204,126 @@
         "description": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024/theatre-weekly--oliver-valentine.json: isNonReview"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T23:45:04.968Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "nonReviewManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.njarts.net/one-actor-many-shakespearean-villains-in-patrick-pages-theatrical-talk-all-the-devils-are-here/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "isNonReview: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.njarts.net/one-actor-many-shakespearean-villains-in-patrick-pages-theatrical-talk-all-the-devils-are-here/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-bodies-off-broadway-2026/adriandimanlig--unknown.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://www.adriandimanlig.com/viewpoints-solo-theater-artists-at-the-peak-of-their-powers-martin-moran-in-other-bodies-and-jeff-hiller-in-the-exhibitionist/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-bodies-off-broadway-2026/adriandimanlig--unknown.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-bodies-off-broadway-2026/adriandimanlig--unknown.json isNonReview: true -> false",
+      "reviewUrl": "https://www.adriandimanlig.com/viewpoints-solo-theater-artists-at-the-peak-of-their-powers-martin-moran-in-other-bodies-and-jeff-hiller-in-the-exhibitionist/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-off-broadway-2012/nytg--unknown.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://www.newyorktheatreguide.com/reviews/as-you-like-it-2012"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-off-broadway-2012/nytg--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-off-broadway-2012/nytg--unknown.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-off-broadway-2012/nytg--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.newyorktheatreguide.com/reviews/as-you-like-it-2012"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-off-broadway-2012/nytg--unknown.json isNonReview: true -> false",
+      "reviewUrl": "https://www.newyorktheatreguide.com/reviews/as-you-like-it-2012"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/wsj--terry-teachout.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "http://online.wsj.com/article/SB10001424052748704050204576218451086713370.html?mod=WSJ_LifeStyle_Lifestyle_6"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/wsj--terry-teachout.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/wsj--terry-teachout.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/wsj--terry-teachout.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://online.wsj.com/article/SB10001424052748704050204576218451086713370.html?mod=WSJ_LifeStyle_Lifestyle_6"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/wsj--terry-teachout.json isNonReview: true -> false",
+      "reviewUrl": "http://online.wsj.com/article/SB10001424052748704050204576218451086713370.html?mod=WSJ_LifeStyle_Lifestyle_6"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024/theatre-weekly--oliver-valentine.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://theatreweekly.com/review-for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-at-the-garrick-theatre/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024/theatre-weekly--oliver-valentine.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024/theatre-weekly--oliver-valentine.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024/theatre-weekly--oliver-valentine.json isNonReview: true -> false",
+      "reviewUrl": "https://theatreweekly.com/review-for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-at-the-garrick-theatre/"
+    }
+  ],
+  "executedIn": "ci"
 }
