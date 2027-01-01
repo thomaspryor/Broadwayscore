@@ -600,6 +600,7 @@ function fetchTodayTixGraphQL(showId) {
     const req = https.request(options, (response) => {
       let data = '';
       response.on('data', chunk => data += chunk);
+      response.on('error', reject);
       response.on('end', () => {
         try {
           const parsed = JSON.parse(data);

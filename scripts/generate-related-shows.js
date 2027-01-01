@@ -255,6 +255,7 @@ function callOpenAI(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           const json = JSON.parse(data);
@@ -290,6 +291,7 @@ function callGemini(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           const json = JSON.parse(data);

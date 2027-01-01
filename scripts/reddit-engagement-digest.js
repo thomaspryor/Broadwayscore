@@ -163,6 +163,7 @@ function callClaude(systemPrompt, userMessage, maxTokens = 4000, timeoutMs = 120
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try {

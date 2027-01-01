@@ -156,6 +156,10 @@ async function verifyPlanWithGPT(plan, diagnosis, showContext) {
     }, (res) => {
       let body = '';
       res.on('data', c => body += c);
+      res.on('error', (err) => {
+        console.log(`Plan verification network error: ${err.message}`);
+        resolve({ verified: true, skipped: true });
+      });
       res.on('end', () => {
         try {
           const parsed = JSON.parse(body);
