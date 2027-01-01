@@ -38,7 +38,7 @@ function Line({ row, next, today }: { row: TimelineRow; next?: string; today: st
 /** Title and date share the first line; the note runs the full width under both. */
 function Words({ row, strong, nested = false }: { row: TimelineRow; strong: boolean; nested?: boolean }) {
   // The fold's own line already says its dates are announcements.
-  const announced = row.kind === 'extension' && !nested && !row.note?.startsWith('Announced');
+  const announced = row.kind === 'extension' && !!row.date && !nested && !row.note?.startsWith('Announced');
   return (
     <>
       <div className="flex justify-between gap-2">

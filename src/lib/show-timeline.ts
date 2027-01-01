@@ -31,17 +31,21 @@ export interface TimelineFacts {
     category?: string | null;
     previewsStartDate?: string | null;
     openingDate?: string | null;
+    /** Only review dates are known: print the month, never a day. */
+    openingDateIsEstimate?: boolean;
     closingDate?: string | null;
     closingExtensions?: Array<{ announcedAt?: string | null; from?: string | null; to?: string | null; source?: string | null; isFinal?: boolean }> | null;
     closingExtensionCount?: number | null;
   };
   /** title: what to call it when "Earlier run" is wrong, because it is still on. */
-  earlierRuns?: Array<{ venue: string; openingDate: string; href?: string; title?: string }>;
+  earlierRuns?: Array<{ venue: string; openingDate: string; openingDateIsEstimate?: boolean; href?: string; title?: string }>;
   tony?: { season: string; nominations: number; wins: string[] } | null;
   olivier?: { season: string; nominations: number; wins: string[] } | null;
   pulitzer?: { year: number; won: boolean } | null;
   /** "YYYY-MM" or "YYYY"; the caller leaves it out when the month is our estimate. */
   recoupedDate?: string | null;
+  /** Recouped this month has happened, though the month's last day is still ahead. */
+  today?: string;
   biggestWeek?: { weekEnding: string; gross: number } | null;
 }
 
@@ -52,6 +56,8 @@ const MIN_EXTENSION_DAYS = 3;
 /** More extensions than this and the older ones fold into one line. */
 const MAX_OPEN_EXTENSIONS = 3;
 const LATEST_KEPT_OPEN = 2;
+/** A prize this long before the run is the play's history, like a 1982 Pulitzer on a 2020 revival. */
+const MAX_YEARS_PULITZER_BEFORE_RUN = 3;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -65,6 +71,12 @@ export function timelineDate(value: string | null | undefined): { at: string; da
   if (!month) return null;
   if (!d) return { at: `${y}-${mo}-31`, date: `${month} ${y}` };
   return { at: `${y}-${mo}-${d}`, date: `${month} ${Number(d)}, ${y}` };
+}
+
+/** An opening night, or only its month when the day is a guess from the first review. It still sorts by that day. */
+function openingLine(day: string | null | undefined, isEstimate: boolean | undefined) {
+  const exact = timelineDate(day);
+  return exact && isEstimate ? { at: exact.at, date: timelineDate(exact.at.slice(0, 7))?.date ?? exact.date } : exact;
 }
 
 const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86400000;
@@ -165,7 +177,7 @@ function awardRows(facts: TimelineFacts, tonyDates: CeremonyDates): TimelineRow[
       rows.push({ ...night, title: plural(tony.nominations, 'Tony nomination'), kind: 'award' });
     }
   }
-  if (pulitzer) {
+  if (pulitzer && !(began && Number(began.slice(0, 4)) - pulitzer.year > MAX_YEARS_PULITZER_BEFORE_RUN)) {
     // Announced each spring; the year is all we hold, so it sorts to May and prints the year alone.
     rows.push({
       at: `${pulitzer.year}-05-01`,
@@ -175,7 +187,8 @@ function awardRows(facts: TimelineFacts, tonyDates: CeremonyDates): TimelineRow[
     });
   }
   const year = olivier && ceremonyYear(olivier.season);
-  if (olivier && year && (olivier.nominations > 0 || olivier.wins.length > 0)) {
+  // Same rule as the Tonys: the Cursed Child return in 2026 carries the two-part original's nine wins.
+  if (olivier && year && !(began && `${year}-04-30` < began) && (olivier.nominations > 0 || olivier.wins.length > 0)) {
     rows.push({
       at: `${year}-04-01`,
       date: String(year),
@@ -195,21 +208,24 @@ export function buildShowTimeline(facts: TimelineFacts, tonyDates: CeremonyDates
   const { show } = facts;
   const story: TimelineRow[] = [...extensionRows(show), ...awardRows(facts, tonyDates)];
   for (const run of facts.earlierRuns ?? []) {
-    const d = timelineDate(run.openingDate);
+    const d = openingLine(run.openingDate, run.openingDateIsEstimate);
     if (d) story.push({ ...d, title: run.title ?? 'Earlier run', note: run.venue, kind: 'run', ...(run.href ? { href: run.href } : {}) });
   }
   const recouped = timelineDate(facts.recoupedDate);
-  if (recouped) story.push({ ...recouped, title: 'Recouped', note: 'Paid back its investors', kind: 'money' });
+  if (recouped) story.push({ ...recouped, at: facts.today && facts.today < recouped.at ? facts.today : recouped.at, title: 'Recouped', note: 'Paid back its investors', kind: 'money' });
   const best = facts.biggestWeek && timelineDate(facts.biggestWeek.weekEnding);
   if (best && facts.biggestWeek) {
-    story.push({ ...best, title: `Biggest week: ${formatTimelineMoney(facts.biggestWeek.gross)}`, note: 'At the box office', kind: 'money' });
+    // Weeks end on a Sunday; a Saturday closing would print its last week after the last performance.
+    const last = timelineDate(show.closingDate);
+    const when = last && best.at > last.at ? last : best;
+    story.push({ ...when, title: `Biggest week: ${formatTimelineMoney(facts.biggestWeek.gross)}`, note: 'At the box office', kind: 'money' });
   }
   if (story.length === 0) return [];
 
   const rows = [...story];
   const preview = show.previewsStartDate !== show.openingDate ? timelineDate(show.previewsStartDate) : null;
   if (preview) rows.push({ ...preview, title: 'First preview', kind: 'run' });
-  const opening = timelineDate(show.openingDate);
+  const opening = openingLine(show.openingDate, show.openingDateIsEstimate);
   if (opening) rows.push({ ...opening, title: 'Opening night', kind: 'run' });
   rows.sort((a, b) => a.at.localeCompare(b.at));
   const closing = timelineDate(show.closingDate);

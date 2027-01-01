@@ -119,3 +119,28 @@ test('a London run that is still on is not called an earlier run', () => {
   const rows = build({ show, earlierRuns: [{ venue: 'Fortune Theatre, London', openingDate: '2023-05-09', title: 'Opened in London' }, { venue: 'Riverside Studios', openingDate: '2022-05-11' }] });
   assert.deepEqual(rows.map((r) => r.title), ['Earlier run', 'Opened in London', 'Opening night']);
 });
+
+test('an opening known only from its first review prints the month (The Devil Wears Prada, London)', () => {
+  const show = { status: 'open', openingDate: '2024-12-05', openingDateIsEstimate: true };
+  assert.equal(line(build({ show, recoupedDate: '2025-10' })[0]), 'Dec 2024 | Opening night');
+});
+
+test('the biggest week never prints after the last performance (Cats: closed Saturday Aug 8, week ended Aug 9)', () => {
+  const show = { status: 'closed', category: 'broadway', openingDate: '2026-04-07', closingDate: '2026-08-08' };
+  assert.deepEqual(build({ show, biggestWeek: { weekEnding: '2026-08-09', gross: 2e6 } }).slice(1).map(line), [
+    'Aug 8, 2026 | Biggest week: $2.0M | At the box office', 'Aug 8, 2026 | Final performance',
+  ]);
+});
+
+test('awards from long before this run stay off it', () => {
+  const show = { status: 'open', previewsStartDate: '2026-10-09', openingDate: '2026-10-20' };
+  assert.deepEqual(build({ show, olivier: { season: '2016-17', nominations: 11, wins: ['Best New Play'] } }), []);
+  assert.deepEqual(build({ show: { status: 'closed', openingDate: '2020-01-21' }, pulitzer: { year: 1982, won: true } }), []);
+  // Won Off-Broadway the year before it moved: part of the same story (Fat Ham).
+  assert.equal(build({ show: { status: 'closed', openingDate: '2023-04-12' }, pulitzer: { year: 2022, won: true } }).length, 2);
+});
+
+test('recouped this month is not shown as still to come', () => {
+  const rows = build({ show: { status: 'open', openingDate: '2026-03-01' }, recoupedDate: '2027-01', today: '2027-01-09' });
+  assert.deepEqual([rows[1].at, rows[1].date], ['2027-01-09', 'Jan 2027']);
+});
