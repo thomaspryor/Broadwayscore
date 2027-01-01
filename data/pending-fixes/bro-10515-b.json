@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10515-b",
   "planId": "dd01f4c5-e343-4218-bd0a-92cf218dd7a5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:38:31.339Z",
   "afterPlan": "bro-10515",
   "submitter": {
@@ -542,5 +542,89 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T22:44:06.120Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-reading-rep-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added snow-white-oxford-playhouse-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added honk-barn-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added goldilocks-and-the-three-bonnie-bears-pavilion-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cinderella-lyceum-sheffield-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added treasure-island-wolverhampton-grand-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-snow-queen-northern-stage-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cinderella-citizens-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added stick-man-montgomery-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sleeping-beauty-yvonne-arnaud-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added one-tiny-penguin-birmingham-hippodrome-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added peter-pan-wycombe-swan-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mr-poppers-penguins-waterside-sale-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-snowman-birmingham-rep-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added billy-elliot-the-musical-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-steamie-uk-tour-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
