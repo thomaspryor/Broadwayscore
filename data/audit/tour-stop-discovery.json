@@ -5241,10 +5241,11 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-10-15|Toledo": {
-      "at": "2026-11-08",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 10,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "hells-kitchen-tour-2025|2026-03-10|Fort Lauderdale": {
@@ -7304,10 +7305,11 @@
       "ingested": 1
     },
     "the-bodyguard-tour-2026|2026-10-20|Elmira": {
-      "at": "2026-11-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 1,
+      "attempts": 1,
+      "candidates": 3,
       "ingested": 0
     },
     "shucked-tour-2024|2025-12-23|Detroit": {
@@ -8449,10 +8451,11 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-10-23|Providence": {
-      "at": "2026-11-16",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
+      "attempts": 1,
+      "candidates": 6,
       "ingested": 0
     },
     "moulin-rouge-tour-2022|2025-10-28|Costa Mesa": {
@@ -10013,11 +10016,12 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-10-27|Akron": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 4,
-      "ingested": 1
+      "ingested": 0
     },
     "mexodus-tour-2026|2026-10-02|Atlanta": {
       "at": "2026-10-30",
@@ -11188,11 +11192,12 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-10-30|Reading": {
-      "at": "2026-11-23",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 3
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "parade-tour-2025|2025-03-25|Charlotte": {
       "at": "2026-10-30",
@@ -11933,10 +11938,11 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-11-01|Binghamton": {
-      "at": "2026-11-25",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 4,
+      "attempts": 1,
+      "candidates": 5,
       "ingested": 0
     },
     "parade-tour-2025|2025-02-04|Cleveland": {
@@ -13938,11 +13944,12 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-11-06|Worcester": {
-      "at": "2026-11-30",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 3,
-      "ingested": 1
+      "ingested": 0
     },
     "mexodus-tour-2026|2026-11-06|Chicago": {
       "at": "2026-11-30",
@@ -15844,10 +15851,11 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-11-10|Norfolk": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "the-lion-king-tour-2021|2024-01-04|Portland": {
@@ -19107,11 +19115,12 @@
       "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-11-17|North Charleston": {
-      "at": "2026-12-11",
-      "done": true,
-      "attempts": 5,
-      "candidates": 1,
-      "ingested": 0
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 7,
+      "ingested": 1
     },
     "annie-tour-2022|2023-01-28|Wilmington": {
       "at": "2026-12-31",
@@ -46361,11 +46370,48 @@
     "hadestown-tour-2024|2026-10-27|Pittsburgh|https://www.pittsburgh-theater.com/reviews/customer-reviews/hadestown": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T11:22:24.277Z",
-    "searched": 12,
-    "ingested": 0,
-    "outOfWindow": 2,
-    "stops": []
+    "at": "2027-01-01T11:33:27.972Z",
+    "searched": 9,
+    "ingested": 2,
+    "outOfWindow": 0,
+    "stops": [
+      {
+        "key": "the-bodyguard-tour-2026|2026-11-17|North Charleston",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Bodyguard\" review North Charleston",
+        "candidates": 7,
+        "ingested": [
+          {
+            "url": "https://www.postandcourier.com/charleston_scene/theater/bodyguard-musical-north-charleston-performing-arts-center/article_d717f318-c221-448c-a977-0a46a3f33de4.html",
+            "outletId": "post-and-courier",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 1,
+        "serpFailed": false,
+        "complete": false
+      },
+      {
+        "key": "the-bodyguard-tour-2026|2026-10-30|Reading",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Bodyguard\" review Reading",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://literaryhypewoman.com/2026/11/18/book-review-the-bodyguard-by-katherine-center/",
+            "outletId": null,
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50358,7 +50404,15 @@
     "broadwayworld.com|hadestown performance in duluth postpone": "2027-01-01",
     "broadwayworld.com|gnoss open the door for three and cassie": "2027-01-01",
     "broadwayworld.com|video norbert leo butz sings way down ha": "2027-01-01",
-    "broadwayworld.com|interview anais mitchell on hadestown in": "2027-01-01"
+    "broadwayworld.com|interview anais mitchell on hadestown in": "2027-01-01",
+    "postandcourier.com|the bodyguard musical brings whitney hou": "2027-01-01",
+    "broadwayworld.com|review the bodyguard at hanover theatre ": "2027-01-01",
+    "metrmag.com|hanover theatre worcester ma review metr": "2027-01-01",
+    "broadwayworld.com|review roundup the bodyguard launches no": "2027-01-01",
+    "literaryhypewoman.com|book review the bodyguard by katherine c": "2027-01-01",
+    "motifri.com|touring movical the bodyguard returns re": "2027-01-01",
+    "broadwayworld.com|the bodyguard at providence performing a": "2027-01-01",
+    "broadwayworld.com|previews the bodyguard musical national ": "2027-01-01"
   },
   "refusedV": 3
 }
