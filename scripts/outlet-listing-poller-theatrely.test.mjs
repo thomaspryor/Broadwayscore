@@ -32,10 +32,10 @@ const POST = 'https://www.theatrely.com/post/';
 const HOUR = 3600e3;
 // postedAt: the page's own "publish-date" (New York time), in UTC.
 const CASES = [
-  { show: WANTED, slug: 'the-clarke-sisters-get-their-broadway-debut-in-wanted-review', printed: 'November 8, 2026 10:00 PM', posted: '2026-11-09T03:00:00Z' },
-  { show: SPRING, slug: 'an-astonishing-new-spring-awakening-for-today', printed: 'December 14, 2026 10:00 AM', posted: '2026-12-14T15:00:00Z' },
+  { show: WANTED, slug: 'the-clarke-sisters-get-their-broadway-debut-in-wanted-review', printed: 'November 8, 2026 10:00 PM', day: '2026-11-08', posted: '2026-11-09T03:00:00Z' },
+  { show: SPRING, slug: 'an-astonishing-new-spring-awakening-for-today', printed: 'December 14, 2026 10:00 AM', day: '2026-12-14', posted: '2026-12-14T15:00:00Z' },
   // Not one of the card's shows: the sitemap fix's url filter threw it out on "cast-".
-  { show: INVALID, slug: 'the-imaginary-invalid-with-a-starry-cast-hits-broadway-review', printed: 'October 22, 2026 10:20 PM', posted: '2026-10-23T02:20:00Z' },
+  { show: INVALID, slug: 'the-imaginary-invalid-with-a-starry-cast-hits-broadway-review', printed: 'October 22, 2026 10:20 PM', day: '2026-10-22', posted: '2026-10-23T02:20:00Z' },
 ];
 
 const listed = () => poller.fetchViaListingConfig('theatrely', CFG, {
@@ -66,7 +66,7 @@ for (const c of CASES) {
     const item = (await listed()).find((i) => i.url === POST + c.slug); // www: the bare host refuses TLS
     assert.ok(item, 'on the listing, on the www host');
     assert.equal(item.publishDate, undefined, 'the listing prints author join dates, never used');
-    assert.deepEqual(await filed(item, c.show, c.printed, Date.parse(c.posted) + HOUR), { ids: [c.show.id], date: new Date(c.printed).toISOString().slice(0, 10) });
+    assert.deepEqual(await filed(item, c.show, c.printed, Date.parse(c.posted) + HOUR), { ids: [c.show.id], date: c.day });
   });
 }
 
