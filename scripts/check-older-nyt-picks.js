@@ -11,7 +11,8 @@
  *
  * Pages are read through Browserbase, many per session, because it bills by
  * browser time and a session per page would use up the day's session allowance.
- * After MAX_CONSECUTIVE_FAILS unreadable pages it reads a page known to work:
+ * After MAX_CONSECUTIVE_FAILS unreadable pages, or any left at the end of a
+ * run, it reads a page known to work:
  * if that fails too, NYT is blocking us, so it stops without counting the
  * failures against those links; if it reads, they are dead links and count.
  */
@@ -60,9 +61,9 @@ function createReader(env = process.env) {
   }
   async function read(url) {
     if (used >= PAGES_PER_SESSION) await close();
-    if (!page) await open(url);
-    used++;
     try {
+      if (!page) await open(url);
+      used++;
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await page.waitForSelector('[data-testid="headline"]', { timeout: 12000 }).catch(() => {});
       return await page.content();
@@ -104,6 +105,13 @@ function judge(html, url) {
 async function checkArticles({ todo, read, onOutcome, canStart = () => true, gapMs = PAGE_GAP_MS, canary = CANARY_URL, onPage = () => {} }) {
   const counts = { pick: 0, no: 0, silent: 0, unclear: 0, failed: 0, blocked: false };
   let pendingFails = [];
+  // Before failures count against their links, a page known to work must read.
+  const settleFails = async () => {
+    if (!pendingFails.length) return;
+    if (!(await read(canary).then(h => looksLikeArticlePage(h, canary), () => false))) { counts.blocked = true; return; }
+    pendingFails.forEach(a => onOutcome(a, null));
+    pendingFails = [];
+  };
   for (const article of todo) {
     if (!canStart()) break;
     let verdict = null;
@@ -127,15 +135,13 @@ async function checkArticles({ todo, read, onOutcome, canStart = () => true, gap
       counts.failed++;
       pendingFails.push(article);
       if (pendingFails.length >= MAX_CONSECUTIVE_FAILS) {
-        const works = await read(canary).then(h => looksLikeArticlePage(h, canary), () => false);
-        if (!works) { counts.blocked = true; break; }
-        pendingFails.forEach(a => onOutcome(a, null));
-        pendingFails = [];
+        await settleFails();
+        if (counts.blocked) break;
       }
     }
     if (gapMs) await sleep(gapMs);
   }
-  if (!counts.blocked) pendingFails.forEach(a => onOutcome(a, null));
+  if (!counts.blocked) await settleFails();
   return counts;
 }
 

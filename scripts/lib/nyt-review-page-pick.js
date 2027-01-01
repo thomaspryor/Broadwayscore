@@ -88,9 +88,10 @@ function reviewBoxItems(html) {
   if (end < 0) return [];
   // The page state is JavaScript, so it may hold `undefined` where JSON has null.
   try {
-    return JSON.parse(text.slice(start, end).replace(/:undefined(?=[,}])/g, ':null'))
-      .filter(i => i && typeof i.isCriticsPick === 'boolean')
-      .map(i => ({ label: i.overrideLabel || '', isPick: i.isCriticsPick }));
+    const items = JSON.parse(text.slice(start, end).replace(/:undefined(?=[,}])/g, ':null')).filter(Boolean);
+    // No flag on any show proves nothing; beside a flagged show it means "not a pick".
+    if (!items.some(i => typeof i.isCriticsPick === 'boolean')) return [];
+    return items.map(i => ({ label: i.overrideLabel || '', isPick: i.isCriticsPick === true }));
   } catch { return []; }
 }
 
