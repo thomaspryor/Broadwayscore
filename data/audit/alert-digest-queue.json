@@ -548,5 +548,47 @@
       }
     ],
     "queuedAt": "2027-01-01T17:49:10.988Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.gap-recovery-nightly",
+    "title": "Mac job gap-recovery-nightly failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.gap-recovery-nightly ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.gap-recovery-nightly",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.378Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.cookie-renew",
+    "title": "Mac job cookie-renew failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.cookie-renew ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.cookie-renew.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.cookie-renew",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.381Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.wsj-cookie-refresh",
+    "title": "Mac job wsj-cookie-refresh failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.wsj-cookie-refresh ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.wsj-cookie-refresh.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.wsj-cookie-refresh",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.384Z"
   }
 ]
