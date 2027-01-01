@@ -130,11 +130,22 @@ test('a scored live page an ordinary check is sure is a preview or another artic
   assert.deepEqual(picked(at(wrong, { humanReviewedWrongArticle: false })), []);
 });
 
+test('the live vote is told the earlier runs the page declares as the same production (BRO-10370)', () => {
+  const run = { venue: 'West End Theatre', previewsStartDate: '2026-04-19', openingDate: '2026-05-03', closingDate: '2026-05-31' };
+  const asked = (priorRuns) => S.buildPrompt({ ...show, priorRuns }, review({}), []);
+  assert.match(asked([run]), /Earlier runs of this same production[^\n]*\n- West End Theatre, 2026-04-19 to 2026-05-31/);
+  assert.doesNotMatch(asked([{ ...run, inheritReviews: false }]), /Earlier runs/, 'that run has its own page');
+  assert.doesNotMatch(asked(undefined), /Earlier runs/);
+});
+
 test('the vote is told that an article on several shows still reviews this one (BRO-10370)', () => {
   // NYT 2026-05-06 reviews the BAM Hamlet, then Bedlam's Othello; both models called it another production.
-  const p = S.buildPrompt(show, review({}), []);
-  const at = p.indexOf('one article may review several shows');
-  assert.ok(at > 0 && at < p.indexOf('Answer with one verdict:'));
+  const forms = [{}, { venueMismatch: 'BAM' }, { urlPlace: 'BAM' }, { otherRun: { theater: 'BAM' } }];
+  for (const form of forms) {
+    const p = S.buildPrompt(show, review({}), [], form);
+    const at = p.indexOf('one article may review several shows');
+    assert.ok(at > 0 && at < p.indexOf('Answer with one verdict:'), JSON.stringify(form));
+  }
 });
 
 test('a first check that doubts it is a review at all goes to the vote, and only a unanimous "not a review" takes it down', async () => {

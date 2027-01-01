@@ -610,9 +610,22 @@ function promptContext(row, venueNamed) {
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
 function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false, urlPlace = null, otherRun = null } = {}) {
-  const question = buildDisputePrompt(show, d, { siblings });
-  const at = question.indexOf('\nAnswer with one verdict:');
+  const asked = buildDisputePrompt(show, d, { siblings });
+  const at = asked.indexOf('\nAnswer with one verdict:');
   const add = (text, note) => (at === -1 ? text + note : text.slice(0, at) + note + text.slice(at));
+  // BRO-10370: both models answered "other_production" to a column that reviews the BAM Hamlet and then Bedlam's Othello,
+  // on the Othello page, because most of it is about Hamlet. On every form of the question: that url names BAM.
+  // A show that closed and came back has one page with the later opening date, and its May reviews looked like another
+  // production's (Othello, back in November). Only this vote is told: it takes live reviews down, while the votes that put
+  // hidden ones back must not pull in an earlier run kept off on purpose. A run with its own page is not ours.
+  const earlier = (Array.isArray(show.priorRuns) ? show.priorRuns : []).filter((r) => r && r.inheritReviews !== false && (r.openingDate || r.previewsStartDate || r.closingDate))
+    .slice(0, 6).map((r) => `- ${r.venue || show.venue || show.theater || 'same venue'}, ${r.previewsStartDate || r.openingDate || 'unknown'} to ${r.closingDate || 'unknown'}`);
+  const question = add(asked, [
+    '',
+    ...(earlier.length ? ['Earlier runs of this same production (a review of one of these is "review", not "other_production"):', ...earlier, ''] : []),
+    'Note: one article may review several shows. Look for the part about the production above before you answer. If the critic',
+    'saw it and assesses it, even in a few sentences, second, or as a comparison, it is "review", however much is about another show.',
+  ].join('\n'));
   // BRO-10445: the same staging on two pages, so "same director and company" settles nothing. Which run did the critic see?
   if (otherRun) {
     const facts = otherRun.savedOn
@@ -634,10 +647,6 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
     '',
     'Note: if the page itself says this outlet is re-running its earlier review because the same staging has transferred',
     'to THIS production (same director and company), it is the outlet\'s review of this production: "review".',
-    // BRO-10370: both models answered "other_production" to a column that reviews the BAM Hamlet and then Bedlam's Othello,
-    // on the Othello page, because most of it is about Hamlet.
-    'Note: one article may review several shows. Look for the part about the production above before you answer. If the critic',
-    'saw it and assesses it, even in a few sentences, second, or as a comparison, it is "review", however much is about another show.',
   ].join('\n'));
   // BRO-9606: the url stages the show somewhere else, and the content check approved it anyway. Replayed Dec 29 on 33 reviews
   // judged ours and 28 judged another staging: asked with the venue note below both models caught 7 of the 28; told to
