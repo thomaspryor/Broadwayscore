@@ -11,6 +11,7 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/sunday-times-backfill');
+const { findStaleMergeFields } = require('./lib/stale-merge-check');
 const { safeWriteReview, safeRenameReview, safeUnlinkReview } = require('./lib/review-write-guard');
 
 if (require.main === module && process.argv.some((a) => a === '--help' || a === '-h')) {
@@ -125,7 +126,7 @@ function main() {
       const res = createOrMergeReviewFile(show.id, {
         outlet: 'The Sunday Times', outletId: 'sunday-times', criticName: critic, url: hit.url, source: 'sunday-times-backfill',
         // One column URL is shared by the shows it reviews, each filing only its own part.
-        fields: { fullText: text, publishDate: hit.date, ...(stars ? { originalScore: stars } : {}), ...(cut ? { allowCrossShowUrl: true } : {}) },
+        fields: { fullText: text, textFetchedAt: new Date().toISOString(), publishDate: hit.date, ...(stars ? { originalScore: stars } : {}), ...(cut ? { allowCrossShowUrl: true } : {}) },
       }, { dryRun: !write, reviewTextsDir: textsDir });
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
       // Nothing was filed in its place: the stub goes back.
@@ -135,6 +136,8 @@ function main() {
       // A refused or suppressed write is not a held review: leave it to be looked at again.
       if (res.action === 'skipped') entry.outcome = 'refused';
       else if (res.heldOutRule) entry.outcome = 'held-out';
+      // A merge fills blanks only: a file that kept its own link or text does not hold this review.
+      else if (write && res.action === 'updated' && findStaleMergeFields({ url: hit.url, fullText: text }, JSON.parse(fs.readFileSync(res.filepath, 'utf8'))).length) entry.outcome = 'refused';
       console.log(`RESULT ${show.id} | ${critic} | ${hit.date} | ${hit.how}${cut ? ' cut' : ''} ${stars || ''} ${text.length}c | ${res.action} ${res.reason || ''} ${res.heldOutRule || ''} | ${hit.headline}`);
     } else if (hit) {
       Object.assign(entry, { url: hit.url, date: hit.date });
