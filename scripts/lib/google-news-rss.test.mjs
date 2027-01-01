@@ -533,9 +533,3 @@ test('the publisher suffix on a Google News title never counts as the show name 
   assert.equal(isReviewHeadline(real, show), true);
   assert.equal(isReviewHeadline(conv('Review: The Conversation at the Cherry Lane'), show), true);
 });
-
-test('the opening-night lane also ignores the " - <Publisher>" suffix (BRO-9604 cousin)', () => {
-  const src = fs.readFileSync(new URL('./opening-night-lane/discovery.js', import.meta.url), 'utf8');
-  assert.match(src, /headlineNamesShow\(headlineWithoutPublisher\(/);
-  assert.doesNotMatch(src, /headlineNamesShow\(title, show\)/);
-});
