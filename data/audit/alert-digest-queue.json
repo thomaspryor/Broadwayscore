@@ -1,36 +1,5 @@
 [
   {
-    "conditionKey": "land:land/bro-10412-stalled-fixes",
-    "title": "Landing blocked: rebase red on land/bro-10412-stalled-fixes",
-    "description": "land.yml did not land land/bro-10412-stalled-fixes: the rebase gate went red at be9a81c8d3. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10412-stalled-fixes @ be9a81c8d3 (origin/land/bro-10412-stalled-fixes) → origin/main @ a7090c5221 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ a7090c5221: Rebasing (1/13) Rebasing (2/13) Rebasing (3/13) error: could not apply 593906ee557... fix(BRO-10412): read a printed rating from the text we already hold when the page refuses us hint: Resolve all conflicts Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10412-stalled-fixes"
-      },
-      {
-        "name": "gate",
-        "value": "rebase"
-      },
-      {
-        "name": "tip",
-        "value": "be9a81c8d36fb36395ed857f0ff35c238bd50b0e"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172"
-      }
-    ],
-    "queuedAt": "2026-12-31T18:21:29.252Z"
-  },
-  {
     "conditionKey": "land:land/bro-10427-reader-outcome-check",
     "title": "Landing blocked: unit-tests-node red on land/bro-10427-reader-outcome-check",
     "description": "land.yml did not land land/bro-10427-reader-outcome-check: the unit-tests-node gate went red at fe979e0931. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53052194076",
@@ -60,75 +29,6 @@
       }
     ],
     "queuedAt": "2026-12-31T23:10:38.642Z"
-  },
-  {
-    "conditionKey": "health-check:Secrets: health",
-    "title": "BSC Daily: Secrets: health",
-    "description": "Last check FAILED (1h ago)\n\nCheck check-secrets-health workflow logs",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Secrets: health"
-      }
-    ],
-    "queuedAt": "2027-01-01T03:43:56.788Z"
-  },
-  {
-    "conditionKey": "red-first-skip:BRO-10438",
-    "title": "Red-first dispatch skipped BRO-10438 — no job spawned (recent-attempt:follow-up)",
-    "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)\"\" (BRO-10438) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Card",
-        "value": "BRO-10438"
-      },
-      {
-        "name": "Skip reason",
-        "value": "recent-attempt:follow-up"
-      }
-    ],
-    "queuedAt": "2027-01-01T03:38:04.657Z"
-  },
-  {
-    "conditionKey": "llm-scoring:cost-breach",
-    "title": "LLM scoring spend over budget — already tracked at BRO-10451",
-    "description": "This condition already has an open tracker (BRO-10451); not filing a duplicate. It will go quiet in the digest from here.\n\nGitHub run 53077105047: cumulative LLM scoring cost $7.98 exceeds the $6.00 alarm line (scripts/config/provider-spend-thresholds.json's llmScoringRunUsd). Cost basis: cost.ts's costBreakdown() applied to Claude/OpenAI/Gemini token usage across this run's index.ts AND comparative-rescore.ts invocations (BRO-3392). By invocation: index $7.98. This is an alarm, not an enforcement cap — see BRO-3381 for why a --max-cost default was rejected.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-10451",
-    "fields": [
-      {
-        "name": "GitHub run",
-        "value": "53077105047"
-      },
-      {
-        "name": "Cost",
-        "value": "$7.98"
-      },
-      {
-        "name": "Threshold",
-        "value": "$6.00"
-      }
-    ],
-    "queuedAt": "2027-01-01T04:10:29.052Z"
   },
   {
     "conditionKey": "land:land/bro-10429-outlets",
@@ -162,33 +62,6 @@
     "queuedAt": "2027-01-01T04:15:24.739Z"
   },
   {
-    "conditionKey": "feedback-outcomes:2027-01-01T05:56:49.245977+00:00",
-    "title": "Feedback: 1 being worked on",
-    "description": "1 message from users came in. 1 being worked on.\n\nA message with no show named — The NYT Critics Pick label is not displaying correctly for some shows, including Jagged Little Pill and Next to Normal, and possibly others. The user asks whether this label should be automatically parsed from the review article.. No fix is live yet. Nothing is confirmed fixed until the issue closes. If the automatic fix does not land, a worker takes over. You get one email with the outcome when it closes.\n  They wrote: \"The NYT Critics Pick label is not showing up for some shows, like Jagged Little Pill and Next To Normal, probably others as well. Should this label be automatically picked up from the review article?\"",
-    "severity": "info",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53097407597",
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Submissions",
-        "value": "1"
-      },
-      {
-        "name": "Need you",
-        "value": "0"
-      },
-      {
-        "name": "Pipeline status",
-        "value": "success"
-      }
-    ],
-    "queuedAt": "2027-01-01T06:35:42.539Z"
-  },
-  {
     "conditionKey": "land:land/long-listing-reread",
     "title": "Landing blocked: e2e-local red on land/long-listing-reread",
     "description": "land.yml did not land land/long-listing-reread: the e2e-local gate went red at b85242680d. The branch ref was left in place and nothing was pushed to main. First failure: land/long-listing-reread was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53087159962). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962",
@@ -220,20 +93,6 @@
     "queuedAt": "2027-01-01T05:42:12.359Z"
   },
   {
-    "conditionKey": "opening-night-lane-summary:la-fanciulla-del-west-off-broadway-2026:2026-12-31",
-    "title": "Opening-night lane for la-fanciulla-del-west-off-broadway-2026: 0 unpublished, 0 failed, 3 errors",
-    "description": "passes 118, admitted 0\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T05:59:58.616Z"
-  },
-  {
     "conditionKey": "land:land/bro10403-b10",
     "title": "Landing blocked: scripts-lib-tests red on land/bro10403-b10",
     "description": "land.yml did not land land/bro10403-b10: the scripts-lib-tests gate went red at 68d42b8deb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53095200363",
@@ -263,5 +122,24 @@
       }
     ],
     "queuedAt": "2027-01-01T06:42:51.265Z"
+  },
+  {
+    "conditionKey": "health-check:Data: approved-fix drift",
+    "title": "BSC Daily: Data: approved-fix drift — still happening after 3 days",
+    "description": "Filed BRO-10464: this has been happening for 3+ days without clearing.\n\n1 unexplained approved-fix drift(s) across 11343 files with approvals\n\nnode scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10464",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Data: approved-fix drift"
+      }
+    ],
+    "queuedAt": "2027-01-01T06:53:06.880Z"
   }
 ]

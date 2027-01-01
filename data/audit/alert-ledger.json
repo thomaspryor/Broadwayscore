@@ -113,12 +113,13 @@
       "firstSeen": "2026-07-24T07:50:33.259Z",
       "incidentOpenedAt": "2027-01-01T03:43:56.788Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T03:43:56.788Z",
+      "lastSeen": "2027-01-01T06:53:04.996Z",
       "lastNotifiedAt": "2027-01-01T03:43:56.788Z",
       "lastSurfacedAt": "2027-01-01T03:43:56.788Z",
       "notifyCount": 3,
       "cardId": "3a7637c5-416f-812c-98aa-dbb17100001e",
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "health-check:Credits: ScrapingDog": {
       "status": "resolved",
@@ -17308,13 +17309,13 @@
       "firstSeen": "2026-10-13T09:28:34.851Z",
       "incidentOpenedAt": "2026-12-31T15:33:09.792Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T19:01:49.505Z",
+      "lastSeen": "2027-01-01T06:53:05.037Z",
       "lastNotifiedAt": "2026-12-31T15:33:09.792Z",
       "lastSurfacedAt": "2026-12-31T15:33:09.792Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-10412",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Data: T1/T2 silent review gaps": {
       "status": "resolved",
@@ -40514,18 +40515,17 @@
     },
     "health-check:Data: approved-fix drift": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "BSC Daily: Data: approved-fix drift",
       "firstSeen": "2026-11-09T09:53:17.007Z",
       "incidentOpenedAt": "2026-12-27T08:54:44.962Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T09:49:51.312Z",
-      "lastNotifiedAt": "2026-12-27T08:54:44.962Z",
-      "lastSurfacedAt": "2026-12-27T08:54:44.962Z",
-      "notifyCount": 5,
+      "lastSeen": "2027-01-01T06:53:05.072Z",
+      "lastNotifiedAt": "2027-01-01T06:53:05.072Z",
+      "lastSurfacedAt": "2027-01-01T06:53:05.072Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2
+      "linearIdentifier": "BRO-10464"
     },
     "coverage-holes:dogstar-off-west-end-2026": {
       "status": "resolved",
@@ -55481,7 +55481,7 @@
       "silentRefires": 2
     },
     "outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
@@ -55492,7 +55492,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 22
+      "silentRefires": 22,
+      "resolvedAt": "2027-01-01T06:53:07.025Z",
+      "resolveReason": "absent"
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
