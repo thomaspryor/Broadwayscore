@@ -249,6 +249,7 @@ test('a shown review whose own copy names someone else is read; other copies rai
   assert.deepEqual(ask(shown, { ...copy, criticName: 'The New York Times' }), [], 'the outlet is not a person');
   assert.deepEqual(ask(shown, { ...copy, criticName: 'Unknown' }), []);
   assert.deepEqual(ask(shown, { ...copy, url: 'https://www.nytimes.com/other' }), [], 'another article');
+  assert.deepEqual(ask(shown, { ...copy, url: shown.url.replace('https://www.', 'http://') }), ['a.json'], 'the same link spelled another way');
   assert.deepEqual(ask({ ...shown, duplicateOf: 'c.json' }, copy), [], 'the file itself is hidden');
   assert.deepEqual(ask(B.apply(shown, 'confirm'), copy), [], 'its page was read');
 });
@@ -259,4 +260,5 @@ test('a house name on the page never replaces a person', () => {
   assert.equal(B.decide(d, page('The Reviews Hub - London'), true), 'retry');
   assert.equal(B.decide(d, page('Jane Darcy'), true), 'correct');
   assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('Nilgün Yusuf'), true), 'correct');
+  assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('The Reviews Hub - London'), false), 'keep', 'printing the house name proves no writer');
 });

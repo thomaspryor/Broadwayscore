@@ -64,7 +64,7 @@ function shortForm(short, full) {
   return s[0] === f[0] && s.at(-1).length === 1 && f.at(-1).startsWith(s.at(-1));
 }
 
-/** A house name never replaces a person: The Reviews Hub signs some pages "The Reviews Hub - London" and names the writer below. */
+/** A house name never replaces a person, and a page printing it does not prove it is the writer: The Reviews Hub signs some pages "The Reviews Hub - London" and names the writer below. */
 const GROUP_NAME = /^the\s/i;
 
 /**
@@ -76,7 +76,7 @@ const GROUP_NAME = /^the\s/i;
  *   evidence against it) and stops being listed; the record says why.
  */
 function decide(d, page, suspect) {
-  if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
+  if (page && !GROUP_NAME.test(d.criticName || '') && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
   if (page && page.only && !shortForm(page.only, d.criticName) && !GROUP_NAME.test(page.only)) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
@@ -164,7 +164,7 @@ function copyDisputes(files, nowMs = Date.now()) {
   const out = new Set();
   for (const [, c] of files) {
     const d = c && c.duplicateOf && by.get(c.duplicateOf);
-    if (!d || d.duplicateOf || !d.url || d.url !== c.url || d.outletId !== c.outletId || !person(d) || !person(c)) continue;
+    if (!d || d.duplicateOf || !sameArticle(d.url, c.url) || d.outletId !== c.outletId || !person(d) || !person(c)) continue;
     if (sameCritic(d.criticName, c.criticName) || handSet(d) || readLately(d, nowMs)) continue;
     out.add(c.duplicateOf);
   }
@@ -213,16 +213,19 @@ function takeName(d, file, pageName, siblings, held, now = new Date().toISOStrin
     twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };
 }
 
+/** One article by either key: http and https, www and not, are one (Time and the Conways, Deadline). */
+function sameArticle(a, b) {
+  if (!a || !b) return false;
+  const { canonicalReviewUrl } = require('./review-url-clusters');
+  const { canonicalArticleKey } = require('./review-normalization');
+  const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
+  return canonicalReviewUrl(a) === canonicalReviewUrl(b) || (!!key(a) && key(a) === key(b));
+}
+
 /** The same outlet's file for the same article already credited to the person the page names: this one is its copy.
  *  `shown(rec, file)`: does the site include it? Pointing at a file that is itself hidden would take the review off the site. */
 function copyOf(d, pageName, siblings, shown = () => true) {
-  const { canonicalReviewUrl } = require('./review-url-clusters');
-  const { canonicalArticleKey } = require('./review-normalization');
-  // The write guard's article key too: http and https, www and not, are one article (Time and the Conways, Deadline).
-  const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
-  const url = canonicalReviewUrl(d.url);
-  const article = key(d.url);
-  const hit = (siblings || []).find(([name, s]) => s && s !== d && s.outletId === d.outletId && s.url && (canonicalReviewUrl(s.url) === url || (article && key(s.url) === article))
+  const hit = (siblings || []).find(([name, s]) => s && s !== d && s.outletId === d.outletId && sameArticle(d.url, s.url)
     && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && sameCritic(s.criticName, pageName) && shown(s, name));
   return hit ? hit[0] : null;
 }
