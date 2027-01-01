@@ -73,6 +73,10 @@ function mergeAwardsJson(ours, remote, base) {
     const oursT = Date.parse(ours._meta?.lastUpdated || 0) || 0;
     const remoteT = Date.parse(remote._meta?.lastUpdated || 0) || 0;
     merged._meta = { ...(ours._meta || {}), ...(remote._meta || {}), lastUpdated: remoteT > oursT ? remote._meta.lastUpdated : ours._meta.lastUpdated };
+    // The rules stamp only goes up. Remote's old stamp used to win, so the private copy said
+    // "made by rules 2" for good and every check that waits for the current stamp skipped (BRO-10430).
+    const rules = Math.max(ours._meta?.awardRules || 0, remote._meta?.awardRules || 0);
+    if (rules) merged._meta.awardRules = rules;
   }
 
   return { merged, stats: { added, ceremoniesAdded, kept, deletesHonored, totalSlugs: allSlugs.size } };

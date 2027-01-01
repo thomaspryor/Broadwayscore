@@ -65,3 +65,10 @@ test('mergeAwardsJson: a correction only remote made is not undone by our old co
   const { merged } = mergeAwardsJson(at('old', 'ours'), at('corrected', 'old'), at('old', 'old'));
   assert.deepEqual(merged, at('corrected', 'ours'));
 });
+
+test('mergeAwardsJson: the rules stamp of a refresh survives the older private copy (BRO-10430)', () => {
+  const at = (awardRules, lastUpdated) => ({ shows: {}, _meta: { ...(awardRules && { awardRules }), lastUpdated } });
+  assert.equal(mergeAwardsJson(at(4, '2027-01-01'), at(2, '2026-12-28')).merged._meta.awardRules, 4);
+  assert.equal(mergeAwardsJson(at(2, '2027-01-02'), at(4, '2027-01-01')).merged._meta.awardRules, 4);
+  assert.ok(!('awardRules' in mergeAwardsJson(at(0, '2027-01-02'), at(0, '2027-01-01')).merged._meta));
+});

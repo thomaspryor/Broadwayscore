@@ -35,7 +35,7 @@ const CEREMONY_KEYS = [
  * enricher stamps it on the file (_meta.awardRules), and the data gates judge only a file
  * stamped with it: a landing is tested against data the old rules made (BRO-10106).
  */
-const AWARD_RULES_VERSION = 4;
+const AWARD_RULES_VERSION = 5;
 /** Whether awards.json was written by the current rules. */
 const madeByCurrentRules = (awardsJson) => awardsJson?._meta?.awardRules === AWARD_RULES_VERSION;
 
@@ -49,6 +49,8 @@ const CANONICAL_RULES = {
   dramadesk: [
     [/^outstanding set design( of a (?:play|musical))?$/i, 'Outstanding Scenic Design$1'],
     [/^(outstanding (?:costume|lighting|scenic|sound|projection) design) (?:for|in) a (play|musical)$/i, '$1 of a $2'],
+    // One award a year, for a whole cast: Stereophonic had it under both names.
+    [/^outstanding ensemble$/i, 'Ensemble Award'],
     [/^outstanding puppet design$/i, 'Outstanding Puppetry'],
     [/^outstanding direction of a musical$/i, 'Outstanding Director of a Musical'],
     [/^outstanding direction of a play$/i, 'Outstanding Director of a Play'],

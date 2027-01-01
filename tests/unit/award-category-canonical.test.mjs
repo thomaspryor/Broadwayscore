@@ -58,6 +58,9 @@ describe('canonicalizeAwardCategory — per-ceremony rules', () => {
 });
 
 describe('dedupeCategoryArray — collapse synonyms, keep real repeats', () => {
+  it('counts the Drama Desk ensemble award once under either name (Stereophonic)', () => {
+    assert.deepEqual(dedupeCategoryArray('dramadesk', ['Ensemble Award', 'Outstanding Ensemble']), ['Ensemble Award']);
+  });
   it('collapses two variants of one award to a single canonical entry', () => {
     const out = dedupeCategoryArray('dramadesk', ['Outstanding Direction of a Musical', 'Outstanding Director of a Musical']);
     assert.deepEqual(out, ['Outstanding Director of a Musical']);
