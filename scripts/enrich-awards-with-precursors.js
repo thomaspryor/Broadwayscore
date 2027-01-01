@@ -1108,6 +1108,7 @@ function main() {
     const s = showsById.get(id);
     return s ? seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true }) : null;
   };
+  const titleOf = (id) => showsById.get(id)?.title;
   const openedOn = (id) => { const s = showsById.get(id); return s ? s.openingDate : null; };
   const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason, openedOn);
   if (tonyAdded.length) {
@@ -1131,10 +1132,10 @@ function main() {
   const esRes = applyDDOCCDL(EVENING_STANDARD, 'eveningStandard', awardsShows, titleById, matcherOpts);
   const wosRes = applyDDOCCDL(WHATSONSTAGE, 'whatsOnStage', awardsShows, titleById, matcherOpts);
   // Before adding, so a credit stored under the wrong year is re-added with the right one; after, for a wrong title match.
-  const pulitzerFixed = settlePulitzerCredits(awardsShows, PULITZER);
+  const pulitzerFixed = settlePulitzerCredits(awardsShows, PULITZER, titleOf);
   const pulRes = applyPulitzer(PULITZER, awardsShows, titleById, matcherOpts);
   const histPulRes = applyHistoricPulitzerById(HISTORIC_PULITZER, awardsShows, showsById);
-  pulitzerFixed.push(...settlePulitzerCredits(awardsShows, PULITZER));
+  pulitzerFixed.push(...settlePulitzerCredits(awardsShows, PULITZER, titleOf));
   if (pulitzerFixed.length) {
     console.log(`Corrected ${pulitzerFixed.length} Pulitzer credit(s) the real list does not have:`);
     for (const line of pulitzerFixed) console.log(`  - ${line}`);
@@ -1251,10 +1252,10 @@ function main() {
   applyDDOCCDL(CRITICS_CIRCLE, 'criticsCircle', secondShows, titleById, matcherOpts);
   applyDDOCCDL(EVENING_STANDARD, 'eveningStandard', secondShows, titleById, matcherOpts);
   applyDDOCCDL(WHATSONSTAGE, 'whatsOnStage', secondShows, titleById, matcherOpts);
-  settlePulitzerCredits(secondShows, PULITZER);
+  settlePulitzerCredits(secondShows, PULITZER, titleOf);
   applyPulitzer(PULITZER, secondShows, titleById, matcherOpts);
   applyHistoricPulitzerById(HISTORIC_PULITZER, secondShows, showsById);
-  settlePulitzerCredits(secondShows, PULITZER);
+  settlePulitzerCredits(secondShows, PULITZER, titleOf);
   canonicalizeAllShows(secondShows);
   // Don't update _meta on second pass (timestamp would diverge); strip before compare
   const firstNoMeta = JSON.parse(serialized);
