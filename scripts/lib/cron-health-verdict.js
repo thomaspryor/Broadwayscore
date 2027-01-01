@@ -52,4 +52,33 @@ function cronHealthVerdict(runs, cron, hoursAgo, formatAge) {
   return { name: `Cron failed: ${name}`, status: 'warn', message: `Last run inconclusive: ${run.conclusion} (${formatAge(age)} ago), no success in ${maxHours}h` };
 }
 
-module.exports = { cronHealthVerdict };
+/**
+ * True when a full page of newest runs holds no run that ended on its own, only
+ * ones still going or cancelled by a newer one. Such a page can't tell a busy
+ * job from a broken one, so the caller must read further back. On Jan 1 2027
+ * Rebuild Reviews was cancelled by newer data four times in 20 minutes, the
+ * green run 20 minutes before that fell off a 5-run page, and the email said
+ * the job was not running on time (BRO-10359).
+ *
+ * @param {Array<{conclusion:(string|null)}>} runs
+ * @param {number} pageSize how many were asked for
+ */
+function needsOlderRuns(runs, pageSize) {
+  return runs.length >= pageSize && !runs.some(r => r.conclusion && r.conclusion !== 'cancelled');
+}
+
+/**
+ * ": Sentry, Vercel" for the services the last failed secrets check named, or
+ * ''. check-secrets-health.js files its alert under `secrets-health:A+B` and
+ * closes it when the check passes, so the open alert names what is refused.
+ *
+ * @param {{conditions?:Object<string,{status?:string}>}} ledger alert ledger
+ */
+function refusedServicesSuffix(ledger) {
+  const open = Object.entries((ledger && ledger.conditions) || {})
+    .filter(([k, v]) => k.startsWith('secrets-health:') && v && v.status === 'open')
+    .sort((a, b) => String(b[1].lastSeen || '').localeCompare(String(a[1].lastSeen || '')));
+  return open.length ? `: ${open[0][0].slice('secrets-health:'.length).split('+').join(', ')}` : '';
+}
+
+module.exports = { cronHealthVerdict, needsOlderRuns, refusedServicesSuffix };

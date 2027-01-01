@@ -402,6 +402,11 @@ function plainHealthFromMessage(name, message) {
     const m = msg.match(/(\d+) total across (\d+) show/);
     return m && Number(m[1]) > 1 ? `${m[1]} reviews across ${m[2]} show${m[2] === '1' ? '' : 's'} may belong to a different production` : null;
   }
+  if (/^Secrets: health/.test(name)) {
+    // "may be expiring" named no key and was wrong when a key only lacked a permission (Sentry, 2027-01-01).
+    const m = msg.match(/^Last check FAILED \([^)]*\): (.+)$/);
+    return m ? `The key for ${m[1]} was refused (expired, or missing a permission)` : null;
+  }
   if (/^Cron: failing every scheduled run/.test(name)) {
     // Everything after the failing list (switched off, passed when re-run, lookups) is not failing. Counting those
     // names told the owner "5 jobs have failed on every run" on 2026-12-28, when 1 had (BRO-10187).
