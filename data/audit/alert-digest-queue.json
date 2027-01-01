@@ -155,5 +155,36 @@
       }
     ],
     "queuedAt": "2027-01-01T06:53:06.880Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10461-older-nyt-picks",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10461-older-nyt-picks",
+    "description": "land.yml did not land land/bro-10461-older-nyt-picks: the unit-tests-node gate went red at e770d0945f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53101710068",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10461-older-nyt-picks"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e770d0945f22508aa974ddd546b5f4f4175f3aa3"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53101710068"
+      }
+    ],
+    "queuedAt": "2027-01-01T07:27:56.751Z"
   }
 ]
