@@ -198,3 +198,64 @@ test("an old show's kept review is not asked about again; a new show's is", asyn
   assert.equal(old.next[S.STAMP].recheckAfter, undefined);
   assert.ok((await run({ ...show, openingDate: '2026-12-20' })).next[S.STAMP].recheckAfter);
 });
+
+// BRO-10445: two reviews of Slave Play's 2019 run (John Golden) scored its 2021 return (August Wilson). Neither had a date,
+// so the date guard never ran, and the content check called them the right show.
+test('an undated review of another run is found by the theater it names or by an archive copy older than the run', () => {
+  const ret = { id: 'slave-play-2021', title: 'Slave Play', venue: 'August Wilson Theatre', category: 'broadway', openingDate: '2021-12-02', closingDate: '2022-01-23' };
+  const first = { id: 'slave-play-2019', title: 'Slave Play', venue: 'John Golden Theatre', category: 'broadway', openingDate: '2019-10-06', closingDate: '2020-01-19' };
+  const at = (words, extra = {}) => ({ publishDate: null, fullText: `A bravely audacious play, ${words}, is exquisitely acted. ${'It goes on to win over the house. '.repeat(20)}`, ...extra });
+  const ask = (d, show = ret) => S.undatedOtherRun(d, show, [ret, first]);
+  assert.equal(ask(at('now at the Golden Theatre'))?.theater, 'John Golden Theatre');
+  assert.equal(ask(at('back at the August Wilson after its run at the Golden Theatre')), null, 'names this run\'s house');
+  assert.equal(ask(at('a golden theatre of cruelty'), first), null, 'the first run\'s own page');
+  assert.equal(ask(at('now at the Golden Theatre', { publishDate: '2021-12-05' })), null, 'a date settles it elsewhere');
+  assert.deepEqual(ask(at('fresh from downtown', { archiveOrgTimestamp: '20191204084355' })), { theater: '', openingDate: '', savedOn: '2019-12-04' });
+  assert.equal(ask(at('fresh from downtown', { archiveOrgTimestamp: '20211210000000' })), null);
+  assert.equal(ask(at('now at the Golden Theatre'), { ...ret, id: 'slave-play-tour-2021' }), null, 'a tour plays many houses');
+
+  const counts = { ...ret, priorRuns: [{ venue: 'John Golden Theatre', openingDate: '2019-10-06', closingDate: '2020-01-19' }] };
+  assert.equal(ask(at('now at the Golden Theatre'), counts), null, 'a page that counts that run keeps its reviews');
+  assert.equal(ask(at('fresh from downtown', { archiveOrgTimestamp: '20191204084355' }), counts), null);
+
+  // Dates in words are dates: 29 dated reviews were called undated by a bare Date.parse.
+  assert.equal(ask(at('now at the Golden Theatre', { publishDate: 'December 5th, 2021' })), null);
+
+  // The page's own house under another spelling is this house, and a run still to open has no reviews yet.
+  const run = (venue, openingDate, id) => ({ id, title: 'X', venue, category: 'regional', openingDate });
+  const pair = (own, other, words, now) => S.undatedOtherRun(at(words), own, [own, other], now);
+  const mercury = run('Mercury Theater, Chicago, IL', '2023-05-01', 'x-2023');
+  const golden = run('John Golden Theatre', '2019-10-06', 'x-2019');
+  assert.equal(pair(mercury, golden, 'at the Mercury Theater, once at the Golden Theatre'), null, 'the city after the comma is not in the text');
+  assert.equal(pair(run('Barbican Centre', '2026-07-01', 'x-2026'), run('Barbican Theatre', '2025-07-01', 'x-2025'), 'at the Barbican Theatre until September'), null, 'one house, two spellings');
+  assert.equal(pair(mercury, golden, 'now at the Golden Theatre', Date.parse('2019-01-01')), null, 'not open yet');
+  // Ordinary prose is not a house: "on stage" must not stand for Second Stage.
+  assert.equal(pair(run('Second Stage', '2023-05-01', 'x-2023'), golden, 'alive on stage at the Golden Theatre')?.theater, 'John Golden Theatre');
+  assert.equal(pair(run('Lyric Theatre', '2023-05-01', 'x-2023'), run('Theatre Royal Haymarket', '2019-10-06', 'x-2019'), 'at the Theatre Royal Haymarket')?.theater, 'Theatre Royal Haymarket');
+
+  assert.equal(pair(run('Royal Court', '2023-05-01', 'x-2023'), golden, 'a court case for the royal family, now at the Golden Theatre')?.theater, 'John Golden Theatre', 'prose words of our own house');
+  for (const house of ['Circle in the Square Theatre', 'Manhattan Theatre Club']) {
+    assert.equal(pair(run(house, '2023-05-01', 'x-2023'), golden, `at ${house}, first seen at the Golden Theatre`), null, house);
+  }
+  for (const stamp of [undefined, '', 'junk', '2019']) assert.equal(ask(at('fresh from downtown', { archiveOrgTimestamp: stamp })), null, 'no usable archive date');
+  assert.equal(pair(run('Drury Lane- Oakbrook, Oakbrook Terrace, IL', '2024-05-01', 'x-2024'), golden, 'at Drury Lane Theatre; it debuted at the Golden Theatre'), null, 'a suffix on our house');
+  const signature = 'The Pershing Square Signature Center/Romulus Linney Courtyard Theatre';
+  assert.equal(pair(run(signature, '2025-02-25', 'x-2025'), run('Pershing Square Signature Center', '2019-05-13', 'x-2019'), 'a revival at the Pershing Square Signature Center'), null, 'one building, two runs');
+  assert.equal(pair(mercury, { ...golden, openingDate: null, status: 'closed' }, 'now at the Golden Theatre')?.theater, 'John Golden Theatre', 'a past run with no opening date on file');
+  // Both kinds of evidence reach the vote, and a copy saved after a counted run closed can still be a review of it.
+  assert.equal(ask(at('now at the Golden Theatre', { archiveOrgTimestamp: '20191204084355' })).savedOn, '2019-12-04');
+  assert.equal(ask(at('fresh from downtown', { archiveOrgTimestamp: '20200601000000' }), counts), null);
+
+  // Same staging on both pages, so the vote is asked which run the critic saw, not whether the company is the same.
+  const named = S.buildPrompt(ret, at('now at the Golden Theatre'), [first], S.promptContext({ otherRun: ask(at('now at the Golden Theatre')) }));
+  assert.match(named, /also ran at John Golden Theatre, opening 2019-10-06, and that run has its own page/);
+  assert.match(named, /even when the staging and company are the same/);
+  assert.match(named, /Naming the other theater is not enough/, 'a transfer review that recalls the first run stays');
+  assert.match(S.buildPrompt(ret, at('x'), [first], { otherRun: { theater: '', openingDate: '', savedOn: '2019-12-04' } }), /saved this page on 2019-12-04, before the run above began \(2021-12-02\)[\s\S]*older than the run above, so answer "other_production"/);
+});
+
+test('an undated review saved before the run opened reaches the vote from the settler\'s own queue', () => {
+  const old = review({ publishDate: null, url: 'https://example.org/carol', contentVerification: clean, archiveOrgTimestamp: '20191204084355', fullText: 'A warm evening with a fine Scrooge at the Bridge Theatre. '.repeat(30) });
+  const rows = collectRows({ ...corpus({ 'a--old.json': old, 'b--dated.json': { ...old, criticName: 'Two', url: 'https://example.org/two', publishDate: '2022-12-03' } }), now: NOW }).rows;
+  assert.deepEqual(rows.map((r) => [r.file, r.otherRun && r.otherRun.savedOn]), [[`${show.id}/a--old.json`, '2019-12-04']]);
+});

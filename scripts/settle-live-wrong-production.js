@@ -78,6 +78,8 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
   let dirs = [];
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
   const { isVenueMismatch } = require('./lib/review-guards');
+  const { siblingProductions: siblingsOf } = require('./lib/held-out-settlement');
+  const { toDateMs } = require('./lib/date-utils');
   const { needsUrlPlaceVote, loadAcks } = require('./lib/url-place-included');
   // The reviewer acks belong to the real corpus; a fixture corpus has none.
   const urlPlaceAcks = reviewDir === path.join(ROOT, 'data', 'review-texts') ? loadAcks() : {};
@@ -101,6 +103,9 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       if (rec) records.push([name, rec]);
     }
     const dupVerdicts = duplicateCopyVerdicts(records);
+    // Every run of the title, looked up once per show and only when asked: per review it took 216 of the job's 480 seconds.
+    let runs = null;
+    const otherRuns = () => (runs = runs || siblingsOf(show, shows, Infinity));
     for (const [name, raw] of records) {
       const filePath = path.join(reviewDir, dir, name);
       // BRO-9511: a kept copy never content-checked borrows the wrong-production verdict of its same-url duplicate
@@ -122,7 +127,10 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // content check called it ours, and named our venue, which the text never does. Nothing else answers these.
       let urlPlace = null;
       try { urlPlace = venueOnly ? null : needsUrlPlaceVote(d, show, urlPlaceAcks, `${dir}/${name}`, new Date(now)); } catch { urlPlace = null; }
-      venueMismatch = venueMismatch || venueInText || !!urlPlace;
+      // BRO-10445: an undated review of an earlier run with its own page (Slave Play 2019 on the 2021 page).
+      let otherRun = null;
+      try { otherRun = venueOnly || Number.isFinite(toDateMs(d.publishDate)) ? null : S.undatedOtherRun(d, show, otherRuns, now); } catch { otherRun = null; }
+      venueMismatch = venueMismatch || venueInText || !!urlPlace || !!otherRun;
       const articleDoubt = F.isArticleDoubt(d);
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
       if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
@@ -132,7 +140,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: !!urlPlace || S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: !!urlPlace || S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(otherRun ? { otherRun } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.
