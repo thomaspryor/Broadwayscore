@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9183-f",
+  "planId": "e610f354-2f7f-4b15-af11-0c4bee1342bf",
+  "status": "pending",
+  "createdAt": "2027-01-01T11:01:37.774Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Tim Teeman's own-site copy and an AP review credited to David Rooney (BRO-9183)",
+    "steps": [
+      "a-streetcar-named-desire-off-broadway-2025/timteeman--unknown.json: duplicateOf",
+      "9-to-5-2009/hollywood-reporter--david-rooney.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-off-broadway-2025/timteeman--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "dailybeast--tim-teeman.json",
+        "description": "a-streetcar-named-desire-off-broadway-2025/timteeman--unknown.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "9-to-5-2009/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": "The Associated Press",
+        "description": "9-to-5-2009/hollywood-reporter--david-rooney.json: criticName"
+      }
+    ]
+  }
+}
