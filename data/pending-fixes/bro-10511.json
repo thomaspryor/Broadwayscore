@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-10511",
+  "planId": "8791eb1c-d433-45d8-a54d-fdb2b5a37b83",
+  "status": "pending",
+  "createdAt": "2027-01-01T21:35:25.758Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Point the Twelfth Night Times review back at its Stratford article for a subscriber re-fetch, and restore the 2021 Amelie review's url and date (BRO-10511)",
+    "steps": [
+      "twelfth-night-royal-shakespeare-regional-2025/times-uk--clive-davis.json: url",
+      "amelie-west-end-2021/times-uk--clive-davis.json: url",
+      "amelie-west-end-2021/times-uk--clive-davis.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-royal-shakespeare-regional-2025/times-uk--clive-davis.json",
+        "field": "url",
+        "oldValue": "https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-rsc-samuel-west-p7r6dp2l7",
+        "newValue": "https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-royal-shakespeare-theatre-stratford-upon-avon-5tpstvkpp",
+        "description": "twelfth-night-royal-shakespeare-regional-2025/times-uk--clive-davis.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-west-end-2021/times-uk--clive-davis.json",
+        "field": "url",
+        "oldValue": "https://www.thetimes.com/article/amelie-the-musical-review-inventive-direction-and-delicate-choreography-make-for-an-exhilarating-experience-dm7gw9gsq",
+        "newValue": "https://www.thetimes.com/culture/theatre-dance/article/amelie-review-charming-west-end-adaptation-of-the-french-film-is-a-triumph-hsxcdnvsh",
+        "description": "amelie-west-end-2021/times-uk--clive-davis.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-west-end-2021/times-uk--clive-davis.json",
+        "field": "publishDate",
+        "oldValue": "December 4th, 2019",
+        "newValue": "2021-06-02",
+        "description": "amelie-west-end-2021/times-uk--clive-davis.json: publishDate"
+      }
+    ]
+  }
+}

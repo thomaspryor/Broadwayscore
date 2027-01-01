@@ -288,7 +288,9 @@ function undoesOutOfRunSwap(record, v, ctx) {
 // to the text. Never over a human url lock.
 function restoresFetchedUrl(record, v) {
   const swap = record._urlChangedClear;
-  if (!v || !swap || swap.from !== v || swap.to !== record.url || record.urlManualOverride) return false;
+  // BRO-10511: a later scheme/host rewrite can leave _urlChangedClear describing that rewrite only;
+  // urlUpdatedFrom still names the url the swap replaced.
+  if (!v || !swap || swap.to !== record.url || (swap.from !== v && record.urlUpdatedFrom !== v) || record.urlManualOverride) return false;
   if (record.urlVerified === true && !record.urlVerifiedAuto) return false;
   // archiveOrgUrl is never cleared, so it only speaks for the stored text while that text came from the archive.
   if (record.fetchMethod !== 'archive' || !record.fullText) return false;
@@ -312,6 +314,13 @@ function checkedOpeningReviewRestore(record, v) {
       showId: 'my-fair-lady-2018', outletId: 'nytimes', criticName: 'Jesse Green',
       opening: 'https://www.nytimes.com/2018/04/19/theater/my-fair-lady-review-lincoln-center-lauren-ambrose.html',
       later: 'https://www.nytimes.com/2019/01/27/theater/my-fair-lady-review.html',
+    },
+    // BRO-10511: free-link repair moved this Times file to the Barbican transfer's
+    // article; the stored text says so.
+    {
+      showId: 'twelfth-night-royal-shakespeare-regional-2025', outletId: 'times-uk', criticName: 'Clive Davis',
+      opening: 'https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-royal-shakespeare-theatre-stratford-upon-avon-5tpstvkpp',
+      later: 'https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-rsc-samuel-west-p7r6dp2l7',
     },
   ];
   const swap = record._urlChangedClear;
