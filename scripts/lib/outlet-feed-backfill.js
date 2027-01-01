@@ -24,12 +24,18 @@ function hostOf(u) {
   try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; }
 }
 
-/** Every "<outletId>|<host>" key the poller reads: each strategy config's url and extraUrls. */
+/** A sitemap config's address is built per run; its host is what the ledger records. */
+function templateUrl(c) {
+  if (typeof c.urlTemplate !== 'function') return c.urlTemplate;
+  try { return c.urlTemplate(new Date().getUTCFullYear(), 1); } catch { return null; }
+}
+
+/** Every "<outletId>|<host>" key the poller reads: each strategy config's url, urlTemplate and extraUrls. */
 function feedKeys(configs) {
   const keys = new Set();
   for (const [outletId, c] of Object.entries(configs || {})) {
     if (!c || typeof c !== 'object') continue;
-    const urls = [c.url, c.apiBase, ...(c.extraUrls || []).map((e) => (typeof e === 'string' ? e : e && e.url))];
+    const urls = [c.url, c.apiBase, templateUrl(c), ...(c.extraUrls || []).map((e) => (typeof e === 'string' ? e : e && e.url))];
     for (const u of urls) { const h = u && hostOf(u); if (h) keys.add(`${outletId}|${h}`); }
   }
   return [...keys].sort();

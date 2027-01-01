@@ -52,7 +52,6 @@ const { GATES, ADVISORY_GATES, readGateResult, readGateFiles, parseGateFailures,
 // (land-local-check.test.mjs fails if a blocking gate is in neither list).
 const LOCAL_SKIPPED_GATES = {
   'bash-integration': 'slow shell suites; rarely behind a refusal (run with --all)',
-  'toplevel-regression': 'slow top-level regression scripts (run with --all)',
 };
 const isAdvisory = (g) => !!(ADVISORY_GATES[g] && ADVISORY_GATES[g]());
 // Land has armed this gate via a repo variable that local shells cannot read.

@@ -29,3 +29,8 @@ test('theaterscene.com, the BRO-9575 miss, is covered by the census source', () 
   assert.ok(bases.some((b) => /theaterscene\.com\/wp-json\/wp\/v2\/reviews/.test(b)));
   assert.equal(L.loadLedger()['theater-scene|theaterscene.com'].via, 'census');
 });
+
+test('a sitemap feed (urlTemplate) needs a ledger row too (BRO-10435)', () => {
+  const added = { ...configs, fresh: { strategy: 'sitemap', urlTemplate: (y) => `https://sitemap.example.com/${y}.xml` } };
+  assert.deepEqual(L.ledgerProblems(added, L.loadLedger()).missing, ['fresh|sitemap.example.com']);
+});

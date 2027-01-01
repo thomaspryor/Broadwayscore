@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-10436",
+  "planId": "70ef77c9-d466-4198-b899-f007fe8608b6",
+  "status": "pending",
+  "createdAt": "2027-01-01T04:44:08.669Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move two reviews filed on the wrong production: Front Row Center Christmas Carol and The 100 Word Review Garry Starr",
+    "steps": [
+      "The page names PAC NYC / Perelman (251 Fulton Street), not The Players Theatre (BRO-10436)",
+      "The review is of the New York production this folder holds (BRO-10436)",
+      "The review is of the New York production this folder holds (BRO-10436)",
+      "The review is headed 'at Studio Seaview', the New York run; two models agreed (siblingRefile) but its sitemap date is after that run, so the automatic move cannot act (BRO-10436)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "a-christmas-carol-the-musical-off-broadway-2026/front-row-center--brittany-crowell.json",
+        "destPath": "a-christmas-carol-off-broadway-2026/front-row-center--brittany-crowell.json",
+        "description": "The page names PAC NYC / Perelman (251 Fulton Street), not The Players Theatre (BRO-10436)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "The review is of the New York production this folder holds (BRO-10436)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "The review is of the New York production this folder holds (BRO-10436)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json",
+        "destPath": "garry-starr-classic-penguins-off-broadway-2026/the-100-word-review--unknown.json",
+        "description": "The review is headed 'at Studio Seaview', the New York run; two models agreed (siblingRefile) but its sitemap date is after that run, so the automatic move cannot act (BRO-10436)"
+      }
+    ]
+  }
+}
