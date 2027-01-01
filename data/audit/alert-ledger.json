@@ -69827,7 +69827,7 @@
       "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.111Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.111Z",
-      "lastSeen": "2027-01-01T19:54:34.142Z",
+      "lastSeen": "2027-01-01T19:54:33.557Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.111Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.111Z",
       "notifyCount": 1,
@@ -69841,7 +69841,7 @@
       "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.165Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.165Z",
-      "lastSeen": "2027-01-01T19:54:34.186Z",
+      "lastSeen": "2027-01-01T19:54:33.587Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.165Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.165Z",
       "notifyCount": 1,
@@ -69917,7 +69917,7 @@
       "linearIdentifier": "BRO-10508"
     },
     "land:land/bro-10447-sunday-times-script": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10447-sunday-times-script",
       "firstSeen": "2027-01-01T18:58:46.148Z",
@@ -69927,7 +69927,8 @@
       "lastSurfacedAt": "2027-01-01T18:58:46.148Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T19:54:33.454Z"
     },
     "cron-health-failed:Daily Gmail Ingest": {
       "status": "open",
