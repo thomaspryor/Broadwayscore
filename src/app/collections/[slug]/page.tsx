@@ -7,7 +7,7 @@ import { normalizeTitle } from '../../../../scripts/lib/collection-tally';
 import SeenCount from '@/components/collections/SeenCount';
 import SeenMark from '@/components/collections/SeenMark';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg, scoreGateArg } from '@/config/scoring';
 import { isOperaShow } from '@/lib/show-market';
 import { ScoreBadge } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
@@ -407,7 +407,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                     <ul className="mt-2 divide-y divide-white/5">
                       {g.items.map(({ show, note }) => (
                         <li key={show.id} className="flex items-center gap-3 py-2">
-                          <ScoreBadge size="xs" score={show.criticScore?.score ?? null} reviewCount={show.criticScore?.reviewCount} category={show.category} tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)} />
+                          <ScoreBadge size="xs" score={show.criticScore?.score ?? null} reviewCount={show.criticScore?.reviewCount} category={show.category} tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)} isCuratedHistorical={scoreDisplayArg(show)} />
                           <span className="min-w-0 flex-1">
                             <Link href={`/show/${show.slug}`} className="block truncate text-sm font-bold text-white hover:text-brand transition-colors">{show.title}</Link>
                             <span className="block text-xs text-fg-muted">{(show.category && CATEGORY_LABEL[show.category]) || ''} · {note}</span>

@@ -8,7 +8,7 @@ import ShowImage from '@/components/ShowImage';
 import { ScoreBadge } from '@/components/show-cards';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import ScrollRow from '@/components/ScrollRow';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg } from '@/config/scoring';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export default function RelatedShows({ shows, title = 'You Might Also Like' }: { shows: ShowCardShow[]; title?: string }) {
@@ -48,7 +48,7 @@ export default function RelatedShows({ shows, title = 'You Might Also Like' }: {
                   reviewCount={show.criticScore?.reviewCount}
                   category={getTierMarket(show)}
                   tier1And2Count={show.criticScore ? (show.criticScore.tier1Count ?? 0) + (show.criticScore.tier2Count ?? 0) : undefined}
-                  isCuratedHistorical={scoreGateArg(show)}
+                  isCuratedHistorical={scoreDisplayArg(show)}
                 />
               </div>
             </div>

@@ -32,6 +32,7 @@ export function serializeShowForClient(
     reviewYearNote?: string | null;
     images?: { thumbnail?: string; poster?: string; hero?: string };
     criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number } | null;
+    scorePublic?: boolean;
     category?: string;
     genre?: string;
     offOffBroadway?: boolean;
@@ -79,6 +80,7 @@ export function serializeShowForClient(
     criticScore: show.criticScore
       ? { score: show.criticScore.score, reviewCount: show.criticScore.reviewCount, tier1Count: show.criticScore.tier1Count, tier2Count: show.criticScore.tier2Count }
       : undefined,
+    scorePublic: show.scorePublic,
     audienceCombinedScore: overrides?.audienceCombinedScore !== undefined
       ? overrides.audienceCombinedScore
       : (hasAudience ? buzz!.combinedScore : null),

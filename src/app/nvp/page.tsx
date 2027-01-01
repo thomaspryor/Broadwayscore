@@ -60,6 +60,7 @@ export default function NVPPage() {
           tier1Count: show.criticScore.tier1Count,
           tier2Count: show.criticScore.tier2Count,
         } : null,
+        scorePublic: show.scorePublic,
         audienceCombinedScore: buzz?.combinedScore ?? null,
         audienceHasEnoughReviews: buzz ? hasEnoughAudienceReviews(buzz) : false,
       };

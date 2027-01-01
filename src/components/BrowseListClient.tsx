@@ -29,6 +29,7 @@ export interface BrowseShow {
   runtime?: string;
   images?: { thumbnail?: string; poster?: string; hero?: string };
   criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number };
+  scorePublic?: boolean;
   audienceCombinedScore: number | null;
   audienceSmallSample?: boolean;
   audienceGrade: { grade: string; label: string; color: string; textColor: string; tooltip: string } | null;

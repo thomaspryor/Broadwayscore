@@ -67,3 +67,25 @@ test('every hasEnoughReviews / reviewsRemainingForScore caller passes the gate a
   }
   assert.deepEqual(bad, [], 'pass scoreGateArg(show) as the 4th argument, or add the file to ALLOWED with a reason');
 });
+
+// BRO-10437: a badge that decides TBD from the review count must also hear that the page already shows the score, and a
+// page that builds its own card data must carry that mark.
+const BADGE_OK: Record<string, string> = {
+  'src/components/tony-noms/CategorySection.tsx': 'Tony nominees carry no market or tier data; nominees with a score have 5+ reviews',
+  'src/components/show-cards/BlendedTrioDisplay.tsx': 'the same Tony nominees (predictions page)',
+  'src/app/list/[slug]/SharedListClient.tsx': 'reads the per-show file, whose score is already null when the site hides it',
+};
+test('every score badge fed a review count uses scoreDisplayArg, and every hand-built card carries scorePublic', () => {
+  const bad: string[] = [];
+  for (const f of walk(path.join(ROOT, 'src'))) {
+    const rel = path.relative(ROOT, f);
+    if (!rel.endsWith('.tsx') || BADGE_OK[rel]) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/<ScoreBadge\b[\s\S]*?\/>/g)) {
+      if (!/reviewCount=\{[^}]*(criticScore\?\.reviewCount|\breviewCount\})/.test(m[0])) continue;
+      if (!/scoreDisplayArg\(|scorePublic|isCuratedHistoricalShow/.test(m[0])) bad.push(`${rel}:${src.slice(0, m.index).split('\n').length} badge`);
+    }
+    if (/audienceCombinedScore:/.test(src) && /tier1Count: show\.criticScore\.tier1Count/.test(src) && !/scorePublic: show\.scorePublic/.test(src)) bad.push(`${rel} card data`);
+  }
+  assert.deepEqual(bad, [], 'pass isCuratedHistorical={scoreDisplayArg(show)} / scorePublic: show.scorePublic');
+});

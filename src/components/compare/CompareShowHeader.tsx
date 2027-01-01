@@ -6,7 +6,7 @@ import { ScoreBadge, getScoreTier } from '@/components/show-cards';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getCurrencySymbol, getTierMarket } from '@/lib/market-utils';
 import { getVisibleTicketLinks, sortTicketLinks } from '@/lib/ticket-utils';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg } from '@/config/scoring';
 import type { ComputedShow } from '@/lib/engine';
 
 /**
@@ -96,7 +96,7 @@ export default function CompareShowHeader({ show }: { show: ComputedShow }) {
         </h2>
       </Link>
       <div className="flex flex-col items-center mb-3">
-        <ScoreBadge score={score} size="lg" showCrown reviewCount={show.criticScore?.reviewCount} status={show.status} category={getTierMarket(show)} tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)} isCuratedHistorical={scoreGateArg(show)} />
+        <ScoreBadge score={score} size="lg" showCrown reviewCount={show.criticScore?.reviewCount} status={show.status} category={getTierMarket(show)} tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)} isCuratedHistorical={scoreDisplayArg(show)} />
         {tier ? (
           <span className="text-[10px] sm:text-xs font-semibold mt-1" style={{ color: tier.color }}>{tier.label}</span>
         ) : null}

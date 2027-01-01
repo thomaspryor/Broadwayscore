@@ -403,13 +403,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 valueA={awardsA?.tony ? (
                   <Link href={`/show/${showA.slug}#awards`} className="group">
                     <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsA.tony.wins?.length ?? 0} wins</span>
-                    <span className="block text-[11px] text-fg-muted">{awardsA.tony.nominations ?? 0} nominations</span>
+                    <span className="block text-[11px] text-fg-muted">{awardsA.tony.nominations ?? 0} {awardsA.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
                 valueB={awardsB?.tony ? (
                   <Link href={`/show/${showB.slug}#awards`} className="group">
                     <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsB.tony.wins?.length ?? 0} wins</span>
-                    <span className="block text-[11px] text-fg-muted">{awardsB.tony.nominations ?? 0} nominations</span>
+                    <span className="block text-[11px] text-fg-muted">{awardsB.tony.nominations ?? 0} {awardsB.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
                 winnerA={!!awardsA?.tony?.wins?.length && (awardsA.tony.wins.length > (awardsB?.tony?.wins?.length ?? 0))}
@@ -438,8 +438,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           {(theaterA?.venueScores?.overall || theaterB?.venueScores?.overall) && (
             <Row
               label="Venue Score"
-              valueA={theaterA?.venueScores?.overall ? <Link href={`/theater/${theaterA.slug}`} className="text-gray-300 hover:text-brand transition-colors">{theaterA.venueScores.overall} / 10</Link> : '–'}
-              valueB={theaterB?.venueScores?.overall ? <Link href={`/theater/${theaterB.slug}`} className="text-gray-300 hover:text-brand transition-colors">{theaterB.venueScores.overall} / 10</Link> : '–'}
+              valueA={theaterA?.venueScores?.overall ? <Link href={`/theater/${theaterA.slug}`} className="text-gray-300 hover:text-brand transition-colors">{theaterA.venueScores.overall} / 5</Link> : '–'}
+              valueB={theaterB?.venueScores?.overall ? <Link href={`/theater/${theaterB.slug}`} className="text-gray-300 hover:text-brand transition-colors">{theaterB.venueScores.overall} / 5</Link> : '–'}
               winnerA={!!theaterA?.venueScores?.overall && !!theaterB?.venueScores?.overall && theaterA.venueScores.overall > theaterB.venueScores.overall}
               winnerB={!!theaterB?.venueScores?.overall && !!theaterA?.venueScores?.overall && theaterB.venueScores.overall > theaterA.venueScores.overall}
             />
