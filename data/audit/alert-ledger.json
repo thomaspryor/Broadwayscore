@@ -41861,7 +41861,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.437Z",
@@ -41872,7 +41872,9 @@
       "lastSurfacedAt": "2027-01-01T20:48:27.377Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T21:03:48.162Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "open",
@@ -41881,13 +41883,13 @@
       "firstSeen": "2026-11-10T15:36:09.456Z",
       "incidentOpenedAt": "2027-01-01T17:05:05.607Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T20:57:10.362Z",
+      "lastSeen": "2027-01-01T21:03:48.227Z",
       "lastNotifiedAt": "2027-01-01T16:26:45.298Z",
       "lastSurfacedAt": "2027-01-01T16:26:45.298Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
       "status": "resolved",
