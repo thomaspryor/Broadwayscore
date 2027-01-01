@@ -5177,5 +5177,78 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T13:10:00.244Z",
+    "completedAt": "2027-01-01T13:19:13.656Z",
+    "totalReviews": 107760,
+    "processed": 366,
+    "firstScored": 366,
+    "skipped": 107101,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 2446446,
+      "output": 125320,
+      "cacheRead": 1467887,
+      "cacheWrite": 45185,
+      "total": 6082168
+    },
+    "costUsd": 2.296756625,
+    "runId": "53142220645",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "the-death-of-meyerhold-regional-2026",
+        "outletId": "contra-costa-times",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "sydney-and-the-old-girl-off-west-end-2019",
+        "outletId": "sunday-times",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T13:25:49.524Z",
+    "completedAt": "2027-01-01T13:31:25.567Z",
+    "totalReviews": 107760,
+    "processed": 199,
+    "firstScored": 0,
+    "skipped": 103527,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 1175466,
+      "output": 67162,
+      "cacheRead": 655796,
+      "cacheWrite": 97817,
+      "total": 2969961
+    },
+    "costUsd": 1.274318375,
+    "runId": "53142220645",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T13:31:29.770Z",
+    "completedAt": "2027-01-01T13:34:49.165Z",
+    "totalReviews": 115,
+    "processed": 115,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 404421,
+      "output": 35310,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 439731
+    },
+    "costUsd": 0.29898435,
+    "runId": "53142220645",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]
