@@ -541,11 +541,19 @@ function isCreditedFirstNameMention(text, mn, rests) {
 // Ann Actor") is not reviewed here. Two of those cut the LA Times review of Amélie in half and filed the rest on
 // Hamilton (BRO-10427).
 // Narrow on purpose: "“Anon” stars Kate Smith" and "known for his dry wit, directs “Anon”" are reviews of Anon.
-const PAST_CREDIT_BEFORE_RE = /\b(?:coming off|(?:fresh|hot) (?:off|from)|best known (?:for|from)|starred in|(?:last|previously|recently) seen in|alum(?:ni|nus|na)? of)\b[^.!?;,]{0,50}$/i;
+const PAST_CREDIT_BEFORE_RE = /\b(?:coming off|(?:fresh|hot) (?:off|from)|best known (?:for|from)|starred in|(?:last|previously|recently) seen in|late of|alum(?:ni|nus|na)? of)\b[^.!?;,]{0,50}$/i;
 const PAST_CREDIT_AFTER_RE = /^["”’',]{0,2} (?:star|alum(?:nus|na)?)\s+[A-Z]/;
 function isPastCreditMention(text, mn) {
   return PAST_CREDIT_AFTER_RE.test(text.slice(mn.end, mn.end + 20))
     || PAST_CREDIT_BEFORE_RE.test(text.slice(Math.max(0, mn.at - 90), mn.at));
+}
+
+// "played Alexander Hamilton’s wife" names a person: a first name, mid-sentence, straight before an unquoted one-word
+// title in the possessive. "Broadway Hamilton’s cast" is still the show.
+const PERSON_NAME_BEFORE_RE = /[a-z,] (?!(?:Broadway|End|London|York|Chicago)\b)[A-Z][a-z]+ $/;
+function isPersonPossessive(text, mn) {
+  return !/\s/.test(text.slice(mn.at, mn.end)) && /^['’]s\b/.test(text.slice(mn.end, mn.end + 3))
+    && PERSON_NAME_BEFORE_RE.test(text.slice(Math.max(0, mn.at - 40), mn.at));
 }
 
 /** Ids of the split's other shows whose every mention in the whole article is an earlier credit. */
@@ -555,7 +563,8 @@ function onlyPastCredits(data, shows) {
     const show = shows.find((s) => s.id === id);
     const m = show && buildJointMatcher(show);
     const ms = m ? jointMentions(m, data.fullText) : [];
-    if (ms.length && ms.every((mn) => isPastCreditMention(data.fullText, mn))) out.add(id);
+    const titles = ms.filter((mn) => !isPersonPossessive(data.fullText, mn));
+    if (titles.length && titles.every((mn) => isPastCreditMention(data.fullText, mn))) out.add(id);
   }
   return out;
 }
@@ -679,7 +688,7 @@ function jointSections(text, shows, ownShowId, publishDate, opts = {}) {
     if (people.given.has(key)) ms = ms.filter((mn) => !isCreditedPersonMention(text, mn, people.given.get(key)));
     if (people.first.has(key)) ms = ms.filter((mn) => !isCreditedFirstNameMention(text, mn, people.first.get(key)));
     // skipLedeComparison turns this off too, so a split made before this rule is undone when the whole article comes back.
-    if (show.id !== ownShowId && !opts.skipLedeComparison) ms = ms.filter((mn) => !isPastCreditMention(text, mn));
+    if (show.id !== ownShowId && !opts.skipLedeComparison) ms = ms.filter((mn) => !isPastCreditMention(text, mn) && !isPersonPossessive(text, mn));
     if (ms.length >= 2) byShow.set(show.id, { show, mentions: ms });
   }
   if (byShow.size < 2 || !byShow.has(ownShowId)) return [];
@@ -1608,9 +1617,13 @@ function isWholeArticleBackOnBadSplit(data, shows) {
   return sections.length >= 2 && captionSectionsCrossTalk(sections, shows);
 }
 
+// A second fetch of one article runs a little shorter when the first carried photo captions or a
+// footer (BRO-10427: 9,236 of 9,975 characters). Half an article is never this close.
+const WHOLE_ARTICLE_SHARE = 0.9;
+
 /**
  * A joint-split parent that holds its whole original article again while the planner returns no
- * split for it (BRO-8272). Narrow on purpose: joint anchor only, text back at the original length,
+ * split for it (BRO-8272). Narrow on purpose: joint anchor only, text back at about the original length,
  * nothing a human or another verdict owns, and positive evidence (BRO-8292): with the lede-
  * comparison rule off the planner WOULD split it, so that rule is the only thing undoing the split.
  * A planner null for any other reason (a real multi-show column the joint strategy no longer reads,
@@ -1620,13 +1633,17 @@ function isStaleJointSplitOnWholeText(data, shows, ownShowId) {
   if (!(data && data.multiShowSplitParent === true && data.multiShowSplitAnchorKind === 'joint'
     && typeof data.fullText === 'string' && Number.isFinite(data.multiShowSplitOriginalLength)
     && Number.isFinite(data.multiShowSplitTextLength)
-    && data.fullText.length >= data.multiShowSplitOriginalLength - 50
+    && data.fullText.length >= data.multiShowSplitOriginalLength * WHOLE_ARTICLE_SHARE
     && data.fullText.length > data.multiShowSplitTextLength + 200)) return false;
   if (data._locked === true || data.manualContentTier || data.humanReviewScore != null
     || data.wrongProduction === true || data.isRoundupArticle === true || data.duplicateOf) return false;
   if (!Array.isArray(shows)) return false;
   const opts = { ownShowId: ownShowId || data.showId, joint: true };
   if (planMultiShowFanout(data, shows, opts)) return false;
+  // BRO-10427: also proof, whatever page footer this fetch came with: the split's other shows are all named only as
+  // an actor's earlier job.
+  const children = data.multiShowSplitChildShowIds || [];
+  if (children.length && onlyPastCredits(data, shows).size === children.length) return true;
   const without = planMultiShowFanout(data, shows, { ...opts, skipLedeComparison: true });
   return !!(without && without.strategy === 'joint' && without.otherSections.length > 0);
 }

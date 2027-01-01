@@ -842,6 +842,34 @@ test('a good stored half of a two-show article takes the whole article on ingest
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
+test('a re-added whole article replaces a half that was cut at an actor\'s earlier job, and the split is undone (BRO-10427)', { skip: skipUnlessData('data/shows.json') }, () => {
+  // Real catalogue ids/titles (the writer reads shows.json); invented prose.
+  const { createOrMergeReviewFile } = require('./review-file-writer.js');
+  const { _resetUrlOwnershipIndex } = require('./url-ownership.js');
+  const NSS = 'night-side-songs-off-broadway-2026', BF = 'bigfoot-off-broadway-2026';
+  const url = 'https://www.vulture.com/article/example-night-side-songs.html';
+  const half = `Ann Actor leads Night Side Songs at Lincoln Center Theater. ${filler('aisle', 9)}`;
+  const whole = `${half} She is coming off a long run in Bigfoot! where she had less to do. ${filler('lantern', 12)} By the curtain call, Night Side Songs has earned every minute.`;
+  const stored = `(Someone / For The Paper) 5 / 14 Ann Actor and the cast at the last dress rehearsal before opening night. ${half}`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10427-readd-'));
+  for (const id of [NSS, BF]) fs.mkdirSync(path.join(dir, id));
+  const file = path.join(dir, NSS, 'vulture--jackson-mchenry.json');
+  const common = { outletId: 'vulture', outlet: 'Vulture', criticName: 'Jackson McHenry', url, publishDate: '2026-03-02', contentTier: 'complete', multiShowSplitAnchorKind: 'joint', multiShowSplitProcessed: '2026-03-03T00:00:00Z' };
+  fs.writeFileSync(file, JSON.stringify({ ...common, showId: NSS, fullText: stored, multiShowSplitParent: true, multiShowSplitChildShowIds: [BF],
+    multiShowSplitTextLength: stored.length, multiShowSplitOriginalLength: Math.round(whole.length / 0.93) }, null, 2));
+  _resetUrlOwnershipIndex();
+  createOrMergeReviewFile(NSS, { outletId: 'vulture', outlet: 'Vulture', criticName: 'Jackson McHenry', url, source: 'ingest-urls', replaceBadBody: true, fields: { fullText: whole } }, { reviewTextsDir: dir });
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).fullText, whole, 'whole article taken');
+  assert.ok(applyMultiShowFanoutToFile(file, { reviewTextsDir: dir }).unsplit);
+  const after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(after.multiShowSplitParent, undefined);
+  assert.equal(after.fullText, whole);
+  _resetUrlOwnershipIndex();
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  // A hand dispatch (no caller) asks for the replacement; the automated callers do not.
+  assert.match(fs.readFileSync(new URL('../ingest-urls.js', import.meta.url), 'utf8'), /if \(!ingestCaller \|\| ingestCaller === 'rescue-abandoned-reviews'\) input\.replaceBadBody = true;/);
+});
+
 // ---- BRO-6744: "Title (c) Photographer / Kind: Title At Venue" columns --------
 const { rewriteParent, headerSections } = require('./multi-show-review-fanout.js');
 const HSHOWS = [

@@ -831,3 +831,30 @@ test('BRO-10427: undoing such an old split marks the other show\'s half instead 
     assert.deepEqual([parent.isCombinedReview, parent.combinedWith, parent.multiShowSplitParent], [true, [SHOWS[1].id], undefined]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('BRO-10427: a shorter re-fetch of the whole article, with another footer, still undoes the wrong split', async () => {
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const { isStaleJointSplitOnWholeText } = require('./multi-show-review-fanout.js');
+  const { isSameArticleBodyUpgrade } = require('./stale-merge-check.js');
+  const SHOWS = [
+    { id: 'amelie-test-2016', title: 'Amélie', category: 'regional', openingDate: '2016-12-16' },
+    { id: 'hamilton-test-2016', title: 'Hamilton', category: 'regional', openingDate: '2016-12-20' },
+  ];
+  const filler = (t, n) => Array.from({ length: n }, (_, i) => `The ${t} passage number ${i + 1} moves along at a patient, deliberate pace that the cast keeps up with real care.`).join(' ');
+  const own = `Ann Actor (late of Broadway’s “Hamilton”) is the heroine of “Amélie” at the Ahmanson. ${filler('goldfish', 14)}`;
+  const whole = `${own} She is coming off a long run in “Hamilton,” where she played Alexander Hamilton’s wife. ${filler('macaron', 14)} “Amélie” glows.`;
+  const captions = '(Someone / For The Paper) 5 / 14 Ann Actor and the cast, photographed at the last dress rehearsal before opening night this week. ';
+  const split = { ...base({ showId: SHOWS[0].id, publishDate: '2016-12-17', fullText: captions + own }), multiShowSplitParent: true, multiShowSplitAnchorKind: 'joint',
+    multiShowSplitTextLength: (captions + own).length, multiShowSplitOriginalLength: Math.round(whole.length / 0.93), multiShowSplitChildShowIds: [SHOWS[1].id] };
+  assert.equal(isSameArticleBodyUpgrade(split, whole, { sameUrl: true }), true, 'the stored half is in the fetch, captions aside');
+  assert.equal(isSameArticleBodyUpgrade(split, whole), false, 'without the same url the opening must match');
+  assert.equal(isSameArticleBodyUpgrade(split, `A different page. ${filler('ticket', 40)}`, { sameUrl: true }), false, 'another text at that url');
+  assert.equal(isStaleJointSplitOnWholeText({ ...split, fullText: whole }, SHOWS), true);
+  assert.equal(isStaleJointSplitOnWholeText({ ...split, fullText: whole.slice(0, whole.length * 0.8) }, SHOWS), false, 'most of an article is not the whole');
+  const reviewed = whole.replace('coming off a long run in “Hamilton,” where', 'better here than in “Hamilton,” at the Pantages, where');
+  assert.equal(isStaleJointSplitOnWholeText({ ...split, fullText: reviewed }, SHOWS), false, 'a show discussed on its own keeps its split');
+  for (const own2 of ['at the Pantages, “Hamilton” soars, where', 'on Broadway Hamilton’s cast soars, where']) {
+    assert.equal(isStaleJointSplitOnWholeText({ ...split, fullText: whole.replace('coming off a long run in “Hamilton,” where', own2) }, SHOWS), false, own2);
+  }
+});

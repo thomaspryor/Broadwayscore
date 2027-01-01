@@ -154,7 +154,7 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
   if (existing.manualContentTier || existing._locked === true) return false;
   // A split parent holds one section of the article; a re-ingest bringing
   // the whole article back lets the fan-out re-plan (re-trim, or undo a
-  // wrong split). Only the lede test below applies to it.
+  // wrong split). The lede test below applies to it, or at the same url the shingle test.
   // opts.multiShowWhole (BRO-6744): the caller found the incoming text is a
   // multi-show article the fan-out can split, so a good stored body that is
   // one show's half of it (a Vulture double cut off before the second
@@ -188,7 +188,9 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
     if (ledeFound && !multiShowWhole) return true;
     if (!ledeFound && multiShowWhole) return false;
   } else if (multiShowWhole) return false;
-  if (splitParent) return false;
+  // BRO-10427: a split half stored with a photo gallery's captions glued on top never has its
+  // opening in a clean fetch, so the same url may prove itself by the stored section's own words.
+  if (splitParent && opts.sameUrl !== true) return false;
   const oldShingles = _shingles(oldWords, 5);
   if (oldShingles.size < 8) return false;
   const newShingles = _shingles(newWords, 5);

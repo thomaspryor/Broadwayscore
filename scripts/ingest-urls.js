@@ -408,7 +408,9 @@ async function main() {
     // BRO-7131: a rescue retry exists to replace a bad stored body (a teaser or block page left by the fetch that
     // was abandoned). Without this the merge only fills blank fields and the retry ends in "Stale merge".
     // The writer still requires the same article and a better content tier.
-    if (ingestCaller === 'rescue-abandoned-reviews') input.replaceBadBody = true;
+    // BRO-10427: a hand dispatch names one explicit url too, like the submit form (BRO-4431). Without it a re-add of a
+    // wrongly halved review fetched the whole article and ended in "no-changes".
+    if (!ingestCaller || ingestCaller === 'rescue-abandoned-reviews') input.replaceBadBody = true;
 
     if (fullText) {
       input.fields.fullText = fullText;

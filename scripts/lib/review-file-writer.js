@@ -2285,7 +2285,8 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       const shows = loadShows();
       const candidate = { ...existing, fullText: fields.fullText };
       return !!fan.planMultiShowFanout(candidate, shows, { ownShowId: showId })
-        || fan.isWholeArticleBackOnBadSplit(candidate, shows);
+        || fan.isWholeArticleBackOnBadSplit(candidate, shows)
+        || fan.isStaleJointSplitOnWholeText(candidate, shows, showId);
     }
     return cand === 'complete' || tierRank({ contentTier: cand }) > tierRank(existing);
   };
