@@ -115,8 +115,10 @@ async function request(argv) {
 
   if (dryRun) { console.log(`[dry-run] would push HEAD -> ${hold} and ${files.length} files -> ${evBranch}\n\n${block}`); return 0; }
 
-  va.git(['push', '--force', 'origin', `${heldSha}:refs/heads/${hold}`], { cwd });
-  va.git(['push', '--force', 'origin', `${ev}:refs/heads/${evBranch}`], { cwd });
+  // --no-verify: the repo pre-push code checks guard landing, not a hold or screenshots. On a new branch they
+  // took 266s+ here (the upload itself: 3s) and pushed the ask past its timeout (BRO-10388). Land re-checks the hold.
+  va.git(['push', '--no-verify', '--force', 'origin', `${heldSha}:refs/heads/${hold}`], { cwd });
+  va.git(['push', '--no-verify', '--force', 'origin', `${ev}:refs/heads/${evBranch}`], { cwd });
 
   const issue = await linear.getIssue(issueId);
   if (!issue) { console.error(`Issue ${issueId} not found`); return 1; }
@@ -178,7 +180,7 @@ async function carryOverApproval({ issueId, heldSha, cwd, dryRun }) {
   // on the next run) instead of overwriting the other session's tip.
   let leaseSha = '';
   try { leaseSha = va.git(['ls-remote', 'origin', `refs/heads/${hold}`], { cwd }).split(/\s+/)[0] || ''; } catch { return null; }
-  try { va.git(['push', `--force-with-lease=refs/heads/${hold}:${leaseSha}`, 'origin', `${heldSha}:refs/heads/${hold}`], { cwd }); } catch (e) {
+  try { va.git(['push', '--no-verify', `--force-with-lease=refs/heads/${hold}:${leaseSha}`, 'origin', `${heldSha}:refs/heads/${hold}`], { cwd }); } catch (e) {
     console.error(`[visual-approval] ${issueId}: the held change moved while this ran (another session?); not pushed. Re-run request. ${e.message}`);
     return 1;
   }

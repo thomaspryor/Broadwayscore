@@ -30,3 +30,10 @@ test('other git commands keep their existing timeout and explicit overrides work
   git(['push', 'origin', 'HEAD:refs/heads/test'], { timeout: 5000 });
   assert.equal(calls.at(-1).options.timeout, 5000);
 });
+
+test('the ask\'s pushes skip the repo pre-push code checks (BRO-10388)', () => {
+  const src = require('node:fs').readFileSync(new URL('../../scripts/visual-approval.js', import.meta.url), 'utf8');
+  const pushes = src.match(/git\(\['push',[^\]]*\]/g) || [];
+  assert.equal(pushes.length, 3);
+  for (const p of pushes) assert.match(p, /'--no-verify'/);
+});
