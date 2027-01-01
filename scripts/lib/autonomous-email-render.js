@@ -861,6 +861,7 @@ function buildOwnerView({
   // SETTLE_HOURS (errors never wait; a row with no first-seen date is shown).
   let settling = 0;
   const settlingNames = [];
+  const shownNames = [];
   // BRO-9530: every still-open row by its message-free line, so a row whose open text is built from
   // its message (critic names, counts) still blocks a same-name sibling from "cleared".
   const openStatic = new Set();
@@ -870,6 +871,7 @@ function buildOwnerView({
     for (const r of list) {
       openStatic.add(plainHealthLine(r.name));
       if (isSettling(r, severity, nowMs)) { settling++; settlingNames.push(r.name); continue; }
+      shownNames.push(r.name);
       const plain = plainHealthLine(r.name, r.message);
       // BRO-5669: an expired login can only be fixed by the owner, so no
       // autofix row may ever demote it to "handled" ("all with automation").
@@ -913,7 +915,7 @@ function buildOwnerView({
     settling,
     settlingNames,
     cleared: clearedNames,
-    dayOverDay: health && health.rowHistory ? dayOverDay(health.rowHistory, nowMs, { newCases: settlingNames }) : null,
+    dayOverDay: health && health.rowHistory ? dayOverDay(health.rowHistory, nowMs, { settling: settlingNames, shown: shownNames }) : null,
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,
@@ -1051,10 +1053,9 @@ function dayOverDayLine(view) {
     return gone.length ? `<b>Gone since yesterday:</b> ${listNames(gone)}.` : '';
   }
   const plain = (names) => [...new Set(names.map((n) => plainHealthLine(n)))];
-  // A warning is held off the list below for 2 days; on its second day it is no longer new, so it is named here.
-  const named = new Set([...d.fresh, ...d.back, ...d.checkedAgain]);
-  const held = (view.settlingNames || []).filter((n) => !named.has(n));
-  const parts = [['Gone', d.gone], ['New', d.fresh], ['Back after being gone', d.back], ['Not checked yesterday, still there', d.checkedAgain], ['Here since yesterday, too new for the list', held], ['Not checked today', d.unmeasured]]
+  // A warning is held off the list for 2 days while the repairs run: named here, never counted as a listed problem.
+  const held = view.settlingNames || [];
+  const parts = [['Gone', d.gone], ['New', d.fresh], ['Back after being gone', d.back], ['Still here, now on the list', d.joined], ['Not checked yesterday, still there', d.checkedAgain], ['Found in the last two days, repairs are running', held], ['Not checked today', d.unmeasured], ['Still open, no longer listed', d.eased]]
     .filter(([, names]) => names.length).map(([label, names]) => `<b>${label}:</b> ${listNames(plain(names))}.`);
   return `<b>Problems on the site the checks found: ${d.before} yesterday, ${d.now} today.</b>${parts.length ? ` ${parts.join(' ')}` : ''}`;
 }

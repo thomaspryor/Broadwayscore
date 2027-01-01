@@ -39,7 +39,7 @@ const { execSync, execFileSync } = require('child_process');
 const { getTodayJsonlPath } = require('./lib/exclusion-logger');
 const { classifyHealthCheck } = require('./lib/digest-audience');
 const { updateFirstSeen } = require('./lib/health-first-seen');
-const { updateRowHistory, historyOf } = require('./lib/health-row-history');
+const { updateRowHistory, historyOf, emailDayState } = require('./lib/health-row-history');
 const { computeCommercialModelDriftStatus } = require('./lib/commercial-model-drift');
 const { checkBizOgCoverage, RENDER_HINT: BIZ_OG_RENDER_HINT } = require('./lib/audit-biz-og-coverage');
 const { fitCheckStatus: waltzFitCheckStatus } = require('./lib/waltz-model-fit');
@@ -7042,8 +7042,6 @@ async function main() {
     history.cleared = fs2.cleared;
     history.openStatus = fs2.openStatus;
     history.itemSeen = fs2.itemSeen; // BRO-10359: each case's own clock
-    // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed.
-    history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun);
   }
   saveHistory(history);
 
@@ -7067,6 +7065,12 @@ async function main() {
       if (result.fixed) dispatchedWorkflows.add(entry.workflow);
     }
   }
+  // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed. After the auto-fix:
+  // the snapshot leaves out a row whose repair was started, so the day must not record it as listed.
+  history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun, {
+    dayState: emailDayState(history.firstSeen, (r) => isActionableResult(r) && !autoFixResults[r.name]?.fixed, history.lastRun),
+  });
+  saveHistory(history);
   const autoFixedCount = Object.values(autoFixResults).filter(f => f.fixed).length;
   if (autoFixedCount > 0) {
     console.log(`[Auto-Fix] Fixed ${autoFixedCount} issue(s) automatically`);

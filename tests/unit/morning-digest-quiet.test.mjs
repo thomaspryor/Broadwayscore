@@ -10,7 +10,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { composeDigestEmail } = require('../../scripts/send-morning-digest.js');
 const { buildOwnerView, renderOwnerTopBlock, plainHealthLine, prettyShowSlug } = require('../../scripts/lib/autonomous-email-render.js');
-const { updateRowHistory } = require('../../scripts/lib/health-row-history.js');
+const { updateRowHistory, emailDayState } = require('../../scripts/lib/health-row-history.js');
 
 const NOW = new Date('2026-11-06T12:00:00Z'); // Friday
 const MONDAY = new Date('2026-11-09T12:00:00Z');
@@ -101,7 +101,36 @@ test('compares with yesterday in numbers and names, and never tells the owner to
   assert.doesNotMatch(o, /Back after being gone/, 'a row nobody checked yesterday did not come back');
   const second = run(run(null, 1, [CAST]), 0, [CAST]);
   const held = html(healthWith({ rowHistory: second, warns: [{ name: CAST, message: 'x', firstSeen: iso(26) }] }));
-  assert.match(held, /1 yesterday, 1 today\.<\/b> <b>Here since yesterday, too new for the list:<\/b> /, 'a held row is named, not only counted');
+  assert.match(held, /1 yesterday, 0 today\.<\/b> <b>Found in the last two days, repairs are running:<\/b> /, 'a held row is named, not only counted');
+  // Jan 1 2027: "3 today" above an empty list, for one held warning and two minor job rows the email never lists.
+  const as = (state) => ({ dayState: () => state });
+  const quiet = (d) => updateRowHistory(updateRowHistory(h, [row(CAST, 'ok'), row(STAR, 'warn')], at(1)), [row(CAST, 'warn'), row(STAR, 'ok')], at(0), as(d));
+  const heldNow = html(healthWith({ rowHistory: quiet('held'), warns: [{ name: CAST, message: 'x', firstSeen: iso(2) }] }));
+  assert.match(heldNow, /1 yesterday, 0 today\.<\/b> <b>Gone:<\/b> [^<]*<b>Found in the last two days, repairs are running:<\/b> /);
+  assert.doesNotMatch(heldNow, /New:<\/b>|Back after being gone/);
+  assert.doesNotMatch(html(healthWith({ rowHistory: quiet('minor') })), /New:<\/b>|Back after being gone|repairs are running/);
+  // The hold ran out between the check and the email: the line counts what the email lists.
+  const aged = html(healthWith({ rowHistory: quiet('held'), warns: [{ name: CAST, message: 'x', firstSeen: iso(50) }] }));
+  assert.match(aged, /1 yesterday, 1 today\./);
+  // Listed yesterday, open but off the list today: said, never silently subtracted.
+  const eased = html(healthWith({ rowHistory: updateRowHistory(h, [row(CAST, 'warn'), row(STAR, 'warn')], at(0), as('minor')) }));
+  assert.match(eased, /2 yesterday, 0 today\.<\/b> <b>Still open, no longer listed:<\/b> /);
+  // Open but off the list yesterday, listed today: it did not come back.
+  const lasted = updateRowHistory(updateRowHistory(run(null, 20, [CAST]), [row(CAST, 'warn'), row(STAR, 'warn')], at(1), as('held')), [row(CAST, 'warn')], at(0));
+  assert.match(html(healthWith({ rowHistory: lasted })), /0 yesterday, 1 today\.<\/b> <b>Still here, now on the list:<\/b> /);
+  // The health check applies the email's own two rules, and really passes them.
+  const state = emailDayState({ a: iso(2), b: iso(60), c: iso(2) }, (r) => r.name !== 'minor', NOW.toISOString());
+  assert.deepEqual([row('a', 'warn'), row('b', 'warn'), row('c', 'error'), row('minor', 'error')].map(state), ['held', 'listed', 'listed', 'minor']);
+  const early = `${NOW.toISOString().slice(0, 10)}T02:15:00.000Z`; // the check, hours before the email is drawn
+  assert.equal(emailDayState({ a: new Date(Date.parse(early) - 47 * 3600000).toISOString() }, () => true, early)(row('a', 'warn')), 'listed');
+  // Two rows behind one key keep the more visible state, in either order.
+  for (const order of [['a 1', 'a 2'], ['a 2', 'a 1']]) {
+    const merged = updateRowHistory(null, order.map((n) => row(n, 'warn')), at(0), { dayState: (r) => (r.name === 'a 1' ? 'held' : 'minor') });
+    assert.deepEqual(Object.values(merged).map((v) => Object.values(v.days)), [['held']]);
+  }
+  const src = fs.readFileSync(new URL('../../scripts/health-check.js', import.meta.url), 'utf8');
+  assert.match(src, /dayState: emailDayState\(history\.firstSeen, \(r\) => isActionableResult\(r\) && !autoFixResults\[r\.name\]\?\.fixed,/);
+  assert.ok(src.indexOf('history.rowHistory = updateRowHistory(') > src.indexOf('await tryAutoFix(r)'), 'recorded after the repairs start');
   assert.doesNotMatch(html(healthWith({ rowHistory: h })), /yesterday, \d+ today/, 'checks that last ran yesterday say nothing about today');
 });
 

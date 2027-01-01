@@ -39,6 +39,9 @@ const KEEP_MS = 120 * DAY_MS;
 const SEED_FILE = path.join(__dirname, 'health-row-history-seed.json');
 
 const historyKey = (name) => numberFreeTitle(rowMatchKey(name));
+/** How an open row stood in the owner email that day, most visible first. */
+const OPEN_RANK = ['listed', 'held', 'minor'];
+const OPEN_STATES = new Set(OPEN_RANK);
 const isOpen = (r) => r.status === 'warn' || r.status === 'error';
 /** A check that did not measure anything says nothing about its row: neither present nor gone. */
 const saysNothing = (r) => r.unmeasurable === true || (!isOpen(r) && /^\s*skipped\b/i.test(String(r.message || '')));
@@ -54,18 +57,27 @@ function historyOf(snapshot) {
   return h && typeof h === 'object' && Object.keys(h).length ? h : readSeed();
 }
 
-/** PURE. One run's results folded into the history. */
-function updateRowHistory(prev, results, nowIso) {
+/**
+ * PURE. One run's results folded into the history. `dayState(row)` says how an open row stands in the owner email that
+ * day: 'listed' (default), 'held' (a warning still too new for the list) or 'minor' (a low-urgency row it never lists).
+ */
+function updateRowHistory(prev, results, nowIso, { dayState = () => 'listed' } = {}) {
   const now = Date.parse(nowIso);
   const out = {};
   for (const [k, v] of Object.entries(prev || {})) if (v && Array.isArray(v.ep) && v.ep.length) out[k] = { ...v, ep: v.ep.map((e) => [...e]) };
   const rows = (Array.isArray(results) ? results : []).filter((r) => r && typeof r.name === 'string');
   const open = new Map();
+  const states = new Map();
   const silent = new Set();
   const passed = new Set();
   for (const r of rows) {
     if (saysNothing(r)) silent.add(historyKey(measuredName(r.name)));
-    else if (isOpen(r)) open.set(historyKey(r.name), r.name);
+    else if (isOpen(r)) {
+      const key = historyKey(r.name);
+      open.set(key, r.name);
+      // Two rows can share a key: the day keeps the more visible of the two.
+      states.set(key, OPEN_RANK.find((s) => s === states.get(key) || s === dayState(r)));
+    }
     else passed.add(historyKey(r.name));
   }
   for (const [key, name] of open) {
@@ -82,13 +94,23 @@ function updateRowHistory(prev, results, nowIso) {
     const unmeasured = !open.has(key) && !passed.has(key) && (silent.has(key) || v.reports === true);
     if (unmeasured) v.silent = true; else delete v.silent;
     if (!open.has(key) && !unmeasured && !v.absentSince) v.absentSince = nowIso;
-    v.days = { ...v.days, [nowIso.slice(0, 10)]: open.has(key) ? 'listed' : unmeasured ? 'unmeasured' : 'gone' };
+    v.days = { ...v.days, [nowIso.slice(0, 10)]: open.has(key) ? states.get(key) : unmeasured ? 'unmeasured' : 'gone' };
     for (const d of Object.keys(v.days).sort().slice(0, -3)) delete v.days[d];
     v.ep = v.ep.filter((e) => now - Date.parse(e[1]) <= KEEP_MS);
     if (!v.ep.length) delete out[key];
   }
   return out;
 }
+
+/**
+ * PURE. The two rules that decide what the email lists, for updateRowHistory's `dayState`: the snapshot filter, and the
+ * 48h hold as it will stand when the email is drawn (from 12:00 UTC; the check itself can run ten hours earlier).
+ */
+const emailDayState = (firstSeen, inSnapshot, nowIso) => {
+  const drawnMs = Math.max(Date.parse(nowIso), Date.parse(`${nowIso.slice(0, 10)}T12:00:00Z`));
+  const { isSettling } = require('./health-first-seen.js');
+  return (r) => (!inSnapshot(r) ? 'minor' : isSettling({ ...r, firstSeen: (firstSeen || {})[r.name] }, r.status, drawnMs) ? 'held' : 'listed');
+};
 
 /** PURE. -> null when the row has no history, else its appearances and when the quiet rule is met. */
 function rowRecord(history, name) {
@@ -159,25 +181,32 @@ function oldProblemsLine(history, nowMs = Date.now()) {
 
 /**
  * PURE (BRO-10359, Tom: "why can't you test if it worked better today based on your changes from yesterday?"). Today's
- * newest run against the last run of the day before, visitor rows only: which are gone, new, or back after being gone.
+ * newest run against the last run of the day before, visitor rows only. Only rows the email lists are counted: on Jan 1
+ * 2027 it said "3 today" above an empty list, for one held and two minor rows. `settling` and `shown` are the row names
+ * the email being drawn holds back and lists; they settle a row whose hold ran out between the check and the email.
  * null when either day has no recorded run (an email built on yesterday's checks must not say "today").
  */
-function dayOverDay(history, nowMs = Date.now(), { newCases = [] } = {}) {
-  const rows = Object.values(history || {}).filter((v) => v && v.days && Array.isArray(v.ep) && v.ep.length && quietRuleApplies(v.name));
+function dayOverDay(history, nowMs = Date.now(), { settling = [], shown = [] } = {}) {
+  const rows = Object.values(history || {}).filter((v) => v && v.days && Array.isArray(v.ep) && v.ep.length && quietRuleApplies(v.name))
+    .map((v) => ({ key: historyKey(v.name), ...v }));
   const [today, yesterday] = [isoDay(nowMs), isoDay(nowMs - DAY_MS)];
   if (![today, yesterday].every((d) => rows.some((v) => v.days[d]))) return null;
   const names = (test) => rows.filter(test).map((v) => v.name);
+  const [heldKeys, shownKeys] = [settling, shown].map((list) => new Set(list.map(historyKey)));
+  const is = (v) => shownKeys.has(v.key) || (v.days[today] === 'listed' && !heldKeys.has(v.key));
+  const open = (v) => OPEN_STATES.has(v.days[today]);
   const was = (v) => v.days[yesterday] === 'listed';
-  const is = (v) => v.days[today] === 'listed';
-  // BRO-10359: the same kind of problem with only cases found in the last two days is new, not one that came back.
-  const isNew = (v) => v.ep[0][0].slice(0, 10) >= today || newCases.includes(v.name);
+  const offList = (v) => ['held', 'minor'].includes(v.days[yesterday]); // open yesterday, only not on the list
   const unread = (v) => v.days[yesterday] === 'unmeasured'; // not gone yesterday, only not checked
+  const isNew = (v) => v.ep[0][0].slice(0, 10) >= today;
   return {
     before: names(was).length, now: names(is).length,
     gone: names((v) => was(v) && v.days[today] === 'gone'),
     unmeasured: names((v) => was(v) && v.days[today] === 'unmeasured'),
-    fresh: names((v) => is(v) && !was(v) && isNew(v) && !unread(v)),
-    back: names((v) => is(v) && !was(v) && !isNew(v) && !unread(v)),
+    eased: names((v) => was(v) && open(v) && !is(v) && !heldKeys.has(v.key)),
+    fresh: names((v) => is(v) && !was(v) && !offList(v) && !unread(v) && isNew(v)),
+    back: names((v) => is(v) && !was(v) && !offList(v) && !unread(v) && !isNew(v)),
+    joined: names((v) => is(v) && offList(v)),
     checkedAgain: names((v) => is(v) && unread(v)),
   };
 }
@@ -186,4 +215,4 @@ const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** First stamp day (midnight UTC) on which the check can pass. */
 const recheckDay = (rec) => isoDay(rec.quietUntilMs + DAY_MS);
 
-module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay, oldProblemsInWeek, oldProblemsLine, dayOverDay };
+module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, emailDayState, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay, oldProblemsInWeek, oldProblemsLine, dayOverDay };

@@ -153,12 +153,12 @@ test('a row that names no cases, or names none, keeps the category clock', () =>
   }
 });
 
-test('day over day: a held category with only new cases reads as new, never as back or twice', () => {
+test('day over day: a held category with only new cases is not counted, and never reads as back', () => {
   const { dayOverDay } = createRequire(import.meta.url)('./health-row-history.js');
   const at = Date.parse('2026-12-31T16:00:00Z');
   const row = (name, yesterday) => ({ name, ep: [['2026-10-01T00:00:00Z', '2026-10-05T00:00:00Z'], ['2026-12-31T10:00:00Z', '2026-12-31T15:00:00Z']], days: { '2026-12-30': yesterday, '2026-12-31': 'listed' } });
   const history = { a: row('Data: missing tickets', 'gone'), b: row('Data: missing posters', 'unmeasured') };
   assert.deepEqual(dayOverDay(history, at).back, ['Data: missing tickets']);
-  const both = dayOverDay(history, at, { newCases: ['Data: missing tickets', 'Data: missing posters'] });
-  assert.deepEqual([both.fresh, both.back, both.checkedAgain], [['Data: missing tickets'], [], ['Data: missing posters']]);
+  const both = dayOverDay(history, at, { settling: ['Data: missing tickets', 'Data: missing posters'] });
+  assert.deepEqual([both.now, both.fresh, both.back, both.checkedAgain], [0, [], [], []]);
 });
