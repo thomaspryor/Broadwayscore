@@ -607,20 +607,6 @@
     "queuedAt": "2027-01-01T17:25:14.384Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T18:37:33.488Z"
-  },
-  {
     "conditionKey": "land:land/bro-9183-critic-credits-and-stuck-work",
     "title": "Landing blocked: e2e-local red on land/bro-9183-critic-credits-and-stuck-work",
     "description": "land.yml did not land land/bro-9183-critic-credits-and-stuck-work: the e2e-local gate went red at 0e03f6e924. The branch ref was left in place and nothing was pushed to main. First failure: land/bro-9183-critic-credits-and-stuck-work was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53174667844). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53174667844",
@@ -712,6 +698,20 @@
       }
     ],
     "queuedAt": "2027-01-01T18:58:46.149Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T19:37:48.997Z"
   },
   {
     "conditionKey": "cron-health-failed:Update Show Status",
