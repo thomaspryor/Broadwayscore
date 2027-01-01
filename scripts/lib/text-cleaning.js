@@ -402,6 +402,8 @@ function stripTrailingJunk(text, outletId) {
   if (!text) return text;
   // Page JavaScript / CSS saved as article text (BRO-9639): cut before any other rule reads it as prose.
   text = stripScriptResidue(text);
+  // Preserve the Stage footer anchors until its outlet-specific cleaner runs.
+  if (outletId === 'thestage' && trailerFixesEnabled()) text = stripOutletTrailer(text, outletId);
   // Furniture first: a mid-article "Related Stories" run removed as a block
   // can no longer anchor the cut-to-end Related Stories pattern below and
   // take the rest of the review with it (BRO-7171 Stage 5).
@@ -595,7 +597,7 @@ function hasStrippableConsentLayer(text) {
   return !!text && typeof text === 'string' && stripConsentLayerPrefix(text) !== text;
 }
 
-function cleanText(text) {
+function cleanText(text, outletId) {
   if (!text) return text;
 
   let cleaned = text;
@@ -635,6 +637,9 @@ function cleanText(text) {
     .replace(/\bThis is a modal window\.?/gi, '')
     .replace(/\bThis modal can be closed by pressing the Escape key or activating the close button\.?/gi, '');
 
+  // Stage footer anchors must be present when its bio is removed.
+  if (outletId === 'thestage' && trailerFixesEnabled()) cleaned = stripOutletTrailer(cleaned, outletId);
+
   // Step 4: Collapse whitespace runs
   // Multiple spaces/tabs on same line → single space
   cleaned = cleaned.replace(/[^\S\n\r]+/g, ' ');
@@ -651,7 +656,7 @@ function cleanText(text) {
   cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
 
   // Step 5: Strip trailing/leading junk
-  cleaned = stripTrailingJunk(cleaned);
+  cleaned = stripTrailingJunk(cleaned, outletId);
 
   return cleaned.trim();
 }

@@ -97,10 +97,11 @@ function deriveShowTitle(showId) {
 const { sectionRecordKind } = require('./section-record-kind');
 
 /** cleanText + trailer strip + multi-show isolation. */
-function cleanCandidateText(rawText, { url, showId }) {
+function cleanCandidateText(rawText, { url, showId, outletId }) {
   const { cleanText, stripTrailingJunk } = require('./text-cleaning');
   const { isolateMultiShowSectionForShowId, sectionCriticFor } = require('./multi-show-section-extract');
-  let text = stripTrailingJunk(cleanText(String(rawText || '')));
+  const stageId = outletId === 'thestage' ? outletId : undefined;
+  let text = stripTrailingJunk(cleanText(String(rawText || ''), stageId), stageId);
   const iso = isolateMultiShowSectionForShowId(url || '', text, showId);
   if (iso.action === 'refuse') return { refused: true };
   text = iso.text;
@@ -117,10 +118,11 @@ function bylineForCleaned(cleaned, pageBylineValue) {
 
 const { novelProseChars, novelProseVerdict, MIN_NOVEL_PROSE_CHARS, MIN_NOVEL_PROSE_FRAC } = require('./novel-prose');
 
-function cleanedLength(text) {
+function cleanedLength(text, outletId) {
   if (typeof text !== 'string' || !text) return 0;
   const { cleanText, stripTrailingJunk } = require('./text-cleaning');
-  return stripTrailingJunk(cleanText(text)).length;
+  const stageId = outletId === 'thestage' ? outletId : undefined;
+  return stripTrailingJunk(cleanText(text, stageId), stageId).length;
 }
 
 function hostOf(url) {
@@ -525,7 +527,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   }
 
   // 2. Clean exactly once, the same way for every route.
-  const cleaned = cleanCandidateText(candidate.rawText, { url: newUrl, showId });
+  const cleaned = cleanCandidateText(candidate.rawText, { url: newUrl, showId, outletId: existing.outletId });
   if (cleaned.refused) return refuse('multi_show_no_section', 'multi-show post: no unique section for this show');
   const text = cleaned.text;
   if (text.length < MIN_TEXT_CHARS) return refuse('too_short', `too short after cleaning (${text.length})`);
@@ -549,7 +551,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   if (wall.detected) return refuse('paywall', `garbage content: paywall/login page (${wall.marker})`);
 
   // 4. Strictly longer than what is stored, both cleaned the same way.
-  const priorLen = cleanedLength(existing.fullText);
+  const priorLen = cleanedLength(existing.fullText, existing.outletId);
   if (priorLen >= text.length) {
     return refuse('not_longer', `not longer than existing (${priorLen} >= ${text.length})`, copyMatchEvidence(existing.fullText, text, existing.outletId));
   }
@@ -867,7 +869,7 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
   const late = pageDateRefusal(pagePublishDate(html, url), preDiscovery, ctx.show);
   if (late) return { clear: false, via: null, reason: `date implausible: ${late}` };
   const showId = path.basename(path.dirname(filePath)) || preDiscovery.showId;
-  const cleanedObj = cleanCandidateText(fetchedText, { url, showId });
+  const cleanedObj = cleanCandidateText(fetchedText, { url, showId, outletId: preDiscovery.outletId });
   const cleaned = cleanedObj.text || '';
   const p = proveIdentity(preDiscovery, cleaned, url, { ...ctx, pageByline: bylineForCleaned(cleanedObj, ctx.pageByline) });
   return p.proven
@@ -1077,7 +1079,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     if (decision.identityHeadline) data.showIdentityHeadline = decision.identityHeadline;
     captureStarFromTextOrPage(data, pageHtml, {
       show: ctx.show || undefined, filePath,
-      sectionOfPage: !!pageHtml && cleanCandidateText(rawText, { url: url || data.url, showId: path.basename(path.dirname(filePath)) }).isolated === true,
+      sectionOfPage: !!pageHtml && cleanCandidateText(rawText, { url: url || data.url, showId: path.basename(path.dirname(filePath)), outletId: data.outletId }).isolated === true,
     });
     if (beforeWrite) beforeWrite(data, decision);
     if (data.llmScore && data.llmScore.score) {
@@ -1209,7 +1211,9 @@ async function recoverReviewTextVerified({ filePath, rawText, url, headline = nu
   if (!pre.ok && pre.code === 'identity_unproven' && onlyLlmMissing) {
     if (dryRun) return { ok: false, code: 'dry_run_needs_llm', reason: 'would ask the LLM identity check, then write if it confirms', decision: pre.decision };
     const showId = path.basename(path.dirname(filePath));
-    const cleaned = cleanCandidateText(rawText, { url, showId });
+    let outletId;
+    try { outletId = JSON.parse(fs.readFileSync(filePath, 'utf8')).outletId; } catch {}
+    const cleaned = cleanCandidateText(rawText, { url, showId, outletId });
     // BRO-9515: the identity proof runs before the gain checks, so a page whose "gain" is only
     // chrome around a teaser of the review we already hold (NY Daily News serves ~300 chars + "[…]"
     // + nav) reached the paid LLM, which rightly refused the junk; the ledger then said

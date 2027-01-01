@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture');
+process.on('exit', useShowsFixture([{ id: 'hamlet-2026', title: 'Hamlet' }]));
+const { stripStagePageTail, stripOutletTrailer } = require('../../scripts/lib/trailer-signatures');
+const { storedTextForm } = require('../../scripts/lib/stored-text-form');
+
+// Footers from the four Stage reads in collect run 52738352469; body is synthetic.
+const tails = [
+  'Natasha is international editor for The Stage. She co-founded Exeunt magazine and regularly writes for the Guardian and the BBC.',
+  'JN Benjamin is a broadcaster, producer, and writer from south London. Follow her on twitter @reviewsandtings',
+  'Mark Shenton is a theatre critic. He was a regular columnist and associate editor of The Stage until 2019.',
+  'Tim Bano is an award-winning arts journalist who has also written for the Guardian and Time Out, and worked as a producer on BBC Radio 4.',
+].map(bio => `${bio} Invest in The Stage today with a subscription starting at just £7.99 © Copyright Playbook Media Trading Company Limited 2026.`);
+const tail = tails[0];
+const body = 'The actors deliver a measured performance that holds the audience throughout the evening. '.repeat(10).trim();
+
+test('removes the real Stage bio, subscription pitch and copyright', () => {
+  for (const fixture of tails) assert.equal(stripStagePageTail(`${body} ${fixture}`), body);
+});
+test('storage and classification use the same Stage cleanup', () => {
+  assert.equal(stripOutletTrailer(`${body} ${tail}`, 'thestage'), body);
+  assert.equal(storedTextForm(`${body} ${tail}`, { outletId: 'thestage' }).text, body);
+});
+test('does not remove ordinary prose or a truncated review', () => {
+  assert.equal(stripStagePageTail(body), body);
+  const cut = `${body} The production ends with Dave is a playwright and critic. He was the winner of The Stage's Critic Search 2015 Invest in The Stage today with a subscription starting at just £7.99 © Copyright Playbook Media Trading Company Limited 2026.`;
+  assert.equal(stripStagePageTail(cut), cut);
+});
+
+test('recovery gate stores cleaned Stage text and compares cleaned lengths', () => {
+  const { acceptRecoveredText } = require('../../scripts/lib/gap-acceptance');
+  const review = `Hamlet: ${body}`;
+  const existing = { showId: 'hamlet-2026', outletId: 'thestage', url: 'https://www.thestage.co.uk/reviews/hamlet', fullText: 'Hamlet review.', contentTier: 'excerpt' };
+  const result = acceptRecoveredText(existing, { rawText: `${review} ${tail}` }, { showId: 'hamlet-2026' });
+  assert.equal(result.accept, true, result.reason);
+  assert.equal(result.cleanedText, review);
+  const same = acceptRecoveredText({ ...existing, fullText: `${review} ${tail}`, contentTier: 'complete' }, { rawText: review }, { showId: 'hamlet-2026' });
+  assert.equal(same.code, 'not_longer');
+});
+
+ test('recovery writes Stage review text without its footer', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stage-recovery-'));
+  const oldLock = process.env.REVIEW_TEXTS_LOCK_PATH;
+  try {
+    process.env.REVIEW_TEXTS_LOCK_PATH = path.join(dir, 'lock');
+    const showDir = path.join(dir, 'hamlet-2026');
+    fs.mkdirSync(showDir);
+    const filePath = path.join(showDir, 'thestage--critic.json');
+    fs.writeFileSync(filePath, JSON.stringify({ showId: 'hamlet-2026', outletId: 'thestage', url: 'https://www.thestage.co.uk/reviews/hamlet', fullText: 'Hamlet review.', contentTier: 'excerpt' }));
+    const review = `Hamlet: ${body}`;
+    const result = require('../../scripts/lib/gap-acceptance').recoverReviewText({ filePath, rawText: `${review} ${tail}`, labels: { fetchMethod: 'test', sourceMethod: 'test' } });
+    assert.equal(result.ok, true, result.reason);
+    assert.equal(JSON.parse(fs.readFileSync(filePath, 'utf8')).fullText, review);
+  } finally {
+    if (oldLock === undefined) delete process.env.REVIEW_TEXTS_LOCK_PATH; else process.env.REVIEW_TEXTS_LOCK_PATH = oldLock;
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});

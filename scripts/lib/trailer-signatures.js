@@ -278,13 +278,14 @@ function stripStageCriticBio(text) {
 // order) and the result is used only when what is left ends a sentence and is
 // review-length, so a review cut off mid-sentence in front of them stays truncated.
 const STAGE_PROMO_RE = /\s*Invest in The Stage today with a subscription[^\n]{0,60}$/;
+const STAGE_COPYRIGHT_RE = /\s*©\s*Copyright\s+Playbook Media Trading Company Limited(?:\s+\d{4})?\.?\s*$/i;
 const STAGE_NEWSLETTER_RE = /\s*For all the latest [^\n]{0,80}?sign up to [^\n]{0,80}?newsletter(?: here)?\.?\s*$/i;
 const STAGE_RUN_LISTING_RE = /\n\s*[\p{Lu}][^\n.]{1,80}?,\s+then\s+(?:then\s+)?(?=[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^\n]*\d|[^\n]*\d[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|[^\n]*\b(?:until|from|Theatre|Playhouse|Hall|Centre|Rep)\b)[^\n.]{1,120}$/u;
 // a cut-off sentence ends on a function word; a real bio or listing never does
 const STAGE_CUTOFF_END_RE = /\b(?:the|a|an|and|or|of|to|in|on|at|by|for|with|but|that|this|how|as|from|his|her|their|its|is|was)\s*$/i;
-const STAGE_BIO_ANY_RE = /(?:\n\s*|\s{2,})((?!(?:It|This|That|There|He|She|They)\b)[A-Z][\w'’-]+(?: [A-Z][\w'’-]+)? is (?:a|an|the) [^\n]{0,360}?)$/;
+const STAGE_BIO_ANY_RE = /(?:\n\s*|\s{2,})((?!(?:It|This|That|There|He|She|They)\b)[A-Z][\w'’-]+(?: [A-Z][\w'’-]+)? is (?:(?:a|an|the) )?[^\n]{0,360}?)$/;
 
-const STAGE_BIO_SPACE_RE = /(?<=[.!?]["'”’]?)\s((?!(?:It|This|That|There|He|She|They)\b)[A-Z][\w'’-]+(?: [A-Z][\w'’-]+)? (?:is|was) (?:a|an|the) [^\n]{0,360}?)$/;
+const STAGE_BIO_SPACE_RE = /(?<=[.!?]["'”’]?)\s((?!(?:It|This|That|There|He|She|They)\b)[A-Z][\w'’-]+(?: [A-Z][\w'’-]+)? (?:is|was) (?:(?:a|an|the) )?[^\n]{0,360}?)$/;
 
 function stripStagePageTail(text) {
   if (!text || typeof text !== 'string') return text;
@@ -292,15 +293,18 @@ function stripStagePageTail(text) {
   let peeled = false;
   let promoSeen = false;
   for (let i = 0; i < 6; i++) {
-    let n = t.replace(STAGE_PROMO_RE, '');
-    if (n !== t) promoSeen = true;
+    let n = t.replace(STAGE_COPYRIGHT_RE, '');
+    if (n === t) {
+      n = t.replace(STAGE_PROMO_RE, '');
+      if (n !== t) promoSeen = true;
+    }
     if (n === t) n = t.replace(STAGE_NEWSLETTER_RE, '');
     if (n === t) n = t.replace(STAGE_RUN_LISTING_RE, '');
     if (n === t) {
       // bio: a short last sentence run that names a writing job and is not review prose
       // a bio set off by one space is accepted only when the page's subscription promo followed it
       const m = STAGE_BIO_ANY_RE.exec(t) || (promoSeen ? STAGE_BIO_SPACE_RE.exec(t) : null);
-      if (m && STAGE_BIO_JOB_RE.test(m[1]) && !STAGE_CUTOFF_END_RE.test(m[1]) && !/[.!?]["'”’]?\s+[A-Z]/.test(m[1].replace(/^[^.]*\.\s+(?=(?:He|She|They)\b)/, ''))) n = t.slice(0, m.index);
+      if (m && STAGE_BIO_JOB_RE.test(m[1]) && !STAGE_CUTOFF_END_RE.test(m[1]) && !/[.!?]["'”’]?\s+[A-Z]/.test(m[1].replace(/^[^.]*\.\s+(?=(?:He|She|They|Follow (?:him|her|them))\b)/, ''))) n = t.slice(0, m.index);
     }
     if (n === t) break;
     t = n.replace(/\s+$/, '');
@@ -738,9 +742,7 @@ const CLASSIFY_ONLY_OUTLETS = Object.freeze(new Set(['times-uk', 'sunday-times',
  *   strippers; the save path (stripTrailingJunk) leaves it off.
  */
 function stripOutletTrailer(text, outletId, { forClassify = false } = {}) {
-  // BRO-7569: the wider Stage page tail (promo, newsletter, run listing) only feeds the
-  // classifier; the saved text keeps its pre-existing bio-only strip.
-  if (forClassify && outletId === 'thestage') return stripStagePageTail(text);
+  if (outletId === 'thestage' && (forClassify || /Invest in The Stage today with a subscription|©\s*Copyright\s+Playbook Media Trading Company Limited/i.test(text))) return stripStagePageTail(text);
   const fn = outletId && OUTLET_TRAILER_STRIPPERS[outletId];
   if (!fn) return text;
   if (!forClassify && CLASSIFY_ONLY_OUTLETS.has(outletId)) return text;

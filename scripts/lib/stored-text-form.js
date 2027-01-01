@@ -44,7 +44,7 @@ function textAsStored(raw, opts = {}) {
  * post with no unique section for this show is refused there, so verifying
  * it is a wasted LLM call (BRO-5261).
  */
-function storedTextForm(raw, { url = null, showTitle = '' } = {}) {
+function storedTextForm(raw, { url = null, showTitle = '', outletId = null } = {}) {
   let pre = preCleanForStorage(raw);
   if (typeof pre !== 'string' || !pre.trim()) return { text: pre, refused: false };
   if (url) {
@@ -52,7 +52,7 @@ function storedTextForm(raw, { url = null, showTitle = '' } = {}) {
     if (iso.action === 'refuse') return { text: null, refused: true };
     if (iso.action === 'isolated') pre = iso.text;
   }
-  return { text: stripTrailingJunk(pre) || pre, refused: false };
+  return { text: stripTrailingJunk(pre, outletId === 'thestage' ? outletId : undefined) || pre, refused: false };
 }
 
 module.exports = { preCleanForStorage, textAsStored, storedTextForm };

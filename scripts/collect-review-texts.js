@@ -4777,6 +4777,9 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   }
 
   // Text quality classification with truncation detection (also strips trailing junk)
+  if ((data.outletId || review.outletId) === 'thestage') {
+    preCleanedText = stripTrailingJunk(preCleanedText, 'thestage');
+  }
   const qualityResult = classifyTextQuality(preCleanedText, review.showId || data.showId, validation.wordCount, excerptLength);
 
   // Use cleaned text (junk stripped) if available, otherwise pre-cleaned
@@ -7562,7 +7565,7 @@ async function verifyFetchedContent(review, result, validation, { discoveredUrl 
       // The body as stored (junk/chrome stripped, multi-show section isolated
       // with the same url and title the save path uses), not the raw fetch: a
       // verdict on text we then strip described a different body (BRO-5243).
-      const stored = storedTextForm(result.text, { url: discoveredUrl || reviewData.url || review.url, showTitle: showMeta ? showMeta.title : '' });
+      const stored = storedTextForm(result.text, { url: discoveredUrl || reviewData.url || review.url, showTitle: showMeta ? showMeta.title : '', outletId: reviewData.outletId || review.outletId });
       // A multi-show post with no section for this show is refused by the save
       // path; verifying it would be a wasted LLM call (BRO-5261).
       if (stored.refused) {

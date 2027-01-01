@@ -58,6 +58,7 @@ const { otherCriticsBlockStart } = require('./other-critics-block');
  * refactor edits: hash only.
  */
 // BRO-8117: text-quality.js photo-credit corruption regex tightened (114 complete full texts were read as 'corrupted').
+// BRO-10342: the selector supplies no outlet ID, so Stage cleanup does not change its selection.
 const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-7842: WhatsOnStage footer stripper is verifier-only, selection unchanged.
 // BRO-5318: repinned without a CHANGED_AT bump: the picker change only drops invented excerpts of legacy web-search rows (3 scoreable, none excerpt-scored on a complete page); a bump would queue paid rescores.
@@ -70,7 +71,7 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
 // files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
-const TEXT_SELECTOR_SOURCE_SHA256 = '2c567e0f3dd7e1a43899e57dfd8b2f701511fd19893af9df06c4461fb4f22b31';
+const TEXT_SELECTOR_SOURCE_SHA256 = '422b23b087bcbd4366d7ec55520d5f2988763ad07828b31131ab55f5e013273f';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks

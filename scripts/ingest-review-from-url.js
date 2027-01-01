@@ -508,7 +508,7 @@ if (!show) {
   };
   if (fetchFailure) writeRetryStubAndExit(fetchFailure);
 
-  let text = stripTrailingJunk(extractArticleTextFromUrl(html, url, criticArg));
+  let text = stripTrailingJunk(extractArticleTextFromUrl(html, url, criticArg), outletId === 'thestage' ? outletId : undefined);
   // Multi-show blog posts (interestedbystander): keep only THIS show's section,
   // and refuse rather than score other shows' paragraphs into the file (BRO-4387).
   const iso = isolateMultiShowSection(url, text, show.title, sectionTitleArg ? [sectionTitleArg] : []);
