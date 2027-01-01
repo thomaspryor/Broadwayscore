@@ -98,7 +98,8 @@ const SOURCES = {
   // BRO-9648: a plain public WP REST feed that carried a second review of a small off-off show (Public Record) and had
   // no census reader. New York only, so nycFocused; its theater category only.
   tvandcity: wp('https://tvandcity.com/wp-json/wp/v2/posts', { categories: [14694], sourceSaysReview: true, nycFocused: true, corpusOutletIds: ['tv-and-city'] }),
-  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', nycFocused: true, urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
+  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', nycFocused: true, urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true,
+    urlProvesReview: true /* BRO-10112: all 1,251 dated sitemap URLs read 2027-01-01, no news among them */ },
   // Slant's sitemaps, wp-json, feeds and section pages all 403 a direct client (probed 2026-10-30,
   // BRO-6514), but the Yoast sitemap index and its post-sitemap children read fine through the
   // poller's proxy chain (BRO-7812, probed 2026-11-19: 33 children, 238 /theater/ URLs). Google
@@ -297,17 +298,13 @@ function sourceFromJson(obj) {
 }
 
 /**
- * Is this URL, by itself, proof of a review at this outlet? True when the outlet's source is
- * reviews-only and has a URL filter the address passes (BRO-10112: search results from sites whose
- * headlines and URLs never say "review"). A source that also needs the page's author is not proof.
+ * Is this URL, by itself, proof of a review at this outlet? (BRO-10112: search results from a site whose
+ * headlines and URLs never say "review".) Only for a source marked urlProvesReview. sourceSaysReview is not
+ * enough: Front Row Center and Broadway & Me publish news at the same /YYYY/MM/slug addresses as reviews.
  */
 function isCensusReviewUrl(outletId, url) {
-  const bare = String(url || '').replace(/[?#].*$/, '');
-  return [SOURCES[outletId], LONDON_SOURCES[outletId]].some((src) => src && (src.parts || [src]).some((part) => {
-    const filter = part.urlFilter || part.linkFilter || src.urlFilter;
-    return (part.sourceSaysReview || src.sourceSaysReview) && !(part.requireReviewAuthor || src.requireReviewAuthor)
-      && filter instanceof RegExp && filter.test(bare);
-  }));
+  const src = SOURCES[outletId];
+  return !!(src && src.urlProvesReview && src.urlFilter.test(String(url || '').replace(/[?#].*$/, '')));
 }
 
 module.exports = { SOURCES, LONDON_SOURCES, sourceFromJson, isCensusReviewUrl };

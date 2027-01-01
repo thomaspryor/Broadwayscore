@@ -22,7 +22,7 @@ const { isScrapingBeeOff } = require('./sb-switch'); // BRO-8330: global SB off 
 const sbSwitchKey = (_env, cand) => (isScrapingBeeOff() ? '' : (cand || process.env.SCRAPINGBEE_API_KEY || ''));
 const { domainMatchesExpected, setRegistryDomainAliases } = scraper;
 const { isUrlYearOutsideWindow, hasTryoutUrlMarker } = require('./content-filters');
-const { shouldRetryUndated, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
+const { shouldRetryUndated, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
 const { isLondonMarket } = require('./venue-classification');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy');
 const { urlLooksLikeReview, isSluglessReviewUrl } = require('./review-guards');
@@ -1725,6 +1725,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
         log(`    Fallback 3 (no date filter): ${noDateQuery}`);
         ({ results, provider } = await _serpWithChain(noDateQuery, scrapingBeeKey, brightDataKey, log, null, preferSpeed, undefined, undefined, emptyAuthoritative, negativeCacheTtlMs, 0, chainOpts));
         provider = provider ? provider + '-undated' : null;
+        if (results) results = results.filter(r => !isEarlierStagingUrl({ urlYear: urlYearOf(r.url || r.link), openingYear: showInfo.year, closingDate: showInfo.closingDate }));
         if (results === null) {
           log('    ✗ All SERP providers unavailable');
           return '__SERP_UNAVAILABLE__';
@@ -1861,8 +1862,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     const reviewTerms = ['review', 'theater', 'theatre', 'stage', 'musical', 'broadway', 'west end',
       'culture', 'arts', 'entertainment', 'article'];
     const titleHasReview = reviewTerms.some(t => title.includes(t));
-    // BRO-10112: Off-Off-Online and Front Row Center never write a review word in
-    // the headline or URL; the census knows their article URLs are reviews.
+    // BRO-10112: Off-Off-Online never writes a review word in the headline or URL;
+    // the census knows its dated article URLs are reviews.
     const urlHasReview = reviewTerms.some(t => urlLower.includes(t))
       || require('./outlet-census-sources').isCensusReviewUrl(outletId, url);
 

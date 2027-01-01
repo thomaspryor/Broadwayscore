@@ -72,7 +72,11 @@ test('the off-broadway retry stays off where another production could slip in', 
 const fs = require('node:fs');
 const path = require('node:path');
 const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ob-census-discovery-'));
-const row = (id, title, extra = {}) => ({ id, title, category: 'off-broadway', venue: 'La MaMa', openingDate: '2026-04-24', closingDate: '2026-05-10', ...extra });
+// Dates are relative to today: a fixed run would turn into a long-closed show, which follows other rules.
+const day = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const OPENED = day(-60);
+const openYear = Number(OPENED.slice(0, 4));
+const row = (id, title, extra = {}) => ({ id, title, category: 'off-broadway', venue: 'La MaMa', openingDate: OPENED, closingDate: day(-44), ...extra });
 fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [
   row('bad-daters', 'The Bad Daters'),
   row('door-slams', 'The Door Slams, A Glass Trembles'),
@@ -106,9 +110,9 @@ async function discover(t, { showId, outletId, criticName = 'Unknown', dated = [
   return { url, undatedAsks: asked.filter(a => !a.isDated).length };
 }
 
-// Real rows Google returned on 2027-01-01.
+// Rows Google returned on 2027-01-01 (the URL year follows the fixture's opening).
 const EXEUNT = { link: 'https://exeuntnyc.com/reviews/review-the-door-slams-a-glass-trembles-at-la-mama/', title: 'Review: The Door Slams, A Glass Trembles at La MaMa - Exeunt NYC', snippet: 'La MaMa Downstairs' };
-const OFFOFF = { link: 'https://www.offoffonline.com/offoffonline/2026/4/25/the-bad-daters', title: 'The Bad Daters — Off Off Online', snippet: 'Humor and hardship are tightly interwoven in The Bad Daters' };
+const OFFOFF = { link: `https://www.offoffonline.com/offoffonline/${openYear}/4/25/the-bad-daters`, title: 'The Bad Daters — Off Off Online', snippet: 'Humor and hardship are tightly interwoven in The Bad Daters' };
 const OFFOFF_TAG = { link: 'https://www.offoffonline.com/offoffonline/tag/The+Bad+Daters', title: 'The Bad Daters — Offoffonline — Off Off Online', snippet: '' };
 const ELSEWHERE = { link: 'https://www.theaterscene.net/plays/the-door-slams-a-glass-trembles/', title: 'The Door Slams, A Glass Trembles Review - TheaterScene.net', snippet: '' };
 
@@ -130,29 +134,47 @@ test('discovery accepts an Off-Off-Online review whose headline and URL never sa
 });
 
 test('discovery makes no undated search for other outlets, shared titles or a caller window', async t => {
-  const window = { dateRange: { dateMin: new Date('2026-04-20'), dateMax: new Date('2026-05-04') } };
+  const window = { dateRange: { dateMin: new Date(day(-64)), dateMax: new Date(day(-50)) } };
   for (const o of [{ showId: 'door-slams', outletId: 'nytimes' }, { showId: 'twice-told', outletId: 'exeunt-magazine' }, { showId: 'door-slams', outletId: 'exeunt-magazine', options: window }]) {
     assert.deepEqual(await discover(t, { ...o, undated: [EXEUNT] }), { url: null, undatedAsks: 0 }, JSON.stringify(o));
   }
 });
 
-const { isCensusReviewUrl } = require('../../scripts/lib/outlet-census-sources');
-test('census article URLs count as reviews; other pages and unproven sources do not', () => {
-  assert.ok(isCensusReviewUrl('off-off-online', OFFOFF.link));
-  assert.ok(isCensusReviewUrl('front-row-center', 'https://thefrontrowcenter.com/2026/04/the-door-slams-a-glass-trembles/?utm_source=x'));
+test('the undated retry does not take an earlier staging of the title', async t => {
+  const old = { ...OFFOFF, link: OFFOFF.link.replace(`/${openYear}/`, `/${openYear - 2}/`) };
+  assert.equal((await discover(t, { showId: 'bad-daters', outletId: 'off-off-online', undated: [old] })).url, null);
+  assert.equal((await discover(t, { showId: 'bad-daters', outletId: 'off-off-online', undated: [old, OFFOFF] })).url, OFFOFF.link);
+});
+
+const { isCensusReviewUrl, SOURCES } = require('../../scripts/lib/outlet-census-sources');
+test('a URL alone proves a review only at a source whose every such page is one', () => {
+  assert.ok(isCensusReviewUrl('off-off-online', `${OFFOFF.link}?utm_source=x`));
   assert.ok(!isCensusReviewUrl('off-off-online', OFFOFF_TAG.link));
-  assert.ok(!isCensusReviewUrl('front-row-center', 'https://thefrontrowcenter.com/about/'));
-  assert.ok(!isCensusReviewUrl('off-off-online', 'https://thefrontrowcenter.com/2026/04/the-door-slams-a-glass-trembles/'));
-  assert.ok(!isCensusReviewUrl('timeout', 'https://www.timeout.com/newyork/theater/hamilton'), 'needs the page author');
+  // Real news posts at the same address shape as the site's reviews.
+  assert.ok(!isCensusReviewUrl('front-row-center', 'https://thefrontrowcenter.com/2026/10/august-wilsons-seven-guitars-set-to-open/'));
+  assert.ok(!isCensusReviewUrl('broadway-and-me', 'https://broadwayandme.blogspot.com/2026/12/happy-holidays.html'));
   assert.ok(!isCensusReviewUrl('nobody', OFFOFF.link));
+  // Opting another source in needs the same check of its whole listing first.
+  assert.deepEqual(Object.keys(SOURCES).filter(id => SOURCES[id].urlProvesReview), ['off-off-online']);
 });
 
 // Google lists no page for some Front Row Center reviews; its own collector must read them.
 // Live 2027-01-01: The Door Slams review carries only category 2 (Featured), not 1 (Reviews).
+const { SITES, postsUrl, isOtherProductionPost } = require('../../scripts/scrape-wp-theater-blogs');
 test('the Front Row Center collector asks for Featured reviews too, never the news blog', () => {
-  const { SITES, postsUrl } = require('../../scripts/scrape-wp-theater-blogs');
   const asked = id => new URL(postsUrl(SITES.find(s => s.id === id), 3)).searchParams;
-  assert.deepEqual(asked('front-row-center').get('categories').split(','), ['1', '2']);
+  assert.equal(asked('front-row-center').get('categories'), '1,2');
+  assert.equal(asked('front-row-center').get('categories_exclude'), '3');
   assert.equal(asked('front-row-center').get('page'), '3');
   assert.equal(asked('theater-life').get('categories'), '2');
+  assert.equal(asked('theater-life').get('categories_exclude'), null);
+});
+
+test('the collector refuses a post from outside a dated run, and keeps a late review', () => {
+  const hamlet = { id: 'hamlet-2009', openingDate: '2009-10-06', closingDate: '2009-12-06', category: 'broadway' };
+  const palJoey = { id: 'pal-joey-2008', openingDate: '2008-12-18', closingDate: '2009-03-01', category: 'broadway' };
+  assert.equal(isOtherProductionPost(hamlet, '2026-05-03T10:00:00'), true);
+  assert.equal(isOtherProductionPost(hamlet, '2009-10-07T10:00:00'), false);
+  assert.equal(isOtherProductionPost(palJoey, '2009-03-29T10:00:00'), false, 'stored Theater Life review, four weeks after closing');
+  assert.equal(isOtherProductionPost({ ...hamlet, closingDate: null }, '2026-05-03'), false, 'a show with no closing date may still be running');
 });

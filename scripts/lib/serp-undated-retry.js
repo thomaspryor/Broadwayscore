@@ -20,14 +20,24 @@
 const DATE_FILTER_BLIND_OUTLETS = Object.freeze(['exeunt-magazine', 'stageandcinema', 'off-off-online']);
 const THREE_YEARS_MS = 3 * 365 * 24 * 3600 * 1000;
 
+const closedLongAgo = (closingDate, now) => !!closingDate && now - new Date(closingDate).getTime() > THREE_YEARS_MS;
+
+// With no date filter an earlier staging of the title can answer (one we hold no
+// show for). Its URL year gives it away: before the year ahead of the opening.
+// Long-closed shows keep the matcher's own, wider year rule.
+function isEarlierStagingUrl({ urlYear, openingYear, closingDate, now = Date.now() }) {
+  if (!urlYear || !openingYear || closedLongAgo(closingDate, now)) return false;
+  return urlYear < Number(openingYear) - 1;
+}
+
 function shouldRetryUndated({ outletId, category, closingDate, startDate, hasDateRange, callerDateRange = false, hasSameTitleShow = false, hasPriorRuns = false, env = process.env, now = Date.now() }) {
   if (!hasDateRange) return false;
   // Shows closed over 3 years ago: every outlet (date filter unreliable for old articles).
-  if (closingDate && now - new Date(closingDate).getTime() > THREE_YEARS_MS) return true;
+  if (closedLongAgo(closingDate, now)) return true;
   if (env.SERP_UNDATED_RETRY_DISABLED === '1') return false;
   if (callerDateRange || hasSameTitleShow || hasPriorRuns) return false;
   if (!startDate || !(new Date(startDate).getTime() <= now)) return false;
   return category === 'off-broadway' && DATE_FILTER_BLIND_OUTLETS.includes(String(outletId || '').toLowerCase());
 }
 
-module.exports = { shouldRetryUndated, DATE_FILTER_BLIND_OUTLETS };
+module.exports = { shouldRetryUndated, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS };

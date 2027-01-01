@@ -26,7 +26,7 @@ const { setExtractedScore } = require('./lib/score-routing');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const { generateReviewFilename } = require('./lib/review-normalization');
 const { sanitizeCriticName } = require('./lib/byline-normalization');
-const { isArticleOutsideProductionWindow } = require('./lib/date-guard');
+const { isArticleOutsideProductionWindow, evaluateDateGuard } = require('./lib/date-guard');
 const { parseTitleStars, resolveTheaterLifeStars } = require('./lib/theater-life-stars');
 
 // ---------------------------------------------------------------------------
@@ -53,8 +53,9 @@ const SITES = [
     domain: 'thefrontrowcenter.com',
     apiBase: 'https://thefrontrowcenter.com/wp-json/wp/v2',
     // "Reviews" and "Featured": some reviews carry only Featured (BRO-10112, The Door Slams).
-    // "Blog" (3) is news and stays out.
     categoryIds: [1, 2],
+    // "Blog" is news, also when a post is filed under Reviews or Featured as well.
+    excludeCategoryIds: [3],
     minContentLength: 500,
     extractStarRating: false,
     usersEndpointPublic: false, // Returns 401 — use hardcoded author map
@@ -235,6 +236,20 @@ function extractAuthorFromContent(post) {
 // An announced show with no dates yet: an old post is about another staging or another show (BRO-8973).
 const isArticleOutsideUndatedShow = (show, postDate) => !show.openingDate && isArticleOutsideProductionWindow(show, postDate);
 
+// A dated show: a post well outside its run reviews another staging of the title (BRO-10112: 2016-2026 posts
+// matched hamlet-2009, the-weir-1999). The slack past the shared window keeps late reviews: every stored one from
+// these two sites sits within 30 days of it.
+const OUTSIDE_RUN_SLACK_DAYS = 30;
+function isArticleOutsideDatedRun(show, postDate) {
+  return isArticleOutsideProductionWindow(show, postDate)
+    && evaluateDateGuard({ pubDate: new Date(postDate), show, outletId: null }).diffDays > OUTSIDE_RUN_SLACK_DAYS;
+}
+
+/** Is this post about another production than `show`? */
+function isOtherProductionPost(show, postDate) {
+  return isWrongProduction(postDate, show.openingDate) || isArticleOutsideUndatedShow(show, postDate) || isArticleOutsideDatedRun(show, postDate);
+}
+
 function isWrongProduction(reviewDate, openingDate) {
   if (!reviewDate || !openingDate) return false;
 
@@ -344,10 +359,10 @@ async function healthCheck(site) {
 // Main scraping logic (per site)
 // ---------------------------------------------------------------------------
 
-/** One page of a site's review posts; WordPress returns posts in ANY of the listed categories. */
+/** One page of a site's review posts: in ANY of categoryIds and in none of excludeCategoryIds. */
 function postsUrl(site, page) {
-  const categories = (site.categoryIds || []).length ? `&categories=${site.categoryIds.join(',')}` : '';
-  return `${site.apiBase}/posts?per_page=50&page=${page}${categories}`;
+  const list = (param, ids) => ((ids || []).length ? `&${param}=${ids.join(',')}` : '');
+  return `${site.apiBase}/posts?per_page=50&page=${page}${list('categories', site.categoryIds)}${list('categories_exclude', site.excludeCategoryIds)}`;
 }
 
 async function scrapeSite(site, shows) {
@@ -464,7 +479,7 @@ async function scrapeSite(site, shows) {
     siteStats.matchedShows++;
 
     // Date validation: skip wrong productions
-    if (isWrongProduction(postDate, show.openingDate) || isArticleOutsideUndatedShow(show, postDate)) {
+    if (isOtherProductionPost(show, postDate)) {
       console.log(`    [SKIP] Wrong production: "${cleanTitle}" (${postDate}) vs opening ${show.openingDate}`);
       siteStats.skippedWrongProduction++;
       continue;
@@ -620,4 +635,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SITES, postsUrl, resolveAuthorName, extractAuthorFromContent, htmlToPlainText };
+module.exports = { SITES, postsUrl, isOtherProductionPost, resolveAuthorName, extractAuthorFromContent, htmlToPlainText };
