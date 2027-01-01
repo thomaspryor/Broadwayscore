@@ -28,9 +28,9 @@ function simulate(shows, days, skipDays = []) {
   return seen;
 }
 
-test('with 160 current shows in a pool of 950, each is searched at least once a week, even when a run is dropped', () => {
-  const current = Array.from({ length: 160 }, (_, i) => reg({ id: `cur-${i}` }));
-  const seen = simulate([...old(790), ...current], 15, [6]);
+test('with 220 current shows in a pool of 950, each is searched at least once a week, even when a run is dropped', () => {
+  const current = Array.from({ length: 220 }, (_, i) => reg({ id: `cur-${i}` }));
+  const seen = simulate([...old(730), ...current], 15, [6]);
   for (const s of current) {
     const days = [-1, ...(seen[s.id] || []), 15];
     for (let i = 1; i < days.length; i++) assert.ok(days[i] - days[i - 1] <= 7, `${s.id} waited ${days[i] - days[i - 1]} days`);
@@ -43,6 +43,8 @@ test('the wider pool keeps its slots and is worked through without repeats', () 
   assert.equal(Object.keys(seen).filter((id) => id.startsWith('old-')).length, 100);
   const r = pickShows([...old(100), ...current], {}, START);
   assert.ok(r.shows.length - r.current >= REST_SLOTS);
+  // A run cut short halfway still reaches some of the wider pool.
+  assert.ok(r.shows.slice(0, 30).some((s) => s.id.startsWith('old-')));
 });
 
 test('a show closed six weeks ago is still current; future, long-closed and national tour shows are not', () => {

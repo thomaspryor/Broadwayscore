@@ -30,9 +30,9 @@
  *   node scripts/discover-regional-serp-reviews.js [--show=ID[,ID]] [--time-budget-min=N] [--dry-run]
  *
  * Each run also reads Google News for free (lib/regional-news-discovery.js, BRO-10446) and searches every current
- * show every 4 days (lib/regional-search-pick.js).
+ * show every 4 to 5 days (lib/regional-search-pick.js).
  *
- * Cost: one SERP query per show, at most 45 a day (about $2 a month). Bright
+ * Cost: one SERP query per show, at most 60 a day (about $3 a month). Bright
  * Data is the default primary provider (see url-discovery.js), so ScrapingBee
  * usage should stay near zero. The workflow sets SERP_SB_MAX_CALLS_PER_RUN to
  * bound worst-case batch-wide SERP cost — SB_CREDIT_BUDGET only bounds the
@@ -153,6 +153,9 @@ async function processShow(show) {
   const existingUrls = getExistingUrls(show.id);
   const serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false });
   let results = serp;
+  // Null means every provider failed. News pages are still ingested, but the show is not marked as searched, and a run
+  // where the paid search failed for every show still goes red.
+  const serpFailed = serp === null || serp === undefined;
   let newsOk = null;
   // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
   if (newsOn && show.market !== 'tour') {
@@ -245,6 +248,7 @@ async function processShow(show) {
     showId: show.id,
     query,
     newsOk,
+    ...(serpFailed ? { serpFailed: true } : {}),
     ...(unfinished ? { unfinished } : {}),
     candidates: results.length,
     ingested,

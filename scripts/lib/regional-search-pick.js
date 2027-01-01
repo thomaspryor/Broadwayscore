@@ -10,7 +10,7 @@
  */
 const { isUkTourVenue } = require('./market-label');
 
-const MAX_SHOWS_PER_RUN = 45;
+const MAX_SHOWS_PER_RUN = 60;
 const REST_SLOTS = 10; // always kept for the wider pool, so older runs are never starved
 const RESEARCH_DAYS = 4;
 const TAIL_DAYS = 60; // small sites publish, and Google lists, for weeks after a short run closes
@@ -38,7 +38,9 @@ function pickShows(shows, searchedAt, now = new Date(), max = MAX_SHOWS_PER_RUN)
   const stamps = searchedAt || {};
   const today = now.toISOString().slice(0, 10);
   const last = (s) => Date.parse(stamps[s.id] || '') || 0;
-  const order = (a, b) => last(a) - last(b) || String(firstNight(b) || '').localeCompare(String(firstNight(a) || '')) || (a.id < b.id ? -1 : 1);
+  const playing = (s) => (s.closingDate && s.closingDate < today ? 1 : 0);
+  // Among equally overdue shows, those still playing go first.
+  const order = (a, b) => last(a) - last(b) || playing(a) - playing(b) || String(firstNight(b) || '').localeCompare(String(firstNight(a) || '')) || (a.id < b.id ? -1 : 1);
   const playable = shows.filter((s) => !firstNight(s) || firstNight(s) <= today);
   const all = playable.filter((s) => isCurrent(s, today));
   // Half a day of slack: the daily run starts at a different hour each day.
@@ -46,7 +48,12 @@ function pickShows(shows, searchedAt, now = new Date(), max = MAX_SHOWS_PER_RUN)
   const current = due.slice(0, Math.max(0, max - REST_SLOTS));
   const ids = new Set(all.map((s) => s.id));
   const rest = playable.filter((s) => !ids.has(s.id)).sort(order).slice(0, max - current.length);
-  return { shows: [...current, ...rest], current: current.length, currentTotal: all.length, overdue: due.length - current.length };
+  // Spread the wider pool through the run: listed last, it would be what a used-up time budget drops every day.
+  const step = rest.length ? Math.max(1, Math.floor(current.length / rest.length)) : 0;
+  const mixed = [];
+  const left = [...rest];
+  current.forEach((s, i) => { mixed.push(s); if (left.length && (i + 1) % step === 0) mixed.push(left.shift()); });
+  return { shows: [...mixed, ...left], current: current.length, currentTotal: all.length, overdue: due.length - current.length };
 }
 
 /** Stamps with this run's added and ids no longer in the pool dropped. */
