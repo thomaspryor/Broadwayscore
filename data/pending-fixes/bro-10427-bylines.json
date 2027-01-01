@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10427-bylines",
   "planId": "fae51d72-f0d6-4f2f-b4d2-9cef206a300b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T03:55:25.635Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,39 @@
         "description": "the-last-victorian-regional-2026/theamerican--unknown.json: criticName"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T07:23:51.518Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "golden-boy-off-west-end-2026/theamerican--clifford.json criticName: \"Clifford\" -> \"Jarlath O'Connell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026/theamerican--bertolt-brecht.json criticName: \"Bertolt Brecht\" -> \"Jarlath O'Connell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tru-off-west-end-2026/theamerican--unknown.json criticName: \"Unknown\" -> \"Jarlath O'Connell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "alvin-ailey-american-dance-theater-new-works-off-west-end-2026/theamerican--unknown.json criticName: \"Unknown\" -> \"Jarlath O'Connell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "top-hat-chichester-festival-regional-2025/theamerican--jarlath.json criticName: \"Jarlath\" -> \"Jarlath O'Connell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-victorian-regional-2026/theamerican--unknown.json criticName: \"Unknown\" -> \"JB Miller\""
+    }
+  ],
+  "executedIn": "ci"
 }
