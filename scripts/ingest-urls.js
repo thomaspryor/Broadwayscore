@@ -347,6 +347,7 @@ async function main() {
         if (verbose) console.log(`    ✓ Isolated "${show.title}" section: ${fullText.length} -> ${cut.text.length} chars`);
         fullText = cut.text;
         criticName = cut.criticName;
+        if (cut.publishDate) publishDate = cut.publishDate;
         bylineConflict = null; // the page byline belongs to the page, not this section
         isolatedFields = cut.writeFields;
         sectionOfPage = true;

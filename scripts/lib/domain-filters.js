@@ -549,7 +549,8 @@ function isNycTheatreReviewUrl(url) {
 
 function isBlockedReviewUrl(url, opts) {
   try {
-    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url) || isNycTheatreReviewUrl(url)) return false;
+    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url) || isNycTheatreReviewUrl(url)
+      || require('./deadline-season-page').isDeadlineSeasonPage(url)) return false; // BRO-10427: a season of full reviews under /feature/
     const parsed = new URL(url);
     const hostname = parsed.hostname;
     if (isBlockedSocialHost(hostname, declaredHostsOpt(opts))

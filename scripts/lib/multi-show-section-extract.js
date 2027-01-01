@@ -12,6 +12,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
+const { findDeadlineSeasonHeadings, deadlineSectionDate, isSummaryOnly, DEADLINE_SEASON_HOST, DEADLINE_SEASON_PATH } = require('./deadline-season-page');
 
 const LABEL = '(?:Theat(?:er|re)|Off[- ]Off[- ]Broadway|Off[- ]Broadway|Broadway|Musical|Play|Opera|Dance|Cabaret|Concert|Film|Comedy)';
 // photographer runs straight into the label with no space: "(c) Rachel Louise BrownTheater: "
@@ -210,6 +211,9 @@ const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'interestedbystander', host: /(^|\.)(the)?interestedbystander\.com$/i, path: null, findHeadings: findSectionHeadings, sectionByline: null },
   { name: 'mailplus-theatre-column', host: /^(?:newspaper\.dailymail\.com|mailplus\.co\.uk)$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null, bareOfPossessive: true },
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
+  // BRO-10427: one critic's whole season on one page; entries carry no title, so they are matched by opening night and theater.
+  { name: 'deadline-season', host: DEADLINE_SEASON_HOST, path: DEADLINE_SEASON_PATH, findHeadings: (t) => findDeadlineSeasonHeadings(t, allShows()), sectionByline: null,
+    skipSection: isSummaryOnly, sectionDate: deadlineSectionDate },
 ];
 
 function multiShowStrategyFor(url) {
@@ -299,6 +303,7 @@ function isolateForIngest({ url, text, showTitle, criticName, ownerShowIds }) {
     // page byline (that is the first item's critic).
     criticName: sectionCriticFor(url, iso, criticName).criticName,
     writeFields: isolatedSectionWriteFields(iso, showTitle, ownerShowIds()),
+    ...(iso.publishDate ? { publishDate: iso.publishDate } : {}), // the page's own date covers every show on it
   };
 }
 
@@ -328,8 +333,8 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   if (!st) return { action: 'not-multi-show', text };
   if (st.findHeadings(text).length < 2) return { action: 'single-section', text };
   const sec = extractShowSection(text, showTitle, aliases, st.findHeadings, { bareOfPossessive: !!st.bareOfPossessive });
-  if (!sec) return { action: 'refuse', text: null };
-  return { action: 'isolated', text: sec.text };
+  if (!sec || (st.skipSection && st.skipSection(sec.text))) return { action: 'refuse', text: null };
+  return { action: 'isolated', text: sec.text, ...(st.sectionDate ? { publishDate: st.sectionDate(sec.text, text) } : {}) };
 }
 
 /**
@@ -361,6 +366,12 @@ function isolatedSectionWriteFields(iso, showTitle, ownerShowIds) {
 function allShowTitles() {
   showTitleFor('');
   return [...new Set(_titles.values())].filter(Boolean);
+}
+
+let _shows = null;
+function allShows() {
+  if (!_shows) { try { _shows = require('./shows-json-path').readShowsList(); } catch { _shows = []; } }
+  return _shows;
 }
 
 let _titles = null;
