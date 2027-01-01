@@ -200,18 +200,19 @@ async function fetchViaScrapingBee(url) {
   // ScrapingBee bills only requests it actually proxied: 401/402 (bad key /
   // no credits) and connection errors cost 0, everything else costs the tier
   // price whatever the target returned.
-  const _rec = (success, status) => {
+  // A body dropped after the headers was still proxied: pass the HTTP status as billedAs.
+  const _rec = (success, status, billedAs = status) => {
     if (_recorded) return;
     _recorded = true;
     sbRunConsecutiveFailures = success ? 0 : sbRunConsecutiveFailures + 1;
-    try { recordSbCall({ url, fn: 'json', success, status, credits: sbBilledCredits(status, creditsFor('sb', 'premium')) }); } catch (_) {}
+    try { recordSbCall({ url, fn: 'json', success, status, credits: sbBilledCredits(billedAs, creditsFor('sb', 'premium')) }); } catch (_) {}
   };
 
   return new Promise((resolve, reject) => {
     const req = https.get(apiUrl, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
-      res.on('error', (err) => { _rec(false, 'error'); reject(err); });
+      res.on('error', (err) => { _rec(false, 'error', res.statusCode); reject(err); });
       res.on('end', () => {
         if (res.statusCode === 200) {
           _rec(true, 200);

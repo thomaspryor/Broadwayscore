@@ -14,9 +14,9 @@
  * reader nothing waits on is exempted by a comment on its line or the line above:
  *   // response-error-ok: <why>
  *
- * Responses are recognised by how they are bound, not by being called `res`: the
- * callback parameter of a .get()/.request() call, an on('response') callback, or
- * the parameter of any other function that reads it like one. A server's incoming
+ * Responses are recognised by how they are bound: the one parameter of a callback
+ * given (inline or by name) to .get()/.request()/on('response'). Anywhere else, a
+ * parameter or variable counts when it is called res/resp/response/incoming. A server's incoming
  * request, process.stdin and a child process's pipes are not responses.
  */
 
@@ -32,19 +32,22 @@ function scanSource(src, file = 'x.js') {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind);
   const isFn = (n) => ts.isFunctionLike(n);
 
-  // The function that declares `name` as a parameter, seen from `node`; null when a
-  // nearer local variable of that name (or nothing) declares it.
+  const declares = (pattern, name) => (ts.isIdentifier(pattern) ? pattern.text === name
+    : pattern.elements.some((e) => e.name && declares(e.name, name)));
+  // The function (as a parameter) or block (as a local variable) that declares `name`, seen from `node`.
   const ownerOf = (node, name) => {
     for (let n = node.parent; n; n = n.parent) {
       if (ts.isBlock(n) || ts.isSourceFile(n)) {
         for (const s of n.statements) {
-          if (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === name)) return null;
+          if (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => declares(d.name, name))) return n;
         }
       }
-      if (isFn(n) && n.parameters.some((p) => ts.isIdentifier(p.name) && p.name.text === name)) return n;
+      if (isFn(n) && n.parameters.some((p) => declares(p.name, name))) return n;
     }
     return null;
   };
+  const blockOf = (n) => { while (!ts.isBlock(n) && !ts.isSourceFile(n) && !isFn(n)) n = n.parent; return n; };
+  const within = (n, outer) => n.pos >= outer.pos && n.end <= outer.end;
 
   // `a.on('x', f).on('y', g)` -> the identifier/expression the chain hangs off.
   const EVENTS = new Set(['on', 'once', 'addListener', 'prependListener']);
@@ -58,27 +61,36 @@ function scanSource(src, file = 'x.js') {
     return e;
   };
 
-  // Is `name`, a parameter of `fn`, an HTTP response?
-  const isResponse = (fn, name) => {
-    const at = fn.parameters.findIndex((p) => ts.isIdentifier(p.name) && p.name.text === name);
-    const call = fn.parent;
-    if (at === 0 && call && ts.isCallExpression(call) && call.arguments.includes(fn)) {
-      const callee = ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : ts.isIdentifier(call.expression) ? call.expression.text : '';
-      if (/^(get|request)$/.test(callee)) return true;
-      if (eventCall(call) === 'response') return true;
+  const calleeName = (c) => (ts.isPropertyAccessExpression(c.expression) ? c.expression.name.text : ts.isIdentifier(c.expression) ? c.expression.text : '');
+  const takesResponse = (c) => /^(get|request)$/.test(calleeName(c)) || eventCall(c) === 'response';
+  // Functions handed over by name: https.get(url, onResponse).
+  const callbacks = new Set();
+  (function collect(n) {
+    if (ts.isCallExpression(n) && takesResponse(n)) for (const a of n.arguments) if (ts.isIdentifier(a)) callbacks.add(a.text);
+    ts.forEachChild(n, collect);
+  })(sf);
+
+  // Is `name`, declared by `owner`, an HTTP response?
+  const isResponse = (owner, name) => {
+    const params = isFn(owner) ? owner.parameters : [];
+    const at = params.findIndex((p) => ts.isIdentifier(p.name) && p.name.text === name);
+    // A response callback takes one argument; .get(route, (req, res) => ...) is a server's.
+    if (at === 0 && params.length === 1) {
+      const call = owner.parent;
+      if (ts.isCallExpression(call) && call.arguments.includes(owner) && takesResponse(call)) return true;
+      const named = owner.name || (ts.isVariableDeclaration(call) && call.name);
+      if (named && ts.isIdentifier(named) && callbacks.has(named.text)) return true;
     }
-    // (req, res) is a server handler: its first parameter is the incoming request.
-    if (at === 0 && fn.parameters.length >= 2) return false;
-    // A plain helper, e.g. function readBody(res): judge by what it is used for.
-    return /^(res|resp|response|incoming|msg)\d*$/i.test(name);
+    // A helper such as readBody(res, limit), or a local variable: judge by its name.
+    return /^(res|resp|response|incoming)\d*$/i.test(name);
   };
 
-  const readers = new Map(); // `${fn.pos}:${name}` -> { ends, pipes, safe }
+  const readers = new Map(); // one per declared response
   const slot = (id) => {
     const fn = ownerOf(id, id.text);
     if (!fn || !isResponse(fn, id.text)) return null;
     const key = `${fn.pos}:${id.text}`;
-    if (!readers.has(key)) readers.set(key, { name: id.text, reads: [], onEnd: new Set(), onClose: new Set(), safe: false });
+    if (!readers.has(key)) readers.set(key, { name: id.text, reads: [], onEnd: new Set(), onClose: new Set(), guards: [] });
     return readers.get(key);
   };
   const visit = (n) => {
@@ -90,14 +102,14 @@ function scanSource(src, file = 'x.js') {
         const named = ts.isIdentifier(n.arguments[1]) ? n.arguments[1].text : null;
         if (s && ev === 'end') { s.reads.push({ node: n, how: 'end' }); if (named) s.onEnd.add(named); }
         if (s && ev === 'close' && named) s.onClose.add(named);
-        if (s && ev === 'error') s.safe = true;
-      } else if (ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'pipe' && ts.isIdentifier(n.expression.expression)) {
-        const s = slot(n.expression.expression);
+        if (s && ev === 'error') s.guards.push(blockOf(n));
+      } else if (ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'pipe') {
+        const r = receiver(n);
+        const s = ts.isIdentifier(r) ? slot(r) : null;
         if (s) s.reads.push({ node: n, how: 'pipe' });
       } else {
-        const callee = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : ts.isIdentifier(n.expression) ? n.expression.text : '';
-        if (/^(pipeline|finished)$/.test(callee)) {
-          for (const a of n.arguments) if (ts.isIdentifier(a)) { const s = slot(a); if (s) s.safe = true; }
+        if (/^(pipeline|finished)$/.test(calleeName(n))) {
+          for (const a of n.arguments) if (ts.isIdentifier(a)) { const s = slot(a); if (s) s.guards.push(blockOf(n)); }
         }
       }
     }
@@ -109,8 +121,9 @@ function scanSource(src, file = 'x.js') {
   const exempt = (line) => [lines[line - 1], lines[line - 2]].some((l) => /\/\/ response-error-ok: \S/.test(l || ''));
   const out = [];
   for (const s of readers.values()) {
-    if (s.safe || [...s.onEnd].some((f) => s.onClose.has(f))) continue;
+    if ([...s.onEnd].some((f) => s.onClose.has(f))) continue;
     for (const { node, how } of s.reads) {
+      if (s.guards.some((g) => within(node, g))) continue; // a listener in another branch does not count
       const at = node.expression.name.getStart(sf);
       const line = sf.getLineAndCharacterOfPosition(at).line + 1;
       if (exempt(line)) continue;

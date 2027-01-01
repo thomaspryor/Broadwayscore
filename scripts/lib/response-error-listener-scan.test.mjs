@@ -22,6 +22,13 @@ test('flags a reader that only waits for end, whatever the response is called', 
     "const q = http.request(o); q.on('response', (answer) => { answer.on('end', ok); });",
     "function readBody(res) { return new Promise((ok) => { res.on('end', ok); }); }",
     "https.get(u, (res) => { res.pipe(ws); ws.on('finish', ok); });",
+    "https.get(u, (res) => { res.on('data', f).pipe(ws); });",
+    "function readBody(res, limit) { res.on('end', ok); }",
+    "function onAnswer(r) { r.on('end', ok); } https.get(u, onAnswer);",
+    "const onAnswer = (r) => { r.on('end', ok); }; https.get(u, onAnswer);",
+    "async function f() { const res = await open(); res.on('end', ok); }",
+    "function read({ res }) { res.on('end', ok); }",
+    "https.get(u, (res) => { if (a) { res.on('error', no); } else { res.on('end', ok); } });",
   ]) assert.equal(count(src), 1, src);
   assert.equal(count("https.get(u, (res: IncomingMessage) => { res.on('end', ok); });", 'a.ts'), 1);
 });
@@ -46,6 +53,7 @@ test('ignores streams that are not responses', () => {
   for (const src of [
     "process.stdin.on('data', f).on('end', ok);",
     "http.createServer((req, res) => { req.on('end', ok); });",
+    "app.get('/hook', (req, res) => { req.on('end', ok); });",
     "const child = spawn('x'); child.stdout.on('end', ok);",
   ]) assert.equal(count(src), 0, src);
 });
@@ -65,12 +73,12 @@ test('the walk reaches nested folders and skips test files', (t) => {
   assert.deepEqual(scanTree(dir).map((r) => r.file), ['scripts/a/b/x.ts']);
 });
 
-// Real connections, dropped mid-body, in a child process: every https call goes to a local server.
-const dropped = (body, env = {}) => spawnSync(process.execPath, ['-e', `
+// Real connections, dropped (or stalled) mid-body, in a child process: every https call goes to a local server.
+const dropped = (body, env = {}, stall = false) => spawnSync(process.execPath, ['-e', `
   const http = require('http'), https = require('https');
-  const server = http.createServer((q, r) => { r.writeHead(200, { 'content-length': 100000 }); r.write('{'); setTimeout(() => { r.socket.destroy(); server.close(); }, 50); });
+  const server = http.createServer((q, r) => { r.writeHead(200, { 'content-length': 100000 }); r.write('{'); ${stall ? '' : 'setTimeout(() => { r.socket.destroy(); server.close(); }, 50);'} });
   server.listen(0, '127.0.0.1', async () => {
-    const to = (...a) => http.request({ host: '127.0.0.1', port: server.address().port, timeout: 5000 }, a.find((x) => typeof x === 'function'));
+    const to = (...a) => http.request({ host: '127.0.0.1', port: server.address().port, timeout: ${stall ? 200 : 5000} }, a.find((x) => typeof x === 'function'));
     https.request = to; https.get = (...a) => { const q = to(...a); q.end(); return q; };
     ${body}
     console.log('SETTLED'); process.exit(0);
@@ -93,16 +101,18 @@ test('a dropped image download rejects and leaves no partial file', (t) => {
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('a Scrapingdog answer dropped mid-body rejects and books exactly one ledger row, at the price of a 200', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resp-err-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const ledger = path.join(dir, 'ledger.jsonl'); // never the real spend ledger
-  const r = dropped(`const { fetchViaScrapingDog } = require('./scripts/lib/reddit-api.js');
-    await fetchViaScrapingDog('https://www.reddit.com/a.json').then(() => console.log('NO ERROR'), (e) => console.log('REJECTED ' + e.message));`,
-  { SCRAPINGDOG_API_KEY: 'fake', SCRAPER_SPEND_LEDGER_PATH: ledger });
-  assert.match(r.stdout, /REJECTED aborted/, r.stdout.slice(-300) + r.stderr.slice(-300));
-  const rows = fs.readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((x) => x.provider === 'scrapingdog');
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].success, false);
-  assert.ok(rows[0].credits > 0, JSON.stringify(rows[0]));
-});
+for (const stall of [false, true]) {
+  test(`Scrapingdog: an answer ${stall ? 'stalled' : 'dropped'} mid-body rejects and books exactly one ledger row`, (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resp-err-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const ledger = path.join(dir, 'ledger.jsonl'); // never the real spend ledger
+    const r = dropped(`const { fetchViaScrapingDog } = require('./scripts/lib/reddit-api.js');
+      await fetchViaScrapingDog('https://www.reddit.com/a.json').then(() => console.log('NO ERROR'), (e) => console.log('REJECTED ' + e.message));
+      await new Promise((ok) => setTimeout(ok, 100));`, { SCRAPINGDOG_API_KEY: 'fake', SCRAPER_SPEND_LEDGER_PATH: ledger }, stall);
+    assert.match(r.stdout, stall ? /REJECTED .*timeout/i : /REJECTED aborted/, r.stdout.slice(-300) + r.stderr.slice(-300));
+    const rows = fs.readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((x) => x.provider === 'scrapingdog');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].success, false);
+    if (!stall) assert.ok(rows[0].credits > 0, `a 200 that was answered is billed: ${JSON.stringify(rows[0])}`);
+  });
+}
