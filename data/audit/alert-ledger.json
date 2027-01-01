@@ -44159,22 +44159,19 @@
       "notifyCountAtRelease": 1
     },
     "prod-data-parity:mismatch": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Production show pages disagree with deployed critic data",
       "firstSeen": "2026-11-15T09:24:31.409Z",
-      "incidentOpenedAt": "2026-12-15T19:53:34.949Z",
-      "lastSeen": "2026-12-15T21:44:01.933Z",
-      "lastNotifiedAt": "2026-12-15T19:53:34.949Z",
+      "incidentOpenedAt": "2027-01-01T14:43:17.740Z",
+      "lastSeen": "2027-01-01T14:43:17.740Z",
+      "lastNotifiedAt": "2027-01-01T14:43:17.740Z",
       "lastSurfacedAt": null,
-      "notifyCount": 6,
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-9422",
+      "linearIdentifier": "BRO-10497",
       "notifyCountAtRelease": 5,
-      "sweptTracker": "BRO-8219",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-16T13:35:12.892Z",
-      "resolveReason": "All sampled production pages match their deployed data"
+      "sweptTracker": "BRO-8219"
     },
     "anthropic-retirement:unregistered": {
       "status": "resolved",

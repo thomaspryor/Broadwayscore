@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T13:38:24.240Z",
+  "generatedAt": "2027-01-01T14:37:04.746Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1144,18 +1144,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 620,
-      "root-cause": 228,
-      "system": 293,
-      "instance": 99,
-      "share": 84
+      "total": 628,
+      "root-cause": 230,
+      "system": 296,
+      "instance": 102,
+      "share": 83.8
     },
     "lastWeek": {
-      "total": 322,
-      "root-cause": 93,
-      "system": 136,
+      "total": 320,
+      "root-cause": 92,
+      "system": 135,
       "instance": 93,
-      "share": 71.1
+      "share": 70.9
     }
   },
   "recurringCount": 65,
@@ -5104,6 +5104,11 @@
     }
   },
   "lastSeenByKey": {
+    "landings refused deadline after long checks while main": "2027-01-01T14:24:58.633Z",
+    "retired shows held review files under pending move": "2027-01-01T14:20:13.184Z",
+    "real reviews hidden review when only teaser share": "2027-01-01T14:07:34.630Z",
+    "spend record step can push branch unlanded commits": "2027-01-01T13:39:06.230Z",
+    "nyt review links open found page": "2027-01-01T13:38:45.737Z",
     "saving review fails argument list too long when": "2027-01-01T13:29:31.706Z",
     "tests unit codex landed history test mjs full": "2027-01-01T13:21:21.688Z",
     "explain github cost increase": "2027-01-01T13:01:18.354Z",
@@ -6546,8 +6551,6 @@
     "todaytix job skips listings forgot tag": "2026-12-02T16:09:47.797Z",
     "daily refresh session links owner decisions": "2026-12-02T15:57:05.497Z",
     "replay inter alia night through current lane make": "2026-12-02T15:27:03.167Z",
-    "lane published tribune reprint after taking down": "2026-12-02T14:29:41.112Z",
-    "reviews whose llm quote rejected too long ship": "2026-12-02T14:20:17.671Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6930,7 +6933,7 @@
     "cameBackEarly": 18,
     "untested": 0,
     "tooEarly": 106,
-    "superseded": 76,
+    "superseded": 77,
     "noFix": 0,
     "cameBackIds": [
       "BRO-9138",
@@ -6965,7 +6968,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-01T13:38:24.240Z"
+    "at": "2027-01-01T14:37:04.746Z"
   },
   "fixOutcomesHistory": [
     {

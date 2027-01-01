@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T13:47:52.107Z",
-  "showDataAt": "2027-01-01T12:25:10.170Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 194)",
-  "bannerText": "2 errors, 9 warnings",
-  "consecutiveErrorDays": 194,
+  "generatedAt": "2027-01-01T14:43:47.566Z",
+  "showDataAt": "2027-01-01T14:08:31.741Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 195)",
+  "bannerText": "2 errors, 7 warnings",
+  "consecutiveErrorDays": 195,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 7h old)",
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 8h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -18,17 +18,22 @@
   ],
   "warns": [
     {
-      "name": "Data quality: cross-outlet attribution drift",
-      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago)",
-      "firstSeen": "2027-01-01T11:22:03.009Z"
-    },
-    {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows",
+      "message": "Unexplained: 4 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows",
       "firstSeen": "2027-01-01T13:47:50.506Z"
     }
   ],
   "cleared": {
+    "Data quality: cross-outlet attribution drift": {
+      "at": "2027-01-01T14:43:47.482Z",
+      "firstSeen": "2027-01-01T11:22:03.009Z",
+      "status": "warn"
+    },
+    "Cron: Rebuild Reviews": {
+      "at": "2027-01-01T14:43:47.482Z",
+      "firstSeen": "2026-12-31T19:01:47.323Z",
+      "status": "warn"
+    },
     "Feedback: needs-manual-review backlog": {
       "at": "2027-01-01T13:47:50.506Z",
       "firstSeen": "2027-01-01T06:07:24.000Z",
@@ -279,7 +284,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T13:47:50.506Z"
+          "2027-01-01T14:43:47.482Z"
         ]
       ],
       "days": {
@@ -502,8 +507,9 @@
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
-      }
+        "2027-01-01": "gone"
+      },
+      "absentSince": "2027-01-01T14:43:47.482Z"
     },
     "Data quality: fulltext-mentions-show lifetime sweep": {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
@@ -864,7 +870,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T13:47:50.506Z"
+          "2027-01-01T14:43:47.482Z"
         ]
       ],
       "reports": true,
@@ -2764,7 +2770,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-01T13:47:50.506Z"
+          "2027-01-01T14:43:47.482Z"
         ]
       ],
       "days": {
@@ -2848,8 +2854,9 @@
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
-      }
+        "2027-01-01": "unmeasured"
+      },
+      "silent": true
     },
     "Workflow repeat-failure: Publish Show Refresh / publish / Publish": {
       "name": "Workflow repeat-failure: Publish Show Refresh / publish / Publish",
@@ -2915,7 +2922,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2027-01-01T13:47:50.506Z"
+          "2027-01-01T14:43:47.482Z"
         ]
       ],
       "reports": true,
@@ -3103,10 +3110,11 @@
       ],
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
+        "2027-01-01": "gone"
       },
       "reports": true,
-      "returnedAt": "2027-01-01T13:47:50.506Z"
+      "returnedAt": "2027-01-01T13:47:50.506Z",
+      "absentSince": "2027-01-01T14:43:47.482Z"
     },
     "Cron: Test Suite": {
       "name": "Cron: Test Suite",
@@ -3137,97 +3145,8 @@
       "absentSince": "2027-01-01T10:27:22.804Z"
     }
   },
-  "queued": [
-    {
-      "conditionKey": "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b",
-      "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
-      "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10449-strict-replacements. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "scripts-lib-tests"
-        },
-        {
-          "name": "test",
-          "value": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
-        }
-      ],
-      "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
-      "queuedAt": "2027-01-01T13:06:36.655Z"
-    },
-    {
-      "conditionKey": "corpus-drift:self-contradictory-clears",
-      "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
-      "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 107159 review file(s) scanned, 30 contradiction(s).\n    30 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 25 more\n\nBaseline 11 (±15) — now 30 (+19).\n\nFAIL: 30 self-contradictory clear(s) is 19 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T12:20:33.290Z"
-    },
-    {
-      "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
-      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T12:20:33.468Z"
-    },
-    {
-      "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
-      "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs) — escalated after 16 notifications",
-      "description": "Filed BRO-10484 for owner triage after 16 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"high-regional-2010/curtainup--lauren-yarger.json\",\n\"criticName\": \"Lauren Yarger\",\n\"defaultCriticOf\": [\n\"reflections-in-the-light\"\n],\n\"source\": \"ingest-urls\",\n\"url\": \"https://curtainup.com/highct.html\",\n\"mode\": \"fulltext\"\n}\n]\n\n1 !== 0\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10484",
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T12:39:21.447Z"
-    },
-    {
-      "conditionKey": "watchdog-park:linear:BRO-9925",
-      "title": "Watchdog parked #linear:BRO-9925 — redispatch never produced a launch",
-      "description": "Watchdog: card \"Codex cloud firing landed nothing: cards take 35 to 110 minutes to reach a land-check verdict\" was claimed for redispatch at 2027-01-01T12:37:43.512Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9925), then re-arm with node scripts/linear-next.js --id BRO-9925 --force once fixed.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T12:52:59.649Z"
-    }
-  ],
-  "autoFixedCount": 1,
-  "passedCount": 153,
-  "totalCount": 169
+  "queued": [],
+  "autoFixedCount": 0,
+  "passedCount": 154,
+  "totalCount": 168
 }
