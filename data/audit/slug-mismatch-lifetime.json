@@ -1,10 +1,14 @@
 {
-  "updatedAt": "2027-01-01T14:36:18.017Z",
-  "scanned": 6508,
-  "showsWithViolations": 237,
-  "totalViolations": 264,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-01T15:28:09.557Z",
+  "scanned": 6510,
+  "showsWithViolations": 240,
+  "totalViolations": 267,
+  "newSinceLastRun": 3,
+  "newViolationKeys": [
+    "the-front-page-2016::http://www.newyorker.com/magazine/2016/11/07/gay-reflections-onstage",
+    "the-humans-2016::https://www.out.com/michael-musto/2016/2/29/gay-guide-last-nights-oscars-sam-smiths-flub-anohni-dissed",
+    "god-of-carnage-2009::https://www.newyorker.com/magazine/2009/03/30/turf-wars"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -43,11 +47,13 @@
     "jitney-2017::https://www.washingtonpost.com/entertainment/theater_dance/review-jitneys-long-road-to-broadway-was-worth-the-wait/2017/01/20/8a8c8a8e-df4b-11e6-918c-99ede3c8cafa_story.html",
     "jitney-2017::https://wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=7027",
     "a-bronx-tale-the-musical-2016::https://www.out.com/michael-musto/2017/1/16/classic-movie-star-sean-young-doing-gay-indie-voting-trump",
+    "the-front-page-2016::http://www.newyorker.com/magazine/2016/11/07/gay-reflections-onstage",
     "heisenberg-2016::https://www.zealnyc.com/review-a-small-play-with-a-huge-heart-opens-on-broadway/",
     "oh-hello-on-broadway-2016::http://www.nydailynews.com/entertainment/theater-arts/nick-kroll-john-mulaney-shaggy-side-splitter-article-1.2825462",
     "holiday-inn-the-new-irving-berlin-musical-2016::https://www.out.com/michael-musto/2016/10/10/gay-wit-randy-rainbow-shaking-politics-broadway-and-facebook",
     "cats-2016::https://www.out.com/michael-musto/2016/8/01/man-who-made-gay-porn-chic-my-actors-were-not-just-fg",
     "waitress-2016::http://www.out.com/michael-musto/2016/4/25/james-franco-christian-slater-spice-raunchy-gay-porn-drama",
+    "the-humans-2016::https://www.out.com/michael-musto/2016/2/29/gay-guide-last-nights-oscars-sam-smiths-flub-anohni-dissed",
     "the-color-purple-2015::https://www.out.com/michael-musto/2015/12/14/charlotte-rampling-45-years-timelessness-and-gay-fans",
     "therese-raquin-2015::https://www.northjersey.com/arts-and-entertainment/theater/their-passion-is-soon-drowned-in-guilt-1.1444946",
     "therese-raquin-2015::https://flipsidereviews.blogspot.com/2015/11/on-broadway-keira-knightleys-debut-in.html",
@@ -71,6 +77,7 @@
     "time-stands-still-2010::https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
     "a-little-night-music-2009::https://www.nytheatre.com/nytheatre/showpage.php?t=litt9131",
     "impressionism-2009::https://www.newspapers.com/image/236665647/",
+    "god-of-carnage-2009::https://www.newyorker.com/magazine/2009/03/30/turf-wars",
     "13-2008::https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614",
     "13-2008::https://www.nypost.com/seven/10062008/entertainment/theater/musical_mazel_tov_for_heartland_teens_132389.htm",
     "13-2008::https://www.variety.com/review/VE1117938615.html?categoryid=33&cs=1",
@@ -648,6 +655,21 @@
       ]
     },
     {
+      "showId": "the-front-page-2016",
+      "title": "The Front Page",
+      "openingDate": "2016-10-20",
+      "message": "Review URL for newyorker/Hilton Als does not mention show slug (checked: the-front-page-2016, the-front-page, front, page, frontpage, thefrontpage): http://www.newyorker.com/magazine/2016/11/07/gay-reflections-onstage",
+      "violations": [
+        {
+          "outletId": "newyorker",
+          "criticName": "Hilton Als",
+          "url": "http://www.newyorker.com/magazine/2016/11/07/gay-reflections-onstage",
+          "urlSlug": "magazine 2016 11 07 gay-reflections-onstage",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "heisenberg-2016",
       "title": "Heisenberg",
       "openingDate": "2016-10-13",
@@ -718,6 +740,21 @@
           "criticName": "Michael Musto",
           "url": "http://www.out.com/michael-musto/2016/4/25/james-franco-christian-slater-spice-raunchy-gay-porn-drama",
           "urlSlug": "michael-musto 2016 4 25 james-franco-christian-slater-spice-raunchy-gay-porn-drama",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "the-humans-2016",
+      "title": "The Humans",
+      "openingDate": "2016-02-18",
+      "message": "Review URL for out-magazine/Michael Musto does not mention show slug (checked: the-humans-2016, the-humans, humans, thehumans): https://www.out.com/michael-musto/2016/2/29/gay-guide-last-nights-oscars-sam-smiths-flub-anohni-dissed",
+      "violations": [
+        {
+          "outletId": "out-magazine",
+          "criticName": "Michael Musto",
+          "url": "https://www.out.com/michael-musto/2016/2/29/gay-guide-last-nights-oscars-sam-smiths-flub-anohni-dissed",
+          "urlSlug": "michael-musto 2016 2 29 gay-guide-last-nights-oscars-sam-smiths-flub-anohni-dissed",
           "namesOtherShow": null
         }
       ]
@@ -1060,14 +1097,29 @@
       ]
     },
     {
+      "showId": "god-of-carnage-2009",
+      "title": "God of Carnage",
+      "openingDate": "2009-03-22",
+      "message": "Review URL for newyorker/John Lahr does not mention show slug (checked: god-of-carnage-2009, god-of-carnage, carnage, godofcarnage): https://www.newyorker.com/magazine/2009/03/30/turf-wars",
+      "violations": [
+        {
+          "outletId": "newyorker",
+          "criticName": "John Lahr",
+          "url": "https://www.newyorker.com/magazine/2009/03/30/turf-wars",
+          "urlSlug": "magazine 2009 03 30 turf-wars",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "13-2008",
       "title": "13",
       "openingDate": "2008-10-05",
-      "message": "Review URL for broadway-space/Dan Wolpow does not mention show slug (checked: 13-2008, 13): https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614\nReview URL for nypost/Elisabeth Vincentelli does not mention show slug (checked: 13-2008, 13): https://www.nypost.com/seven/10062008/entertainment/theater/musical_mazel_tov_for_heartland_teens_132389.htm\nReview URL for variety/null does not mention show slug (checked: 13-2008, 13): https://www.variety.com/review/VE1117938615.html?categoryid=33&cs=1",
+      "message": "Review URL for broadway-space/null does not mention show slug (checked: 13-2008, 13): https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614\nReview URL for nypost/Elisabeth Vincentelli does not mention show slug (checked: 13-2008, 13): https://www.nypost.com/seven/10062008/entertainment/theater/musical_mazel_tov_for_heartland_teens_132389.htm\nReview URL for variety/null does not mention show slug (checked: 13-2008, 13): https://www.variety.com/review/VE1117938615.html?categoryid=33&cs=1",
       "violations": [
         {
           "outletId": "broadway-space",
-          "criticName": "Dan Wolpow",
+          "criticName": null,
           "url": "https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614",
           "urlSlug": "profiles blogs 1159669:blog post:200614",
           "namesOtherShow": null

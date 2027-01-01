@@ -1,17 +1,24 @@
 {
-  "updatedAt": "2027-01-01T14:36:23.375Z",
-  "scanned": 6508,
-  "showsWithViolations": 13,
-  "totalViolations": 34,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
-  "actionableViolations": 2,
-  "newActionableSinceLastRun": 0,
-  "newActionableKeys": [],
-  "openActionableCount": 0,
-  "actionableOpen": {},
+  "updatedAt": "2027-01-01T15:28:17.095Z",
+  "scanned": 6510,
+  "showsWithViolations": 14,
+  "totalViolations": 35,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-ritz-2007::nytimes--ben-brantley.json"
+  ],
+  "actionableViolations": 3,
+  "newActionableSinceLastRun": 1,
+  "newActionableKeys": [
+    "the-ritz-2007::nytimes--ben-brantley.json"
+  ],
+  "openActionableCount": 1,
+  "actionableOpen": {
+    "the-ritz-2007::nytimes--ben-brantley.json": "2027-01-01T15:28:09.683Z"
+  },
   "actionableKeys": [
     "cat-on-a-hot-tin-roof-2008::nytimes--ben-brantley.json",
+    "the-ritz-2007::nytimes--ben-brantley.json",
     "chicago-1996::nytimes--ben-brantley.json"
   ],
   "violationKeys": [
@@ -40,6 +47,7 @@
     "looped-2010::hollywood-reporter--frank-scheck.json",
     "cat-on-a-hot-tin-roof-2008::nytimes--ben-brantley.json",
     "cat-on-a-hot-tin-roof-2008::village-voice--michael-musto.json",
+    "the-ritz-2007::nytimes--ben-brantley.json",
     "chicago-1996::newsday--linda-winer.json",
     "chicago-1996::nytimes--ben-brantley.json",
     "what-happened-was-off-broadway-2026::nysr--frank-scheck.json",
@@ -286,6 +294,21 @@
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422",
           "url": "http://blogs.villagevoice.com/dailymusto/2013/01/scarlett_johans.php",
           "shipped": false,
+          "ownUrlNamesShow": false
+        }
+      ]
+    },
+    {
+      "showId": "the-ritz-2007",
+      "title": "The Ritz",
+      "openingDate": "2007-10-11",
+      "message": "[SHIPPED] nytimes--ben-brantley.json: bwwRoundupUrl points to different show — https://www.broadwayworld.com/article/Review-Roundup-THE-BREAK-OF-NOON-20101122",
+      "violations": [
+        {
+          "filename": "nytimes--ben-brantley.json",
+          "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-BREAK-OF-NOON-20101122",
+          "url": "http://theater.nytimes.com/2007/10/12/theater/reviews/12ritz.html?pagewanted=1&adxnnl=1&adxnnlx=1305053908-JaERiub4DsYPje9bXA9uiQ",
+          "shipped": true,
           "ownUrlNamesShow": false
         }
       ]
