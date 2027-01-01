@@ -151,9 +151,10 @@ async function main() {
     }
     const what = B.decide(d, got.page, suspect);
     const write = (rec, to = filePath) => {
-      if (!APPLY) return;
+      if (!APPLY) return true;
       const w = safeWriteReview(to, rec, { force: true });
-      if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); }
+      if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); return false; }
+      return true;
     };
     if (what === 'correct') {
       const name = got.page.only;
@@ -169,8 +170,8 @@ async function main() {
       if (taken) {
         count('corrected');
         say(rel, `${d.criticName} -> ${name}; ${taken.twin} was held as its copy`);
-        write(taken.shown);
-        write(taken.twinRecord, path.join(path.dirname(filePath), taken.twin));
+        // The held file is only retired once the shown one carries the right name.
+        if (write(taken.shown)) write(taken.twinRecord, path.join(path.dirname(filePath), taken.twin));
         continue;
       }
       const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
