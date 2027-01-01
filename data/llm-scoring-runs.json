@@ -3560,5 +3560,52 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T22:10:14.268Z",
+    "completedAt": "2027-01-01T00:16:05.490Z",
+    "totalReviews": 106487,
+    "processed": 51,
+    "firstScored": 51,
+    "skipped": 105902,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 347631,
+      "output": 17511,
+      "cacheRead": 209115,
+      "cacheWrite": 15093,
+      "total": 877904
+    },
+    "costUsd": 0.67171565,
+    "runId": "53045022113",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "legally-blonde-tour-2022",
+        "outletId": "behindthecurtaincincy",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T00:19:54.734Z",
+    "completedAt": "2027-01-01T00:23:39.263Z",
+    "totalReviews": 166,
+    "processed": 166,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 433334,
+      "output": 38036,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 471370
+    },
+    "costUsd": 0.40568055000000003,
+    "runId": "53045022113",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]
