@@ -5,7 +5,10 @@
     "domain": "rsc.org.uk",
     "venue": "Royal Shakespeare Theatre",
     "idKey": "rsc",
-    "rooms": {"swan theatre": "Swan Theatre", "the other place": "The Other Place"},
+    "rooms": {
+      "swan theatre": "Swan Theatre",
+      "the other place": "The Other Place"
+    },
     "aliases": [
       "royal shakespeare company",
       "royal shakespeare theatre",
@@ -19,7 +22,9 @@
     "domain": "cft.org.uk",
     "venue": "Chichester Festival Theatre",
     "idKey": "chichester",
-    "rooms": {"minerva": "Minerva Theatre"},
+    "rooms": {
+      "minerva": "Minerva Theatre"
+    },
     "aliases": [
       "chichester festival theatre",
       "chichester festival",
@@ -273,7 +278,10 @@
     "domain": "theatreroyal.org.uk",
     "venue": "Theatre Royal Bath",
     "idKey": "theatre-royal-bath",
-    "rooms": {"ustinov": "Ustinov", "egg": "Egg Theatre"},
+    "rooms": {
+      "ustinov": "Ustinov",
+      "egg": "Egg Theatre"
+    },
     "aliases": [
       "theatre royal bath",
       "theatre royal, bath",
@@ -460,6 +468,173 @@
     "idKey": "oxford-playhouse",
     "aliases": [
       "oxford playhouse"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "watermill theatre",
+    "city": "Newbury",
+    "domain": "watermill.org.uk",
+    "venue": "Watermill Theatre, Newbury",
+    "idKey": "watermill",
+    "aliases": [
+      "watermill theatre"
+    ]
+  },
+  {
+    "match": "new vic theatre",
+    "city": "Newcastle-under-Lyme",
+    "domain": "newvictheatre.org.uk",
+    "venue": "New Vic Theatre, Newcastle-under-Lyme",
+    "idKey": "new-vic",
+    "aliases": [
+      "new vic theatre"
+    ]
+  },
+  {
+    "match": "sec armadillo",
+    "city": "Glasgow",
+    "domain": "sec.co.uk",
+    "venue": "SEC Armadillo, Glasgow",
+    "idKey": "sec-armadillo",
+    "aliases": [
+      "sec armadillo"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "live theatre, newcastle",
+    "city": "Newcastle",
+    "domain": "live.org.uk",
+    "venue": "Live Theatre, Newcastle",
+    "idKey": "live-theatre-newcastle",
+    "aliases": [
+      "live theatre, newcastle",
+      "live theatre newcastle"
+    ]
+  },
+  {
+    "match": "barn theatre, cirencester",
+    "city": "Cirencester",
+    "domain": "barntheatre.org.uk",
+    "venue": "Barn Theatre, Cirencester",
+    "idKey": "barn-cirencester",
+    "aliases": [
+      "barn theatre, cirencester",
+      "barn theatre cirencester"
+    ]
+  },
+  {
+    "match": "reading rep",
+    "city": "Reading",
+    "domain": "readingrep.com",
+    "venue": "Reading Rep Theatre",
+    "idKey": "reading-rep",
+    "aliases": [
+      "reading rep"
+    ]
+  },
+  {
+    "match": "king's theatre, glasgow",
+    "city": "Glasgow",
+    "domain": "atgtickets.com",
+    "venue": "King's Theatre, Glasgow",
+    "idKey": "kings-glasgow",
+    "aliases": [
+      "king's theatre, glasgow",
+      "king's theatre glasgow"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "pavilion theatre, glasgow",
+    "city": "Glasgow",
+    "domain": "trafalgartickets.com",
+    "venue": "Pavilion Theatre, Glasgow",
+    "idKey": "pavilion-glasgow",
+    "aliases": [
+      "pavilion theatre, glasgow",
+      "pavilion theatre glasgow"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "royal & derngate",
+    "city": "Northampton",
+    "domain": "royalandderngate.co.uk",
+    "venue": "Royal & Derngate, Northampton",
+    "idKey": "royal-and-derngate",
+    "aliases": [
+      "royal & derngate",
+      "royal and derngate"
+    ]
+  },
+  {
+    "match": "waterside arts",
+    "city": "Sale",
+    "domain": "watersidearts.org",
+    "venue": "Waterside Arts, Sale",
+    "idKey": "waterside-sale",
+    "aliases": [
+      "waterside arts"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "wolverhampton grand",
+    "city": "Wolverhampton",
+    "domain": "grandtheatre.co.uk",
+    "venue": "Wolverhampton Grand Theatre",
+    "idKey": "wolverhampton-grand",
+    "aliases": [
+      "wolverhampton grand",
+      "grand theatre, wolverhampton"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "lyceum theatre, sheffield",
+    "city": "Sheffield",
+    "domain": "sheffieldtheatres.co.uk",
+    "venue": "Lyceum Theatre, Sheffield",
+    "idKey": "lyceum-sheffield",
+    "aliases": [
+      "lyceum theatre, sheffield",
+      "sheffield lyceum"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "montgomery theatre, sheffield",
+    "city": "Sheffield",
+    "domain": "themontgomery.org.uk",
+    "venue": "Montgomery Theatre, Sheffield",
+    "idKey": "montgomery-sheffield",
+    "aliases": [
+      "montgomery theatre, sheffield",
+      "montgomery theatre sheffield"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "yvonne arnaud",
+    "city": "Guildford",
+    "domain": "yvonne-arnaud.co.uk",
+    "venue": "Yvonne Arnaud Theatre, Guildford",
+    "idKey": "yvonne-arnaud",
+    "aliases": [
+      "yvonne arnaud"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "wycombe swan",
+    "city": "High Wycombe",
+    "domain": "trafalgartickets.com",
+    "venue": "Wycombe Swan, High Wycombe",
+    "idKey": "wycombe-swan",
+    "aliases": [
+      "wycombe swan"
     ],
     "guardianTrigger": false
   }
