@@ -186,6 +186,37 @@
     "queuedAt": "2027-01-01T10:42:51.035Z"
   },
   {
+    "conditionKey": "land:land/bro-10436-roundup-2",
+    "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup-2",
+    "description": "land.yml did not land land/bro-10436-roundup-2: the colocated-tests gate went red at 234e7ba245. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10436-roundup-2 @ 234e7ba245 (origin/land/bro-10436-roundup-2) → origin/main @ 46bb3646af [land] attempt 1/3: rebased onto 46bb3646af, 4 file(s) changed — running checks [land] verified-base: main moved 8da3d5c54a → 46bb3646af across 281 file(s), substantive — re-checking on the merged tree (+8 test file(s) changed on main since the verified base); full re-check: branch and main bo Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53125203593",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10436-roundup-2"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "234e7ba245009b6abcfe3ce4d9d4cc90408bfb50"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53125203593"
+      }
+    ],
+    "queuedAt": "2027-01-01T12:36:25.396Z"
+  },
+  {
     "conditionKey": "land:land/bro-10272-batch1a",
     "title": "Landing blocked: deadline red on land/bro-10272-batch1a",
     "description": "land.yml did not land land/bro-10272-batch1a: the deadline gate went red at 3da3e8a720. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10272-batch1a @ 3da3e8a720 (origin/land/bro-10272-batch1a) → origin/main @ fc3d60f2c5 [land] train: + land/bro-10359-ticketed-not-waiting @ d61b870343 (1 commit(s)) [land] train: + land/bro-9604-lane-suffix @ 8b35a7e812 (3 commit(s)) [land] train: + land/bro-10436-roundup-2 @ 234e7ba245 (2 commit(s)) [land] attempt 1/3: rebased onto fc3d60f2c5, 38 file(s) changed (train: land/bro-1 Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53121888625",
