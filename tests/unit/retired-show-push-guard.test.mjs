@@ -16,7 +16,7 @@ const { isRecoverablePath, prunable } = require('../../scripts/lib/push-rescue')
 
 const RETIRED = 'gone-show-2025';
 const dirs = [];
-process.on('exit', () => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+process.on('exit', () => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })));
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'retired-guard-')); dirs.push(d); return d; };
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const write = (repo, rel, body) => {
@@ -50,7 +50,7 @@ test('a kept copy is never overwritten, even when only HEAD holds it', () => {
   write(repo, `_retired/${RETIRED}/a--b.json`, { kept: true });
   git(repo, 'add', '-A');
   git(repo, 'commit', '-qm', 'kept');
-  fs.rmSync(path.join(repo, '_retired'), { recursive: true }); // as a sparse checkout would
+  fs.rmSync(path.join(repo, '_retired'), { recursive: true, maxRetries: 10, retryDelay: 50 }); // as a sparse checkout would
   write(repo, `${RETIRED}/a--b.json`, { kept: true });
   assert.deepEqual(redirectRetired(repo, [`${RETIRED}/a--b.json`], { retiredIds: [RETIRED] }).rels, []);
   write(repo, `${RETIRED}/a--b.json`, { kept: false });
@@ -98,9 +98,13 @@ test('the ownership gate leaves a restored _retired/ file alone', () => {
 
 test('the list is read at push time, and falls back with a warning', () => {
   const warnings = [];
-  const fresh = retiredIdsAtPushTime({ env: { REVIEW_TEXTS_TOKEN: 't' }, fetch: () => [{ id: RETIRED }], warn: (m) => warnings.push(m) });
+  const fresh = retiredIdsAtPushTime({ env: { REVIEW_TEXTS_TOKEN: 't' }, readList: () => [{ id: RETIRED }], warn: (m) => warnings.push(m) });
   assert.deepEqual([...fresh], [RETIRED]);
-  retiredIdsAtPushTime({ env: {}, warn: (m) => warnings.push(m) });
+  const fixture = path.join(tmp(), 'retired.json'); // never the live registry
+  fs.writeFileSync(fixture, JSON.stringify([{ id: RETIRED }]));
+  process.env.RETIRED_IDS_PATH = fixture;
+  assert.deepEqual([...retiredIdsAtPushTime({ env: {}, warn: (m) => warnings.push(m) })], [RETIRED]);
+  delete process.env.RETIRED_IDS_PATH;
   assert.match(warnings.join(' '), /local retired list/);
   assert.doesNotMatch(warnings.join(' '), /unreadable/);
   // The registry sits at the ROOT of the core-data repo (CI copies it into data/).

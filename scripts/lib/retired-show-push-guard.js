@@ -33,10 +33,10 @@ function fetchList(token) {
 }
 
 /** The retired ids as of now, falling back (with a warning) to the local copy from job start. */
-function retiredIdsAtPushTime({ env = process.env, fetch = fetchList, warn = (m) => process.stderr.write(`::warning::retired-show guard: ${m}\n`) } = {}) {
+function retiredIdsAtPushTime({ env = process.env, readList = fetchList, warn = (m) => process.stderr.write(`::warning::retired-show guard: ${m}\n`) } = {}) {
   const token = env.REVIEW_TEXTS_TOKEN;
   if (token) {
-    try { return new Set(fetch(token).map((e) => e && e.id).filter(Boolean)); } catch { warn('could not read the current retired list; using the local copy'); }
+    try { return new Set(readList(token).map((e) => e && e.id).filter(Boolean)); } catch { warn('could not read the current retired list; using the local copy'); }
   } else warn('no REVIEW_TEXTS_TOKEN; using the local retired list');
   try { return new Set(require('./retired-show-ids').loadRetiredIds().map((e) => e && e.id).filter(Boolean)); } catch { warn('local retired list unreadable; nothing redirected'); return new Set(); }
 }
