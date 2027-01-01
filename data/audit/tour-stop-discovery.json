@@ -9970,11 +9970,12 @@
       "ingested": 0
     },
     "the-notebook-tour-2025|2026-10-27|East Lansing": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 4,
-      "ingested": 0
+      "ingested": 1
     },
     "water-for-elephants-tour-2025|2026-10-27|Tempe": {
       "at": "2027-01-01",
@@ -12784,10 +12785,11 @@
       "ingested": 0
     },
     "the-notebook-tour-2025|2026-11-03|Richmond": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
+      "attempts": 1,
+      "candidates": 1,
       "ingested": 0
     },
     "the-outsiders-tour-2025|2026-11-03|San Diego": {
@@ -15813,11 +15815,12 @@
       "ingested": 0
     },
     "the-notebook-tour-2025|2026-11-10|Pittsburgh": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 1,
-      "ingested": 1
+      "ingested": 0
     },
     "the-outsiders-tour-2025|2026-11-10|Salt Lake City": {
       "at": "2027-01-01",
@@ -46532,11 +46535,30 @@
     "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa|https://www.tulsapeople.com/about-town/phantom-of-the-opera-returns-to-the-tulsa-pac-a-q-a-with-jordan-lee/article_23c82326-f74d-4ab0-ada0-7d241bba1f36.html": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T15:17:44.127Z",
+    "at": "2027-01-01T15:33:29.714Z",
     "searched": 3,
-    "ingested": 0,
-    "outOfWindow": 1,
-    "stops": []
+    "ingested": 1,
+    "outOfWindow": 0,
+    "stops": [
+      {
+        "key": "the-notebook-tour-2025|2026-10-27|East Lansing",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Notebook\" review East Lansing",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://statenews.com/article/2026/10/the-notebook-comes-to-life-at-wharton",
+            "outletId": "the-state-news",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50680,7 +50702,8 @@
     "broadwayworld.com|review monty python s spamalot at orpheu": "2027-01-01",
     "tulsapeople.com|phantom of the opera returns to the tuls": "2027-01-01",
     "yahoo.com|okc grad thrills in the starring role on": "2027-01-01",
-    "foodfamilytravel.com|review the phantom of the opera brings b": "2027-01-01"
+    "foodfamilytravel.com|review the phantom of the opera brings b": "2027-01-01",
+    "lansingcitypulse.com|the notebook tugs at the heartstrings la": "2027-01-01"
   },
   "refusedV": 3
 }
