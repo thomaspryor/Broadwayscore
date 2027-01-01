@@ -35,6 +35,7 @@ export interface NVPShow {
   /** Market category + tier counts feed displaysCriticScore (BRO-4312). */
   category?: string;
   criticScore: { score: number | null; reviewCount: number; tier1Count?: number; tier2Count?: number } | null;
+  scorePublic?: boolean;
   audienceCombinedScore: number | null;
   audienceHasEnoughReviews: boolean;
 }
@@ -367,7 +368,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
                     ) : null
                   ) : (
                     <>
-                      {tier && show.status !== 'previews' && show.status !== 'upcoming' && displaysCriticScore(show) && (
+                      {tier && show.status !== 'previews' && show.status !== 'upcoming' && (show.scorePublic || displaysCriticScore(show)) && (
                         <span
                           className="text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap"
                           style={{ color: tier.color }}
@@ -380,7 +381,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
                         score={show.criticScore?.score}
                         size="lg"
                         showCrown
-                        reviewCount={show.criticScore?.reviewCount}
+                        reviewCount={show.scorePublic ? undefined : show.criticScore?.reviewCount}
                         status={show.status}
                       />
                     </>

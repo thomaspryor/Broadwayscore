@@ -102,6 +102,15 @@ export function scoreGateArg(showOrId: ScoreGateShow | string | null | undefined
   return !!showId && CURATED_HISTORICAL_SHOWS.has(showId);
 }
 
+/**
+ * The same argument for a surface that only SHOWS a score (card, badge, compare column). A score the show page already
+ * shows (scorePublic, set in compute-one-show.ts) is shown there too, whatever its review count (BRO-10437). Rankings,
+ * shelves and "best of" lists keep scoreGateArg: a public score on two reviews must not win a list.
+ */
+export function scoreDisplayArg(show: ScoreGateShow & { scorePublic?: boolean }): boolean | number {
+  return show.scorePublic ? 1 : scoreGateArg(show);
+}
+
 /** Returns true if a show's reviews should be completely hidden on the site. */
 export function shouldHideReviews(show: { id?: string | null; openingDate?: string | null; status?: string; category?: string }): boolean {
   if (!show.openingDate) return false;

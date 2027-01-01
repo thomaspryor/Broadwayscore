@@ -5,6 +5,7 @@ import { getTierMarket } from '@/lib/market-utils';
 import Link from 'next/link';
 import TicketLink from '@/components/TicketLink';
 import { ScoreBadge } from '@/components/show-cards';
+import { scoreDisplayArg } from '@/config/scoring';
 import { cityAgenda, stopDateRange, type CityAgendaStop } from '@/lib/tour-cities';
 import { shortCity } from '@/lib/tour-schedule';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -88,6 +89,7 @@ function StopRow({ stop, show }: { stop: CityAgendaStop; show: BrowseShow }) {
         tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)}
         status={show.status}
         category={getTierMarket(show)}
+        isCuratedHistorical={scoreDisplayArg(show)}
       />
     </li>
   );

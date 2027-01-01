@@ -33,6 +33,8 @@ export interface ShowCardShow {
   tourNowNext?: import('@/lib/tour-schedule').TourNowNext | null;
   images?: { thumbnail?: string; poster?: string; hero?: string };
   criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number };
+  /** The show page shows this score on fewer reviews than the minimum (BRO-10437). */
+  scorePublic?: boolean;
   audienceCombinedScore: number | null;
   /** Graded on fewer reviews than the full-confidence bar: excluded from audience sort order. */
   audienceSmallSample?: boolean;

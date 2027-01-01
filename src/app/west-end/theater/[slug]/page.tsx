@@ -133,6 +133,7 @@ export default async function LondonTheaterPage(props: { params: Promise<{ slug:
             tier2Count: show.criticScore.tier2Count,
           }
         : undefined,
+      scorePublic: show.scorePublic,
       audienceCombinedScore: buzz && hasEnoughAudienceReviews(buzz) ? buzz.combinedScore : null,
       audienceGrade: buzz && hasEnoughAudienceReviews(buzz) ? getAudienceGrade(buzz.combinedScore) : null,
     };

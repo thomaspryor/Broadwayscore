@@ -6,6 +6,8 @@
 // function of its arguments (no file read, no clock; compute-one-show.test).
 // coverage-floor-inputs is a server-only module (it imports fs) but
 // coverageFloorOptsForShow itself reads none.
+import { displaysCriticScore } from './critic-score-display';
+import { isShowScoreTBD } from './show-score-tbd';
 import {
   computeShowData,
   ComputedShow,
@@ -67,5 +69,7 @@ export function computeOneShow(show: RawShow, rawReviews: RawReview[], deps: Com
     openingDate: show.openingDate,
     now: deps.now,
   })) computed.coverageAcked = true;
+  // BRO-10437: cards only know the review count, so they said TBD for a score the page shows. Asked here, once per show.
+  if (!displaysCriticScore(computed) && !isShowScoreTBD(computed, deps.now)) computed.scorePublic = true;
   return computed;
 }

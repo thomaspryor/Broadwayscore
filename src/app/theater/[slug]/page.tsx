@@ -156,6 +156,7 @@ export default async function TheaterPage(props: { params: Promise<{ slug: strin
       criticScore: show.criticScore
         ? { score: show.criticScore.score, reviewCount: show.criticScore.reviewCount, tier1Count: show.criticScore.tier1Count, tier2Count: show.criticScore.tier2Count }
         : undefined,
+      scorePublic: show.scorePublic,
       audienceCombinedScore: buzz && hasEnoughAudienceReviews(buzz) ? buzz.combinedScore : null,
       audienceGrade: buzz && hasEnoughAudienceReviews(buzz) ? getAudienceGrade(buzz.combinedScore) : null,
     };

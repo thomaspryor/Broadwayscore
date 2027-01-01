@@ -336,6 +336,8 @@ export interface ComputedShow {
   // Fails open: absent when the audit file/kill switch/no stamp yet.
   cov?: { state: string; liveCount: number; candidateCount: number; computedAt: string | null };
   scorePublicSince?: string | null;
+  /** The show page shows this score although it has fewer reviews than the market's minimum (BRO-10437). */
+  scorePublic?: boolean;
   // True when the owner acked the coverage gap OR the hold's ceiling is reached (coverage-floor.js coverageHoldReleased).
   coverageAcked?: boolean;
   priorRuns?: PriorRun[];

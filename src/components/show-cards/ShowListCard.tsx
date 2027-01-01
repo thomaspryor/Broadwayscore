@@ -10,7 +10,7 @@ import { getScoreTier, getScoreColorClass, ScoreBadge, MustSeeCrown, StatusBadge
 import type { ScoreTier } from '@/components/show-cards';
 import { isNonTheatricalGenre } from '@/lib/genre';
 import { hasEnoughReviews } from '@/config/score-buckets';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg } from '@/config/scoring';
 import { getRunAgeLabel, getRunLength, formatOpeningDate, getDurationSuffix, formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel } from '@/lib/closing-label';
 import { shortCity } from '@/lib/tour-schedule';
@@ -128,7 +128,7 @@ const ShowListCard = memo(function ShowListCard({
   const t1t2 = (show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0);
   // A score below the market's review gate is "Not Yet Rated" in critics mode, so the audience
   // view's small Critics chip must not show it either (BRO-9209).
-  const criticRated = criticScore != null && hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show));
+  const criticRated = criticScore != null && hasEnoughReviews(reviewCount, category, t1t2, scoreDisplayArg(show));
 
   if (scoreMode === 'audience') {
     if (show.audienceCombinedScore != null && show.status !== 'previews') {
@@ -140,7 +140,7 @@ const ShowListCard = memo(function ShowListCard({
     }
   } else {
     score = criticScore;
-    tier = hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show)) ? getScoreTier(score, tierMarket) : null;
+    tier = hasEnoughReviews(reviewCount, category, t1t2, scoreDisplayArg(show)) ? getScoreTier(score, tierMarket) : null;
     audienceGrade = show.audienceGrade;
   }
 
@@ -432,7 +432,7 @@ const ShowListCard = memo(function ShowListCard({
       ) : (
         // Critics mode
         <>
-          {show.status === 'previews' || show.status === 'upcoming' || !hasEnoughReviews(reviewCount, category, t1t2, scoreGateArg(show)) ? (
+          {show.status === 'previews' || show.status === 'upcoming' || !hasEnoughReviews(reviewCount, category, t1t2, scoreDisplayArg(show)) ? (
             <span className="text-xs font-semibold whitespace-nowrap text-fg-muted">
               Not Yet Rated
             </span>
@@ -453,7 +453,7 @@ const ShowListCard = memo(function ShowListCard({
             showCrown
             category={tierMarket}
             tier1And2Count={t1t2}
-            isCuratedHistorical={scoreGateArg(show)}
+            isCuratedHistorical={scoreDisplayArg(show)}
           />
           {showReviewCount && reviewCount > 0 && (
             <span className="text-xs text-gray-400 whitespace-nowrap" data-testid="card-review-count">
