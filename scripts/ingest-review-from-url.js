@@ -270,7 +270,8 @@ if (!show) {
     // reviews (WNYC, 4Columns, BroadwayWorld review articles), so they stay out.
     {
       const verdict = classifyReviewUrl(url);
-      if (!verdict.ok && INGEST_REFUSED_URL_REASONS.has(verdict.reason)) {
+      // BRO-10436: a tour-stop search filed theatreinla round-up pages as outlet reviews.
+      if (!verdict.ok && (INGEST_REFUSED_URL_REASONS.has(verdict.reason) || verdict.reason === 'roundup-page')) {
         console.error(`Refusing to ingest — ${url} is a ${verdict.reason} page, not a review (scripts/lib/non-review-url-patterns.js classifyReviewUrl).`);
         process.exit(1);
       }
