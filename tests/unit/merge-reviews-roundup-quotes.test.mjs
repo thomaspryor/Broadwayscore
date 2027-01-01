@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { mergeReviews } = require('../../scripts/lib/review-normalization.js');
+const normalization = require('../../scripts/lib/review-normalization.js');
+const mergeReviews = (a, b, script = 'gather-reviews') => normalization.mergeReviews(a, b, {}, { script });
 
 const URL = 'https://www.thetimes.com/culture/theatre/article/hamlet-review-abc123';
 const file = (over = {}) => ({
@@ -49,4 +50,24 @@ test('a row pointing back at a url the file was moved away from fills nothing', 
   const old = 'https://www.thetimes.com/culture/theatre/article/other-production-review';
   const merged = mergeReviews(file({ previousUrl: old, urlVerified: true }), row('stagedoor', { url: old }));
   assert.equal(merged.stagedoorExcerpt, undefined);
+});
+
+for (const [name, fileOver, rowOver] of [
+  ['another outlet', {}, { outletId: 'guardian', outlet: 'The Guardian' }],
+  ['another named critic', {}, { criticName: 'Arifa Akbar' }],
+  ['a wrongProduction file', { wrongProduction: true }, {}],
+  ['a wrongShow file', { wrongShow: true }, {}],
+]) {
+  test(`${name} gets no quote`, () => {
+    const merged = mergeReviews(file(fileOver), row('stagedoor', rowOver));
+    assert.equal(merged.stagedoorExcerpt, undefined);
+  });
+}
+
+test('a first-name byline still fills', () => {
+  assert.equal(mergeReviews(file(), row('stagedoor', { criticName: 'Clive' })).stagedoorExcerpt, 'A thrilling night.');
+});
+
+test('a cleanup merge of two files does not relabel the bare excerpt', () => {
+  assert.equal(mergeReviews(file(), row('stagedoor'), 'cleanup-review-sources').stagedoorExcerpt, undefined);
 });
