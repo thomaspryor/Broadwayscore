@@ -117,7 +117,7 @@ const isRedirectLoop = (error) => /redirect count exceeded/i.test((error && erro
  */
 async function fetchSignedIn(url, { headers, signal, cookies = null }) {
   try {
-    return await fetch(url, { headers, redirect: 'follow', signal });
+    return await fetch(url, { headers, redirect: 'follow', signal: signal || AbortSignal.timeout(HOP_TIMEOUT_MS) });
   } catch (error) {
     if (!isRedirectLoop(error) || !(headers.Cookie || headers.cookie)) throw error;
     const { Cookie: _c, cookie: _d, ...rest } = headers;

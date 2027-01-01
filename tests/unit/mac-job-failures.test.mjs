@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const { classifyJobs, failureAlert, conditionKey, SELF_REPORTED_EXITS } = require('../../scripts/lib/mac-job-failures.js');
 
@@ -57,8 +57,8 @@ test('every committed launchd job is one the watcher recognises', () => {
   }
 });
 
-test('checkout-sync-post runs it: a failed job lands in the digest and a good run clears it', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-jobs-'));
+test('checkout-sync-post runs it: a failed job lands in the digest and a good run clears it', (t) => {
+  const tmp = makeTmpDir(t, 'mac-jobs-');
   const bin = path.join(tmp, 'bin');
   fs.mkdirSync(bin);
   const list = path.join(tmp, 'list.txt');
