@@ -12,9 +12,14 @@
  * page and matched site chrome (the `criticsPick` CSS class, "More Critics'
  * Picks" widgets, related-article cards), ~10% false positives. This detector
  * never searches the page at large. It accepts only the label the reader sees
- * above THIS article's headline, in one of two encodings of that same label:
+ * above THIS article's headline, or NYT's own flag in the article's review box:
  *   A. the <p> label immediately before <h1 data-testid="headline">
  *   B. the article's own HeaderBasicBlock label in the embedded page JSON
+ *   C. isCriticsPick on the article's reviewItems (the box that prints "NYT
+ *      Critic's Pick" beside the show's details). Reviews before about 2018
+ *      carry only this one: Hamilton 2015, Next to Normal 2009 (BRO-10461).
+ * NYT has typed the label "Critic's Pick" and "critic's pick", with and without
+ * a wrapper around it (Hadestown, Jagged Little Pill, both 2019).
  * "Critic's Notebook", "Critic's Choice" and the like do not match.
  *
  * Only ever ADDS URLs (the pick list is append-only), so a wrong negative is
@@ -25,12 +30,12 @@
 const { canonicalPickUrl } = require('./nyt-pick-refresh-needed');
 
 const HEADLINE_MARKER = 'data-testid="headline"';
-// The label <p> closes its wrapper <div>, then the headline wrapper <div> opens
+// The label <p> closes its wrapper <div> (2019 pages have none), then the headline wrapper <div> opens
 // and holds the <h1>: nothing else may sit between them. Anchored at the end of
 // the text before the marker, so a "Critic's Pick" card elsewhere never matches.
 const LABEL_LOOKBACK_CHARS = 700;
-const LABEL_P_RE = /Critic's Pick\s*<\/p>\s*<\/div>\s*<div[^>]*>\s*<h1[^>]*$/;
-const HEADER_BLOCK_LABEL_RE = /"__typename":"HeaderBasicBlock","label":\{[^}]*?"text":"Critic's Pick"/;
+const LABEL_P_RE = /Critic's Pick\s*<\/p>\s*(?:<\/div>\s*)?<div[^>]*>\s*<h1[^>]*$/i;
+const HEADER_BLOCK_LABEL_RE = /"__typename":"HeaderBasicBlock","label":\{[^}]*?"text":"Critic's Pick"/i;
 
 // A URL that checked negative is re-checked once more after this long (a pick
 // label could be added after publication), then never again.
@@ -64,7 +69,35 @@ function looksLikeArticlePage(html, url) {
 }
 
 /**
- * True when the article's own header carries the "Critic's Pick" label.
+ * The article's own review box: one { label, isPick } per show reviewed, [] when
+ * the page has no box. Pure.
+ */
+function reviewBoxItems(html) {
+  const text = String(html || '');
+  const open = text.indexOf('"reviewItems":[');
+  if (open < 0) return [];
+  const start = open + '"reviewItems":'.length;
+  let depth = 0; let inString = false; let end = -1;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; continue; }
+    if (c === '"') inString = true;
+    else if (c === '[' || c === '{') depth++;
+    else if ((c === ']' || c === '}') && --depth === 0) { end = i + 1; break; }
+  }
+  if (end < 0) return [];
+  // The page state is JavaScript, so it may hold `undefined` where JSON has null.
+  try {
+    return JSON.parse(text.slice(start, end).replace(/:undefined(?=[,}])/g, ':null'))
+      .filter(i => i && typeof i.isCriticsPick === 'boolean')
+      .map(i => ({ label: i.overrideLabel || '', isPick: i.isCriticsPick }));
+  } catch { return []; }
+}
+
+/**
+ * True when the article's own header carries the "Critic's Pick" label, or every
+ * show in its review box is flagged as one (a roundup with one pick among several
+ * shows is not: the link alone cannot say which show earned it).
  * Pure. Returns false for non-article pages (blocked, paywall shell, 404).
  */
 function isCriticsPickPage(html) {
@@ -84,7 +117,8 @@ function isCriticsPickPage(html) {
     const end = next >= 0 ? Math.min(next, j + 600) : j + 600;
     if (HEADER_BLOCK_LABEL_RE.test(text.slice(j, end))) return true;
   }
-  return false;
+  const items = reviewBoxItems(html);
+  return items.length > 0 && items.every(i => i.isPick);
 }
 
 /**
@@ -167,6 +201,7 @@ function recordChecks(state = {}, { negatives = [], picks = [], failures = [] },
 }
 
 module.exports = {
+  reviewBoxItems,
   isCriticsPickPage,
   looksLikeArticlePage,
   selectUrlsToCheck,

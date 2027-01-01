@@ -65,7 +65,7 @@ function articlesToCheck({ shows, pickUrls, ledger = {}, excluded = [], now = ne
   return { todo, restore: [...restore].sort(), uncheckable: [...uncheckable].sort() };
 }
 
-/** Ledger with one page's outcome folded in: 'pick', 'no', 'unclear' (the label is on the page but not above the headline), or null for a page we could not read. */
+/** Ledger with one page's outcome folded in: a verdict (see judge() in check-older-nyt-picks.js), or null for a page we could not read. */
 function recordOutcome(ledger, key, verdict, now = new Date()) {
   const prev = ledger[key] || {};
   const at = now.toISOString().slice(0, 10);
