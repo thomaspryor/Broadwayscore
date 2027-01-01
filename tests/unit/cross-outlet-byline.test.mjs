@@ -3,10 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const require = createRequire(import.meta.url);
 const B = require('../../scripts/lib/cross-outlet-byline.js');
-const { readPage } = require('../../scripts/settle-cross-outlet-bylines.js');
+const { readPage, publishedDoubts } = require('../../scripts/settle-cross-outlet-bylines.js');
 const { isTriagedOut } = require('../../scripts/lib/cross-outlet-triage.js');
 const { REPAIRS } = require('../../scripts/lib/morning-repairs.js');
 
@@ -135,4 +137,70 @@ test('BRO-7391: every past case leaves the list by itself, at the latest on the 
     assert.equal(reads, readable ? 1 : 2);
     assert.equal(d.criticName, criticName, 'the credit is never lost on the way');
   }
+});
+
+// BRO-9183: credits that only look wrong next to what else is published.
+const at = (file, outletId, criticName) => ({ file, outletId, criticName });
+test('one link published under two critics of one outlet is a question; a spelling difference or another outlet is not', () => {
+  const groups = [
+    { showId: 'home-2024', key: 'k1', members: [at('a.json', 'vulture', 'Amelia Merrill'), at('b.json', 'vulture', 'Jackson McHenry')] },
+    { showId: 'x-2020', key: 'k2', members: [at('a.json', 'variety', 'Marilyn Stasio'), at('b.json', 'variety', 'Marilyn  stasio')] },
+    { showId: 'y-2020', key: 'k3', members: [at('a.json', 'variety', 'Marilyn Stasio'), at('b.json', 'nytimes', 'Ben Brantley')] },
+    { showId: 'z-2020', key: 'k4', members: [at('a.json', 'variety', 'Marilyn Stasio'), at('b.json', 'variety', 'Unknown'), at('c.json', 'variety', null)] },
+  ];
+  assert.deepEqual(B.sameLinkTwoCritics(groups), ['home-2024/a.json', 'home-2024/b.json']);
+});
+
+test('a critic\'s stray review for an outlet in a year spent at another is listed (Isherwood at Variety, 2007); a shared year is not', () => {
+  const row = (showId, outletId, criticName, publishDate) => ({ showId, outletId, criticName, publishDate });
+  const times = [1, 2, 3, 4].map((n) => row(`t${n}-2007`, 'nytimes', 'Charles Isherwood', `2007-0${n}-01`));
+  const stray = row('cyrano-de-bergerac-2007', 'variety', 'Charles Isherwood', 'November 1, 2007');
+  const keys = B.loneCredits([...times, stray, row('old-1999', 'variety', 'Charles Isherwood', '1999-01-01'), row('u-2007', 'variety', 'Unknown', '2007-01-01')]);
+  assert.deepEqual([...keys], [B.creditKey('cyrano-de-bergerac-2007', 'variety', 'Charles Isherwood')]);
+  assert.equal(B.loneCredits([...times.slice(0, 3), stray]).size, 0, 'three reviews a year do not make a home outlet');
+  const three = [1, 2, 3].map((n) => row(`v${n}-2007`, 'variety', 'Charles Isherwood', '2007-05-01'));
+  assert.equal(B.loneCredits([...times, ...three]).size, 0, 'three at the second outlet is a second job');
+
+  const file = { outletId: 'variety', criticName: 'Charles Isherwood', url: URL_ };
+  const unread = (over) => B.loneUnread({ ...file, ...over }, 'cyrano-de-bergerac-2007', keys);
+  assert.equal(unread({}), true);
+  assert.equal(unread(B.apply(file, 'confirm', NOW)), false, 'read once');
+  assert.equal(unread({ criticNameManual: true }), false);
+  assert.equal(unread({ duplicateOf: 'x.json' }), false);
+  assert.equal(unread({ url: null }), false);
+  assert.equal(B.loneUnread(file, 'other-2007', keys), false);
+});
+
+test('a doubt the page already settled is not read again', () => {
+  assert.equal(B.settled(review()), false);
+  assert.equal(B.settled(B.apply(review(), 'confirm', NOW)), true);
+  assert.equal(B.settled(B.apply(review(), 'unverifiable', NOW)), true);
+  assert.equal(B.settled(B.apply(review(), 'unverifiable', NOW), Date.parse(NOW) + 31 * 86400000), false);
+  assert.equal(B.settled(B.apply(review(), 'retry', NOW)), false);
+  assert.equal(B.settled({ ...B.apply(review(), 'confirm', NOW), criticName: 'Gillian Russo' }), false);
+});
+
+test('the copy is found when the two links differ by http and www only (Time and the Conways, Deadline)', () => {
+  const d = review({ url: 'http://deadline.com/2017/10/time-and-the-conways-review-1202185719/', outletId: 'deadline' });
+  const right = { ...d, url: 'https://www.deadline.com/2017/10/time-and-the-conways-review-1202185719/', criticName: 'Jeremy Gerard' };
+  assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', right]]), 'deadline--jeremy-gerard.json');
+  assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', { ...right, url: 'https://deadline.com/2017/10/other-1202185720/' }]]), null);
+});
+
+test('publishedDoubts lists both files of a shared link and both of one critic at two outlets, and nothing else', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'doubts-'));
+  try {
+    const put = (showId, file, rec) => { mkdirSync(join(dir, showId), { recursive: true }); writeFileSync(join(dir, showId, file), JSON.stringify({ showId, ...rec })); };
+    const link = 'https://www.vulture.com/article/home-review-2024.html';
+    put('home-2024', 'vulture--amelia-merrill.json', { outletId: 'vulture', criticName: 'Amelia Merrill', url: link, fullText: body, contentTier: 'complete' });
+    put('home-2024', 'vulture--jackson-mchenry.json', { outletId: 'vulture', criticName: 'Jackson McHenry', url: link, fullText: body, contentTier: 'complete' });
+    put('home-2024', 'variety--frank-rizzo.json', { outletId: 'variety', criticName: 'Frank Rizzo', url: 'https://variety.com/2024/home-1/', fullText: body, contentTier: 'complete' });
+    put('oslo-2017', 'rollingstone--jesse-green.json', { outletId: 'rollingstone', criticName: 'Jesse Green', url: 'https://rollingstone.com/oslo/' });
+    put('oslo-2017', 'vulture--jesse-green.json', { outletId: 'vulture', criticName: 'Jesse Green', url: 'https://vulture.com/oslo.html' });
+    put('oslo-2017', 'ew--other-person.json', { outletId: 'ew', criticName: 'Other Person', url: 'https://ew.com/oslo/' });
+    const rows = ['rollingstone', 'vulture'].map((outletId) => ({ showId: 'oslo-2017', outletId, outlet: outletId, criticName: 'Jesse Green', url: `https://${outletId}.com/oslo` }));
+    assert.deepEqual([...publishedDoubts(rows, dir)].sort(), [
+      'home-2024/vulture--amelia-merrill.json', 'home-2024/vulture--jackson-mchenry.json',
+      'oslo-2017/rollingstone--jesse-green.json', 'oslo-2017/vulture--jesse-green.json']);
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });

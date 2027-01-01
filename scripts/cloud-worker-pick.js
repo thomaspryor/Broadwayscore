@@ -99,7 +99,7 @@ function findResume(issues, nowMs) {
     // Only refs naming a started P0/P1/P2/P3 card need a run lookup (one API call each).
     const tiers = { includeP2: true, includeP3: true };
     const cards = resumableCardsByNumber(issues, tiers);
-    const refs = listLandRefs().filter((r) => cards.has(landRefCardNumber(r.ref)));
+    const refs = listLandRefs().filter((r) => cards.has(landRefCardNumber(r.ref, { undashed: true })));
     for (const r of refs) r.lastRun = latestLandRun(r.ref);
     if (!refs.length) return [];
     return findResumeCandidates(issues, refs, { nowMs, landDispatchInFlight: landDispatchInFlight(), ...tiers });

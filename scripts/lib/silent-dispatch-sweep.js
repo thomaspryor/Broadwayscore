@@ -114,21 +114,35 @@ function buildSilentRequeueComment(d, nowMs) {
 }
 
 /**
- * Failed Land runs the card never mentions.
+ * Failed Land runs the card never mentions after they failed. A mention from before the run ended ("run N is still
+ * queued", a session at its time limit) says nobody has seen the result: BRO-10403 and BRO-10447 sat refused on
+ * 2027-01-01 behind exactly that line (BRO-9666). An unreadable time on either side keeps the old rule, any mention.
  * @param {{runs:Array<{ref:string, runId:number|string, conclusion:?string, url:?string, at:?string}>, comments:Array<{body:string}>}} p
  *   runs: the LATEST land.yml run per land/ ref naming this card.
  * @returns {Array<{ref:string, runId:string, url:?string}>}
  */
 function unseenFailedLandRuns({ runs, comments }) {
-  const text = (Array.isArray(comments) ? comments : []).map((c) => String((c && c.body) || '')).join('\n');
+  const list = Array.isArray(comments) ? comments : [];
+  const seen = (r) => list.some((c) => String((c && c.body) || '').includes(String(r.runId)) && !(ms(c) < Date.parse(r.at)));
   return (Array.isArray(runs) ? runs : [])
-    .filter((r) => r && r.conclusion === 'failure' && r.runId != null && !text.includes(String(r.runId)))
+    .filter((r) => r && r.conclusion === 'failure' && r.runId != null && !seen(r))
     .map((r) => ({ ref: r.ref, runId: String(r.runId), url: r.url || null }));
+}
+
+/**
+ * GitHub commit-search answer -> does main hold a commit naming the card since `sinceMs`? true / false, or null when the
+ * answer cannot prove either (no list, timed out, or more hits than the page shows and none of these match).
+ */
+function landedInSearch(res, card, sinceMs) {
+  if (!res || !Array.isArray(res.items) || res.incomplete_results) return null;
+  const idRe = new RegExp(`\\b${card}\\b`, 'i');
+  if (res.items.some((c) => Date.parse(c.commit.committer.date) >= sinceMs && idRe.test(String(c.commit.message || '')))) return true;
+  return res.total_count > res.items.length ? null : false;
 }
 
 function buildLandFailedComment(items) {
   return [
-    `${LAND_FAILED_MARKER} Land run(s) for this card failed and nothing on the card mentions them (BRO-7554 hourly sweep).`,
+    `${LAND_FAILED_MARKER} Land run(s) for this card failed and nothing on the card says so (BRO-7554 hourly sweep).`,
     '',
     ...items.map((i) => `- ${i.ref}: run ${i.runId}${i.url ? ` ${i.url}` : ''}`),
     '',
@@ -138,5 +152,5 @@ function buildLandFailedComment(items) {
 
 module.exports = {
   DISPATCH_SILENT_MS, REQUEUE_SILENT_MS, MAX_REQUEUES_PER_RUN, MAX_LAND_NOTES_PER_RUN, SILENT_DISPATCH_MARKER, LAND_FAILED_MARKER, WATCHED_STATES,
-  isMachineComment, silentDispatchDecision, buildSilentDispatchComment, buildSilentRequeueComment, unseenFailedLandRuns, buildLandFailedComment,
+  isMachineComment, silentDispatchDecision, buildSilentDispatchComment, buildSilentRequeueComment, unseenFailedLandRuns, landedInSearch, buildLandFailedComment,
 };

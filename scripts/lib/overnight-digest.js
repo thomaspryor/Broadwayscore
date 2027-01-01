@@ -306,7 +306,11 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false, i
         try {
           const ts = Number(run('git', ['log', '-1', '--format=%ct'], wt, 5000).trim()) * 1000;
           lastCommitDays = Math.floor((Date.now() - ts) / 86400000);
-        } catch { /* cosmetic only */ }
+        } catch { /* keep the row */ }
+        // BRO-9666: work committed in the last day is still moving, mostly through the landing line (2026-12-31 and
+        // 2027-01-01 took up to 2 hours). 1 of the 3 folders listed on 2027-01-01 landed 32 minutes later; a refused
+        // landing gets its note within the hour (silent-dispatch-sweep.js) and is listed here if untouched a day later.
+        if (lastCommitDays !== null && lastCommitDays < 1) continue;
         entries.push({ name, ahead, lastCommitDays });
       } catch (err) {
         if (fs.existsSync(path.join(wt, '.git'))) digest.errors.push(`couldn't inspect worktree ${name}`);
