@@ -7,6 +7,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+// Everything under test gets its shows passed in; the fixture keeps the modules' own catalogue reads off live data.
+process.on('exit', useShowsFixture([{ id: 'cake-heist-off-broadway-2026', title: 'Cake Heist!', category: 'off-broadway', status: 'open' }]));
 const { findRunLineHeadings, runLineSpans } = require('./run-line-headings.js');
 const { planMultiShowFanout, applyMultiShowFanoutToFile } = require('./multi-show-review-fanout.js');
 const { jointArticleShows } = require('./joint-article-copies.js');
