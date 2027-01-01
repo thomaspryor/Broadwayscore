@@ -243,7 +243,7 @@ function matchTier(changedFile, testFile, text) {
 // cap would cut anyway: such a branch runs the invariants plus its own changed tests (BRO-7150).
 const MAX_CHANGED_FOR_TARGETING = 300;
 
-function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [], scanTrees = false, graph = null, maxGraphDist = MAX_GRAPH_DIST, maxGraphNear = MAX_GRAPH_NEAR, extra = [] }) {
+function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [], scanTrees = false, graph = null, maxGraphDist = MAX_GRAPH_DIST, maxGraphNear = MAX_GRAPH_NEAR, extra = [], allDirect = false }) {
   const wide = changed.length > maxChanged;
   const all = [...new Set([...universe.nodeSet, ...universe.tsxSet, ...universe.libFiles])].sort();
   const picked = new Map();
@@ -292,6 +292,15 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
   // BRO-8562: tests that reach a changed file through imports, nearest first.
   const reached = graph && !wide ? require('./land-import-graph.js').reachedFrom(graph, changed, maxGraphDist) : new Map();
   const targeted = [];
+  // BRO-10395: the mutex-timeout fallback replaces the full suite, so every test that imports a changed
+  // file runs there, past the slow list and both caps.
+  if (allDirect && !wide) {
+    for (const f of all) {
+      const r = reached.get(f);
+      if (!r || r.dist !== 1 || picked.has(f) || skip.has(f) || !gateFor(f, universe)) continue;
+      picked.set(f, { file: f, gate: gateFor(f, universe), why: `imports ${r.via}`, tier: -1 });
+    }
+  }
   for (const f of all) {
     if (picked.has(f)) continue;
     if (wide) { if (changed.includes(f)) targeted.push({ file: f, gate: gateFor(f, universe), tier: 0, why: 'changed test' }); continue; }
@@ -372,7 +381,7 @@ function changedFiles(cwd, base, tip) {
 }
 
 /** Select for <root> at base...tip. -> selection (see selectFastTests) or null when the diff fails. */
-function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e = false, useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
+function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e = false, allDirect = false, useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
   const changed = changedFiles(root, base, tip);
   if (!changed) return null;
   const universe = universeFor(root, { includeE2e });
@@ -384,7 +393,7 @@ function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e
   // BRO-9244: a live-world verify-* probe named by a refused run is never re-picked (no runner collects it).
   let liveProbe = () => false;
   try { liveProbe = require(path.join(root, 'scripts/lib/unit-test-collection.js')).isLiveWorldProbe || liveProbe; } catch { /* older tree */ }
-  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, scanTrees: profile === 'ci', graph, extra: extra.filter((f) => { if (liveProbe(f)) return false; try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, scanTrees: profile === 'ci', graph, allDirect, extra: extra.filter((f) => { if (liveProbe(f)) return false; try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
 }
 
 /** BRO-8562: the reverse import graph of this tree's code (tracked files under scripts/ tests/ src/ .claude/), built once per root. */
@@ -545,13 +554,14 @@ async function runFast({ root, base, selection, withBase = null, timeoutMs = 240
   const results = await Promise.all([...byGate].map(async ([gate, files]) => ({ gate, ...(await runGateFiles(root, gate, files, { timeoutMs })) })));
   tipMs = Date.now() - t0;
   const red = [];
+  let unfinished = null; // BRO-10395: one gate that did not finish must not discard what the others found
   for (const r of results) {
-    if (r.exit === 124) return done('skip', { reason: `${r.gate} timed out` });
+    if (r.exit === 124) { unfinished = unfinished || `${r.gate} timed out`; continue; }
     const fails = failuresOf(r.gate, r.text, root);
-    if (r.exit !== 0 && fails.size === 0) return done('skip', { reason: `${r.gate} exited ${r.exit} with no parsable failure` });
+    if (r.exit !== 0 && fails.size === 0) { unfinished = unfinished || `${r.gate} exited ${r.exit} with no parsable failure`; continue; }
     for (const f of fails.values()) red.push({ gate: r.gate, file: f.file, name: f.name });
   }
-  if (!red.length) return done('clean', { tipMs });
+  if (!red.length) return unfinished ? done('skip', { reason: unfinished }) : done('clean', { tipMs });
   // A failure already red on base is not this branch's (land.yml judges new failures only).
   const baseRun = withBase || ((sha, fn) => withWorktree(ROOT, sha, fn));
   const onBase = new Set();
@@ -577,11 +587,12 @@ async function runFast({ root, base, selection, withBase = null, timeoutMs = 240
     return done('skip', { reason: `base re-run failed: ${e.message}` });
   }
   const newFailures = red.filter((r) => !onBase.has(`${r.gate}|${r.file}::${r.name}`));
-  return done(newFailures.length ? 'fail' : 'clean', { newFailures, tipMs, reason: newFailures.length ? undefined : 'failures also red on base' });
+  if (!newFailures.length && unfinished) return done('skip', { reason: unfinished });
+  return done(newFailures.length ? 'fail' : 'clean', { newFailures, tipMs, reason: newFailures.length ? unfinished || undefined : 'failures also red on base' });
 }
 
 function parseArgs(argv) {
-  const o = { cmd: argv[0], base: null, tip: 'HEAD', scopeDir: null, json: false, profile: argv[0] === 'run' ? 'local' : 'ci', timeoutMs: 240000, worktree: false, extra: [] };
+  const o = { cmd: argv[0], base: null, tip: 'HEAD', scopeDir: null, json: false, profile: argv[0] === 'run' ? 'local' : 'ci', timeoutMs: 240000, worktree: false, extra: [], allDirect: false };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--base') o.base = argv[++i];
@@ -589,6 +600,7 @@ function parseArgs(argv) {
     else if (a === '--scope-dir') o.scopeDir = argv[++i];
     else if (a === '--json') o.json = true;
     else if (a === '--extra-tests') o.extra = String(argv[++i] || '').split(',').map((x) => path.posix.normalize(x.trim())).filter((x) => x && /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(x) && !x.startsWith('..') && !path.isAbsolute(x)); // re-push guard: files a refused land run named
+    else if (a === '--all-direct') o.allDirect = true;
     else if (a === '--worktree') o.worktree = true; // always judge in a throwaway worktree (the pre-push hook)
     else if (a === '--timeout-ms') { o.timeoutMs = Number(argv[++i]); if (!(o.timeoutMs > 0)) return { error: '--timeout-ms must be positive' }; }
     else if (a === '--profile') { o.profile = argv[++i]; if (!['ci', 'local'].includes(o.profile)) return { error: '--profile must be ci or local' }; }
@@ -642,7 +654,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   const judge = async (root) => {
     if (root !== ROOT) mirrorLandRegeneration(root, o.base);
-    const sel = selectForTree(root, o.base, tip, { profile: o.profile, extra: o.extra });
+    const sel = selectForTree(root, o.base, tip, { profile: o.profile, extra: o.extra, allDirect: o.allDirect });
     if (!sel) return { status: 'skip', reason: `git diff ${o.base}...${tip} failed`, newFailures: [], ran: 0, ms: 0 };
     return runFast({ root, base: o.base, selection: sel, timeoutMs: o.timeoutMs });
   };

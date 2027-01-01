@@ -14,6 +14,7 @@ const CAP_MS = 4 * 60_000;
 const MIN_MS = 60_000;
 const RESERVE_MS = 30_000; // room to report before the CLI's 25 minute supervisor kills us
 const LINTABLE = /^src\/.*\.(js|jsx|mjs|cjs|ts|tsx)$/;
+const REPO_AUDIT = /^[\w-]+: (?:scripts|tests)\/(?:[\w./-]*\/)?audit-[^/:]*\.test\.(?:mjs|ts)::/;
 const LOCK = path.join(os.tmpdir(), 'land-local-mutex-fallback.lock');
 
 const fallbackBudgetMs = (totalMs, usedMs) => Math.min(CAP_MS, totalMs - usedMs - RESERVE_MS);
@@ -58,7 +59,7 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
     const tests = () => {
       const phase = Math.floor(left() / 2);
       if (phase < 20_000) return { status: null };
-      const r = sh(process.execPath, ['scripts/lib/land-fast-tests.js', 'run', '--base', base, '--tip', head, '--json', '--timeout-ms', String(phase)], left());
+      const r = sh(process.execPath, ['scripts/lib/land-fast-tests.js', 'run', '--base', base, '--tip', head, '--json', '--all-direct', '--timeout-ms', String(phase)], left());
       return { status: r.status, out: parseJson(r.stdout) };
     };
     const first = tests();
@@ -69,7 +70,12 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
       const again = tests();
       if (again.status === 0) { red = []; log('land-local-check: fallback test failures did not repeat (load flake)'); }
       else if (again.status === 1) { const second = new Set(names(again)); red = red.filter((n) => second.has(n)); }
-      else { log(`land-local-check: fallback could not repeat these, not counted: ${red.join('; ')}`); red = []; }
+      else {
+        // BRO-10395: a repo audit reads committed files, so load does not explain it. It stays blocking.
+        const unrepeated = red.filter((n) => !REPO_AUDIT.test(n));
+        if (unrepeated.length) log(`land-local-check: fallback could not repeat these, not counted: ${unrepeated.join('; ')}`);
+        red = red.filter((n) => REPO_AUDIT.test(n));
+      }
       if (red.length) failed = true;
     }
     if (red.length) log(`land-local-check: fallback TESTS FAILED\n  ${red.join('\n  ')}`);
