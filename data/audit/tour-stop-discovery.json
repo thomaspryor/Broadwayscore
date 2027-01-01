@@ -7706,11 +7706,12 @@
       "ingested": 1
     },
     "dirty-dancing-tour-2026|2026-10-21|Fayetteville": {
-      "at": "2026-11-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 6,
+      "ingested": 1
     },
     "mystic-pizza-tour-2026|2026-10-21|Erie": {
       "at": "2027-01-01",
@@ -10438,11 +10439,12 @@
       "ingested": 0
     },
     "dirty-dancing-tour-2026|2026-10-28|West Palm Beach": {
-      "at": "2026-11-21",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 6,
+      "ingested": 0
     },
     "mystic-pizza-tour-2026|2026-10-28|Portland": {
       "at": "2027-01-01",
@@ -12846,10 +12848,11 @@
       "ingested": 0
     },
     "dirty-dancing-tour-2026|2026-11-03|Charlotte": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
+      "attempts": 1,
+      "candidates": 6,
       "ingested": 0
     },
     "menopause-the-musical-tour-2026|2026-11-03|Burnsville": {
@@ -15911,11 +15914,12 @@
       "ingested": 0
     },
     "dirty-dancing-tour-2026|2026-11-10|Greenville": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "mystic-pizza-tour-2026|2026-11-10|Athens": {
       "at": "2027-01-01",
@@ -19713,11 +19717,12 @@
       "ingested": 0
     },
     "dirty-dancing-tour-2026|2026-11-18|Boston": {
-      "at": "2026-12-12",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 8,
+      "ingested": 1
     },
     "menopause-the-musical-tour-2026|2026-11-18|Englewood": {
       "at": "2027-01-01",
@@ -46513,31 +46518,69 @@
     "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01",
     "https://itsnotaboutme.tv/news/theatre-the-outsiders": "2027-01-01",
     "death-becomes-her-tour-2026|2026-11-10|Durham|https://www.dpacnc.com/events/detail/death-becomes-her-2026": "2027-01-01",
-    "hells-kitchen-tour-2025|2026-10-27|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/hells-kitchen": "2027-01-01"
+    "hells-kitchen-tour-2025|2026-10-27|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/hells-kitchen": "2027-01-01",
+    "dirty-dancing-tour-2026|2026-11-18|Boston|https://hieshowcase.com/796/arts-and-entertainment/review-you-will-have-time-of-your-life-at-dirty-dancing": "2027-01-01",
+    "dirty-dancing-tour-2026|2026-11-03|Charlotte|https://charlotte.kidsoutandabout.com/content/review-stage-production-dirty-dancing": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T14:45:52.329Z",
+    "at": "2027-01-01T14:53:47.696Z",
     "searched": 5,
-    "ingested": 1,
-    "outOfWindow": 1,
+    "ingested": 3,
+    "outOfWindow": 2,
     "stops": [
       {
-        "key": "hells-kitchen-tour-2025|2026-11-17|Baltimore",
+        "key": "dirty-dancing-tour-2026|2026-11-18|Boston",
         "why": "backfill",
         "searched": true,
-        "query": "\"Hell's Kitchen\" review Baltimore",
-        "candidates": 5,
+        "query": "\"Dirty Dancing\" review Boston",
+        "candidates": 8,
         "ingested": [
           {
-            "url": "https://www.broadwayworld.com/baltimore/article/Review-HELLS-KITCHEN-at-France-Merrick-Performing-Arts-Center-Hippodrome-Theatre-20261118",
-            "outletId": "broadwayworld",
+            "url": "https://www.thecrimson.com/article/2026/12/1/dirty-dancing-the-musical-review-boston-broadway-theater/",
+            "outletId": "thecrimson",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 1,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "dirty-dancing-tour-2026|2026-11-10|Greenville",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"Dirty Dancing\" review Greenville",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://ashevillestages.com/theater/dirty-dancing-at-the-peace-center",
+            "outletId": "asheville-stages",
             "action": "new"
           }
         ],
         "outOfWindow": 0,
-        "errors": 1,
+        "errors": 0,
         "serpFailed": false,
-        "complete": false
+        "complete": true
+      },
+      {
+        "key": "dirty-dancing-tour-2026|2026-10-21|Fayetteville",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"Dirty Dancing\" review Fayetteville",
+        "candidates": 6,
+        "ingested": [
+          {
+            "url": "https://www.arkansasonline.com/news/2026/oct/17/entertainment-dirty-dancing-comes-to-fayetteville-en-route-to-broadway/",
+            "outletId": "arkansas-democrat-gazette",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
       }
     ]
   },
@@ -50671,7 +50714,13 @@
     "broadwayworld.com|review hell s kitchen at france merrick ": "2027-01-01",
     "roccitymag.com|review hell s kitchen at rbtl": "2027-01-01",
     "broadwayworld.com|hell s kitchen at shea s buffalo theatre": "2027-01-01",
-    "buffalo-theatre.com|hells kitchen shea s buffalo theatre": "2027-01-01"
+    "buffalo-theatre.com|hells kitchen shea s buffalo theatre": "2027-01-01",
+    "sleeplesscritic.com|review a sizzling dirty dancing the musi": "2027-01-01",
+    "broadwayworld.com|interview ashley lalonde talks broadway ": "2027-01-01",
+    "hieshowcase.com|review you will have time of your life a": "2027-01-01",
+    "charlotte.kidsoutandabout.com|review of the stage production of dirty ": "2027-01-01",
+    "fayettevilleflyer.com|broadway bound but not before fayettevil": "2027-01-01",
+    "arkansasonline.com|entertainment dirty dancing comes to fay": "2027-01-01"
   },
   "refusedV": 3
 }
