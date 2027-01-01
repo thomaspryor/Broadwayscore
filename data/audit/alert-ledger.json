@@ -66002,13 +66002,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T20:07:08.776Z",
+      "lastSeen": "2027-01-01T21:06:49.540Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -69787,13 +69787,13 @@
       "firstSeen": "2027-01-01T17:14:32.578Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.578Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T20:07:08.643Z",
+      "lastSeen": "2027-01-01T21:06:49.459Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.578Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.578Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources": {
       "status": "open",
@@ -69802,13 +69802,13 @@
       "firstSeen": "2027-01-01T17:14:32.615Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.615Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T20:07:08.692Z",
+      "lastSeen": "2027-01-01T21:06:49.502Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.615Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.615Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-10439-refetched-search-rows": {
       "status": "resolved",
@@ -69960,7 +69960,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: each whole row is stored complete (tests/unit/short-archive-rows-dn-times-ew.test.mjs)",
       "firstSeen": "2027-01-01T20:07:08.733Z",
@@ -69971,7 +69971,9 @@
       "lastSurfacedAt": "2027-01-01T20:07:08.733Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T21:06:49.578Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10493-thin-copy": {
       "status": "open",
