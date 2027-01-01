@@ -7661,11 +7661,12 @@
       "ingested": 0
     },
     "the-phantom-of-the-opera-tour-2025|2026-10-21|Las Vegas": {
-      "at": "2026-11-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 7,
+      "ingested": 0
     },
     "waitress-tour-2026|2026-10-21|Austin": {
       "at": "2027-01-01",
@@ -13204,9 +13205,10 @@
       "ingested": 0
     },
     "the-phantom-of-the-opera-tour-2025|2026-11-04|Oklahoma City": {
-      "at": "2026-11-28",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 4,
       "ingested": 0
     },
@@ -19691,11 +19693,12 @@
       "ingested": 1
     },
     "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa": {
-      "at": "2026-12-12",
-      "done": true,
-      "attempts": 5,
-      "candidates": 0,
-      "ingested": 1
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "waitress-tour-2026|2026-11-18|Pueblo": {
       "at": "2027-01-01",
@@ -46525,51 +46528,15 @@
     "death-becomes-her-tour-2026|2026-11-10|Durham|https://www.dpacnc.com/events/detail/death-becomes-her-2026": "2027-01-01",
     "hells-kitchen-tour-2025|2026-10-27|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/hells-kitchen": "2027-01-01",
     "dirty-dancing-tour-2026|2026-11-18|Boston|https://hieshowcase.com/796/arts-and-entertainment/review-you-will-have-time-of-your-life-at-dirty-dancing": "2027-01-01",
-    "dirty-dancing-tour-2026|2026-11-03|Charlotte|https://charlotte.kidsoutandabout.com/content/review-stage-production-dirty-dancing": "2027-01-01"
+    "dirty-dancing-tour-2026|2026-11-03|Charlotte|https://charlotte.kidsoutandabout.com/content/review-stage-production-dirty-dancing": "2027-01-01",
+    "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa|https://www.tulsapeople.com/about-town/phantom-of-the-opera-returns-to-the-tulsa-pac-a-q-a-with-jordan-lee/article_23c82326-f74d-4ab0-ada0-7d241bba1f36.html": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T15:00:33.608Z",
-    "searched": 5,
-    "ingested": 2,
-    "outOfWindow": 0,
-    "stops": [
-      {
-        "key": "spamalot-tour-2025|2026-11-10|West Palm Beach",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Spamalot\" review West Palm Beach",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://sflinsider.com/2026/11/11/spamalot/",
-            "outletId": "sflinsider",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 1,
-        "serpFailed": false,
-        "complete": false
-      },
-      {
-        "key": "spamalot-tour-2025|2026-11-03|Orlando",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Spamalot\" review Orlando",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://www.broadwayworld.com/memphis/article/Review-MONTY-PYTHONS-SPAMALOT-at-Orpheum-Theatre-Memphis-20261029",
-            "outletId": "broadwayworld",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "at": "2027-01-01T15:17:44.127Z",
+    "searched": 3,
+    "ingested": 0,
+    "outOfWindow": 1,
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50710,7 +50677,10 @@
     "arkansasonline.com|entertainment dirty dancing comes to fay": "2027-01-01",
     "sflinsider.com|spamalot is not dead yet in west palm be": "2027-01-01",
     "orlandoweekly.com|talking period parodies with travis eato": "2027-01-01",
-    "broadwayworld.com|review monty python s spamalot at orpheu": "2027-01-01"
+    "broadwayworld.com|review monty python s spamalot at orpheu": "2027-01-01",
+    "tulsapeople.com|phantom of the opera returns to the tuls": "2027-01-01",
+    "yahoo.com|okc grad thrills in the starring role on": "2027-01-01",
+    "foodfamilytravel.com|review the phantom of the opera brings b": "2027-01-01"
   },
   "refusedV": 3
 }
