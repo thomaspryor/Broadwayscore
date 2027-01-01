@@ -1057,12 +1057,18 @@ assert_no_conflict_markers() {
   files=$(git diff --no-renames --cached --name-only --diff-filter=ACM 2>/dev/null || true)
   # Commits ahead of the remote tip (the corruption class: a marker that got
   # committed by a bad rebase and is now queued to push).
-  if git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1; then
+  local outgoing_base="${_BRANCH_RUN_BASE:-origin/$PULL_BRANCH}"
+  if git rev-parse --verify --quiet "$outgoing_base" >/dev/null 2>&1; then
     local outgoing
-    # Three dots: only what this push adds. Two dots also lists every file main
-    # changed since the merge base. No merge base (shallow clone): use two dots.
-    outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"...HEAD 2>/dev/null) \
-      || outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"..HEAD 2>/dev/null || true)
+    if [ -n "${_BRANCH_RUN_BASE:-}" ]; then
+      # BRO-9632: a branch run pushes only what came after its dispatch commit.
+      outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "$outgoing_base"..HEAD 2>/dev/null || true)
+    else
+      # Three dots: only what this push adds. Two dots also lists every file main
+      # changed since the merge base. No merge base (shallow clone): use two dots.
+      outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"...HEAD 2>/dev/null) \
+        || outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"..HEAD 2>/dev/null || true)
+    fi
     files=$(printf '%s\n%s\n' "$files" "$outgoing")
   fi
 
@@ -1166,6 +1172,49 @@ if [[ "$BRANCH" == *:* ]]; then
   PULL_BRANCH="${BRANCH##*:}"
 else
   PULL_BRANCH="$BRANCH"
+fi
+
+# ── Branch runs (BRO-9632) ───────────────────────────────────────────────────
+# A workflow started from an unlanded branch has that branch checked out, so
+# `git rebase origin/main` replays the branch's own commits and a winning push
+# puts unlanded code on main (run 53133139917 landed 2 commits that way). A
+# losing one cannot be helped either: origin/main is not in the checkout, so the
+# API fallback has no base (run 53126821270), or the branch tip can never become
+# an ancestor of main (run 53095297171). For such a run only the commits made by
+# the job itself, GITHUB_SHA..HEAD, are pushed, through the Git Data API
+# fallback, which overlays those files on main's live tip and never rebases.
+# A file main has changed since the branch's copy is refused, not overwritten.
+# Private-repo clones (no GITHUB_SHA) and `ref: main` checkouts are not branch runs.
+_BRANCH_RUN_BASE=""
+_BRANCH_RUN_REWRITTEN=false
+_BRANCH_RUN_FETCH_ARGS=()
+_BRANCH_RUN_MARKER="refs/worktree/branch-run-pushed"  # HEAD of this job's last successful branch-run push
+if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "$PULL_BRANCH" = "main" ] \
+     && [ -n "${GITHUB_SHA:-}" ] && [ -n "${GITHUB_REF_NAME:-}" ] && [ "$GITHUB_REF_NAME" != "main" ] \
+     && GIT_NO_LAZY_FETCH=1 git cat-file -e "${GITHUB_SHA}^{commit}" 2>/dev/null \
+     && ! GIT_NO_LAZY_FETCH=1 git merge-base --is-ancestor "$GITHUB_SHA" "refs/remotes/origin/main" 2>/dev/null; then
+  if GIT_NO_LAZY_FETCH=1 git merge-base --is-ancestor "$GITHUB_SHA" HEAD 2>/dev/null; then
+    _BRANCH_RUN_BASE="$GITHUB_SHA"
+    if git merge-base --is-ancestor "$GITHUB_SHA" "$_BRANCH_RUN_MARKER" 2>/dev/null \
+         && git merge-base --is-ancestor "$_BRANCH_RUN_MARKER" HEAD 2>/dev/null; then
+      _BRANCH_RUN_BASE="$(git rev-parse "$_BRANCH_RUN_MARKER")"
+    fi
+    # Never pull main's whole history into a shallow branch checkout.
+    [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ] && _BRANCH_RUN_FETCH_ARGS=(--depth=1)
+  else
+    # The step may have run `git pull --rebase origin main` itself before calling
+    # this script (collect-free-reviews.yml), so the branch's commits are in HEAD
+    # under new shas. A rebase keeps author, author date and subject even when it
+    # has to change the patch. land.yml's `ref: main` jobs also get here (they
+    # hold the land/** tip), but their outgoing commits match nothing.
+    _br_known=("^$GITHUB_SHA")
+    git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null 2>&1 && _br_known+=("^refs/remotes/origin/main")
+    _br_outgoing="$(GIT_NO_LAZY_FETCH=1 git log --format='%ae|%at|%s' HEAD ${_br_known[@]+"${_br_known[@]}"} 2>/dev/null || true)"
+    _br_branch="$(GIT_NO_LAZY_FETCH=1 git log --format='%ae|%at|%s' "$GITHUB_SHA" ^HEAD 2>/dev/null || true)"
+    if [ -n "$_br_branch" ] && grep -Fxq -f <(printf "%s\n" "$_br_branch") <<<"$_br_outgoing"; then
+      _BRANCH_RUN_REWRITTEN=true
+    fi
+  fi
 fi
 
 # (The conflict-marker guard is invoked at the top of each retry-loop iteration
@@ -1502,6 +1551,7 @@ SCRIPT_ENTRY_BASE=""
 if [ -n "$SCRIPT_ENTRY_HEAD" ] && git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1; then
   SCRIPT_ENTRY_BASE="$(git merge-base "$SCRIPT_ENTRY_HEAD" "origin/$PULL_BRANCH" 2>/dev/null || true)"
 fi
+[ -n "$_BRANCH_RUN_BASE" ] && SCRIPT_ENTRY_BASE="$_BRANCH_RUN_BASE"  # BRO-9632: only this job's commits are ours
 
 # BRO-2129: SCRIPT_ENTRY_BASE above is computed from the LOCAL origin ref with no
 # fetch (a fetch here would run before the shallow-depth bounding and spend
@@ -1668,8 +1718,9 @@ _head_is_descendant() {
 # incident shape already equals the merge commit itself, making
 # RESTORE_BASE_HEAD..head the empty range A..A and this check a no-op).
 _range_has_merge_commit() {  # _range_has_merge_commit <head>
-  git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1 || return 1
-  [ -n "$(git rev-list --merges --max-count=1 "origin/$PULL_BRANCH..$1" 2>/dev/null || true)" ]
+  local range_base="${_BRANCH_RUN_BASE:-origin/$PULL_BRANCH}"
+  git rev-parse --verify --quiet "$range_base" >/dev/null 2>&1 || return 1
+  [ -n "$(git rev-list --merges --max-count=1 "$range_base..$1" 2>/dev/null || true)" ]
 }
 
 # The known-safe local commit to reset back to when this run needs to discard
@@ -2352,8 +2403,8 @@ verify_content_survived() {
   # (commit-dropped-post-push + reset + a needless fallback).
   _pwr_in_loop_saved="$_PWR_IN_LOOP"
   _PWR_IN_LOOP=0
-  git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
-    || git_fetch origin "$PULL_BRANCH" >/dev/null 2>&1 || true
+  git_fetch ${_BRANCH_RUN_FETCH_ARGS[@]+"${_BRANCH_RUN_FETCH_ARGS[@]}"} origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
+    || git_fetch ${_BRANCH_RUN_FETCH_ARGS[@]+"${_BRANCH_RUN_FETCH_ARGS[@]}"} origin "$PULL_BRANCH" >/dev/null 2>&1 || true
   _PWR_IN_LOOP="$_pwr_in_loop_saved"
   local survival_args=(
     --before-sha="$SCRIPT_ENTRY_HEAD"
@@ -2366,6 +2417,20 @@ verify_content_survived() {
 
 pushed=false
 _pushed_via_api_fallback=false
+# BRO-9632: a branch run skips the local loop below, which rebases and so would
+# push the branch's own commits; the API fallback block after it does the push.
+if [ "$_BRANCH_RUN_REWRITTEN" = "true" ]; then
+  echo "::error::push-with-retry: this run was started from branch $GITHUB_REF_NAME and an earlier command rebased that branch's own commits onto $PULL_BRANCH, so pushing would land them unchecked. Nothing was pushed. Land the branch, then run the workflow on $PULL_BRANCH (BRO-9632)."
+  exit 1
+fi
+if [ -n "$_BRANCH_RUN_BASE" ]; then
+  if git diff --quiet "$_BRANCH_RUN_BASE" HEAD; then
+    echo "push-with-retry: this run was started from branch $GITHUB_REF_NAME and committed nothing new; not pushing the branch itself to $PULL_BRANCH (BRO-9632)."
+    exit 0
+  fi
+  assert_no_conflict_markers
+  MAX_RETRIES=0
+fi
 # BRO-2839 loop-exit provenance. This loop has THREE exits and only one of them
 # is real exhaustion, but every post-loop record_push_failure call below used to
 # hardcode "$MAX_RETRIES" as the attempt count. Measured on the authoritative
@@ -2394,7 +2459,7 @@ _ABORT_QUALIFIER=""
 # rather than losing which loop exit preceded it. Empty on true exhaustion.
 _abort_inner() { printf '%s' "${_ABORT_QUALIFIER:+,$_ABORT_QUALIFIER}"; }
 _PWR_IN_LOOP=1  # BRO-2800: clamps per-op network timeouts (see _set_net_op_timeout)
-for i in $(seq 1 "$MAX_RETRIES"); do
+for ((i = 1; i <= MAX_RETRIES; i++)); do  # not seq: BSD seq counts down for `seq 1 0`
   # Overall wall-clock deadline (hang guard, task #183). $SECONDS counts from this
   # script's start. If a prior attempt's git op stalled up to its per-op timeout,
   # bail out here rather than starting another expensive round — the job must reach
@@ -2432,7 +2497,7 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   assert_no_conflict_markers
   assert_no_orphan_commit
   # BRO-2732: bare assignment, NOT `local` — this is the top-level retry loop
-  # (`for i in $(seq 1 "$MAX_RETRIES")`), not a function, and `local` outside a
+  # (`for ((i = 1; ...))`), not a function, and `local` outside a
   # function aborts under this script's `set -euo pipefail` at line 29, which
   # would turn a transient push failure into a hard exit that skips every
   # remaining retry AND the Git Data API fallback. Same reason the fetch path's
@@ -3509,11 +3574,13 @@ if [ "$pushed" != "true" ] && [ "$_PUSH_API_FALLBACK_ELIGIBLE" = "true" ]; then
   fi
 fi
 if [ "$_api_fallback_ok" = "true" ]; then
-  # $i is UNSET here when the seq loop ran zero iterations (MAX_RETRIES=0), and
-  # this script runs under `set -u`, so referencing it aborted before any
-  # telemetry was recorded. _LOCAL_ATTEMPTS_MADE is assigned before the loop and
-  # is the real completed count, so it is both safe and more accurate than "up to".
-  echo "::warning::push-with-retry: local fetch+rebase+push failed after $_LOCAL_ATTEMPTS_MADE of $MAX_RETRIES budgeted attempt(s) — trying the Git Data API fallback (task #707)"
+  # $i is not the completed-attempt count here (and a branch run makes none);
+  # _LOCAL_ATTEMPTS_MADE is assigned before the loop and is the real count.
+  if [ -n "$_BRANCH_RUN_BASE" ]; then
+    echo "::notice::push-with-retry: this run was started from branch $GITHUB_REF_NAME, so only the files this job committed go to $PULL_BRANCH, not the branch's own commits (BRO-9632)"
+  else
+    echo "::warning::push-with-retry: local fetch+rebase+push failed after $_LOCAL_ATTEMPTS_MADE of $MAX_RETRIES budgeted attempt(s) — trying the Git Data API fallback (task #707)"
+  fi
   # Task #1847 (Codex plan-review P1 finding): push-via-git-api.sh's own
   # retry budget (PUSH_API_MAX_RETRIES, default 6) is NOT bounded by this
   # script's PUSH_DEADLINE_SEC — each fallback attempt can cost up to
@@ -3549,9 +3616,9 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # always runs at least one attempt, so a spent budget (0) is not a no-op.
   # PUSH_OP_MIN_TIMEOUT_SEC is passed explicitly (it is not exported) so the
   # fallback clamps its ops to the same floor as this script's (BRO-3125).
-  if API_NEW_SHA=$(PUSH_API_FETCH_TIMEOUT_SEC="$_FETCH_TIMEOUT_SEC" PUSH_API_DEADLINE_SEC="${PUSH_API_DEADLINE_SEC:-$_api_remaining_sec}" PUSH_OP_MIN_TIMEOUT_SEC="$PUSH_OP_MIN_TIMEOUT_SEC" bash "$SCRIPT_DIR/push-via-git-api.sh" "$PULL_BRANCH" "$SCRIPT_ENTRY_BASE" "${PUSH_API_MAX_RETRIES:-$_api_max_retries_default}"); then
+  if API_NEW_SHA=$(PUSH_API_REFUSE_IF_TIP_CHANGED="${_BRANCH_RUN_BASE:+1}" PUSH_API_FETCH_TIMEOUT_SEC="$_FETCH_TIMEOUT_SEC" PUSH_API_DEADLINE_SEC="${PUSH_API_DEADLINE_SEC:-$_api_remaining_sec}" PUSH_OP_MIN_TIMEOUT_SEC="$PUSH_OP_MIN_TIMEOUT_SEC" bash "$SCRIPT_DIR/push-via-git-api.sh" "$PULL_BRANCH" "$SCRIPT_ENTRY_BASE" "${PUSH_API_MAX_RETRIES:-$_api_max_retries_default}"); then
     echo "  Git Data API fallback succeeded: $API_NEW_SHA"
-    git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 || true
+    git_fetch ${_BRANCH_RUN_FETCH_ARGS[@]+"${_BRANCH_RUN_FETCH_ARGS[@]}"} origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 || true
     # HEAD was reset to SCRIPT_ENTRY_HEAD above and the API commit never moved
     # it — pass the actually-pushed SHA explicitly, or the default (HEAD) would
     # tautologically equal --before-sha and the superseded check would be
@@ -3564,7 +3631,13 @@ if [ "$_api_fallback_ok" = "true" ]; then
       # (that's what verify_content_survived just confirmed) merged onto the
       # fetched tip, which is exactly what a successful local rebase+push
       # would have left behind.
-      git reset --hard "origin/$PULL_BRANCH" 2>/dev/null || true
+      # A branch run keeps its checkout, or later steps would lose the branch's
+      # code; the marker makes the job's next push start after this one.
+      if [ -n "$_BRANCH_RUN_BASE" ]; then
+        git update-ref "$_BRANCH_RUN_MARKER" HEAD
+      else
+        git reset --hard "origin/$PULL_BRANCH" 2>/dev/null || true
+      fi
       pushed=true
       _pushed_via_api_fallback=true
     else
@@ -3583,7 +3656,9 @@ if [ "$_api_fallback_ok" = "true" ]; then
     # log, which is the dead end that let a refuted cause ("remote tip kept
     # advancing") stand as the accepted diagnosis across several days.
     # rc=3 is push-via-git-api.sh's timeout-dominated exhaustion.
-    if [ "$_api_rc" = "3" ]; then
+    if [ "$_api_rc" = "5" ]; then
+      _api_fallback_ok=false  # refused (branch runs only): reported by the block below
+    elif [ "$_api_rc" = "3" ]; then
       # "at least as many timeouts as races", not "dominated": rc=3 is also
       # returned on a tie, where both did fire. Overclaiming here would repeat
       # in miniature the exact defect this change exists to remove. The exact
@@ -3595,6 +3670,12 @@ if [ "$_api_fallback_ok" = "true" ]; then
       record_push_failure "api-fallback-exhausted(race-or-other$(_abort_inner))" "$_LOCAL_ATTEMPTS_MADE"
     fi
   fi
+fi
+
+# BRO-9632: refused, not lost: no push-retry-failures row (that ledger counts races).
+if [ "$pushed" != "true" ] && [ -n "$_BRANCH_RUN_BASE" ] && [ "$_api_fallback_ok" != "true" ]; then
+  echo "::error::push-with-retry: this run was started from branch $GITHUB_REF_NAME and its changes cannot be put on $PULL_BRANCH without the branch's own commits (see the message above for the file or reason). Nothing was pushed. Land the branch, then run the workflow on $PULL_BRANCH (BRO-9632)."
+  exit 1
 fi
 
 if [ "$pushed" != "true" ]; then
@@ -3631,6 +3712,7 @@ fi
 # actual push already succeeded by this point. Kill switch: PUSH_SKIP_LEDGER=1.
 if [ "${PUSH_SKIP_LEDGER:-}" != "1" ] && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/../record-push-ledger.js" ]; then
   _ledger_sha="$(git rev-parse HEAD 2>/dev/null || true)"
+  [ -n "$_BRANCH_RUN_BASE" ] && _ledger_sha="$API_NEW_SHA"  # HEAD stayed on the branch
   if [ -n "$_ledger_sha" ]; then
     # 60s hard cap: the recorder's own worst case on a degraded remote is
     # ~2.5 min of git timeouts across 4 CAS attempts — never let best-effort

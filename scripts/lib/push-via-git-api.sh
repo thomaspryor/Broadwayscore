@@ -84,7 +84,7 @@
 #
 # Prints the new commit sha to stdout on success. Exits 0 on success, 1 if
 # every retry lost the compare-and-swap ref update (or on a non-race
-# error). Never touches the caller's working tree, index, or local branch
+# error), 5 if PUSH_API_REFUSE_IF_TIP_CHANGED=1 and main's copy of a path moved. Never touches the caller's working tree, index, or local branch
 # ref — the caller is responsible for reconciling local state afterward
 # (e.g. `git fetch` + `git reset --hard origin/<branch>`), since the
 # commit built here has a different parent lineage than local HEAD.
@@ -646,6 +646,19 @@ remote_changed_deleted_path() {
   base="$(git rev-parse --verify --quiet "${BASE_SHA}:$1" || true)"
   [ -n "$tip" ] && [ "$tip" != "$base" ]
 }
+# BRO-9632: true when main's copy of a path we would overwrite is neither the
+# one our change started from nor already ours. Only with
+# PUSH_API_REFUSE_IF_TIP_CHANGED=1 (a run started from an unlanded branch, whose
+# copy can be older than main's). A tree that cannot be read counts as changed.
+tip_changed_under_us() {
+  [ "${PUSH_API_REFUSE_IF_TIP_CHANGED:-}" = "1" ] || return 1
+  is_merge_path "$1" && return 1
+  local tip base ours
+  tip="$(git ls-tree "$CURRENT_TIP" -- "$1")" || return 0
+  base="$(git ls-tree "$BASE_SHA" -- "$1")" || return 0
+  ours="$(git ls-tree "$HEAD_SHA" -- "$1")" || return 0
+  [ "$tip" != "$base" ] && [ "$tip" != "$ours" ]
+}
 is_merge_path() {
   local needle="$1" p
   for p in "${MERGE_PATHS[@]:-}"; do
@@ -992,6 +1005,11 @@ for i in $(seq 1 "$MAX_RETRIES"); do
         break
       fi
       continue
+    fi
+    if tip_changed_under_us "$path"; then
+      echo "::error::push-via-git-api: '$path' on ${BRANCH} is not the version this run started from, and overwriting it could undo a newer change (attempt $i) — refusing (BRO-9632)" >&2
+      rm -f "$TMP_INDEX" "${MERGE_BLOB_CACHE:-}"
+      exit 5
     fi
     if [ "$op" = "D" ]; then
       if remote_changed_deleted_path "$path"; then
