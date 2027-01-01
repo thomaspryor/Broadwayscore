@@ -69437,7 +69437,7 @@
       "linearIdentifier": null
     },
     "time-bomb-tests:unit:tests/unit/waltz-archive-status.test.mjs::every source down changes no figure, records since when, and keeps past fit entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/waltz-archive-status.test.mjs — every source down changes no figure, records since when, and keeps past fit entries",
       "firstSeen": "2027-01-01T05:47:06.817Z",
@@ -69447,10 +69447,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-10457"
+      "linearIdentifier": "BRO-10457",
+      "resolvedAt": "2027-01-01T13:21:20.717Z"
     },
     "time-bomb-tests:unit:tests/unit/waltz-archive-status.test.mjs::with the archive down, the second source updates his figures and joins the stored posts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/waltz-archive-status.test.mjs — with the archive down, the second source updates his figures and joins the stored posts",
       "firstSeen": "2027-01-01T05:47:07.940Z",
@@ -69460,7 +69461,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-10458"
+      "linearIdentifier": "BRO-10458",
+      "resolvedAt": "2027-01-01T13:21:20.744Z"
     },
     "land:land/long-listing-reread": {
       "status": "resolved",
@@ -69650,6 +69652,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "time-bomb-tests:unit:tests/unit/codex-landed-history.test.mjs::a full clone answers by itself": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/codex-landed-history.test.mjs — a full clone answers by itself",
+      "firstSeen": "2027-01-01T13:21:20.769Z",
+      "incidentOpenedAt": "2027-01-01T13:21:20.769Z",
+      "lastSeen": "2027-01-01T13:21:20.769Z",
+      "lastNotifiedAt": "2027-01-01T13:21:20.769Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10489"
     },
     "land:land/best-of-email-final": {
       "status": "open",
