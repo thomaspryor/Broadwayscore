@@ -399,6 +399,21 @@ test('tour integrity leaves human-ruled and locked files alone; US Manchester is
   assert.deepEqual(decideTourIntegrity(plan, id => files[id] || []), []);
 });
 
+test('tour integrity never re-hides a review an approved plan brought back (BRO-10464)', () => {
+  const clear = { fixId: 'p', field: 'wrongProduction', at: '2027-01-01T03:06:26Z', newValue: false };
+  const london = { outletId: 'curtaincallbway', url: 'https://curtaincallbway.com/x', publishDate: '2022-08-09', fullText: 'Hamilton at the Victoria Palace.' };
+  const rows = (approvedFixes, extra = {}) => decideTourIntegrity({ tourId: 't', fromIds: [], ctx: { stops: [], ukOutlets: new Set(['curtaincallbway']) } },
+    () => [{ file: 'a.json', data: { ...london, ...extra, approvedFixes } }]).length;
+  assert.equal(rows([]), 1);
+  assert.equal(rows([clear]), 0);
+  // The newest ruling counts: an earlier clear does not outlive a later flag.
+  assert.equal(rows([clear, { ...clear, fixId: 'q', at: '2027-01-02T00:00:00Z', newValue: true }]), 1);
+  // A clear judged on another text says nothing about this one. Plans write clears without boundTo, so the fetch date decides.
+  assert.equal(rows([clear], { textFetchedAt: '2026-12-31T19:33:37Z' }), 0);
+  assert.equal(rows([clear], { textFetchedAt: '2027-01-05T00:00:00Z' }), 1);
+  assert.equal(rows([{ ...clear, boundTo: { url: 'curtaincallbway.com/x', contentHash: 'other' } }]), 1);
+});
+
 test('a venue is matched without its leading "The" and in any case (BRO-4656 QA)', () => {
   // Trinity Tripod: "the Bushnell", no city named; schedule says "The Bushnell".
   const tripod = { wrongProduction: true, wrongProductionReason: 'audit-2026-06-21-prior-production-contamination', publishDate: '2025-12-12',

@@ -268,6 +268,21 @@ test('feedbackBacklogResults: open backlog warns with count, oldest age, newest 
   assert.match(results[0].message, /#393/);
 });
 
+test('feedbackBacklogResults: an issue with a ticket is not waiting; a ticket silent for a day is (BRO-10359)', () => {
+  const now = new Date('2027-01-01T06:53:06Z');
+  const issue = (number, labels, updatedAt) => ({ number, title: `t${number}`, createdAt: '2026-10-10T15:28:39Z', labels, updatedAt });
+  const run = (...issues) => feedbackBacklogResults({ skipped: false, issues }, now)[0];
+  const ticketed = [issue(1272, ['needs-manual-review', 'carded'], '2027-01-01T06:36:49Z'), issue(1023, ['needs-manual-review', 'linear-card'], '2027-01-01T05:39:00Z')];
+  const ok = run(...ticketed);
+  assert.equal(ok.status, 'pass');
+  assert.match(ok.message, /2 open, each ticketed/);
+  const one = run(...ticketed, issue(7, ['needs-manual-review'], '2027-01-01T06:50:00Z'));
+  assert.equal(one.status, 'warn');
+  assert.match(one.message, /^1 open user-feedback/);
+  assert.equal(run(issue(8, ['carded'], '2026-12-30T06:00:00Z')).status, 'warn');
+  assert.equal(run(issue(9, ['carded'], undefined)).status, 'warn');
+});
+
 test('readerReportBacklogResults: one row for reports open over a day, old digest batches ignored', () => {
   const now = new Date('2026-12-26T12:00:00Z');
   const issue = (number, title, createdAt) => ({ number, title, createdAt });
