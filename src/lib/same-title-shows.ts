@@ -1,4 +1,6 @@
-import { normalizeTitle } from '../../scripts/lib/work-identity';
+import { normalizeTitle } from '../../scripts/lib/work-identity.js';
+
+export { normalizeTitle };
 
 /**
  * Ids of shows whose title also belongs to another show in the same list
