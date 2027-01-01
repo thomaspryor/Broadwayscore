@@ -63,3 +63,9 @@ test('land.yml runs the re-check and clears a refusal only when it succeeds', ()
   assert.match(yml, /--branch-recheck-scope/);
   assert.match(yml, /\[ "\$\{\{ steps\.recheck\.outcome \}\}" = "success" \]/);
 });
+
+test('a confirm refusal still reaches the re-check, and a flaky result is never a base', () => {
+  const yml = fs.readFileSync(new URL('../../.github/workflows/land.yml', import.meta.url), 'utf8');
+  assert.match(yml, /id: confirm\n\s+if: [^\n]+\n(\s+#[^\n]*\n)*\s+continue-on-error: true/);
+  assert.match(yml, /steps\.recheck\.outcome != 'success'\n\s+continue-on-error: true/);
+});

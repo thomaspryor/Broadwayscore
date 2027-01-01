@@ -892,6 +892,8 @@ jobs:
       - name: Confirm a refusal against a FRESH base (the cached one may be stale)
         id: confirm
         if: steps.delta.outcome == 'failure' && (steps.base_cache.outputs.cache-hit == 'true' || steps.base_artifact.outputs.hit == 'true')
+        # BRO-10366: its refusal is re-checked below; "Gate verdict" fails the job.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GAUNTLET_PARALLEL: ${{ vars.LAND_GAUNTLET_PARALLEL_DISABLED != 'true' && '1' || '0' }}
@@ -934,14 +936,13 @@ jobs:
       # variable LAND_BRANCH_RECHECK_DISABLED=true.
       - name: Re-check refused files on the branch
         id: recheck
-        if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && vars.LAND_BRANCH_RECHECK_DISABLED != 'true'
+        if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && vars.LAND_BRANCH_RECHECK_DISABLED != 'true' && vars.LAND_STRICT_GATES != '1' && steps.rebase.outputs.deps_changed != 'true'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LAND_BASE: ${{ steps.rebase.outputs.base }}
           REBASED: ${{ steps.rebase.outputs.rebased }}
-          LAND_STRICT_GATES: ${{ vars.LAND_STRICT_GATES }}
           LAND_TOPLEVEL_ADVISORY: ${{ vars.LAND_TOPLEVEL_ADVISORY }}
           LAND_E2E_UNIT_BLOCKING: ${{ vars.LAND_E2E_UNIT_BLOCKING }}
         run: |
@@ -1129,7 +1130,8 @@ jobs:
       # is an optimisation and never fails a landing.
       - name: Next-base key (the rebased tip's tree)
         id: tipkey
-        if: success() && vars.LAND_STRICT_GATES != '1' && steps.plan.outputs.skip_gauntlet != 'true'
+        # BRO-10366: a branch result holding a flaky red is never published as a base.
+        if: success() && vars.LAND_STRICT_GATES != '1' && steps.plan.outputs.skip_gauntlet != 'true' && steps.recheck.outcome != 'success'
         continue-on-error: true
         env:
           REBASED: ${{ steps.rebase.outputs.rebased }}

@@ -485,7 +485,8 @@ function computeRerunScope({ gate, branch, branchFiles, isolated = false }) {
  * base run, so a test that is slow once refuses good work. Returns what to re-run
  * on the branch in that same small scope: every refused gate with its failing
  * files, or nothing at all when any refused gate cannot be judged that way
- * (crash, unparsed, split run incomplete, budget cut, exit 124).
+ * (crash, unparsed, split run incomplete). Only TAP gates qualify: the
+ * script-per-file gates print no batch summary, so they refuse as before.
  * @returns {{gates:string[], scopes:object[], failures:object[], reason:string}}
  */
 function computeBranchRecheck(decisions, read, readFiles) {
