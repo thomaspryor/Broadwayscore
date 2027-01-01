@@ -211,10 +211,12 @@ const READY_IN_FLIGHT_DAYS = 3;
 /** A review whose new text the scorer just refused goes to the settler's model vote, which runs every 6 hours. */
 const REFUSED_IN_FLIGHT_DAYS = 1;
 
-/** When an old file last became scoreable: its text was fetched, or a vote cleared the flag that hid it (ms, or NaN). */
+/** When an old file last became scoreable: its text was fetched, a repair queued it, or a vote cleared the flag that hid it (ms, or NaN). */
 function becameScoreableAt(d, nowMs) {
   const released = ((d && d.approvedFixes) || []).filter((f) => f && ['wrongProduction', 'wrongShow', 'showNotMentioned'].includes(f.field) && f.newValue === false).map((f) => f.at);
-  const ts = [d && d.textFetchedAt, ...released].map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
+  // A repair can hand a file over with no new text: its junk page went and its listed quote is scored (Oh, Mary!, 2026-12-30).
+  const handedOver = d && d.needsRescore ? d.rescoreFlaggedAt : null;
+  const ts = [d && d.textFetchedAt, handedOver, ...released].map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
   return ts.length ? Math.max(...ts) : NaN;
 }
 

@@ -236,3 +236,13 @@ test('BRO-5825: a review whose new text the scorer just refused waits for the se
   const failed = { ...d, [STAMP]: { C: { verdict: null, failures: 1, boundTo: binding(d) } } };
   assert.equal(h.inFlight('C', failed, row, now), null, 'a failed vote on this text stays visible');
 });
+
+test('BRO-5825: a file a repair queued for scoring this morning waits for the scorer, and a finished flag does not count', () => {
+  const now = Date.parse('2026-12-30T10:21:07Z');
+  const d = base({ firstSeenAt: null, textFetchedAt: null, fullText: null, needsRescore: true, rescoreFlaggedAt: '2026-12-30T03:06:02Z' });
+  const row = { scorer: 'queued', hasText: false };
+  assert.equal(h.inFlight('C', d, row, now).verdict, 'in-flight');
+  assert.equal(h.inFlight('C', d, row, now + 4 * 864e5), null, 'three days without a score is a stall');
+  assert.equal(h.inFlight('C', { ...d, needsRescore: 'late-star-anchor' }, row, now).verdict, 'in-flight', 'the flag may hold its reason');
+  assert.equal(h.inFlight('C', { ...d, needsRescore: null }, row, now), null);
+});
