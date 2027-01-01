@@ -119,12 +119,14 @@ async function main() {
   let left = 0;
   const strays = [];
   let disputed = 0;
+  const twoWay = [];
   for (const dir of recheck > 0 ? fs.readdirSync(REVIEW_DIR, { withFileTypes: true }) : []) {
     if (!dir.isDirectory() || !shows.has(dir.name)) continue;
     const texts = fs.readdirSync(path.join(REVIEW_DIR, dir.name)).filter((n) => n.endsWith('.json')).map((n) => [n, fs.readFileSync(path.join(REVIEW_DIR, dir.name, n), 'utf8')]);
     const queued = new Set();
     if (texts.some(([, t]) => /"duplicateOf":\s*"/.test(t))) {
       const records = texts.map(([n, t]) => { try { return [n, JSON.parse(t)]; } catch { return [n, null]; } });
+      for (const [n, rec] of B.bothWays(records)) twoWay.push([`${dir.name}/${n}`, rec]);
       for (const n of B.copyDisputes(records)) {
         const rel = `${dir.name}/${n}`;
         const d = records.find(([x]) => x === n)[1];
@@ -151,6 +153,13 @@ async function main() {
   let refused = 0;
   let paidLeft = PAID_MAX;
   const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
+  for (const [rel, rec] of twoWay) {
+    count('kept file freed from its copy');
+    say(rel, 'pointed back at its own copy');
+    if (!APPLY) continue;
+    const w = safeWriteReview(path.join(REVIEW_DIR, rel), rec, { force: true });
+    if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); }
+  }
   for (const { rel, suspect } of work) {
     if (budget.exceeded()) { count('left for the next run'); continue; }
     const filePath = path.join(REVIEW_DIR, rel);
@@ -178,7 +187,8 @@ async function main() {
       if (twin) {
         count('copy of a review already on file');
         say(rel, `the page names ${name}; ${twin} already holds that review`);
-        write(B.copy(d, twin, name));
+        const freed = B.freeKeeper(others.find(([n]) => n === twin)[1], path.basename(filePath));
+        if (!freed || write(freed, path.join(path.dirname(filePath), twin))) write(B.copy(d, twin, name));
         continue;
       }
       const taken = B.takeName(d, path.basename(filePath), name, others, isHeldCopy);

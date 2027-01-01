@@ -187,6 +187,26 @@ function copy(d, twin, pageName, now = new Date().toISOString()) {
     crossOutletVerified: true, crossOutletVerifiedNote: `BRO-10359: a copy of ${twin}; the page names ${pageName}` };
 }
 
+/**
+ * The kept file without its own pointer back at the copy. A pair that points both ways can drop out of the published reviews
+ * whole: Vulture's Spamalot (2023) did on 2027-01-01, when the copy was marked and the kept file still said its text was the
+ * copy's. Null when there is nothing to clear.
+ */
+function freeKeeper(kept, copyName) {
+  if (!kept || kept.duplicateTextOf !== copyName) return null;
+  const { duplicateTextOf, ...rest } = kept;
+  return { ...rest, duplicateClearReason: `cross-outlet-byline: ${duplicateTextOf} is the copy, this file is the one kept` };
+}
+
+/** Kept files of one show that still point back at a copy this settler marked. @returns {Array<[string, object]>} */
+function bothWays(files) {
+  const by = new Map(files);
+  return files.filter(([, c]) => c && c.duplicateOf && /^cross-outlet-byline:/.test(c.duplicateReason || '')).map(([name, c]) => {
+    const kept = by.get(c.duplicateOf);
+    return [c.duplicateOf, kept && !kept.duplicateOf ? freeKeeper(kept, name) : null];
+  }).filter(([, rec]) => rec);
+}
+
 /** The record credited to the person its page names (applyPageByline then sets the name and moves the file). */
 function corrected(d, pageName, now = new Date().toISOString()) {
   return {
@@ -209,7 +229,8 @@ function takeName(d, file, pageName, siblings, held, now = new Date().toISOStrin
   const twins = (siblings || []).filter(([, s]) => s && (held(s) || s.duplicateOf === file));
   const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, duplicateOf: undefined, wrongProduction: undefined, wrongShow: undefined }]));
   if (!twin) return null;
-  return { shown: { ...corrected(d, pageName, now), criticName: pageName }, twin,
+  const shown = { ...corrected(d, pageName, now), criticName: pageName };
+  return { shown: freeKeeper(shown, twin) || shown, twin,
     twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };
 }
 
@@ -230,4 +251,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, bothWays };

@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'spamalot-2023', title: 'Spamalot', market: 'broadway', openingDate: '2023-11-16' }]));
 const B = require('../../scripts/lib/cross-outlet-byline.js');
 const { readPage, publishedDoubts } = require('../../scripts/settle-cross-outlet-bylines.js');
 const { isTriagedOut } = require('../../scripts/lib/cross-outlet-triage.js');
@@ -261,4 +262,24 @@ test('a house name on the page never replaces a person', () => {
   assert.equal(B.decide(d, page('Jane Darcy'), true), 'correct');
   assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('Nilgün Yusuf'), true), 'correct');
   assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('The Reviews Hub - London'), false), 'keep', 'printing the house name proves no writer');
+});
+
+test('the kept file never points back at its copy, through the real write guard (Spamalot, Vulture)', () => {
+  const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
+  const dir = join(mkdtempSync(join(tmpdir(), 'keeper-')), 'review-texts', 'spamalot-2023');
+  mkdirSync(dir, { recursive: true });
+  try {
+    const url = 'https://www.vulture.com/2023/11/spamalot.html';
+    const kept = { ...review({ outletId: 'vulture', criticName: 'Sara Holdren', url }), showId: 'spamalot-2023', duplicateTextOf: 'vulture--jackson-mchenry.json' };
+    const copy = B.copy({ ...kept, criticName: 'Jackson McHenry', duplicateTextOf: undefined }, 'vulture--sara-holdren.json', 'Sara Holdren');
+    const files = [['vulture--sara-holdren.json', kept], ['vulture--jackson-mchenry.json', copy]];
+    for (const [n, r] of files) writeFileSync(join(dir, n), JSON.stringify(r));
+    const [[name, freed]] = B.bothWays(files);
+    assert.equal(name, 'vulture--sara-holdren.json');
+    assert.equal(safeWriteReview(join(dir, name), freed, { force: true }).wrote, true);
+    const now = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    assert.equal(now.duplicateTextOf, undefined, 'the guard does not put the pointer back');
+    assert.deepEqual(B.bothWays([[name, now], files[1]]), []);
+    assert.equal(B.freeKeeper({ ...kept, duplicateTextOf: 'vulture--other.json' }, 'vulture--jackson-mchenry.json'), null, 'a pointer at another file stays');
+  } finally { rmSync(join(dir, '..', '..'), { recursive: true, force: true, maxRetries: 5 }); }
 });
