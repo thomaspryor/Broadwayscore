@@ -42,6 +42,7 @@ async function runLane(cards, ledger, now, jobs = fixture.jobs) {
     now: new Date(now), log: (m) => logs.push(m), listOpenIssuesWithDescriptions: async () => cards,
     getIssue: async (id) => cards.find((c) => c.identifier === id), dispatchFn: () => {}, freeJobSlots: () => 1,
     readLedger: () => rows, appendLedger: (e) => rows.push({ ts: new Date(now).toISOString(), ...e }),
+    appendLedgerEntry: () => {}, // unused by the drain; ledger-write-isolation.test.mjs wants it in any file that also runs linear-next
     dispatchLedgerEntries: () => jobs.filter((j) => Date.parse(j.ts) <= Date.parse(now)),
   });
   return { ...r, rows, logs: logs.join('\n') };
