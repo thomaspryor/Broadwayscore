@@ -228,8 +228,9 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
         // PR-EVIDENCE line closes a card whose own check only counts quiet days; workers citing a sibling
         // card's commit saw just the red check and parked four finished fixes as unclosable.
         reason: (cmdReason && `${cmdReason}\n\nThe PR-EVIDENCE line on this card was NOT accepted either: ` +
-          `${verification ? verification.reason : 'verifier returned nothing'}. An accepted PR-EVIDENCE line closes the card ` +
-          'without that command passing: cite the landed commit on origin/main whose message names this issue.') ||
+          `${verification ? verification.reason : 'verifier returned nothing'}. An accepted PR-EVIDENCE line does not need ` +
+          'that command to pass (the other close checks still apply): cite the landed commit on origin/main whose message ' +
+          'names this issue. If the commit could only not be looked up, run the close again.') ||
           (`PR-EVIDENCE was not confirmed on origin/main: ${verification ? verification.reason : 'verifier returned nothing'}. ` +
           'Post a new comment citing the commit that is actually on origin/main, exactly like this: ' +
           'PR-EVIDENCE: merged deployed checked (https://github.com/<owner>/<repo>/commit/<sha>) ' +
