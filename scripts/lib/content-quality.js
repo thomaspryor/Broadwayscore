@@ -1318,7 +1318,7 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
       // title may absorb a shorter one only when it is made of the id's words, or the id of its words
       // ("Stranger Things: The First Shadow" under stranger-things-2024).
       const words = showWords.map((w) => w.replace(/[^\p{L}\p{N}]+/gu, '')).filter((w) => w.length > 3);
-      if (words.every((w) => expectedWords.includes(w)) || expectedWords.every((w) => words.includes(w))) skipped.push(show);
+      if ((words.length > 0 && words.every((w) => expectedWords.includes(w))) || expectedWords.every((w) => words.includes(w))) skipped.push(show);
       continue;
     }
 

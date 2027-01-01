@@ -68,6 +68,8 @@ test('a long title skipped only by the loose expected-show test does not hide th
   // "a" sits inside "zanzibar", so the long title is skipped; the mention must still count once.
   const r = detectMultiShowContent(review('It recalls A View from the Bridge.'), 'zanzibar-2020');
   assert.deepEqual(r.showsFound, ['the bridge']);
+  const short = detectMultiShowContent(review('It recalls A 24 Hr Day.'), 'zanzibar-2020');
+  assert.deepEqual(short.showsFound, ['24 hr'], 'a title of only short words is no proof of the show under review');
 });
 
 test('a listing of different shows is still refused, nested pairs and all', () => {

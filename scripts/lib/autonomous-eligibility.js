@@ -220,6 +220,7 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/content-quality.js',
   'scripts/lib/trailer-signatures.js', // BRO-7171: content-quality tier deciders (mirrors scoring-watchlists)
   'scripts/lib/script-residue.js', // BRO-9639: text cleaner content-quality judges after (mirrors scoring-watchlists)
+  'scripts/lib/title-containment.js', // BRO-10459: which titles count toward the multi-show limit (mirrors scoring-watchlists)
   'scripts/lib/unnamed-show-settlement.js', // BRO-10383: a stored vote answers the title checks (mirrors scoring-watchlists)
   'scripts/lib/prose-tail.js', // BRO-10419: decides what text-quality.js may cut before scoring (mirrors scoring-watchlists)
   'scripts/lib/paywall-detector.js', // BRO-7171
