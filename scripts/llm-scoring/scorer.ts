@@ -301,7 +301,7 @@ export class ReviewScorer {
 
     // Pre-scoring input validation: reject nav chrome and garbage before sending to LLM.
     const { validateScoreableText } = require('../lib/score-input-validator.js');
-    const { isExemptFromBodyLengthGate } = require('../lib/scorable-text.js');
+    const { isExemptFromBodyLengthGate, isShortPartialReview, isShortCompleteReview } = require('../lib/scorable-text.js');
     // Theatre Record print capsules and short partials (BRO-5227) are exempt
     // from the body-length gate like excerpts (see scorable-text.js).
     const isExcerpt = textSelection.type === 'excerpt' || isExemptFromBodyLengthGate(reviewFile);
@@ -337,6 +337,10 @@ export class ReviewScorer {
     // 2D: Cap LLM result confidence when input confidence is low
     if (textSelection.confidence === 'low' && outcome.result.confidence === 'high') {
       outcome.result.confidence = 'medium';
+    }
+    // BRO-10439: a short text is always low confidence, as in input-builder.ts for the ensemble.
+    if (textSelection.type === 'fullText' && (isShortPartialReview(reviewFile) || isShortCompleteReview(reviewFile))) {
+      outcome.result.confidence = 'low';
     }
 
     const scoredFile: ScoredReviewFile = {

@@ -5534,12 +5534,18 @@ function isUnverifiableWebSearchRow(data, opts) {
   // verifier passed it, or when it is a full page (1000+ chars) the tier
   // classifier did not call invalid or stub (a longer page the verifier
   // doubted is left to the wrong-article/production guards).
+  let onlyShortPage = false;
   if (data.url) {
     const cv = data.contentVerification;
     const verified = !!cv && cv.isValid === true && String(cv.verifiedBy || '').startsWith('llm')
       && !cv.wrongProduction && !cv.wrongArticle;
     const fullPage = textLength >= 1000 && !['invalid', 'stub'].includes(data.contentTier);
-    if (!verified && !fullPage) return true;
+    // BRO-10439: a short page the tier classifier calls structurally complete is the page too (The New Yorker's
+    // 942-char Act One notice). The shells above are tiered 'truncated' or 'invalid', never 'complete'.
+    // Asked again now, because a stored tier can be stale.
+    onlyShortPage = !verified && !fullPage;
+    if (onlyShortPage && (data.contentTier !== 'complete'
+      || require('./content-quality').classifyContentTier(data).contentTier !== 'complete')) return true;
   }
   // BRO-5183: real text arriving does not make the score real. Until the row
   // is rescored on that text its score is still the one read from the
@@ -5550,7 +5556,9 @@ function isUnverifiableWebSearchRow(data, opts) {
   // originalScore may be that step's own guess too.
   if (data.url && !(data.originalScore && data.originalScoreSource)) {
     const textSource = data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.type;
-    const scoreFromExcerpt = textSource === 'excerpt' || (data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.excerptsAppended === true) || (!textSource && data.needsRescore === true);
+    const scoreFromExcerpt = textSource === 'excerpt' || (data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.excerptsAppended === true) || (!textSource && data.needsRescore === true)
+      // A short page's old score with no record of what it was read from was the invented excerpt's.
+      || (onlyShortPage && !textSource && (data.llmScore != null || data.assignedScore != null || data.originalScore));
     // BRO-5222: the scorer is how such a row gets a score read from the page,
     // so this clause cannot hold the scorer out (it deadlocked the recovered
     // Farnsworth Variety row, and audit-stuck-rescore-flags --fix then cleared
@@ -5567,7 +5575,8 @@ function isUnverifiableWebSearchRow(data, opts) {
       // BRO-5318: the picker no longer reads a legacy row's invented excerpts, so a page the
       // quality check rejects would reach the scorer as its own input. The queue's selector
       // still falls back to excerpts for such a page: that fallback means the page is unusable.
-      if (require('./scorable-text').selectScorableText(data, {}).isExcerpt) return true;
+      const selection = require('./scorable-text').selectScorableText(data, {});
+      if (!selection || selection.isExcerpt) return true; // null: nothing on the page is usable
     }
   }
   return false;

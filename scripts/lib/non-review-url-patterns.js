@@ -548,6 +548,9 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // londontopia.net is scoped to its /london-events/ listing path, not
   // host-wide — unconfirmed whether it publishes real coverage elsewhere.
   { host: /(^|\.)charingcrosstheatre\.co\.uk$/, reason: 'venue-production-page' },
+  // BRO-10439: the Old Vic's own site. Its /news/<show>-in-reviews/ pages are other papers' star quotes, filed as a
+  // review by "Old Vic Theatre". All 16 stored rows are show pages, news or these; none was ever a review.
+  { host: /(^|\.)oldvictheatre\.com$/, reason: 'venue-production-page' },
   { host: /(^|\.)londontopia\.net$/, path: /^\/london-events\//, reason: 'event-listing' },
   { host: /(^|\.)hoteldirect\.co\.uk$/, reason: 'ticketing-reseller' },
   // BRO-2712 (main-red audit-outlet-registry incident): both ingested via the

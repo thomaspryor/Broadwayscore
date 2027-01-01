@@ -718,6 +718,8 @@ export class EnsembleReviewScorer {
       // BRO-5227: input-builder's short-partial rule tells a Theatre Record
       // capsule (source 'theatre-record') from a partial copy by source.
       source: (reviewFile as any).source,
+      // BRO-10439: needs fields this allowlist drops (url, rescoreReason), so it is decided here on the full record.
+      isShortCompleteCopy: require('../lib/scorable-text.js').isShortCompleteReview(reviewFile),
       // BRO-9045: isLegacyWebSearchOnly (BRO-5318 picker gate + prompt context)
       // reads sources[]; without it the gate never fired on this path.
       sources: (reviewFile as any).sources,

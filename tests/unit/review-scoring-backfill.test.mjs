@@ -82,6 +82,8 @@ test('excludes a review terminally blocked from rescore with an unchanged text f
     rescoreBlockedTextLength: 0, // matches fullText:null -> ('' ).length === 0
     rescoreBlockedHadExcerpt: true, // matches hasExcerpt(file) === true
   });
+  // and the scorer refused this exact text, so a gate that passes today is no reason to retry (BRO-10439)
+  file.rescoreBlockedTextHash = createRequire(import.meta.url)('../../scripts/lib/scorable-text.js').currentTextGateVerdict(file).fingerprint;
   assert.equal(isExcerptOnlyBackfillCandidate(file), false);
 });
 

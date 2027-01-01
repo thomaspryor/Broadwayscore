@@ -301,7 +301,9 @@ test('non-review URL the scorer will never take (and no verdict ever recorded) i
     textStatus: 'complete', textFetchedAt: '2026-09-09T07:00:00.000Z', llmScore: null,
   };
   const blocked = { rescoreBlockedReason: 'input_validation_failed:body_too_short',
-    rescoreBlockedTextLength: body.length, rescoreBlockedHadExcerpt: false };
+    rescoreBlockedTextLength: body.length, rescoreBlockedHadExcerpt: false,
+    // the scorer refused this exact text, so it is not retried (BRO-10439)
+    rescoreBlockedTextHash: require('./scorable-text.js').currentTextGateVerdict(video).fingerprint };
   // scorer can still take it: stays a gap (it will be classified not_a_review)
   assert.equal(classify(video, LATER)?.type, 'unscored');
   // scorer will never take it and nothing was ever judged: correct absence

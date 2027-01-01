@@ -67,6 +67,7 @@ export interface ReviewInputData {
   // Content tier ('complete' | 'truncated' | ...). getBestTextForScoring trusts a
   // 'complete' tier over the missing final punctuation a page footer causes (BRO-4804).
   contentTier?: string;
+  isShortCompleteCopy?: boolean; // BRO-10439: isShortCompleteReview(reviewFile), set by the ensemble scorer
   source?: string;    // collector that wrote the file ('theatre-record' capsules, BRO-5227)
   // Multi-show split markers (BRO-6000): the text is one show's section of a joint article.
   multiShowSplitChild?: boolean;
@@ -376,7 +377,8 @@ export function buildScoringInput(rawReview: ReviewInputData): ScoringInput {
   // 2F (BRO-5227): a short partial (300-999 chars, exempt from the body
   // gate) is always low confidence. A lede that happens to end on a full stop
   // is labelled 'complete' above and would otherwise score as 'high'.
-  if (textResult.type === 'fullText' && isShortPartialReview(review)) {
+  // BRO-10439: same for a short text tiered 'complete' (isShortCompleteReview, decided on the full record by the scorer).
+  if (textResult.type === 'fullText' && (isShortPartialReview(review) || review.isShortCompleteCopy === true)) {
     confidence = 'low';
   }
 

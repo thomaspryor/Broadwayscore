@@ -99,6 +99,24 @@ function selectScorableText(data, options) {
 }
 
 /**
+ * BRO-10439: the length the body gate really judges. The gate reads the text AFTER cleaning
+ * (getBestTextForScoring drops share buttons and page footers), but the exemptions below read the stored
+ * length. A 1,055-char page cleaned to 996 was too long for an exemption and too short for the gate, so
+ * nothing could ever score it (Elektra / New York Notebook). Longer pages than CLEANED_BAND_MAX_CHARS keep
+ * their stored length: a page that loses half of itself to cleaning is page furniture, not a short review.
+ * @param {Object} data review-text record
+ * @returns {number}
+ */
+const CLEANED_BAND_MAX_CHARS = 2000;
+function gatedBodyLength(data) {
+  const stored = data && typeof data.fullText === 'string' ? data.fullText.trim().length : 0;
+  if (stored < BODY_GATE_CHARS || stored >= CLEANED_BAND_MAX_CHARS) return stored;
+  // lazy: text-quality loads content-quality, which this file's callers may still be loading
+  const best = require('./text-quality').getBestTextForScoring(data);
+  return best.type === 'fullText' && best.text ? best.text.trim().length : stored;
+}
+
+/**
  * True for a Theatre Record capsule review: TR-sourced fullText in the
  * 100–999 char band. TR text is verbatim verified review content, and short
  * TR entries are complete print capsules (Mail on Sunday / Sunday Telegraph),
@@ -122,7 +140,7 @@ function isCapsuleReview(data) {
     data.source === 'theatre-record' &&
     typeof data.fullText === 'string' &&
     data.fullText.length >= 100 &&
-    data.fullText.length < 1000
+    gatedBodyLength(data) < BODY_GATE_CHARS
   );
 }
 
@@ -154,7 +172,7 @@ function strippedFullTextSelection(data, selectedText) {
 function isNewYorkerListingCapsule(data) {
   if (!data || data.outletId !== 'newyorker' || typeof data.fullText !== 'string') return false;
   if (data.contentTier !== 'complete' || !/\/goings-on-about-town\//.test(data.url || '')) return false;
-  const len = data.fullText.trim().length;
+  const len = gatedBodyLength(data);
   if (len < MIN_SHORT_PARTIAL_CHARS || len >= BODY_GATE_CHARS) return false;
   return !(data.wrongShow || data.wrongProduction || data.isNonReview || data.isRoundupArticle || data.rejectionReason);
 }
@@ -188,15 +206,14 @@ const BODY_GATE_CHARS = 1000; // score-input-validator.js's body_too_short floor
  */
 function isShortPartialReview(data) {
   if (!data || typeof data.fullText !== 'string') return false;
-  const len = data.fullText.trim().length;
-  if (len < MIN_SHORT_PARTIAL_CHARS || len >= BODY_GATE_CHARS) return false;
-  if (isCapsuleReview(data)) return false;
   // Only text the tier classifier itself called a partial copy of an article
   // (all 20 unscored cases on open shows on 2026-10-13; ~245 files across the
   // whole corpus, ~90 of them unscored). An untiered or 'complete' short text
   // is something else (a page shell, a contact form) and keeps the gate.
   if (data.contentTier !== 'truncated') return false;
-  return !(data.wrongShow || data.wrongProduction || data.isNonReview || data.rejectionReason);
+  if (data.wrongShow || data.wrongProduction || data.isNonReview || data.rejectionReason) return false;
+  const len = gatedBodyLength(data);
+  return len >= MIN_SHORT_PARTIAL_CHARS && len < BODY_GATE_CHARS && !isCapsuleReview(data);
 }
 
 /**
@@ -214,7 +231,7 @@ function isShortPartialReview(data) {
 function isMultiShowSectionReview(data) {
   if (!data || typeof data.fullText !== 'string') return false;
   if (data.multiShowSplitChild !== true && data.multiShowSplitParent !== true) return false;
-  const len = data.fullText.trim().length;
+  const len = gatedBodyLength(data);
   if (len < MIN_SHORT_PARTIAL_CHARS || len >= BODY_GATE_CHARS) return false;
   if (data.contentTier !== 'complete') return false;
   // A parent whose whole article came back on a re-ingest (multi-show-review-fanout
@@ -259,6 +276,39 @@ function isMultiShowColumnReview(data) {
 }
 
 /**
+ * BRO-10439: a short review stored whole (tier 'complete', 300-999 chars). Until now only named kinds of these
+ * could be scored, so any other outlet's short notice (Oh, Mary! tour / Boston Globe, 928 chars) was refused for
+ * good. Two checks tell a short review from a show blurb. First the tier classifier is asked again, now: for a short
+ * text its 'complete' needs 150+ words, a proper ending and opinion language, and a stored tier can be stale
+ * (a tier a person pinned with manualContentTier is kept). Then the scoring prompt's scoreability check reads it. On the stored files of
+ * this shape it has rejected all 13 blurbs and news items it saw as not_a_review, and rejectionReason then ends the
+ * exemption, so a blurb costs one call and never gets a score.
+ *
+ * Kept out: files already judged not to be a review of this show, and hand-copied quotes (source
+ * 'manual-excerpt'), which are a sentence or two of a longer review and carry a score a person set.
+ * Scores from these are low confidence, like a partial's: a teaser that ends on a full stop is tiered 'complete' too.
+ * @param {Object} data review-text record
+ * @returns {boolean}
+ */
+function isShortCompleteReview(data) {
+  if (!data || typeof data.fullText !== 'string' || data.contentTier !== 'complete') return false;
+  if (data.source === 'manual-excerpt') return false;
+  // A publisher's locked teaser can end on a full stop and be tiered 'complete'.
+  if (require('./paywall-detector').isPaywalledText(data)) return false;
+  if (data.wrongShow || data.wrongProduction || data.isNonReview || data.isRoundupArticle || data.rejectionReason) return false;
+  // Kinds with their own rule above keep it, including its confidence.
+  if (isCapsuleReview(data) || isNewYorkerListingCapsule(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data)) return false;
+  // A multi-show split parent/child its own rule refused (the whole joint article came back) is not one show's review.
+  if (data.multiShowSplitChild === true || data.multiShowSplitParent === true) return false;
+  // The scorer's trim cut this section out of a longer page; trim-multi-show.ts owns whether it is enough.
+  // (__preTrimFullText alone also marks a page that only lost its footer, BRO-4430: still the whole review.)
+  if (data.multiShowTrim && typeof data.__preTrimFullText === 'string') return false;
+  const len = gatedBodyLength(data);
+  if (len < MIN_SHORT_PARTIAL_CHARS || len >= BODY_GATE_CHARS) return false;
+  return require('./content-quality').classifyContentTier(data).contentTier === 'complete';
+}
+
+/**
  * The one answer to "does score-input-validator.js's body_too_short gate
  * apply to this file?". The scorer call sites (scorer.ts, ensemble-scorer.ts)
  * and rescore-lifecycle.js's isBlockedFromRescore must agree, or a file is
@@ -267,7 +317,26 @@ function isMultiShowColumnReview(data) {
  * @returns {boolean}
  */
 function isExemptFromBodyLengthGate(data) {
-  return isCapsuleReview(data) || isNewYorkerListingCapsule(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
+  return isCapsuleReview(data) || isNewYorkerListingCapsule(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data)
+    || isShortCompleteReview(data);
+}
+
+/**
+ * BRO-10439: what the scorer's body gate says about the stored row TODAY. The scorer itself can judge less text
+ * (it trims multi-show pages first), so `ok` here is not a promise that it will accept. `fingerprint` names the
+ * cleaned text AND this answer: it changes when a cleaner change or a new exemption changes what the gate says, and
+ * stays the same while the scorer and this view merely disagree, so a stamp carrying it is retried once, never looped.
+ * A page on a URL that is never a review is not ok: a theatre's "in reviews" page is short once its menu is cleaned off.
+ * @param {Object} data review-text record
+ * @returns {{ ok: boolean, fingerprint: string }}
+ */
+function currentTextGateVerdict(data) {
+  const best = require('./text-quality').getBestTextForScoring(data || {});
+  const text = best.text || '';
+  const isExcerpt = best.type === 'excerpt' || isExemptFromBodyLengthGate(data);
+  const ok = require('./score-input-validator').validateScoreableText(text, null, { isExcerpt }).ok
+    && !(data && data.url && require('./non-review-url-patterns').namedNonReviewReason(data.url));
+  return { ok, fingerprint: require('crypto').createHash('sha1').update(`${ok}|${text}`).digest('hex') };
 }
 
 /**
@@ -325,4 +394,5 @@ function isStaleToBeCalculated(data, showCategory) {
 
 module.exports = {
   strippedFullTextSelection, selectScorableText, isCapsuleReview, DEFAULT_MIN_TEXT_LENGTH,
+  gatedBodyLength, isShortCompleteReview, currentTextGateVerdict,
   isShortPartialReview, isMultiShowSectionReview, isMultiShowColumnReview, isExemptFromBodyLengthGate, isToBeCalculatedScored, isStaleToBeCalculated, BODY_GATE_CHARS, MIN_SHORT_PARTIAL_CHARS };

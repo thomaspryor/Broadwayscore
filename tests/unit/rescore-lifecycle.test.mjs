@@ -185,6 +185,9 @@ test('isBlockedFromRescore exempts Theatre Record capsules stamped body_too_shor
   // capsule exemption only voids body_too_short; nav chrome still reproduces.
   const trNavChrome = {
     ...trCapsule,
+    // really navigation: a stamp whose gate passes today is retried once (BRO-10439)
+    fullText: 'Home > Shows '.repeat(8),
+    rescoreBlockedTextLength: 104,
     rescoreBlockedReason: 'input_validation_failed:nav_chrome_majority',
   };
   assert.equal(isBlockedFromRescore(trNavChrome), true);

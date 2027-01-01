@@ -23,7 +23,7 @@
  */
 
 const { hasExcerpt } = require('./excerpt-fields');
-const { isExemptFromBodyLengthGate } = require('./scorable-text');
+const { currentTextGateVerdict } = require('./scorable-text');
 
 /**
  * Retire the rescore queue entry on a scored review file.
@@ -202,6 +202,9 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
   // Review finding (BRO-9129): "no usable text" also depends on excerpt length and the flags that void
   // fullText, which length + hasExcerpt cannot see. Fingerprint all of it for this one reason.
   if (reason === NO_USABLE_TEXT_ERROR) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
+  // BRO-10439: remember what the gate said about which text, so a later cleaner or exemption fix reopens the file by itself.
+  else if (TEXT_GATE_ERRORS.has(reason)) fileData.rescoreBlockedTextHash = currentTextGateVerdict(fileData).fingerprint;
+  else delete fileData.rescoreBlockedTextHash;
   return fileData;
 }
 
@@ -219,23 +222,19 @@ function isBlockedFromRescore(data) {
   // BRO-9129: a hallucinated_score refusal hold (separate field, see below).
   if (isHallucinationRefusalHold(data)) return true;
   if (!data.rescoreBlockedReason) return false;
-  // Theatre Record capsules and short partials (BRO-5227) stamped
-  // body_too_short predate their exemption at the validator call sites
-  // (scorer.ts / ensemble-scorer.ts), via the same isExemptFromBodyLengthGate —
-  // the gate they failed no longer applies to them, so the deterministic
-  // fingerprint is void. Unblocking here (logic-side) self-heals every
-  // stamped file with zero review-texts writes.
-  if (
-    data.rescoreBlockedReason === 'input_validation_failed:body_too_short' &&
-    isExemptFromBodyLengthGate(data)
-  ) {
-    return false;
-  }
   // BRO-9452: the gates were fixed after this verdict. They rejected whole reviews stored on one line,
   // and long reviews the scorer had wrongly cut to under 1000 chars. One retry: a file that still fails
   // is stamped with a new date. A stamp with no date (NaN) is not voided.
   if (TEXT_GATE_ERRORS.has(data.rescoreBlockedReason) && (data.fullText || '').length >= 2000
       && Date.parse(data.rescoreBlockedAt) < TEXT_GATES_FIXED_AT) return false;
+  // BRO-10439: ask the gate again. Its answer changes while fullText.length stays the same when a kind of short
+  // review gets an exemption (Theatre Record capsules, short partials) or the cleaner is fixed (The New One). If it
+  // passes now and did not say so when it was stamped, retry. A scorer that still refuses (it may judge a trimmed
+  // text) stamps this same fingerprint, so the file is held instead of being re-queued on every run.
+  if (TEXT_GATE_ERRORS.has(data.rescoreBlockedReason)) {
+    const now = currentTextGateVerdict(data);
+    if (now.ok && now.fingerprint !== data.rescoreBlockedTextHash) return false;
+  }
   const currentLength = (data.fullText || '').length;
   if (currentLength !== data.rescoreBlockedTextLength) return false;
   if (data.rescoreBlockedReason === NO_USABLE_TEXT_ERROR && data.rescoreBlockedTextHash !== noUsableTextFingerprint(data)) return false;

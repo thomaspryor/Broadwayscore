@@ -48,6 +48,7 @@ test('namedNonReviewReason: ticketing reseller hosts are named', () => {
 });
 
 test('namedNonReviewReason: venue production pages are named', () => {
+  assert.equal(namedNonReviewReason('https://www.oldvictheatre.com/news/machinal-in-reviews/'), 'venue-production-page');
   assert.equal(namedNonReviewReason('https://www.nationaltheatre.org.uk/productions/the-car-man'), 'venue-production-page');
   assert.equal(namedNonReviewReason('https://www.theatermania.com/shows/new-york-city-theater/x_1832919/'), 'venue-production-page');
 });
