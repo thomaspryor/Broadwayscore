@@ -700,20 +700,6 @@
     "queuedAt": "2027-01-01T18:58:46.149Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T19:37:48.997Z"
-  },
-  {
     "conditionKey": "cron-health-failed:Update Show Status",
     "title": "Cron's latest run failed (not yet stale): Update Show Status",
     "description": "Update Show Status: Latest run failed (last success 9h ago). Not stale yet; fix it before it is.",
@@ -784,6 +770,20 @@
     "testId": "tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete",
     "fields": [],
     "queuedAt": "2027-01-01T20:07:08.734Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T20:34:53.841Z"
   },
   {
     "conditionKey": "land:land/bro-10493-thin-copy",
