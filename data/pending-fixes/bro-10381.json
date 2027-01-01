@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10381",
   "planId": "a5d33948-71b1-478f-ad71-ec8518d08102",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T03:04:38.905Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,21 @@
         "description": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T05:03:45.681Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "christmas-carol-goes-wrong-west-end-2026/theatermania--jonas-schwartz.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.theatermania.com/news/review-mischiefs-christmas-carol-goes-wrong-is-packed-with-laughs-but-short-on-surprise_1862639/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json wrongProduction: false -> true (retracted clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionAutoCleared, wrongProductionAutoClearedAt)",
+      "reviewUrl": "https://hollywoodtimes.net/christmas-carol-goes-wrong-in-downtown-los-angeles-is-the-dark-holiday-gift-we-all-need/"
+    }
+  ],
+  "executedIn": "ci"
 }
