@@ -19,7 +19,7 @@ import {
   getReviewAgeYear,
   getReviewPublishYears,
 } from '../../src/lib/show-date-line';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 test('formatShowDate: hides invalid/pre-1950 input instead of echoing raw ISO', () => {
@@ -173,7 +173,7 @@ test('getReviewPublishYears: reads ISO, year-month and prose dates; skips undate
 test('getReviewAgeNote: long-running show reviewed at opening (Wicked-like) gets the caveat', () => {
   assert.equal(
     getReviewAgeNote({ status: 'open' }, dated('2003-10-31', '2003-10-31', '2003-11-01', '2004-01-10'), NOW),
-    'Most reviews from 23 years ago'
+    'Most reviews from 22 years ago'
   );
 });
 
@@ -197,7 +197,7 @@ test('getReviewAgeNote: undated reviews are left out of the majority, not counte
   // 3 dated (old) + 2 undated: the dated majority decides.
   assert.equal(
     getReviewAgeNote({ status: 'open' }, dated('2003-10-31', '2003-11-01', '2004-01-10', '', 'TBD'), NOW),
-    'Most reviews from 23 years ago'
+    'Most reviews from 22 years ago'
   );
 });
 
@@ -268,4 +268,28 @@ test('an importer label on the stored row reaches the page text (BRO-10089)', as
   for (const f of ['src/components/show-page/ShowPageBelowFold.tsx', 'src/app/compare/[shows]/page.tsx']) {
     assert.match(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /formatOpeningNight\(show/, f);
   }
+});
+
+// Jan 1 2027: Hamilton read "11+ years on Broadway" above "Most reviews from 12 years ago", because the age was year
+// minus year and every show gained one at midnight (BRO-10434).
+test('getReviewAgeNote: a new calendar year does not add a year; the anniversary does', () => {
+  const hamilton = dated('2015-08-06', '2015-08-06', '2015-08-07', '2015-08-10');
+  const on = (d) => getReviewAgeNote({ status: 'open' }, hamilton, new Date(`${d}T12:00:00Z`));
+  assert.equal(on('2026-12-31'), 'Most reviews from 11 years ago');
+  assert.equal(on('2027-01-01'), 'Most reviews from 11 years ago');
+  assert.equal(on('2027-08-07'), 'Most reviews from 12 years ago');
+  const late2017 = dated('2017-12-21', '2017-12-21', '2017-12-22');
+  assert.equal(getReviewAgeYear({ status: 'open' }, late2017, new Date('2027-01-01T12:00:00Z')), null);
+  // Partial dates count as the latest day they could be.
+  const now = new Date('2026-06-15T12:00:00Z');
+  assert.equal(getReviewAgeNote({ status: 'open' }, dated('2010', '2010', '2010'), now), 'Most reviews from 15 years ago');
+  assert.equal(getReviewAgeNote({ status: 'open' }, dated('2010-06', '2010-06', '2010-06'), now), 'Most reviews from 15 years ago');
+  assert.equal(getReviewAgeNote({ status: 'open' }, dated('June 15, 2010', 'June 15, 2010', 'June 15, 2010'), now), 'Most reviews from 15 years ago');
+});
+
+test('no display code works out an age by subtracting calendar years', () => {
+  const root = new URL('../../src/', import.meta.url);
+  const bad = readdirSync(root, { recursive: true })
+    .filter((f) => /\.[jt]sx?$/.test(f) && /get(?:UTC)?FullYear\(\)\s*-\s/.test(readFileSync(new URL(f, root), 'utf8')) && f !== 'lib/date-utils.ts');
+  assert.deepEqual(bad, [], 'use wholeMonthsBetween from src/lib/date-utils (year minus year gains one on Jan 1)');
 });
