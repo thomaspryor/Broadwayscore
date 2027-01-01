@@ -517,5 +517,36 @@
       }
     ],
     "queuedAt": "2027-01-01T17:41:59.268Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-10466",
+    "title": "Landing blocked: rebase red on land/codex-bro-10466",
+    "description": "land.yml did not land land/codex-bro-10466: the rebase gate went red at 51a05744fd. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/codex-bro-10466 @ 51a05744fd (origin/land/codex-bro-10466) → origin/main @ 98b9bd1246 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 98b9bd1246: Rebasing (1/1) error: could not apply 51a05744fdf... fix(BRO-10466): Musicals labelled as plays: shows whose other productions are all musicals hint: Resolve all conflicts manually, mark them as resolved with hint: \"git ad Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170949454",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-10466"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "51a05744fdfc7b0e64cb11d8c66e178d4208b07f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170949454"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:49:10.988Z"
   }
 ]
