@@ -42,6 +42,14 @@ describe('scoringRegression (clobber signature)', () => {
   test('a deliberate clear is not a regression', () => {
     assert.equal(scoringRegression(anchored(), { ...reverted(), llmScore: null, llmMetadata: null }), null);
   });
+  test('a re-score flag that drops rescoreCompletedAt is not a regression (BRO-9380, commit 3d4bda051)', () => {
+    const prev = { ...anchored(), llmMetadata: { scoredAt: '2026-12-14T21:41:36.715Z' }, rescoreCompletedAt: '2026-12-14T21:41:36.717Z' };
+    const { rescoreCompletedAt, ...rest } = prev;
+    assert.equal(scoringRegression(prev, { ...rest, needsRescore: true, rescoreFlaggedAt: '2026-12-15T08:02:06.820Z' }), null);
+    // A stale copy whose flag predates the newer score is still a real clobber.
+    const stale = { ...rest, needsRescore: true, rescoreFlaggedAt: '2026-12-14T08:00:00.000Z' };
+    assert.equal(scoringRegression(prev, stale).kind, 'clobbered');
+  });
   test('a different star on the two sides is not a regression', () => {
     assert.equal(scoringRegression(anchored(), { ...reverted(), originalScoreNormalized: 60 }), null);
   });

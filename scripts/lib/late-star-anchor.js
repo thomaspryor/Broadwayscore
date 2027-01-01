@@ -115,10 +115,12 @@ function needsLateStarReanchor(data, ctx = {}) {
   }
   const det = detectBandFromReviewFile(data);
   if (det && det.band) {
-    // For non-v6 stamps the scoreSource IS the extraction label, so
-    // det.highReliability (isHighReliabilityStar on scoreSource) is the
-    // correct gate — never re-anchor onto an FP-prone extraction.
-    if (!isV6Unanchored && !det.highReliability) return null;
+    // The scorer (ensemble-scorer.ts) anchors ONLY when det.highReliability is true, so
+    // ask it the same question for every stamp. An llm-v6 file used to skip this: a letter
+    // grade the scorer does not credit (printed nowhere in the text) was flagged, re-scored
+    // unanchored, and flagged again on the next run, a paid loop that kept refiling the
+    // star-band alert (BRO-9421: 75 reviews, e.g. the-thanksgiving-play-2023 NYT Theater "A").
+    if (!det.highReliability) return null;
     return { band: det.band, starsRaw: det.starsRaw, ...(priorBand ? { staleBand: true } : {}) };
   }
   return null;

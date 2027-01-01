@@ -55,7 +55,7 @@ function starBandVerdict(d, ctx = {}, tol = DEFAULT_TOL) {
 /**
  * Clobber signature: `next` (the later write) carries an OLDER scoring stamp
  * than `prev` while the star data is unchanged. A deliberate clear (null
- * llmScore/llmMetadata) and a changed star are not clobbers.
+ * llmScore/llmMetadata), a later requeue and a changed star are not clobbers.
  *
  * @returns {{kind: 'clobbered', from: number, to: number, lostBand: boolean}|null}
  */
@@ -66,6 +66,11 @@ function scoringRegression(prev, next) {
   const from = scoringStamp(prev);
   const to = scoringStamp(next);
   if (!(from > 0) || !(to < from)) return null;
+  // A requeue deletes rescoreCompletedAt, which is stamped a few ms after scoredAt, so the
+  // flag alone makes the stamp look older while the score is untouched (BRO-9421: all three
+  // BRO-9380 "clobbers"). Same rule as carryNewerScoring: a flag raised after the newer
+  // score is deliberate, not a revert.
+  if (next.needsRescore === true && Date.parse(next.rescoreFlaggedAt || '') > from) return null;
   const lostBand = !!(prev.llmScore && prev.llmScore.band) && !(next.llmScore && next.llmScore.band);
   return { kind: 'clobbered', from, to, lostBand };
 }

@@ -199,3 +199,40 @@ describe('needsLateStarReanchor — anchored to a stale band', () => {
     assert.equal(needsLateStarReanchor(stale({ humanReviewScore: 90 })), null);
   });
 });
+
+// BRO-9421: the flagger must never ask for an anchored re-score the scorer will refuse.
+// The scorer anchors only when detectBandFromReviewFile().highReliability is true; a file it
+// scores unanchored keeps scoreSource llm-v6 and was flagged again on every run.
+describe('needsLateStarReanchor agrees with the scorer (no paid re-score loop)', () => {
+  const { detectBandFromReviewFile } = require('../../scripts/lib/star-reliability.js');
+  const letter = (over = {}) => weStar({
+    category: 'broadway', outletId: 'nyt-theater', originalScore: 'A', originalScoreSource: 'letter-grade',
+    fullText: 'A funny, merciless satire of good intentions.', ...over,
+  });
+
+  test('a letter grade the text does not print is not flagged (the-thanksgiving-play-2023)', () => {
+    assert.equal(detectBandFromReviewFile(letter()).highReliability, false);
+    assert.equal(needsLateStarReanchor(letter()), null);
+  });
+
+  test('a printed letter grade still is flagged', () => {
+    const r = needsLateStarReanchor(letter({ fullText: 'A funny, merciless satire. Grade: A' }));
+    assert.deepEqual([r.band.floor, r.band.ceiling], [89, 94]);
+  });
+
+  test('every flagged record is one the scorer would anchor', () => {
+    const scores = ['A', 'C-', 'B+', '4/5 stars', '1/5', '80%'];
+    const sources = ['letter-grade', 'page-rating-vote', 'llm-gemini', 'timeout-svg-stars', 'wp-api-title', 'numeric-stars', undefined];
+    const outlets = ['ew', 'nyt-theater', 'bobs-theater-blog', 'timeout'];
+    let flagged = 0;
+    for (const originalScore of scores) for (const originalScoreSource of sources) for (const outletId of outlets) {
+      for (const scoreSource of ['llm-v6', 'json-ld', 'wp-api-title']) {
+        const d = letter({ originalScore, originalScoreSource, outletId, scoreSource, llmScore: { score: 84, confidence: 'high' }, ensembleData: { models: 3 } });
+        if (!needsLateStarReanchor(d)) continue;
+        flagged++;
+        assert.equal(detectBandFromReviewFile(d).highReliability, true, JSON.stringify({ originalScore, originalScoreSource, outletId, scoreSource }));
+      }
+    }
+    assert.ok(flagged > 20, `expected real coverage, flagged only ${flagged}`);
+  });
+});

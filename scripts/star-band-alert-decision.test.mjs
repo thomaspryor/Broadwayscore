@@ -18,3 +18,8 @@ test('detector wires the decision to resolveCondition (class guard)', () => {
   assert.match(src, /shouldResolveStarBandAlert\(findings\)/);
   assert.match(src, /resolveCondition\('star-band:regressions'/);
 });
+test('detector alerts only on findings it could not queue (BRO-9421 class guard)', () => {
+  const src = fs.readFileSync(new URL('./detect-star-band-regressions.js', import.meta.url), 'utf8');
+  assert.match(src, /const actionable = unqueuedStarBandFindings\(findings, APPLY\)/);
+  assert.match(src, /title: `Star-band detector: \$\{actionable\.length\} review/);
+});
