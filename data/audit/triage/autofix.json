@@ -1,7 +1,7 @@
 {
   "system": "autofix",
-  "status": "warn",
-  "lastChecked": "2027-01-01T03:43:55.217Z",
+  "status": "pass",
+  "lastChecked": "2027-01-01T06:53:04.883Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "status": "warn",
-      "message": "1 digest row(s) listed 4+ days with no card: Test Suite (23d)"
+      "status": "pass",
+      "message": "Every digest row listed 4+ days has a card"
     }
   ]
 }

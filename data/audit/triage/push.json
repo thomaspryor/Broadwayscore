@@ -1,7 +1,7 @@
 {
   "system": "push",
   "status": "pass",
-  "lastChecked": "2027-01-01T03:43:55.218Z",
+  "lastChecked": "2027-01-01T06:53:04.886Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Push: Git Data API fallback usage (24h)",
       "status": "pass",
-      "message": "16 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 4, Ingest Review URLs: 8, Opening Night Poller: 2, LLM Ensemble Score Reviews: 2."
+      "message": "40 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 13, Ingest Review URLs: 17, Opening Night Poller: 2, LLM Ensemble Score Reviews: 3, Process Review Submission: 3, Press Night Probe: 1, Opening-night lane watchdog: 1."
     }
   ]
 }
