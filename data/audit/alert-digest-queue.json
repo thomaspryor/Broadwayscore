@@ -191,5 +191,19 @@
       }
     ],
     "queuedAt": "2027-01-01T05:42:12.359Z"
+  },
+  {
+    "conditionKey": "opening-night-lane-summary:la-fanciulla-del-west-off-broadway-2026:2026-12-31",
+    "title": "Opening-night lane for la-fanciulla-del-west-off-broadway-2026: 0 unpublished, 0 failed, 3 errors",
+    "description": "passes 118, admitted 0\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T05:59:58.616Z"
   }
 ]
