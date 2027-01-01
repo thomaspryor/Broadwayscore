@@ -58,7 +58,7 @@ const { _parseDomain } = require('./lib/outlet-canonicalize');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
-const { discoverRegionalNews, sharesTitle, reviewsAnotherStaging } = require('./lib/regional-news-discovery');
+const { discoverRegionalNews, reviewsAnotherStaging } = require('./lib/regional-news-discovery');
 const { addHiddenResults } = require('./lib/regional-hidden-results');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -243,10 +243,10 @@ async function processShow(show) {
     }
 
     // News pages were checked above; a national tour has its own search by stop.
-    if (!r.fromNews && show.market !== 'tour' && sharesTitle(show, allShows) && await reviewsAnotherStaging(show, candidate, {
+    if (!r.fromNews && show.market !== 'tour' && await reviewsAnotherStaging(show, candidate, {
       shows: allShows, isLocal: (u) => isLocalOutlet(show, u), readPage: async (u) => (await require('./lib/scraper').fetchPage(u, { directOnly: true }) || {}).content,
     })) {
-      console.log(`  · rejected (another staging of the same title): ${url}`);
+      console.log(`  · rejected (another staging or a book): ${url}`);
       skippedNotReview++;
       continue;
     }

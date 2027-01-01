@@ -83,7 +83,7 @@ function articleProse(html) {
 // Inside the opening window a headline needs no "review" (isReviewHeadline), which also lets news about the show through.
 const NEWS_HEADLINE = /^(?:video|photos?|watch|listen)\b|\b(?:cast|dates?) set for\b|\bnow playing\b|\bopens (?:this|next|on|at|in|hallowe?en|tonight|\w+day)\b|\bannounc\w+|\bround[- ]?ups?\b|\bsitzprobe\b|\b(?:4k|blu-?ray|dvd)\b|\btickets?\b|\bto (?:star|open|play|return)\b/i;
 // "Little Shop of Horrors at Liverpool Playhouse": a place named like this, and not ours, is another staging.
-const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
+const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|\(|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
 
 // "Sylvia at Theatre Royal Plymouth": a UK tour plays a new theater each week, and the shared headline rule reads a
 // theater that is not the title's London house as another staging. Ask it about the headline without the stop; the
@@ -190,8 +190,10 @@ function opensAtAnotherHouse(prose, show, shows) {
 }
 
 const PARODY = /\bgoes wrong\b/i; // "Christmas Carol Goes Wrong" is its own show
+const BOOK = /\b(?:novel|book|audiobook) review\b/i; // "'Body Language' novel review"
 /**
- * Whether a page the paid search found reviews a different staging of a shared title (ask only when sharesTitle()).
+ * Whether a page the paid search found reviews a different staging, by its headline, and for a title other houses stage
+ * too (sharesTitle) by its opening.
  * First real catch-up run, 2027-01-01: of 3 pages filed on South Coast Repertory's "A Christmas Carol", one reviewed
  * the Rubicon's and one "Christmas Carol Goes Wrong". A page that names no house at all is kept: about 1 real review
  * in 10 never does. `readPage(url)` gives the page's HTML, read only when the headline and snippet name no place.
@@ -199,10 +201,11 @@ const PARODY = /\bgoes wrong\b/i; // "Christmas Carol Goes Wrong" is its own sho
 async function reviewsAnotherStaging(show, { url, title, snippet }, { shows = [], readPage, isLocal = () => false }) {
   if (isUkTourVenue(show.venue)) return false; // every stop is another house
   const headline = String(title || '').replace(/\s+[-|\u2013\u2014]\s+[^-|\u2013\u2014]*$/, ''); // the site's name, which can read as a theater
-  if (PARODY.test(headline) && !PARODY.test(show.title)) return true;
+  if ((PARODY.test(headline) && !PARODY.test(show.title)) || BOOK.test(headline)) return true;
   const opts = { houseOnly: hasCityTwin(show, shows) };
   if (namesPlace(title, show, opts) || namesPlace(snippet, show, opts) || isLocal(url)) return false;
   if (headlineNamesElsewhere(headline, show, shows)) return true;
+  if (!sharesTitle(show, shows)) return false;
   const html = await readPage(url).catch(() => null);
   if (!html) return false; // the ingest decides on a page we could not read
   const prose = articleProse(html);

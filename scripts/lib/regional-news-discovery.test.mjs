@@ -132,6 +132,11 @@ test('a title other houses stage too: a page that opens at another house is refu
   assert.equal(await other('A Christmas Carol review', 'At the Goodman Theatre.', { isLocal: () => true }), false);
   assert.equal(await other('A Christmas Carol review', null), false);
   assert.equal(await other('A Christmas Carol review', 'At the Goodman Theatre.', { snippet: 'Playing in Costa Mesa through December 27' }), false);
+  // a title we list once: the headline still decides, without opening the page
+  const once = (title) => N.reviewsAnotherStaging(LIB, { url: 'https://x.test/r', title, snippet: '' }, { shows, readPage: async () => assert.fail('page read') });
+  assert.equal(await once('Liberation (Leeds Playhouse) - ★★★ REVIEW'), true);
+  assert.equal(await once("'Liberation' novel review: a family unravels"), true);
+  assert.equal(await once('Liberation review: a family unravels'), false);
   // a touring show is reviewed in every town
   assert.equal(await N.reviewsAnotherStaging(SYL, { url: 'https://x.test/r', title: 'Sylvia review', snippet: '' }, { shows, readPage: async () => '<article><p>At the Derby Theatre.</p></article>' }), false);
 });
