@@ -40,7 +40,7 @@ const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-c
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
 const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy, isNonReviewPieceSlot } = require('./review-slot-guards');
-const { isSameArticleBodyUpgrade, isRejectedBodyUpgrade, isRejectedShellUpgrade } = require('./stale-merge-check');
+const { isSameArticleBodyUpgrade, isRejectedBodyUpgrade, isRejectedShellUpgrade, isFullerCopyOfCompleteBody } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
 const { isUnresolvableRedirectUrl } = require('./unresolvable-url');
@@ -2330,6 +2330,13 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       });
     } catch { return false; }
   };
+  // BRO-10439: what the stored half lacks may be the other show's review (its slot is taken, so _multiShowWhole said no).
+  // When the planner can't say, keep the stored body.
+  const _reviewsSecondShow = () => {
+    try {
+      return !!require('./multi-show-review-fanout').planMultiShowFanout({ ...existing, fullText: fields.fullText }, require('./multi-show-splitter').loadShows(), { ownShowId: showId });
+    } catch { return true; }
+  };
   // BRO-7131: the same-url teaser rule skips the lede/shingle proof, so it only takes a COMPLETE incoming body (a
   // consent or paywall page at the same url must not beat a stored excerpt on length alone).
   const _sameUrl = () => !!(existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url));
@@ -2377,6 +2384,17 @@ function _mergeIntoExisting(filepath, existing, ctx) {
     existing.junkBodyReplacedAt = new Date().toISOString();
     if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;
     require('./stale-automated-text-verdict').voidRejectionOnBodyReplacement(existing);
+    changed = true;
+  }
+  // BRO-10439: a body that reads as complete but is a cut copy of this page. The old score stays up until the rescore.
+  else if (input && input.replaceBadBody === true && typeof fields.fullText === 'string'
+      && fullTextBefore && existing.fullText === fullTextBefore
+      && _sameUrl() && isFullerCopyOfCompleteBody(existing, fields.fullText)
+      && !_reviewsSecondShow() && _bodyUpgradeTierOk({ requireComplete: true })) {
+    console.log(`  ↑ Replacing a cut copy (${fullTextBefore.length} chars) with the whole article (${fields.fullText.length} chars)`);
+    existing.fullText = fields.fullText;
+    if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;
+    if (existing.assignedScore != null && require('./is-scoreable').isScoreable(existing, _getShowById(showId) || undefined, filepath)) markRescoreNeeded(existing, 'scored on a cut copy of the article');
     changed = true;
   }
   // BRO-6716: a stored body that is a DIFFERENT real article (an automated
