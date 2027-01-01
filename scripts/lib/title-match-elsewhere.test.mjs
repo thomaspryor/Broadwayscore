@@ -4,13 +4,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const nutcracker = { id: 'nutcracker-west-end-2026', title: 'Nutcracker', venue: 'London Coliseum', category: 'west-end', status: 'open', openingDate: '2026-12-17', closingDate: '2027-01-10', cast: [], creativeTeam: [] };
+process.on('exit', require('./shows-json-fixture').useShowsFixture([nutcracker]));
 const { pageIsAnotherProduction, matchesElsewhere } = require('./title-match-elsewhere');
 const { pageConfirmsShow, pageNamesHouse } = require('./outlet-listing-helpers');
 const { isBookingPageUrl } = require('./non-review-url-patterns');
 const { decideFiling } = require('./outlet-item-filing');
 const { titlePageCap, sameTitlePageReader } = require('../outlet-listing-poller');
 
-const nutcracker = { id: 'nutcracker-west-end-2026', title: 'Nutcracker', venue: 'London Coliseum', category: 'west-end', status: 'open', openingDate: '2026-12-17', closingDate: '2027-01-10', cast: [], creativeTeam: [] };
 const elsewhere = (show) => ['Lowry Theatre', 'Mayflower Theatre'].map((venue, i) => ({ ...show, id: `${show.id}-${i}`, venue, status: 'closed' }));
 const asked = (text, show) => pageIsAnotherProduction(text, show, { allShows: [show, ...elsewhere(show)] });
 const puppets = "The Nutcracker at Bob Baker Marionette Theater. Bob Baker's The Nutcracker fills the Highland Park hall with puppets and song.";
