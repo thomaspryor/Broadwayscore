@@ -1,7 +1,56 @@
 {
-  "generatedAt": "2027-01-01T21:46:40.886Z",
+  "generatedAt": "2027-01-01T23:25:55.512Z",
   "windowDays": 45,
-  "showsScanned": 232,
-  "gaps": [],
+  "showsScanned": 260,
+  "gaps": [
+    {
+      "showId": "singin-in-the-rain-uk-tour-regional-2026",
+      "title": "Singin' in the Rain",
+      "openingDate": "2026-12-03",
+      "file": "times-uk--holly-williams.json",
+      "outletId": "times-uk",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/singin-in-the-rain-review-sheffield-20v9tb5g7",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+      },
+      "recoveryCount": 1,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=singin-in-the-rain-uk-tour-regional-2026 --url=https://www.thetimes.com/culture/theatre-dance/article/singin-in-the-rain-review-sheffield-20v9tb5g7 --outlet=times-uk --critic=\"Holly Williams\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2027-01-01T22:03:18.270Z",
+      "fileAgeHours": 1.3734572222222223,
+      "gapSeenAt": "2027-01-01T23:25:55.512Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    },
+    {
+      "showId": "charlie-and-the-chocolate-factory-curve-regional-2026",
+      "title": "Charlie and the Chocolate Factory",
+      "openingDate": "2026-12-02",
+      "file": "times-uk--dominic-maxwell.json",
+      "outletId": "times-uk",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/charlie-and-the-chocolate-factory-review-v5x25t05g",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+      },
+      "recoveryCount": 1,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=charlie-and-the-chocolate-factory-curve-regional-2026 --url=https://www.thetimes.com/culture/theatre-dance/article/charlie-and-the-chocolate-factory-review-v5x25t05g --outlet=times-uk --critic=\"Dominic Maxwell\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2027-01-01T22:07:25.025Z",
+      "fileAgeHours": 1.305775,
+      "gapSeenAt": "2027-01-01T23:25:55.512Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    }
+  ],
   "contradictions": []
 }

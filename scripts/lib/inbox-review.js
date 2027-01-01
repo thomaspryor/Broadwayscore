@@ -649,6 +649,16 @@ const AUDIENCE_EVIDENCE = [
   'Still flag evidence of failed collection, a previously available score or ratings being lost, known unlinked source ratings, or a missing grade despite enough verified eligible ratings. Do not dismiss those problems as a small sample.',
 ].join('\n');
 
+/**
+ * BRO-10390: the morning digest's Stuck panel prints "Longest quiet: N days" even on a day it calls
+ * good (a handful of cards waiting for the Mac). A model read that age as a crossed limit and filed a
+ * card. A candidate quoting those lines is dropped when the same report calls the day good. PURE.
+ */
+function isGoodDayStuckClaim(candidate, body) {
+  if (!/Stuck: quiet for \d+ days[\s\S]{0,300}?Good day \(\d+ or fewer\)/.test(String(body || ''))) return false;
+  return /Stuck: quiet for|Longest quiet: \d+ days|touched this week but have been open/i.test(String((candidate && candidate.quote) || ''));
+}
+
 // RULE21 BRO-9815: BRO-9529 explained waiting in the digest footer. Both
 // active reviewer stages also need explicit instructions for judging it.
 const OPENING_DIGEST_EVIDENCE = [
@@ -967,6 +977,7 @@ function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiti
 
 module.exports = {
   knownTopics,
+  isGoodDayStuckClaim,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
   issueKey, findingKey, isItemKey, sameFinding, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
