@@ -1,7 +1,7 @@
 'use strict';
 /**
  * BRO-10038: what land-local-check.js still runs when its wait for the container mutex expires.
- * Lint of the changed src/ files (land.yml's `npm run lint` is `eslint src`) and the related tests
+ * Live-data tracing, lint of changed src/ files (land.yml's `npm run lint` is `eslint src`) and related tests
  * via land-fast-tests.js, which re-runs red files on the base so old failures are not counted.
  * Exit 1 only for a confirmed failure; everything else stays 4 (skipped: land.yml is the only check).
  */
@@ -25,14 +25,29 @@ function parseJson(stdout) {
 }
 
 function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, exists = (f) => fs.existsSync(path.join(root, f)), lock = require('./file-lock.js').tryAcquireFileLock, lockPath = LOCK, log = (m) => console.log(m) }) {
-  if (!(budgetMs >= MIN_MS)) { log('land-local-check: no time left for the lint and related-test fallback'); return 4; }
+  if (!(budgetMs >= MIN_MS)) { log('land-local-check: no time left for the live-data, lint and related-test fallback'); return 4; }
   const release = lock(lockPath);
   if (!release) { log('land-local-check: another waiting check is already running the fallback; not adding load'); return 4; }
   const deadline = Date.now() + budgetMs;
   const left = () => Math.max(1, Math.floor(deadline - Date.now())); // spawnSync throws on a fraction
-  const sh = (cmd, args, timeout) => spawn(cmd, args, { cwd: root, env, encoding: 'utf8', timeout, maxBuffer: 16 * 1024 * 1024 });
+  const sh = (cmd, args, timeout, childEnv = env) => spawn(cmd, args, { cwd: root, env: childEnv, encoding: 'utf8', timeout, maxBuffer: 16 * 1024 * 1024 });
   try {
     let failed = false;
+    // BRO-10349: related tests do not enforce the live-data rule. Let the existing
+    // checker select changed node/tsx tests, with time left for lint and both test runs.
+    const laneMs = Math.min(60_000, Math.floor(left() / 3));
+    const lane = sh(process.execPath, ['scripts/live-data-lane.js', '--verify-changed', '--refuse-undeclared', `--base=${base}`], laneMs, {
+      ...env, LIVE_DATA_LANE_TRACE_TIMEOUT_MS: String(Math.floor((laneMs - 5_000) / 2)),
+    });
+    const laneOut = String(lane.stdout || '');
+    // An exit 1 without a diagnostic can be a missing script or loader crash.
+    if (lane.status === 1 && /^::error::/m.test(laneOut)) {
+      failed = true;
+      log(`land-local-check: fallback LIVE DATA FAILED\n${laneOut}`);
+    } else {
+      const clean = lane.status === 0 && !laneOut.includes('NOT VERIFIED locally');
+      log(`land-local-check: fallback live-data: ${clean ? 'no undeclared live tests' : 'inconclusive'}\n${laneOut}${lane.stderr || ''}`);
+    }
     const diff = sh('git', ['diff', '--name-only', '--diff-filter=d', base, head], 30_000);
     const lintable = diff.status === 0 ? diff.stdout.split('\n').filter((f) => LINTABLE.test(f) && exists(f)) : []; // a file gone since `head` would void the whole lint
     if (lintable.length) {

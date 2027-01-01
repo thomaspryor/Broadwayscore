@@ -960,12 +960,12 @@ function main(argv = process.argv.slice(2)) {
     });
   } catch (e) {
     if (!(e instanceof MutexTimeout)) throw e;
-    console.error(`land-local-check: waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex; running only lint and the related tests outside it (BRO-10038)`);
+    console.error(`land-local-check: waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex; running live-data checks, lint and related tests outside it (BRO-10349)`);
     const { runMutexFallback, fallbackBudgetMs } = require('./land-local-mutex-fallback.js');
     const code = runMutexFallback({ root: ROOT, base, head, env, budgetMs: fallbackBudgetMs(LOCAL_BUDGET_MS, process.uptime() * 1000) });
     // No restorePrebuildResidue here: without the mutex it could revert files under another check's run.
     console.error(code === 1
-      ? 'land-local-check: NEW FAILURES in the lint/related-test fallback, fix them before pushing land/'
+      ? 'land-local-check: NEW FAILURES in the live-data/lint/related-test fallback, fix them before pushing land/'
       : 'land-local-check: SKIPPED, the full gates did not run. Pushing now means land.yml is the only full check.');
     return code;
   }
