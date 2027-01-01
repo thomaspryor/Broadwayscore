@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: the imported callers read venue and critic-alias data files, which bot data commits change
 // BRO-9875: the six direct callers on CLAUDE_HAIKU must send the same request as
 // before on Haiku 4.5, a request Haiku 5.5 accepts, and read a reply whose first
 // block is not text. Then the comparison's own verdict and call accounting.
