@@ -110,7 +110,9 @@ const TRAILING_JUNK_PATTERNS = [
   // BroadwayNews login prompts
   /\s*Already have an account\?\s*(Sign in|Log in).*$/is,
   // amNY "Read more" promos
-  /\s*Read more:\s*[^\n]+$/i,
+  // On a body saved as one line the critic carries on after the link's headline: only a link-sized
+  // rest is a promo, unless a share bar follows it (BRO-10419).
+  /\s*Read more:\s*(?:[^\n]{1,300}|[^\n]{0,300}?\bFacebook\s+Twitter\b[^\n]*)$/i,
   // Vulture/NY Mag signup junk
   /\s*This email will be used to sign into all New York sites.*$/is,
   /\s*By submitting your email, you agree to our Terms and Privacy Policy.*$/is,
@@ -174,7 +176,7 @@ const TRAILING_JUNK_PATTERNS = [
   // Trailing junk: signup form remnants that appear at end of scraped text
   /\s*(?:By entering your email address you agree to our|Thanks for subscribing).*$/is,
   // Trailing junk: social media follow links and event details
-  /\s*Follow\s+\w[\w\s]+on\s+Twitter:.*$/is,
+  /\s*(?:Follow|FOLLOW)\s+\w[\w\s]+on\s+Twitter:.*$/s, // capital only: "strangers follow Anna on Twitter: ..." is prose (BRO-10419)
   /\s*TwitterPinterestEmail.*$/is,
   /\s*DetailsEvent website:.*$/is,
   // Trailing junk: footer navigation
@@ -222,7 +224,8 @@ const TRAILING_JUNK_PATTERNS = [
   /\s*Off-Broadway Reviews.*Share:?\s*$/is,
 
   // === uinterview.com: venue promo ===
-  /\s*[A-Z]{2,}\s+IS\s+NOW\s+PLAYING\s+AT\s+THE\s+.*$/is,
+  // A venue follows, so a capital: "everyone is now playing at the level ..." is the critic (BRO-10419).
+  /\s*[A-Za-z]{2,}\s+(?:IS\s+NOW\s+PLAYING\s+AT\s+THE|[Ii]s\s+[Nn]ow\s+[Pp]laying\s+[Aa]t\s+[Tt]he)\s+(?=[A-Z]).*$/s,
 
   // === Generic: slideshow promos ===
   /\s*\d+\s+CELEBRITIES\s+WHO\s+DIED.*$/is,
@@ -250,7 +253,8 @@ const TRAILING_JUNK_PATTERNS = [
 
   // === Generic: trailing paywall/subscription junk ===
   /\s*(?:Subscribe|Sign up)\s+(?:now|today)\s+(?:to|for)\s+(?:continue|read|access|unlock).*$/is,
-  /\s*(?:Already a (?:member|subscriber)\?|Become a (?:member|subscriber)).*$/is,
+  // Capital B only: "... wants to become a member of the KGB" is the plot (BRO-10419).
+  /\s*(?:[Aa]lready a (?:[Mm]ember|[Ss]ubscriber)\?|(?:Become a|BECOME A) (?:[Mm]ember|[Ss]ubscriber|MEMBER|SUBSCRIBER)).*$/s,
 
   // === nyt-theater WordPress sidebar ===
   /\s*Most Popular Posts[\s\S]*$/is,

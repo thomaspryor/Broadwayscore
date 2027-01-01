@@ -131,3 +131,35 @@ test('captions with the credit last, or a bracket inside, are removed', () => {
   }
   assert.match(cleanText(`${BODY} (she burns every photo) ${VERDICT}`), /every photo/);
 });
+
+// The same fault when a fetched page is SAVED: there the lost text cannot be read again later.
+const saved = require('../../scripts/lib/text-cleaning.js');
+const SAVED_PROSE = {
+  'is now playing at the': 'Everyone is now playing at the level the two leads set on opening night, and the smaller parts finally land.',
+  'become a member': 'He wants to become a member of the secret police, but by the time he grows up the job has lost its shine.',
+  'read more, on one line': `READ MORE: Another Show review: A starry cast But even more delightful are two of the supporting players, who earn every laugh they get. ${BODY.slice(0, 300)}`,
+  'on Twitter': 'Strangers follow Anna on Twitter: that is the joke of the second act, and it gets funnier every time it returns.',
+};
+for (const [name, sentence] of Object.entries(SAVED_PROSE)) {
+  test(`saving keeps the review: ${name}`, () => {
+    const out = saved.stripTrailingJunk(`${BODY} ${BODY} ${sentence} ${VERDICT}`);
+    assert.ok(out.endsWith(VERDICT), `lost the verdict: ...${out.slice(-120)}`);
+  });
+}
+
+test('saving still cuts the same words when they are page furniture', () => {
+  for (const junk of [
+    '\nRead more: Ten shows to see this spring',
+    '\nRead more: Culture Theatre Facebook Twitter email Print Support Example News. '.padEnd(600, 'Keep journalism free. '),
+    ' Example is now playing at the Sample Theatre until 27 July. Performance times vary.',
+    '\nBecome a Member Members get free entry and the first chance to book.',
+    '\nFollow Jane Doe on Twitter: @janedoe Ticket offers this week.',
+    '\nCopyright 2014 Example Media Company, LLC. All rights reserved.',
+    '\nRelated Articles\nAnother Show review\nA Third Show extends',
+    '\nAlready a subscriber? Sign in to manage your subscription and newsletters.',
+    '\nSubscribe to our newsletter for tickets and offers every week in your inbox.',
+  ]) {
+    const out = saved.stripTrailingJunk(`${BODY} ${BODY} ${VERDICT}${junk}`);
+    assert.ok(out.endsWith(VERDICT), `kept furniture: ...${out.slice(-120)}`);
+  }
+});
