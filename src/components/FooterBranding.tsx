@@ -50,7 +50,8 @@ export default function FooterBranding({ totalReviews }: { totalReviews: number 
         </p>
         <p>All ratings and reviews belong to their respective sources.</p>
         <p>Some ticket links are affiliate links. We may earn a commission at no extra cost to you.</p>
-        <p>&copy; {new Date().getFullYear()} Broadway Scorecard™ LLC. All rights reserved.</p>
+        {/* A page built before New Year and opened after it would differ from the server's year. */}
+        <p suppressHydrationWarning>&copy; {new Date().getFullYear()} Broadway Scorecard™ LLC. All rights reserved.</p>
         <p>By using this site, you agree to our <Link href="/terms" className="text-gray-400 hover:text-white transition-colors underline underline-offset-2">Terms of Service</Link>.</p>
       </div>
     </>

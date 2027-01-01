@@ -154,7 +154,7 @@ export default function SharedListClient({ slug }: { slug: string }) {
             venue: base?.venue || '',
             posterUrl: base?.posterUrl || (data.hi ? data.hi : null),
             status: base?.status || 'closed',
-            score: data.cs ?? null,
+            score: data.cs ?? data.ps ?? null,
             reviewCount: data.rc ?? 0,
             category: base?.category || 'broadway',
           });
@@ -347,7 +347,8 @@ function SharedListItem({
           <ScoreBadge
             score={show.score}
             size="sm"
-            reviewCount={show.reviewCount}
+            // The file only carries a score the show page prints, so the count decides nothing once there is one.
+            reviewCount={show.score != null ? undefined : show.reviewCount}
             status={show.status}
             category={getTierMarket(show)}
           />

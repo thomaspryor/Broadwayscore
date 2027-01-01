@@ -334,6 +334,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                               size="xs"
                               score={cs?.score ?? null}
                               reviewCount={cs ? cs.reviewCount : undefined}
+                              isCuratedHistorical={show ? scoreDisplayArg(show) : undefined}
                               category={show?.category}
                               tier1And2Count={cs ? (cs.tier1Count ?? 0) + (cs.tier2Count ?? 0) : undefined}
                             />
