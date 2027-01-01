@@ -92,6 +92,7 @@ function fetchPlain(url) {
       }
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => resolve(data));
     });
     req.on('error', reject);

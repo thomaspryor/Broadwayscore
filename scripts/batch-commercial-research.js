@@ -322,6 +322,7 @@ ${evidence}`;
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', settle(reject));
       res.on('end', () => {
         clearTimeout(deadline);
         if (res.statusCode < 200 || res.statusCode >= 300) {
