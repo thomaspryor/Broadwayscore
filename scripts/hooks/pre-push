@@ -205,27 +205,32 @@ for spec in ${PUSH_SPECS[@]+"${PUSH_SPECS[@]}"}; do
   refs/heads/land/*)
     # BRO-10044: a session's `git commit … && git push … land/x` cannot be judged before it runs (the commit does
     # not exist yet), so the PreToolUse hook leaves a ticket and the full land preflight runs here, on the real
-    # commit. No ticket (a separate push, already judged; bots; CI) is a no-op. Only exit 2 refuses; any other
-    # failure fails open like the PreToolUse hook (and says so), and land.yml still judges the push. The cap is above
-    # the PreToolUse hook's 260s, which Claude Code's 280s hook limit forces: a real run here took 266s.
-    if [ -f "$REPO_ROOT/scripts/lib/land-preflight.mjs" ] && command -v node >/dev/null 2>&1; then
+    # commit. No ticket (a separate push, already judged; bots; CI) is a no-op. A ticket means this push was let start
+    # on the promise of a check, so no verdict is a refusal. The .lib file names the copy to run: the session's main
+    # checkout, never this branch's, which the commit may have broken. Cap: a real run took 266s.
+    _lp_ticket="$(git rev-parse --absolute-git-dir)/land-preflight-tickets/${remote_ref#refs/heads/}"
+    if [ -f "$_lp_ticket.json" ]; then
       if command -v timeout >/dev/null 2>&1; then _lp_to=(timeout 480)
       elif command -v gtimeout >/dev/null 2>&1; then _lp_to=(gtimeout 480)
       else _lp_to=()
       fi
       # git sets GIT_DIR and friends for hooks; the preflight's own git calls run in other trees.
       _lp_rc=0
-      _lp_out=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR \
-        ${_lp_to[@]+"${_lp_to[@]}"} node scripts/lib/land-preflight.mjs --at-push --ref="$remote_ref" --oid="$local_oid" 2>&1 </dev/null) || _lp_rc=$?
-      if [ "$_lp_rc" -eq 2 ]; then
+      _lp_out=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR -u NODE_OPTIONS \
+        ${_lp_to[@]+"${_lp_to[@]}"} node "$(cat "$_lp_ticket.lib" 2>/dev/null)" --at-push --ref="$remote_ref" --oid="$local_oid" 2>&1 </dev/null) || _lp_rc=$?
+      if [ "$_lp_rc" -ne 0 ] || ! grep -qx 'land preflight: checked at push time' <<<"$_lp_out"; then
         echo ""
         echo "=== PRE-PUSH BLOCKED: land preflight ==="
         printf '%s\n' "$_lp_out"
-        echo "(The commit is kept; nothing was pushed. Fix it, then push again.)"
+        if [ "$_lp_rc" -eq 2 ]; then
+          echo "(The commit is kept; nothing was pushed. Fix it, then push again.)"
+        else
+          echo "The check gave no verdict (exit $_lp_rc). The commit is kept; nothing was pushed."
+          echo "Run the git push again as its own command: it is then checked before it starts."
+        fi
         exit 1
       fi
-      [ -n "$_lp_out" ] && printf '%s\n' "$_lp_out"
-      [ "$_lp_rc" -eq 0 ] || echo "land preflight warning: no verdict at push time (exit $_lp_rc), so this push was NOT checked; land.yml will judge it."
+      printf '%s\n' "$_lp_out"
     fi
     ;;
   esac

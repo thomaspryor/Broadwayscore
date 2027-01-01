@@ -697,19 +697,14 @@ test('BRO-7872: listed skeptic gaps with no answer stop the pass; answers clear 
   assert.deepEqual(evaluateCoverage(covered(), { env: { SKEPTIC_GAP_ANSWERS_DISABLE: '1' } }).unansweredGaps, [], 'kill switch');
 });
 
-test('BRO-10044: answers on a --record in the same command as the land push count; bad ones are still refused', () => {
+test('BRO-10044: gap answers typed into the push command itself do not pass the gate (a comment or dead code is not an answer)', () => {
   const run = tool('Bash', { command: 'node scripts/archive-show-images.js --force --show=x' });
-  const events = [...covered(), ...ev(run)];
-  const gate = (command, extra = {}) => landGateDecision({ command, events, gatedLines: 200, env: CLOUD, ...extra });
+  const rec = "node scripts/lib/review-coverage.mjs --record --answer='GAP 1: ran node scripts/archive-show-images.js --force --show=x' --answer='GAP 2: not a gap: the sweep calls the same per-show function the --show run exercised'";
   const push = 'git push origin HEAD:refs/heads/land/x';
-  const g1 = "--answer='GAP 1: ran node scripts/archive-show-images.js --force --show=x'";
-  const g2 = "--answer='GAP 2: not a gap: the sweep calls the same per-show function the --show run exercised'";
-  assert.match(gate(push).message, /BRO-7872/, 'control: no answers anywhere');
-  assert.equal(gate(`node scripts/lib/review-coverage.mjs --record ${g1} ${g2} && ${push}`).decision, 'allow');
-  assert.equal(gate(push, { answers: ['GAP 1: ran node scripts/archive-show-images.js --force --show=x', 'GAP 2: cannot run here: it sends a real email to subscribers'] }).decision, 'allow', 'carried over to the push-time check');
-  assert.equal(gate(`node scripts/lib/review-coverage.mjs --record ${g1} && ${push}`).decision, 'block', 'gap 2 unanswered');
-  assert.equal(gate(`node scripts/lib/review-coverage.mjs --record ${g1} --answer='GAP 2: ran node scripts/archive-show-images.js --force --all' && ${push}`).decision, 'block', 'a run that never happened');
-  assert.equal(gate(`echo ${g1} ${g2} && ${push}`).decision, 'block', 'only --record answers count');
+  const gate = (command, events) => landGateDecision({ command, events, gatedLines: 200, env: CLOUD });
+  const events = [...covered(), ...ev(run)];
+  for (const c of [`${push} # ${rec}`, `false && ${rec}; ${push}`, `echo "${rec}" && ${push}`]) assert.equal(gate(c, events).decision, 'block', c);
+  assert.equal(gate(push, [...events, ...ev(tool('Bash', { command: rec }))]).decision, 'allow', 'control: recorded in an earlier command');
 });
 
 test('BRO-7872: weak answers are refused', () => {

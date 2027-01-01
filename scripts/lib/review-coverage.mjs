@@ -61,7 +61,7 @@ import { createRequire } from 'node:module';
 import { walkTranscript, isStopHookFeedback } from './transcript-scan.mjs';
 import { linearCommands } from './linear-command.js';
 import { isMainModule } from './is-main-module.mjs';
-const { evaluateGapAnswers, answerInstructions, answerArgs, ranBeforeLastEditAdvice } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
+const { evaluateGapAnswers, answerInstructions, ranBeforeLastEditAdvice } = createRequire(import.meta.url)('./skeptic-gap-answers.js');
 const { validateCheck, sessionRoot } = createRequire(import.meta.url)('./skeptic-check-validate.js'); // BRO-8998
 
 const { stripHeredocBodies } = createRequire(import.meta.url)('./infra-review-scope.js');
@@ -274,20 +274,16 @@ export function evaluateCoverage(events, { requireBuild = false, now = new Date(
 
 /**
  * Pure land-push decision. `gatedLines` = gated diff size of the pushed range.
- * BRO-10044: `review-coverage.mjs --record --answer='GAP 1: …' && git push … land/x` was refused for having no answers:
- * the command being judged may not be in the transcript yet. --record already counts its own --answer values (main()),
- * so count them here too, through the same evaluator: an answer it would reject is still refused. `answers`: the same
- * values carried over from the PreToolUse hook to the push-time check.
  * -> { decision: 'allow'|'skip'|'block', reason, message? }
  */
-export function landGateDecision({ command = '', events = null, gatedLines = 0, budget = 30, touchesSrc = false, answers = [], env = process.env }) {
+export function landGateDecision({ command = '', events = null, gatedLines = 0, budget = 30, touchesSrc = false, env = process.env }) {
   if (env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'skip', reason: 'not a cloud session (the Mac has its own finish-line gate)' };
   if (env.SHIP_CHECK_LAND_GATE_DISABLE === '1') return { decision: 'skip', reason: 'SHIP_CHECK_LAND_GATE_DISABLE=1' };
   const bypass = NO_SHIP_CHECK_RE.exec(command);
   if (bypass) return { decision: 'allow', reason: `NO-SHIP-CHECK bypass: ${bypass[1].trim()}` };
   if (!events || events.length === 0) return { decision: 'skip', reason: 'no transcript to judge (fails open)' };
   if (gatedLines <= budget) return { decision: 'skip', reason: `gated diff is ${gatedLines} lines (<= ${budget})` };
-  const cov = evaluateCoverage(events, { requireBuild: touchesSrc, env, lastMessage: [...answerArgs(command), ...answers].join('\n') });
+  const cov = evaluateCoverage(events, { requireBuild: touchesSrc, env });
   if (cov.complete && cov.unansweredGaps?.length) {
     return {
       decision: 'block',

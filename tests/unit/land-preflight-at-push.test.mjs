@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePushCommand, landPushTargets } from '../../scripts/lib/push-command.mjs';
-import { runHook, atPushArmed, AT_PUSH_MARKER, AT_PUSH_NOTICE, HEAD_MOVED_BLOCK_MESSAGE } from '../../scripts/lib/land-preflight.mjs';
+import { runHook, AT_PUSH_MARKER, AT_PUSH_CHECKED, AT_PUSH_NOTICE, HEAD_MOVED_BLOCK_MESSAGE } from '../../scripts/lib/land-preflight.mjs';
 import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -50,7 +50,8 @@ function fixture({ armed = true } = {}) {
 const pre = (command, cwd, env = {}, extra = {}) => spawnSyncStdinFile('bash', [path.join(ROOT, '.claude/hooks/pre-push-land-preflight.sh')],
   { input: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd, ...extra }), cwd, env: { ...ENV, ...env }, encoding: 'utf8' });
 const landed = (origin, ref = 'land/x') => raw(origin, `git rev-parse -q --verify refs/heads/${ref}`).stdout.trim();
-const tickets = (d) => { try { return fs.readdirSync(path.join(d, '.git', 'land-preflight-tickets')); } catch { return []; } };
+const TICKETS = (d) => path.join(d, '.git', 'worktrees', 'w', 'land-preflight-tickets');
+const tickets = (d) => { try { return fs.readdirSync(path.join(TICKETS(d), 'land')).filter((f) => f.endsWith('.json')); } catch { return []; } };
 const PUSH = 'git push origin HEAD:refs/heads/land/x';
 const CHAIN = `git commit -qam edit && ${PUSH}`;
 
@@ -84,6 +85,7 @@ test('a chained commit land.yml would refuse is refused at push time: nothing re
   // A separate push is judged by the PreToolUse hook, as always, and clears the ticket.
   assert.equal(pre(PUSH, wt).status, 2);
   assert.equal(tickets(d).length, 0);
+  assert.ok(!fs.existsSync(path.join(TICKETS(d), 'land', 'x.lib')));
 });
 
 test('without the push-time check in place the chain is refused before it runs, as before', () => {
@@ -106,10 +108,15 @@ test('anything that could skip or swap the git hook keeps the refusal', () => {
     `git checkout old && ${CHAIN}`,
     `git stash && ${CHAIN}`,
     `git reset --hard HEAD~1 && ${CHAIN}`,
+    `git rebase origin/main other && ${PUSH}`,
+    `git rebase --root other && ${PUSH}`,
+    `git rebase --onto origin/main old other && ${PUSH}`,
+    `git rebase old && ${PUSH}`,
+    `cp /tmp/x scripts/hooks/pre-push && ${CHAIN}`,
   ]) assert.equal(decide(c), 'block', c);
-  for (const c of [`git merge origin/main && ${PUSH}`, `git reset --soft origin/main && ${CHAIN}`, `git reset --mixed origin/main && ${CHAIN}`]) assert.equal(decide(c), 'allow', c);
+  for (const c of [`git merge origin/main && ${PUSH}`, `git rebase origin/main && ${PUSH}`, `git rebase -q origin/main && ${PUSH}`, `git reset --soft origin/main && ${CHAIN}`, `git reset --mixed origin/main && ${CHAIN}`]) assert.equal(decide(c), 'allow', c);
   assert.equal(decide(CHAIN, { LAND_PREFLIGHT_AT_PUSH_DISABLE: '1' }), 'block', 'kill switch');
-  // An older hook (no marker) or an older land-preflight.mjs would not run the check.
+  // An older hook (no marker) would not run the check.
   const hook = path.join(wt, 'scripts/hooks/pre-push');
   const text = fs.readFileSync(hook, 'utf8');
   fs.writeFileSync(hook, text.replaceAll(AT_PUSH_MARKER, 'gone'));
@@ -119,8 +126,6 @@ test('anything that could skip or swap the git hook keeps the refusal', () => {
   assert.equal(decide(CHAIN), 'block', 'hook not executable');
   fs.chmodSync(hook, 0o755);
   assert.equal(decide(CHAIN), 'allow', 'control again');
-  fs.rmSync(path.join(wt, 'scripts/lib'));
-  assert.match(atPushArmed({ root: wt, command: CHAIN, push: parsePushCommand(CHAIN)[0], env: ENV }).reason, /not armed/);
   assert.ok(d);
 });
 
@@ -148,17 +153,88 @@ test('code written, committed and pushed in one unreviewed command is refused by
   assert.equal(landed(origin), '');
 });
 
-test('a check that gives no verdict lets the push through but says it was not checked', () => {
-  const { wt, origin } = fixture();
-  fs.appendFileSync(path.join(wt, 'f.txt'), 'new\n');
+test('a ref the shell still has to expand is never deferred: its ticket would not be found', () => {
+  const { d, wt } = fixture();
+  for (const ref of ['$BR', '${BR}', '"$BR"', 'bro-$(date +%s)', 'bro-`date +%s`', '{a,b}', 'x*', 'x?', '../../../x', '.x', 'x.lock']) {
+    for (const pre of ['refs/heads/land/', 'land/']) {
+      const c = `git commit -qam x && git push origin HEAD:${pre}${ref}`;
+      assert.equal(runHook({ command: c, cwd: wt, env: ENV }).decision, 'block', c);
+    }
+  }
+  assert.deepEqual(tickets(d), []);
+  assert.equal(runHook({ command: 'git commit -qam x && git push origin HEAD:land/bro-1_a.b/c-2', cwd: wt, env: ENV }).decision, 'allow', 'control');
+});
+
+test('a ticket path cannot leave the tickets directory', () => {
+  const { d, wt } = fixture();
+  const victim = path.join(d, '.git', 'worktrees', 'w', 'victim.json');
+  fs.writeFileSync(victim, '{}');
+  runHook({ command: 'git push origin HEAD:land/../../victim', cwd: wt, env: { ...ENV, LAND_PREFLIGHT_DISABLE: '1' } });
+  assert.ok(fs.existsSync(victim));
+});
+
+test('a leftover ticket never decides a later push, whichever way that push is let through', () => {
+  const { d, wt } = fixture();
+  const later = [
+    ['separate push', () => pre(PUSH, wt)],
+    ['preflight switched off, in the wrapper', () => pre(PUSH, wt, { LAND_PREFLIGHT_DISABLE: '1' })],
+    ['preflight switched off, in the lib', () => runHook({ command: PUSH, cwd: wt, env: { ...ENV, LAND_PREFLIGHT_DISABLE: '1' } })],
+    ['bypass comment', () => pre(`${CHAIN}  # NO-LAND-PREFLIGHT: checked by hand just now`, wt)],
+    ['advisory mode', () => pre(CHAIN, wt, { LAND_PREFLIGHT_HEAD_MOVED_ADVISORY: '1' })],
+    ['HEAD moved without a commit', () => pre(`git checkout -q . && ${PUSH}`, wt)],
+  ];
+  for (const [name, run] of later) {
+    assert.equal(pre(CHAIN, wt).status, 0, name);
+    assert.equal(tickets(d).length, 1, name);
+    const r = run();
+    if ('status' in r) assert.equal(r.status, 0, `${name}: ${r.stderr}`);
+    assert.equal(tickets(d).length, 0, name);
+  }
+});
+
+test('a chained commit that breaks the branch\'s own preflight is still judged, by the copy that deferred it', () => {
+  const { d, wt, origin } = fixture();
+  sh(d, 'perl -pi -e "s/^c$/MAIN/" f.txt && git commit -qam main-edit && git push -q --no-verify origin main');
+  sh(wt, 'perl -pi -e "s/^c$/FEAT/" f.txt');
   assert.equal(pre(CHAIN, wt).status, 0);
   fs.rmSync(path.join(wt, 'scripts/lib'));
   fs.mkdirSync(path.join(wt, 'scripts/lib'));
   for (const f of fs.readdirSync(path.join(ROOT, 'scripts/lib'))) if (f !== 'land-preflight.mjs') fs.symlinkSync(path.join(ROOT, 'scripts/lib', f), path.join(wt, 'scripts/lib', f));
-  fs.writeFileSync(path.join(wt, 'scripts/lib/land-preflight.mjs'), 'process.exit(124);\n'); // what `timeout` returns
-  const r = raw(wt, CHAIN);
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout + r.stderr, /no verdict at push time \(exit 124\), so this push was NOT checked/);
+  for (const broken of ['this is not javascript (', "import './gone.mjs';", 'process.exit(0);']) {
+    fs.writeFileSync(path.join(wt, 'scripts/lib/land-preflight.mjs'), broken);
+    const r = raw(wt, CHAIN);
+    assert.notEqual(r.status, 0, broken);
+    assert.match(r.stdout + r.stderr, /land rebase onto origin\/main conflicts/, broken);
+    assert.equal(landed(origin), '', broken);
+    sh(wt, 'git reset -q --soft HEAD~1');
+  }
+});
+
+test('a ticketed push that gets no verdict is refused, and a separate push still works', () => {
+  const { d, wt, origin } = fixture();
+  fs.appendFileSync(path.join(wt, 'f.txt'), 'new\n');
+  assert.equal(pre(CHAIN, wt).status, 0);
+  sh(wt, 'git commit -qam edit');
+  const lib = path.join(TICKETS(d), 'land', 'x.lib');
+  const good = fs.readFileSync(lib, 'utf8');
+  const fake = path.join(d, '.claude', 'fake.mjs');
+  for (const body of ['process.exit(124);', 'process.exit(1);', 'process.exit(0);', 'console.log("land preflight: allow");', 'broken (']) {
+    fs.writeFileSync(fake, body);
+    fs.writeFileSync(lib, fake);
+    const r = raw(wt, PUSH);
+    assert.notEqual(r.status, 0, body);
+    assert.match(r.stdout + r.stderr, /gave no verdict/, body);
+    assert.equal(landed(origin), '', body);
+  }
+  fs.rmSync(lib);
+  assert.notEqual(raw(wt, PUSH).status, 0, 'no .lib file');
+  fs.writeFileSync(lib, good);
+  fs.writeFileSync(path.join(TICKETS(d), 'land', 'x.json'), '{half');
+  assert.notEqual(raw(wt, PUSH).status, 0, 'unreadable ticket');
+  assert.equal(landed(origin), '');
+  // The way out the message names.
+  assert.equal(pre(PUSH, wt).status, 0);
+  sh(wt, PUSH);
   assert.ok(landed(origin));
 });
 
@@ -167,4 +243,5 @@ test('parser: headMoves lists the earlier HEAD-moving commands with their flags'
   assert.deepEqual(t.headMoves, [{ sub: 'reset', args: ['--soft', 'origin/main'] }, { sub: 'commit', args: ['-m', 'x'] }]);
   assert.deepEqual(parsePushCommand('git push origin HEAD:land/x && git commit -m y')[0].headMoves, []);
   assert.match(AT_PUSH_NOTICE, /nothing is pushed/);
+  assert.ok(fs.readFileSync(path.join(ROOT, 'scripts/hooks/pre-push'), 'utf8').includes(`'${AT_PUSH_CHECKED}'`), 'the hook greps for the exact line');
 });

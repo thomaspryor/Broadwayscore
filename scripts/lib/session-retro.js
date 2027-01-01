@@ -284,7 +284,7 @@ function analyze(lines) {
           const head = cmd.split(/<<-?\s*['"]?\w+/)[0]; // a heredoc body is data, not a push
           cmdCount.set(k, (cmdCount.get(k) || 0) + 1);
           // A real bypass rides a git push or gh command ("# NO-VERIFY: reason"); mentions inside grep/cat/echo are not bypasses.
-          if (/\bgit push\b[^\n]*refs\/heads\/land\//.test(head)) { out.landPushes++; landPushIds.add(b.id); }
+          if (/\bgit push\b[^\n]*[\s:'\x22+](?:refs\/heads\/)?land\//.test(head)) { out.landPushes++; landPushIds.add(b.id); }
           if (/\bgit push\b|\bgh (pr|api)\b/.test(head)) for (const m of head.matchAll(/\b(NO-VERIFY|NO-SHIP-CHECK|NO-EXECUTE|NO-EFFECT-CHECK|NO-ROOT-CAUSE):\s*\S/g)) out.bypasses[m[1]] = (out.bypasses[m[1]] || 0) + 1;
         }
       }

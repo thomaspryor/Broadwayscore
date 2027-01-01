@@ -36,9 +36,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { landPushTargets } from './push-command.mjs';
 import { hookReplayWarning } from './hook-replay.mjs';
 import { ruleTrialWarning } from './rule-trial.mjs';
@@ -57,7 +56,6 @@ const require = createRequire(import.meta.url);
 const { isPromisorFetchFailure } = require('./promisor-fetch-failure.js');
 const { manifestOrderProblem } = require('./test-manifest.js');
 const { hasSkipCiMarker } = require('./skip-ci-marker.js');
-const { answerArgs } = require('./skeptic-gap-answers.js');
 const {
   NODE_MANIFEST_REL: NODE_MANIFEST,
   TSX_MANIFEST_REL: TSX_MANIFEST,
@@ -957,41 +955,56 @@ export const HEAD_MOVED_WARNING = 'this land push was NOT checked before it ran:
  * place, runHook leaves a ticket and lets the command start; scripts/hooks/pre-push then runs the full preflight
  * (review coverage included) on the real commit and refuses the push if it fails. Any doubt: refuse as before.
  */
-export const AT_PUSH_MARKER = 'land-preflight.mjs --at-push';
+export const AT_PUSH_MARKER = 'land-preflight-tickets'; // only a pre-push hook that looks for the ticket itself contains this
+/** The line scripts/hooks/pre-push requires before it lets a ticketed push go: exit 0 alone proves nothing. */
+export const AT_PUSH_CHECKED = 'land preflight: checked at push time';
 export const AT_PUSH_NOTICE = 'this command commits and then pushes land/, so the preflight will check the new commit when `git push` runs (git pre-push hook, up to 5 minutes; give the Bash call a 600000 ms timeout or run it in the background). If it refuses, the commit is kept and nothing is pushed: fix it and push again.';
 // Anything here could stop the pre-push hook from running, or push a commit it was not told about.
-const AT_PUSH_UNSAFE_RE = /--no-v|hookspath|GIT_CONFIG|commit-tree|update-ref/i;
+const AT_PUSH_UNSAFE_RE = /--no-v|hookspath|hooks\/|GIT_CONFIG|commit-tree|update-ref/i;
 /** Earlier git commands that leave the checkout's own pre-push hook in place (checkout/switch/stash/reset --hard may swap it). */
-const keepsHook = ({ sub, args }) => /^(commit|merge|rebase)$/.test(sub) || (sub === 'reset' && !args.some((a) => /^--(h|me|k)/.test(a)));
+function keepsHook({ sub, args }) {
+  if (sub === 'commit' || sub === 'merge') return true;
+  if (sub === 'reset') return !args.some((a) => /^--(h|me|k)/.test(a));
+  // `git rebase <up> <branch>` and `git rebase --root <branch>` check out another branch: only the plain form is safe.
+  if (sub === 'rebase') return args.filter((a) => !/^(-q|--quiet|--autostash)$/.test(a)).join(' ') === 'origin/main';
+  return false;
+}
 // Settings the gates read. They are taken from the PreToolUse hook's environment, so the command cannot switch a gate off for itself.
 const GATE_ENV_RE = /^(LAND_|SHIP_CHECK_|SKEPTIC_|REVIEW_|CLAUDE_CODE_REMOTE$)/;
 
-const normRef = (ref) => String(ref || '').replace(/^refs\/heads\//, '');
+/**
+ * Where a deferred push's ticket lives: <this worktree's git dir>/land-preflight-tickets/land/<name>.json, plus a .lib
+ * file naming the copy of this script that must judge it. scripts/hooks/pre-push builds the same path from the real ref,
+ * so the ref must be literal: `land/$BR` would leave a ticket nobody finds. null for anything else.
+ */
 function ticketPath(root, ref) {
-  const common = out(git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']));
-  if (!common) return null;
-  const top = out(git(root, ['rev-parse', '--show-toplevel']));
-  return path.join(common, 'land-preflight-tickets', `${createHash('sha256').update(`${top}\n${normRef(ref)}`).digest('hex').slice(0, 32)}.json`);
+  const name = String(ref || '').replace(/^refs\/heads\//, '');
+  if (!/^land\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(name) || name.includes('..')) return null;
+  if (!ok(git(root, ['check-ref-format', `refs/heads/${name}`]))) return null;
+  const dir = out(git(root, ['rev-parse', '--absolute-git-dir']));
+  return dir ? path.join(dir, 'land-preflight-tickets', `${name}.json`) : null;
 }
+const libFile = (ticket) => ticket.replace(/\.json$/, '.lib');
 function dropTicket(root, ref) {
-  try { fs.rmSync(ticketPath(root, ref), { force: true }); } catch { /* a leftover ticket only costs a second check */ }
+  const file = ticketPath(root, ref);
+  if (!file) return;
+  for (const f of [file, libFile(file)]) try { fs.rmSync(f, { force: true }); } catch { /* unremovable: the push is checked again */ }
 }
 
 /** Will git's pre-push hook judge this push? -> { armed, reason } */
-export function atPushArmed({ root, command, push, env = process.env }) {
+export function atPushArmed({ root, ref, command, push, env = process.env }) {
   const no = (reason) => ({ armed: false, reason });
   try {
     if (env.LAND_PREFLIGHT_AT_PUSH_DISABLE === '1') return no('LAND_PREFLIGHT_AT_PUSH_DISABLE=1');
     if (AT_PUSH_UNSAFE_RE.test(String(command))) return no('the command may skip git hooks');
+    if (!ticketPath(root, ref)) return no('the pushed ref is not a literal land/ name');
     const swap = (push.headMoves || []).find((m) => !keepsHook(m));
     if (swap || !push.headMoves?.length) return no(`git ${swap?.sub || '?'} earlier in the command may swap the hook`);
     const dir = out(git(root, ['rev-parse', '--git-path', 'hooks'])); // honours core.hooksPath; relative to cwd
     const hook = dir && path.resolve(root, dir, 'pre-push');
     if (!hook || !fs.existsSync(hook)) return no('no git pre-push hook');
     fs.accessSync(hook, fs.constants.X_OK);
-    if (!fs.readFileSync(hook, 'utf8').includes(AT_PUSH_MARKER)) return no('the pre-push hook predates --at-push');
-    // The hook runs the pushing checkout's own copy of this file.
-    if (!fs.readFileSync(path.join(root, 'scripts', 'lib', 'land-preflight.mjs'), 'utf8').includes("'--at-push'")) return no('this checkout has no --at-push');
+    if (!fs.readFileSync(hook, 'utf8').includes(AT_PUSH_MARKER)) return no('the pre-push hook predates push-time tickets');
     return { armed: true, reason: 'armed' };
   } catch (e) {
     return no(`not armed: ${e.message}`);
@@ -999,15 +1012,17 @@ export function atPushArmed({ root, command, push, env = process.env }) {
 }
 
 /** Leave the ticket the pre-push hook looks for. -> true when written */
-function writeTicket({ root, ref, command, answers, transcriptPath, env }) {
+function writeTicket({ root, ref, command, transcriptPath, env }) {
   try {
     const file = ticketPath(root, ref);
     if (!file) return false;
     fs.mkdirSync(path.dirname(file), { recursive: true });
+    // The hook runs THIS copy (the session's main checkout), never the branch's: a commit that breaks or edits the
+    // branch's own copy must not decide its own push.
+    fs.writeFileSync(libFile(file), fileURLToPath(import.meta.url));
     fs.writeFileSync(file, JSON.stringify({
-      ref: normRef(ref), at: new Date().toISOString(), lib: fileURLToPath(import.meta.url), transcriptPath,
+      at: new Date().toISOString(), transcriptPath,
       noShipCheck: (String(command).match(/#\s*NO-SHIP-CHECK:[^\n]*/) || [])[0] || null,
-      answers: [...answerArgs(command), ...answers],
       gateEnv: Object.fromEntries(Object.entries(env).filter(([k]) => GATE_ENV_RE.test(k))),
     }));
     return true;
@@ -1017,24 +1032,19 @@ function writeTicket({ root, ref, command, answers, transcriptPath, env }) {
 }
 
 /**
- * git pre-push entry. No ticket: the PreToolUse hook already judged this push, or it is not a session's: skip.
- * The ticket stays until the next separate push: a retry inside the same command must not find it gone. Only the
- * exact commit that passed is let through without a second run.
+ * git pre-push entry, for a push that has a ticket (scripts/hooks/pre-push looks first). Throws when the ticket cannot
+ * be read: the hook refuses a ticketed push that gets no verdict. The ticket stays until the next command that pushes
+ * this ref: a retry inside the same command must not find it gone. Only the exact commit that passed skips a second run.
  */
-export async function runAtPush({ root, ref, oid, env = process.env, seams = {} }) {
+export function runAtPush({ root, ref, oid, env = process.env, seams = {} }) {
   const file = ticketPath(root, ref);
-  if (!file || !fs.existsSync(file)) return { decision: 'skip', reason: 'no ticket' };
+  if (!file) throw new Error(`not a land/ ref: ${ref}`);
   const t = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (t.passedOid === oid) return { decision: 'allow', reason: 'this commit already passed', warnings: [] };
   for (const k of Object.keys(env)) if (GATE_ENV_RE.test(k)) delete env[k];
   Object.assign(env, t.gateEnv);
-  // Judge with the copy of this file that deferred the push (the session's main checkout), not the branch's own.
-  let judge = runHook;
-  if (t.lib && t.lib !== fileURLToPath(import.meta.url)) {
-    try { judge = (await import(pathToFileURL(t.lib).href)).runHook || runHook; } catch { /* use this copy */ }
-  }
-  const command = `git push origin ${oid}:refs/heads/${normRef(ref)}${t.noShipCheck ? `  ${t.noShipCheck}` : ''}`;
-  const v = judge({ command, cwd: root, env, seams, transcriptPath: t.transcriptPath, answers: t.answers || [], atPush: true });
+  const command = `git push origin ${oid}:refs/heads/${String(ref).replace(/^refs\/heads\//, '')}${t.noShipCheck ? `  ${t.noShipCheck}` : ''}`;
+  const v = runHook({ command, cwd: root, env, seams, transcriptPath: t.transcriptPath, atPush: true });
   if (v.decision !== 'block') fs.writeFileSync(file, JSON.stringify({ ...t, passedOid: oid }));
   return v;
 }
@@ -1081,7 +1091,7 @@ function pendingGatedStats(root) {
  * command, independent of NO-LAND-PREFLIGHT (that bypass is for rebase/test-registry
  * refusals, not for skipping review). Fails open on any error or missing transcript.
  */
-export function checkReviewCoverage({ command, cwd, targets, env = process.env, transcriptPath = null, answers = [], seams = {} }) {
+export function checkReviewCoverage({ command, cwd, targets, env = process.env, transcriptPath = null, seams = {} }) {
   if (!rc || env.CLAUDE_CODE_REMOTE !== 'true' || env.SHIP_CHECK_LAND_GATE_DISABLE === '1') return null;
   try {
     const events = seams.events !== undefined ? seams.events : transcriptPath && fs.existsSync(transcriptPath) ? rc.walkTranscript(transcriptPath) : null;
@@ -1100,7 +1110,7 @@ export function checkReviewCoverage({ command, cwd, targets, env = process.env, 
         if ((stats.files || []).some((f) => f.path.startsWith('src/'))) touchesSrc = true;
       }
     }
-    const v = rc.landGateDecision({ command, events, gatedLines, budget: rc.GATE_LINE_BUDGET, touchesSrc, answers, env });
+    const v = rc.landGateDecision({ command, events, gatedLines, budget: rc.GATE_LINE_BUDGET, touchesSrc, env });
     if (root && !seams.noLog) logEvent(root, { event: `review-coverage-${v.decision}`, reason: v.reason, gatedLines, target: (targets.find((t) => t.dst) || {}).dst || null });
     return { ...v, gatedLines, pending: targets.some((t) => t.push && t.push.headMovedBefore) };
   } catch {
@@ -1513,12 +1523,19 @@ export function nodeModulesCheck({ root, files = null, env = process.env, seams 
 }
 
 /** PreToolUse hook entry: command string + session cwd -> verdict. */
-export function runHook({ command, cwd, env = process.env, seams = {}, transcriptPath = null, answers = [], atPush = false }) {
+export function runHook({ command, cwd, env = process.env, seams = {}, transcriptPath = null, atPush = false }) {
   const started = Date.now();
-  if (env.LAND_PREFLIGHT_DISABLE === '1') return { decision: 'skip', reason: 'LAND_PREFLIGHT_DISABLE=1' };
   const targets = landPushTargets(command);
+  // BRO-10044: an earlier command's ticket (its settings, its NO-SHIP-CHECK) must never decide this push. Before every
+  // return below, the kill switch included; only a deferral further down writes a new one.
+  if (!atPush) for (const t of targets) {
+    if (t.push.dirUnknown) continue;
+    const top = git(pushDir(cwd, t.push), ['rev-parse', '--show-toplevel']);
+    if (ok(top)) dropTicket(out(top), t.dst);
+  }
+  if (env.LAND_PREFLIGHT_DISABLE === '1') return { decision: 'skip', reason: 'LAND_PREFLIGHT_DISABLE=1' };
   if (targets.length === 0) return { decision: 'skip', reason: 'not a land push' };
-  const cov = checkReviewCoverage({ command, cwd, targets, env, transcriptPath, answers, seams });
+  const cov = checkReviewCoverage({ command, cwd, targets, env, transcriptPath, seams });
   if (cov && cov.decision === 'block') return { decision: 'block', message: cov.message, warnings: [], results: [cov] };
   const results = [];
   for (const t of targets) {
@@ -1539,7 +1556,6 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     }
     const root = out(top);
     const bypass = String(command).match(BYPASS_RE);
-    if (!atPush && !p.headMovedBefore) dropTicket(root, t.dst); // judged right here, so the pre-push hook need not
     // BRO-7353: `git commit -m "... <marker>" && git push origin HEAD:land/x` is
     // the common cloud shape and is otherwise skipped below (HEAD moves first).
     // Text-based, so best effort: a message read from a file or editor, or a
@@ -1557,8 +1573,8 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     // checkout/switch/stash/pull/reset stay advisory. Off: LAND_PREFLIGHT_HEAD_MOVED_ADVISORY=1.
     // BRO-10044: when git's own pre-push hook will judge the new commit, let it start instead of refusing.
     if (p.tipMovedBefore && !bypass && env.LAND_PREFLIGHT_HEAD_MOVED_ADVISORY !== '1') {
-      const armed = atPushArmed({ root, command, push: p, env });
-      if (armed.armed && writeTicket({ root, ref: t.dst, command, answers, transcriptPath, env })) {
+      const armed = atPushArmed({ root, ref: t.dst, command, push: p, env });
+      if (armed.armed && writeTicket({ root, ref: t.dst, command, transcriptPath, env })) {
         logEvent(root, { event: 'deferred', target: t.dst, reason: 'head-moved' });
         results.push({ decision: 'allow', reason: 'checked at push time', warnings: [AT_PUSH_NOTICE] });
         continue;
@@ -1669,14 +1685,18 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
   return { decision: results.some((r) => r.decision === 'allow') ? 'allow' : 'skip', warnings, results };
 }
 
-async function main(argv) {
+function main(argv) {
   if (argv.includes('--at-push')) {
     const val = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
-    const v = await runAtPush({ root: process.cwd(), ref: val('ref'), oid: val('oid') });
-    for (const w of v.warnings || []) process.stderr.write(`land preflight warning: ${w}\n`);
-    if (v.decision !== 'block') return 0;
-    process.stderr.write(v.message + '\n');
-    return 2;
+    try {
+      const v = runAtPush({ root: process.cwd(), ref: val('ref'), oid: val('oid') });
+      for (const w of v.warnings || []) process.stderr.write(`land preflight warning: ${w}\n`);
+      process.stderr.write(v.decision === 'block' ? `${v.message}\n` : `${AT_PUSH_CHECKED}\n`);
+      return v.decision === 'block' ? 2 : 0;
+    } catch (e) {
+      process.stderr.write(`land-preflight --at-push: ${e && e.message}\n`);
+      return 3; // unlike the other modes, never 0: this push was let start on the promise of a check
+    }
   }
   if (argv.includes('--hook')) {
     let input = {};
@@ -1721,7 +1741,7 @@ async function main(argv) {
 
 if (isMainModule(import.meta.url)) {
   try {
-    createRequire(import.meta.url)('./exit-flushed.js').exitFlushed(await main(process.argv.slice(2)));
+    createRequire(import.meta.url)('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
   } catch (e) {
     // Fail open: an infrastructure error must never wedge a push.
     process.stderr.write(`land-preflight: internal error, not blocking: ${e && e.message}\n`);

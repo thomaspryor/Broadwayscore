@@ -232,6 +232,13 @@ test('land refusals are also split by cause, without renaming the signal (BRO-10
   const r = R.analyze([err(H + noReview, '2026-01-01T00:01:00Z'), err(H + HEAD_MOVED_BLOCK_MESSAGE, '2026-01-01T00:02:00Z'), push, pushed('p1'), pushed('other-tool')]);
   assert.deepEqual(r.landBlocks, { 'no-review': 1, 'commit-and-push': 1, 'at-push:rebase-conflict': 1 });
   assert.deepEqual(r.hookBlocks, { 'pre:land-preflight': 1, 'pre:Bash:msg-land-preflight-refused': 1, 'push:land-preflight': 1 }, 'signal names unchanged; push-time refusals still counted');
+  // The short form HEAD:land/x (and a bare land/x) is a land push too.
+  for (const spec of ['HEAD:land/x', 'land/x', '"HEAD:land/x"']) {
+    const short = R.analyze([ev({ type: 'assistant', timestamp: '2026-01-01T00:04:00Z', message: { content: [{ type: 'tool_use', id: 'p1', name: 'Bash', input: { command: `git commit -m x && git push origin ${spec}` } }] } }), pushed('p1')]);
+    assert.equal(short.hookBlocks['push:land-preflight'], 1, spec);
+    assert.equal(short.landPushes, 1, spec);
+  }
+  assert.equal(R.analyze([tool('Bash', { command: 'git push origin HEAD:refs/heads/island/x' }, '2026-01-01T00:04:00Z')]).landPushes, 0);
   assert.deepEqual(R.landBlockRollup([r, r, {}]), { measured: 2, kinds: { 'no-review': 2, 'commit-and-push': 2, 'at-push:rebase-conflict': 2 } });
 });
 
