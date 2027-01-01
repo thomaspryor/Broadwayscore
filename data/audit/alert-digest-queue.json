@@ -325,5 +325,30 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-01T01:43:11.210Z"
+  },
+  {
+    "conditionKey": "secrets-health:Sentry",
+    "title": "Secret Health Check — 1 Failed",
+    "description": "1 critical service is down or has expired credentials. Immediate action required.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Sentry",
+        "value": "Sessions read denied (HTTP 403); check org:read permission. App watcher cannot read crash counts.",
+        "inline": false
+      },
+      {
+        "name": "1 Warning(s)",
+        "value": "Private Repo PAT: Token works but REVIEW_TEXTS_TOKEN is still a classic/all-repo token (ghp_); swap it for a fine-grained github_pat_ token",
+        "inline": false
+      }
+    ],
+    "queuedAt": "2027-01-01T02:57:47.659Z"
   }
 ]
