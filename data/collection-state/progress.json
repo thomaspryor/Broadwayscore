@@ -1,7 +1,5 @@
 {
   "processed": [
-    "on-the-town-2014/wsj--terry-teachout.json",
-    "the-animals-come-to-the-table-globe-off-west-end-2026/islingtontribune--unknown.json",
     "the-animals-come-to-the-table-globe-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "the-choir-of-man-marble-arch-off-west-end-2026/curtain-call-reviews--unknown.json",
     "the-choir-of-man-marble-arch-off-west-end-2026/theatre-vibe--lizzie-loveridge.json",
@@ -14,13 +12,11 @@
     "sherlocks-last-tape-off-west-end-2026/theupcoming--unknown.json"
   ],
   "failed": [
-    "on-the-town-2014/washpost--peter-marks.json",
-    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json"
+    "the-waverly-gallery-2018/journal-inquirer--tim-leininger.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026/islingtontribune--unknown.json",
       "the-animals-come-to-the-table-globe-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
       "the-choir-of-man-marble-arch-off-west-end-2026/curtain-call-reviews--unknown.json",
       "the-choir-of-man-marble-arch-off-west-end-2026/theatre-vibe--lizzie-loveridge.json",
@@ -32,36 +28,15 @@
       "sherlocks-last-tape-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/on-the-town-2014/wsj--terry-teachout.json",
-      "on-the-town-2014/wsj--terry-teachout.json"
-    ],
-    "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/on-the-town-2014/washpost--peter-marks.json"
-    ],
-    "archive": [
-      "sherlocks-last-tape-off-west-end-2026/theupcoming--unknown.json"
-    ]
+    "archiveToday": [],
+    "archive": []
   },
-  "startTime": "2027-01-01T21:07:19.097Z",
-  "lastProcessed": "sherlocks-last-tape-off-west-end-2026/theupcoming--unknown.json",
-  "log": [
-    {
-      "t": "2027-01-01T21:07:42.583Z",
-      "event": "bb-session",
-      "session": "06f23821",
-      "url": "http://www.wsj.com/articles/on-the-town-finally-returns-to-broadway-thanks-to-ma"
-    },
-    {
-      "t": "2027-01-01T21:07:43.584Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    }
-  ]
+  "startTime": "2027-01-01T21:51:29.208Z",
+  "lastProcessed": "the-waverly-gallery-2018/journal-inquirer--tim-leininger.json",
+  "log": []
 }

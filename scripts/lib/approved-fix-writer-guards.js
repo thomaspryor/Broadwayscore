@@ -345,4 +345,4 @@ function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '',
   return pinned;
 }
 
-module.exports = { keepApprovedExclusions, canChangeApprovedField, voteMayEdit, voteMayFlag, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, bindClearsToShow, PINNED_EXCLUSION_FIELDS };
+module.exports = { newestStamp, keepApprovedExclusions, canChangeApprovedField, voteMayEdit, voteMayFlag, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, bindClearsToShow, PINNED_EXCLUSION_FIELDS };

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T20:41:39.571Z",
+  "generatedAt": "2027-01-01T21:49:38.114Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,12 +13,20 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
       "outletId": "theupcoming",
       "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
+    },
+    {
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
       "outletId": "theartsdispatch",
@@ -41,7 +49,7 @@
       "error": "HTTP 500 for https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 946,
+  "itemsScanned": 929,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

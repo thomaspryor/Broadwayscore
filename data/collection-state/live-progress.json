@@ -1,31 +1,19 @@
 {
-  "updatedAt": "2027-01-01T21:13:09.625Z",
-  "processed": 12,
-  "failed": 2,
-  "successRate": "85.7%",
+  "updatedAt": "2027-01-01T21:53:01.048Z",
+  "processed": 0,
+  "failed": 1,
+  "successRate": "0%",
   "tierBreakdown": {
-    "playwright": 10,
+    "playwright": 9,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 1
+    "archiveToday": 0,
+    "archive": 0
   },
   "browserbaseSessions": 0,
-  "recentActivity": [
-    {
-      "t": "2027-01-01T21:07:42.583Z",
-      "event": "bb-session",
-      "session": "06f23821",
-      "url": "http://www.wsj.com/articles/on-the-town-finally-returns-to-broadway-thanks-to-ma"
-    },
-    {
-      "t": "2027-01-01T21:07:43.584Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    }
-  ]
+  "recentActivity": []
 }

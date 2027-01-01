@@ -145,6 +145,8 @@ function parseVerdict(text) {
 const { isUkTourVenue, getRegionalPromptContext } = require('./market-label');
 const { buildVenueContext } = require('./venue-aliases'); // a review printed before a rename uses the old name (BRO-10128)
 
+const liveVote = require('./live-vote-binding');
+
 /** The question each model answers for a B row. Review text goes to the model only; it is never logged or stored. */
 function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const sh = show || {};
@@ -152,6 +154,9 @@ function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${buildVenueContext(o.venue || o.theater, o.category) || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
   // A UK tour is filed at its first theatre; its reviews come from every stop (BRO-10023).
   const ukTour = isUkTourVenue(sh.venue || sh.theater);
+  // A North American tour's "venue" is the tour itself. Told that another city is another production, both models called
+  // an Omaha review of the running Beetlejuice tour "other_production" (BRO-10493).
+  const usTour = !ukTour && sh.category === 'tour';
   const judged = judgedText(d);
   const text = String(judged ? judged.text : '').slice(0, MAX_TEXT_CHARS).replace(/"""/g, '"');
   return [
@@ -176,7 +181,9 @@ function buildDisputePrompt(show, d, { siblings = [] } = {}) {
     '  covers other shows still counts if this production gets its own verdict.',
     ukTour
       ? '- "other_production": a review, but of a different production or show (a West End, Broadway or overseas run, another tour, a film, an album). Another town on this tour is THIS production.'
-      : '- "other_production": a review, but of a different production or show (another city, year, tour, a film, an album).',
+      : usTour
+        ? '- "other_production": a review, but of a different production or show (an earlier or later tour, a Broadway or local staging, a film, an album). Every city this tour plays is THIS production.'
+        : '- "other_production": a review, but of a different production or show (another city, year, tour, a film, an album).',
     '- "not_review": anything else, even when it praises or criticises the show: news (casting, closing, box office),',
     '  a feature, profile or interview, a gossip or opinion column, a think-piece, a "first look" or preview, a seating',
     '  or ticket guide, listings, a round-up quoting other critics, an aggregator page, a teaser linking elsewhere.',
@@ -312,6 +319,11 @@ function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
   // paid for; the text retries may still bring a copy the scorer can read.
   if (!voteMayEdit(d, { isNonReview: true })) {
     return { action: 'kept-approved', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', reason: 'an approved fix says it is a review; the scorer cannot read the stored copy yet', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
+  // BRO-10493: the live-review vote found this copy too thin to judge and asked for a fetch. The same text is not judged here.
+  const live = d[liveVote.STAMP];
+  if (live && live.verdict === 'thin-copy' && live.boundTo === liveVote.binding(d)) {
+    return { action: 'waits-for-full-copy', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', reason: 'too little of the page was saved to judge it; waiting for a fresh fetch', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
   if (!tally) return { action: 'vote', needsVote: true };
   const votes = tally.counts || {};

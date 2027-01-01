@@ -36,14 +36,19 @@
  * collectRows) hands laneBypasses(d, 'wrongProduction', show) to cvWrongProductionPromotion, which answers reason 'lane',
  * and whyNotRow refuses that row (carve-out:lane), pinned by tests/unit/settle-live-wrong-production.test.mjs.
  *
+ * A copy too thin to judge (BRO-10493: a teaser, a login box, share buttons) is never hidden on that vote alone. The
+ * models are asked what kind of page it is; unless all of them say it is something else (an event page, a gallery), it
+ * stays up and is marked for a refetch. And a file this vote hid is asked about again once its text changes (votedHidden).
+ *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
-const { approvedFixBinding } = require('./approved-fix-flag');
-const { voteMayEdit, voteMayFlag } = require('./approved-fix-writer-guards');
+const { approvedFixBinding, approvedFixStillBound } = require('./approved-fix-flag');
+const { voteMayEdit, voteMayFlag, newestStamp } = require('./approved-fix-writer-guards');
 const { STAMP, binding } = require('./live-vote-binding');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 const { buildSecondRoundPrompt } = require('./held-out-settlement');
+const { isThinCopy, buildPageKindPrompt } = require('./thin-copy');
 
 const SETTLER = 'live-wrong-production-settler';
 // BRO-9988: a first-round split used to be kept live and only asked again 30 days later, so real errors (a review of the
@@ -128,7 +133,7 @@ function failedVoteRetryDue(d, now) {
  * @param {{live:boolean, promotion:{promote:boolean, reason?:string}|null, now?:number}} ctx
  * @returns {string|null} why it is NOT a row, or null when it is one
  */
-function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = false, laneHolds = false, now = Date.now() }) {
+function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = false, laneHolds = false, reask = false, now = Date.now() }) {
   if (!d) return 'no-record';
   const cv = d.contentVerification;
   // BRO-9400: a West End review whose URL names another venue (rebuild's isVenueMismatch, e.g. an Almeida run filed
@@ -152,7 +157,7 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = f
     if (!ADVISORY_REASONS.has(promotion.reason)) return `carve-out:${promotion.reason || 'none'}`;
   }
   if (!String(d.fullText || '').trim()) return 'no-text';
-  if (liveSettlement(d, now)) return 'settled';
+  if (!reask && liveSettlement(d, now)) return 'settled';
   if (failureCount(d) >= MAX_FAILURES && !failedVoteRetryDue(d, now)) return 'settler-failing';
   return null;
 }
@@ -197,7 +202,7 @@ function rebuildEffectivePromotion(d, promotion, cvLowButStrong = false) {
  * rebuild never sees, so it stays advisory. `raw` is the promotion gate's answer, `promotion` the one the rebuild acts on.
  * @returns {{why:string|null, promotion:object|null, raw:object|null, cvLowButStrong:boolean}} why = whyNotRow's answer
  */
-function queueDecision(d, show, { live, borrowed = false, venueMismatch = false, articleDoubt = false, now = Date.now() }) {
+function queueDecision(d, show, { live, borrowed = false, venueMismatch = false, articleDoubt = false, reask = false, now = Date.now() }) {
   const { hasStrongDifferentShowSignal } = require('./review-guards');
   const cv = d.contentVerification || {};
   // Same inputs the rebuild's CV pre-pass uses, so a lane review comes back reason 'lane' and is never voted on.
@@ -211,7 +216,7 @@ function queueDecision(d, show, { live, borrowed = false, venueMismatch = false,
     promotion = rebuildEffectivePromotion(d, raw, cvLowButStrong);
   } catch { promotion = null; }
   if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
-  return { why: whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, now }), promotion, raw, cvLowButStrong };
+  return { why: whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, reask, now }), promotion, raw, cvLowButStrong };
 }
 
 /**
@@ -276,6 +281,35 @@ function hasPrintedRating(d) {
     && !require('./star-reliability').LOW_RELIABILITY_EXTRACTION.has(d.originalScoreSource);
 }
 
+const NOT_A_REVIEW_REASON = 'BRO-10082 model vote: not a review of this show';
+// The coverage-holes vote (settle-coverage-holes.js) hides never-scored files on the same question, and made the same
+// mistake on 9 thin copies. Its flags are re-opened here too, so the page-kind question is asked in one place.
+const VOTE_REASONS = new RegExp(`^(?:${NOT_A_REVIEW_REASON}$|auto \\(not a review\\): models agreed the page )`);
+const REJECTION_FIELDS = ['rejectionReason', 'rejectedAt', 'rejectedBy', 'rejectionReasoning', 'rejectionAgreeCount'];
+const VOTERS_THAT_HIDE = new Set([SETTLER, require('./coverage-hole-settlement').SETTLER]);
+
+/**
+ * BRO-10493: a file this vote hid as "not a review", without the flag, when the question is open again: the text or the
+ * link changed since (a refetch brought the article), or the copy it judged was too thin and nobody asked what kind of
+ * page it is. Null otherwise. Nothing else re-opens one: 16 refetched files, a full Curtain Up review of Death of a
+ * Salesman among them, were still hidden on the vote about their old text on 2027-01-01.
+ */
+function votedHidden(d) {
+  if (!d || d.isNonReview !== true || !VOTE_REASONS.test(String(d.isNonReviewReason || '')) || d._locked === true) return null;
+  const last = newestStamp(d, 'isNonReview');
+  if (last && !VOTERS_THAT_HIDE.has(last.by)) return null; // someone else has ruled since
+  const s = d[STAMP] && typeof d[STAMP] === 'object' ? d[STAMP] : {};
+  // The approval holds what the flag was placed on; a failed attempt since then re-stamps `s` but not the approval.
+  const changed = last && last.boundTo ? !approvedFixStillBound(last, d) : s.boundTo !== binding(d);
+  if (!changed && !(isThinCopy(d) && !s.pageKind)) return null;
+  // The scorer's own "not a review" on the same copy goes with it, or the file is never live enough to be asked about.
+  // One given after the text changed is about the text on file now, and stands.
+  const { isAutomatedTextRejection } = require('./stale-automated-text-verdict');
+  const sameCopy = d.rejectionReason === 'not_a_review' && isAutomatedTextRejection(d)
+    && (!changed || require('./review-guards').isTimestampAfter(d.textFetchedAt, d.rejectedAt));
+  return { record: { ...d, isNonReview: false, isNonReviewReason: null, ...(sameCopy ? Object.fromEntries(REJECTION_FIELDS.filter((k) => k in d).map((k) => [k, null])) : {}) }, changed };
+}
+
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
@@ -298,7 +332,7 @@ function keptApproved(d, now) {
   return { action: 'kept-approved', stamp: stampOf(d, { verdict: 'split-kept-live', reason: 'an approved fix for this text says it belongs here; kept live' }, now) };
 }
 
-function planVote(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
+function planVote(d, { tally = null, pageKind = null, round = 1, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
   const stamped = (fields) => stampOf(d, { ...fields, ...(round > 1 ? { round } : {}) }, now);
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
@@ -311,6 +345,18 @@ function planVote(d, { tally = null, round = 1, venueRow = false, articleDoubt =
   // Only for a doubt about this very text, read whole: the prompt cuts a long page, and the review may sit past the cut.
   // And not when every model said "not a review" of a page that says it is one: that is a bad copy (presentsAsReview).
   const badCopy = !(votes.review > 0) && !(votes.other_production > 0) && (presentsAsReview(d) || d.nonReviewManualClear === true); // or a person said it is one
+  // BRO-10493: everyone read a teaser or share buttons and said "not a review". That is about the copy, so it hides the
+  // file only when they also agree the page itself is something else. Otherwise it stays up and is fetched again.
+  const allNotReview = tally.answered >= 2 && votes.not_review === tally.answered;
+  if (allNotReview && (articleDoubt || doubted) && d.nonReviewManualClear !== true && isThinCopy(d)) {
+    if (!badCopy && !pageKind) return { action: 'ask-page-kind', needsPageKind: true, votes };
+    if (!badCopy && pageKind.outcome === 'no-quorum') {
+      return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: pageKind.answered }, now) };
+    }
+    if (badCopy || pageKind.counts.not_review !== pageKind.answered) {
+      return { action: 'thin-copy-kept', refetch: true, stamp: stamped({ verdict: 'thin-copy', votes, recheckAfter: recheck(now, KEEP_RECHECK_DAYS), ...(pageKind ? { pageKind: pageKind.counts } : {}), reason: 'too little of the page was saved to judge it; kept live and fetched again' }) };
+    }
+  }
   const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && doubted && !badCopy && String(d.fullText || '').length <= MAX_TEXT_CHARS;
   if (!nobodyKeeps && round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
   if (!nobodyKeeps && tally.outcome === 'split') {
@@ -326,8 +372,8 @@ function planVote(d, { tally = null, round = 1, venueRow = false, articleDoubt =
     return {
       action: 'flag-not-a-review',
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
-      edits: { isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' },
-      stamp: stamped({ verdict: 'not_review', votes }),
+      edits: { isNonReview: true, isNonReviewReason: NOT_A_REVIEW_REASON },
+      stamp: stamped({ verdict: 'not_review', votes, ...(pageKind ? { pageKind: pageKind.counts } : {}) }),
       votes,
     };
   }
@@ -339,7 +385,7 @@ function planVote(d, { tally = null, round = 1, venueRow = false, articleDoubt =
       action: 'flag-wrong-production',
       // lane-guarded: collectRows (settle-live-wrong-production.js) passes laneBypasses into cvWrongProductionPromotion; a lane row is carve-out:lane and never reaches here
       edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
-      stamp: stamped({ verdict: 'other_production', votes }),
+      stamp: stamped({ verdict: 'other_production', votes, ...(pageKind ? { pageKind: pageKind.counts } : {}) }),
       votes,
     };
   }
@@ -363,10 +409,11 @@ function applyPlan(d, plan, now = Date.now()) {
     const boundTo = approvedFixBinding(d);
     const entries = Object.entries(plan.edits).map(([field, newValue]) => ({
       fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
-      reason: plan.edits.isNonReview ? 'model vote: not a review of this show' : 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
+      reason: plan.released ? 'model vote: no longer called "not a review" (the copy it judged changed or was too thin)' : plan.edits.isNonReview ? 'model vote: not a review of this show' : 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
     }));
     d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
   }
+  if (plan.refetch) d.needsRefetch = true; // not a ruling: no approvedFixes entry (collect-review-texts.js clears it)
   if (plan.stamp) d[STAMP] = plan.stamp;
   return d;
 }
@@ -393,7 +440,28 @@ function decideStuckAlert(out) {
  * { action, next, changed, votes }; the input is not mutated. A flag is re-checked with `explain`: if the review is
  * still live after it, nothing is written and the attempt counts as a failure.
  */
-async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() }) {
+async function settleRecord(d, opts) {
+  const hidden = votedHidden(d);
+  if (!hidden) return settleLive(d, opts);
+  const now = opts.now || Date.now();
+  const r = await settleLive(hidden.record, { ...opts, articleDoubt: true });
+  // No answer: it stays hidden as it was, and the attempt is counted.
+  if (!r.changed || !(r.next[STAMP] || {}).verdict) {
+    const next = r.changed ? { ...d, [STAMP]: r.next[STAMP] } : d;
+    return { ...r, next, changed: r.changed };
+  }
+  if (r.next.isNonReview === true) {
+    return { ...r, action: 'kept-hidden', next: { ...r.next, ...Object.fromEntries(REJECTION_FIELDS.filter((k) => k in d).map((k) => [k, d[k]])) } };
+  }
+  // Every model read it and called it a review: later checks may not hide it again. A thin or split one gets no such
+  // marker, so its full copy is judged like any other.
+  const isReview = r.next[STAMP].verdict === 'review' && Object.keys(r.next[STAMP].votes || {}).length === 1;
+  const clear = { isNonReview: false, isNonReviewReason: null, ...(isReview ? { nonReviewManualClear: true } : {}) };
+  const next = applyPlan(r.next, { edits: clear, released: true, votes: r.next[STAMP].votes }, now);
+  return { ...r, action: `released (${r.action})`, next, changed: true };
+}
+
+async function settleLive(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() }) {
   // No flag this vote could place is open to it: nothing to ask, nothing to pay for.
   if (!voteMayFlag(d, 'wrongProduction') && !(articleDoubt && voteMayFlag(d, 'isNonReview'))) {
     return { action: 'kept-approved', changed: true, next: applyPlan(JSON.parse(JSON.stringify(d)), keptApproved(d, now), now), votes: null };
@@ -417,6 +485,15 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
     }
     const tally = missing.length ? { outcome: 'no-quorum', answered: votes.filter((v) => v && VERDICTS.includes(v.verdict)).length } : tallyVotes(votes);
     plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, urlPlace, doubted, now });
+  }
+  if (plan.needsPageKind) {
+    const first = plan.votes;
+    votes = await castVote(buildPageKindPrompt(show, d));
+    const unread = votes.filter((v) => !v || !VERDICTS.includes(v.verdict));
+    if (votes.length - unread.length < 2 && unread.every((v) => /spend cap/i.test(String((v || {}).error || '')))) {
+      return { action: 'deferred (spend cap in the page-kind question)', changed: false, next: d, votes };
+    }
+    plan = planRow(d, { tally: { outcome: 'decided', verdict: 'not_review', counts: first, answered: first.not_review }, pageKind: tallyVotes(votes), round: 2, venueRow: settledForBody, articleDoubt, urlPlace, doubted, now });
   }
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action.startsWith('flag-') && explain(next, show, filePath) === null) {
@@ -588,7 +665,7 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 }
 
 module.exports = {
-  presentsAsReview,
+  presentsAsReview, votedHidden,
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
   binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, queueDecision, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, undatedOtherRun, buildPrompt, tallyVotes, parseVerdict,
 };

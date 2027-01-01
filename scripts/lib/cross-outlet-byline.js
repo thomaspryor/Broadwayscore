@@ -64,6 +64,9 @@ function shortForm(short, full) {
   return s[0] === f[0] && s.at(-1).length === 1 && f.at(-1).startsWith(s.at(-1));
 }
 
+/** A house name never replaces a person, and a page printing it does not prove it is the writer: The Reviews Hub signs some pages "The Reviews Hub - London" and names the writer below. */
+const GROUP_NAME = /^the\s/i;
+
 /**
  * @param {object} d the review record
  * @param {{names: string[], only: string|null}|null} page what namesOnPage read, null when the page gave nothing
@@ -73,8 +76,8 @@ function shortForm(short, full) {
  *   evidence against it) and stops being listed; the record says why.
  */
 function decide(d, page, suspect) {
-  if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
-  if (page && page.only && !shortForm(page.only, d.criticName)) return 'correct';
+  if (page && !GROUP_NAME.test(d.criticName || '') && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
+  if (page && page.only && !shortForm(page.only, d.criticName) && !GROUP_NAME.test(page.only)) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
   return sameSubject(d) && ['unread', 'unverifiable'].includes(before.result) ? 'unverifiable' : 'retry';
@@ -149,6 +152,25 @@ const creditKey = (showId, outletId, criticName) => `${showId}|${outletId}|${fla
 const readLately = (d, nowMs) => sameSubject(d) && (d[STAMP].result !== 'unread' || nowMs - Date.parse(d[STAMP].at) < UNVERIFIABLE_MS);
 const loneUnread = (d, showId, keys, nowMs = Date.now()) => !!(d && d.url && d.criticName && !readLately(d, nowMs) && !d.duplicateOf && !handSet(d) && keys.has(creditKey(showId, d.outletId, d.criticName)));
 
+/**
+ * BRO-9183: a shown review whose own copy, same outlet and same link, is credited to someone else. One of the two names is
+ * wrong and nothing read the page to say which: 419 shown reviews on 2027-01-01, among them a Times review of Merrily We Roll
+ * Along (2023) under Calum Marsh whose copy says Jesse Green. Each earns a free read.
+ * @param {Array<[string, object]>} files every record of one show  @returns {string[]} the shown files still to read
+ */
+function copyDisputes(files, nowMs = Date.now()) {
+  const person = (r) => r && r.criticName && !/^(unknown|staff)\b/i.test(r.criticName) && flat(r.criticName) !== flat(r.outlet || r.outletId || '');
+  const by = new Map(files);
+  const out = new Set();
+  for (const [, c] of files) {
+    const d = c && c.duplicateOf && by.get(c.duplicateOf);
+    if (!d || d.duplicateOf || !sameArticle(d.url, c.url) || d.outletId !== c.outletId || !person(d) || !person(c)) continue;
+    if (sameCritic(d.criticName, c.criticName) || handSet(d) || readLately(d, nowMs)) continue;
+    out.add(c.duplicateOf);
+  }
+  return [...out];
+}
+
 /** The record after a decision that keeps its file name. */
 function apply(d, decision, now = new Date().toISOString(), detail = null) {
   if (decision === 'confirm') {
@@ -183,25 +205,29 @@ function corrected(d, pageName, now = new Date().toISOString()) {
  * @returns {{shown: object, twin: string, twinRecord: object}|null}
  */
 function takeName(d, file, pageName, siblings, held, now = new Date().toISOString()) {
-  const twins = (siblings || []).filter(([, s]) => s && held(s));
-  const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, wrongProduction: undefined, wrongShow: undefined }]));
+  // Held for the shared link by the settler, or already marked a copy of this very file (Home, 2024, after its release).
+  const twins = (siblings || []).filter(([, s]) => s && (held(s) || s.duplicateOf === file));
+  const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, duplicateOf: undefined, wrongProduction: undefined, wrongShow: undefined }]));
   if (!twin) return null;
   return { shown: { ...corrected(d, pageName, now), criticName: pageName }, twin,
     twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };
 }
 
+/** One article by either key: http and https, www and not, are one (Time and the Conways, Deadline). */
+function sameArticle(a, b) {
+  if (!a || !b) return false;
+  const { canonicalReviewUrl } = require('./review-url-clusters');
+  const { canonicalArticleKey } = require('./review-normalization');
+  const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
+  return canonicalReviewUrl(a) === canonicalReviewUrl(b) || (!!key(a) && key(a) === key(b));
+}
+
 /** The same outlet's file for the same article already credited to the person the page names: this one is its copy.
  *  `shown(rec, file)`: does the site include it? Pointing at a file that is itself hidden would take the review off the site. */
 function copyOf(d, pageName, siblings, shown = () => true) {
-  const { canonicalReviewUrl } = require('./review-url-clusters');
-  const { canonicalArticleKey } = require('./review-normalization');
-  // The write guard's article key too: http and https, www and not, are one article (Time and the Conways, Deadline).
-  const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
-  const url = canonicalReviewUrl(d.url);
-  const article = key(d.url);
-  const hit = (siblings || []).find(([name, s]) => s && s !== d && s.outletId === d.outletId && s.url && (canonicalReviewUrl(s.url) === url || (article && key(s.url) === article))
+  const hit = (siblings || []).find(([name, s]) => s && s !== d && s.outletId === d.outletId && sameArticle(d.url, s.url)
     && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && sameCritic(s.criticName, pageName) && shown(s, name));
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };

@@ -211,6 +211,10 @@ test('a shown file under the wrong name takes the right one from the file held a
   assert.deepEqual([t.twin, t.twinRecord.duplicateOf, t.twinRecord.wrongProduction], ['nytg--kathleen-campion.json', 'nytg--william-wolf.json', true]);
   assert.equal(take(right), null, 'held for a reason of its own: left alone');
   assert.equal(take({ ...held, url: 'https://www.newyorktheatreguide.com/reviews/other' }), null);
+  // Already marked a copy of the shown file (Vulture's Home, 2024): the name moves over and it stays the copy.
+  const copyAlready = { ...right, duplicateOf: 'nytg--william-wolf.json' };
+  assert.deepEqual([take(copyAlready).shown.criticName, take(copyAlready).twinRecord.duplicateOf], ['Kathleen Campion', 'nytg--william-wolf.json']);
+  assert.equal(take({ ...right, duplicateOf: 'nytg--other.json' }), null, 'a copy of some other file says nothing here');
 });
 
 test('publishedDoubts lists both files of a shared link and both of one critic at two outlets, and nothing else', () => {
@@ -234,4 +238,27 @@ test('publishedDoubts lists both files of a shared link and both of one critic a
       'home-2024/vulture--amelia-merrill.json', 'home-2024/vulture--jackson-mchenry.json', 'how-2023/theatermania--a-b.json', 'how-2023/theatermania--c-d.json',
       'oslo-2017/rollingstone--jesse-green.json', 'oslo-2017/vulture--jesse-green.json']);
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
+});
+
+test('a shown review whose own copy names someone else is read; other copies raise no question', () => {
+  const shown = review({ outletId: 'nytimes', outlet: 'The New York Times', criticName: 'Calum Marsh' });
+  const copy = { ...shown, criticName: 'Jesse Green', duplicateOf: 'a.json' };
+  const ask = (s, c) => B.copyDisputes([['a.json', s], ['b.json', c]]);
+  assert.deepEqual(ask(shown, copy), ['a.json']);
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'Calum Marsh' }), []);
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'The New York Times' }), [], 'the outlet is not a person');
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'Unknown' }), []);
+  assert.deepEqual(ask(shown, { ...copy, url: 'https://www.nytimes.com/other' }), [], 'another article');
+  assert.deepEqual(ask(shown, { ...copy, url: shown.url.replace('https://www.', 'http://') }), ['a.json'], 'the same link spelled another way');
+  assert.deepEqual(ask({ ...shown, duplicateOf: 'c.json' }, copy), [], 'the file itself is hidden');
+  assert.deepEqual(ask(B.apply(shown, 'confirm'), copy), [], 'its page was read');
+});
+
+test('a house name on the page never replaces a person', () => {
+  const d = review({ criticName: 'Nilgün Yusuf' });
+  const page = (only) => ({ names: [only], only });
+  assert.equal(B.decide(d, page('The Reviews Hub - London'), true), 'retry');
+  assert.equal(B.decide(d, page('Jane Darcy'), true), 'correct');
+  assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('Nilgün Yusuf'), true), 'correct');
+  assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('The Reviews Hub - London'), false), 'keep', 'printing the house name proves no writer');
 });

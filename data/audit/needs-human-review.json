@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2027-01-01T21:14:48.655Z",
-    "totalFlagged": 29,
+    "generatedAt": "2027-01-01T21:52:46.267Z",
+    "totalFlagged": 31,
     "reasons": {
       "originalScore-llm-conflict": 14,
-      "possible-tour-fulltext": 1,
+      "possible-tour-fulltext": 3,
       "aggregator-thumb-contradicts-llm": 6,
       "venue-url-mismatch": 8
     }
@@ -22,7 +22,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:55:57.432Z"
+      "flaggedAt": "2027-01-01T21:40:33.779Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -36,7 +36,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:56:03.194Z"
+      "flaggedAt": "2027-01-01T21:40:43.939Z"
     },
     {
       "showId": "aint-too-proud-regional-2018",
@@ -50,7 +50,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:56:11.423Z"
+      "flaggedAt": "2027-01-01T21:40:58.297Z"
     },
     {
       "showId": "all-new-people-off-broadway-2011",
@@ -64,7 +64,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:56:14.556Z"
+      "flaggedAt": "2027-01-01T21:41:03.862Z"
     },
     {
       "showId": "blackbird-2016",
@@ -78,7 +78,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:56:46.785Z"
+      "flaggedAt": "2027-01-01T21:42:00.036Z"
     },
     {
       "showId": "by-the-way-meet-vera-stark-regional-2024",
@@ -92,7 +92,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:56:56.321Z"
+      "flaggedAt": "2027-01-01T21:42:16.652Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -106,7 +106,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2027-01-01T20:57:01.244Z"
+      "flaggedAt": "2027-01-01T21:42:25.785Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -120,7 +120,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2027-01-01T20:57:01.289Z"
+      "flaggedAt": "2027-01-01T21:42:25.866Z"
     },
     {
       "showId": "cymbeline-off-broadway-2015",
@@ -134,7 +134,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:57:16.931Z"
+      "flaggedAt": "2027-01-01T21:42:54.356Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -148,7 +148,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:13:34.069Z"
+      "flaggedAt": "2027-01-01T21:43:21.390Z"
     },
     {
       "showId": "elf-2010",
@@ -162,7 +162,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:57:35.006Z"
+      "flaggedAt": "2027-01-01T21:43:26.334Z"
+    },
+    {
+      "showId": "hedwig-and-the-angry-inch-new-regional-2026",
+      "outletId": "theatrestorm",
+      "criticName": "Charles Kruger",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: venue: \\bOrpheum\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2027-01-01T21:44:45.224Z"
     },
     {
       "showId": "king-lear-west-end-2014",
@@ -176,7 +190,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:13:53.303Z"
+      "flaggedAt": "2027-01-01T21:45:42.532Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -190,7 +204,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T20:59:53.887Z"
+      "flaggedAt": "2027-01-01T21:47:10.601Z"
     },
     {
       "showId": "pre-existing-condition-off-broadway-2026",
@@ -204,7 +218,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:17.949Z"
+      "flaggedAt": "2027-01-01T21:47:48.067Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -218,7 +232,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:23.783Z"
+      "flaggedAt": "2027-01-01T21:47:57.134Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -232,7 +246,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:23.790Z"
+      "flaggedAt": "2027-01-01T21:47:57.151Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -246,7 +260,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:37.114Z"
+      "flaggedAt": "2027-01-01T21:48:17.030Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -260,7 +274,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:55.125Z"
+      "flaggedAt": "2027-01-01T21:48:44.733Z"
     },
     {
       "showId": "south-pacific-off-west-end-2022",
@@ -274,7 +288,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:00:56.557Z"
+      "flaggedAt": "2027-01-01T21:48:46.845Z"
+    },
+    {
+      "showId": "stand-and-deliver-the-lee-jeans-sit-in-tron-regional-2026",
+      "outletId": "alledinburghtheatre",
+      "criticName": "Hugh Simpson",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\btouring production\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2027-01-01T21:48:52.548Z"
     },
     {
       "showId": "sweat-2017",
@@ -288,7 +316,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:14:21.537Z"
+      "flaggedAt": "2027-01-01T21:49:06.739Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -302,7 +330,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2027-01-01T21:01:16.388Z"
+      "flaggedAt": "2027-01-01T21:49:17.276Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -316,7 +344,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:14:24.257Z"
+      "flaggedAt": "2027-01-01T21:49:47.654Z"
     },
     {
       "showId": "the-heart-sellers-regional-2025",
@@ -330,7 +358,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:01:49.521Z"
+      "flaggedAt": "2027-01-01T21:50:08.047Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -344,7 +372,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2027-01-01T21:01:49.924Z"
+      "flaggedAt": "2027-01-01T21:50:08.637Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -358,7 +386,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:02:13.881Z"
+      "flaggedAt": "2027-01-01T21:50:45.049Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -372,7 +400,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:14:25.538Z"
+      "flaggedAt": "2027-01-01T21:50:46.882Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -386,7 +414,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:02:22.805Z"
+      "flaggedAt": "2027-01-01T21:50:58.772Z"
     },
     {
       "showId": "the-wedding-singer-regional-2026",
@@ -400,7 +428,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:02:43.762Z"
+      "flaggedAt": "2027-01-01T21:51:28.787Z"
     },
     {
       "showId": "white-rooster-regional-2026",
@@ -414,7 +442,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T21:03:18.512Z"
+      "flaggedAt": "2027-01-01T21:52:18.536Z"
     }
   ]
 }

@@ -6,7 +6,7 @@
  * itself (audit-cross-outlet-attributions.js, its three scans). Also reads, once each, pages of credits that were
  * accepted without anyone reading the page. BRO-9183 added three lists built from the published reviews: one link filed
  * under two critics, one critic at two outlets for the same show, and (a free read each) a critic's stray review for an
- * outlet in a year he wrote for another. Runs in enrich-reviews.yml before the Unknown-critic backfill.
+ * outlet in a year he wrote for another; also (free, 100 a run) a shown review whose own copy names someone else. Runs in enrich-reviews.yml before the Unknown-critic backfill.
  *
  *   node scripts/settle-cross-outlet-bylines.js [--apply] [--recheck=25] [--time-budget-min=N]
  *
@@ -26,6 +26,7 @@ const B = require('./lib/cross-outlet-byline');
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
 const TAG = '[cross-outlet-bylines]';
+const COPY_MAX = 100; // free reads in one run of shown reviews whose copy names someone else
 const PAID_MAX = 25; // paid page tries in one run; the rest wait for the next
 
 /** Files the audit reports, over its three scans. Throws when a scan cannot run: silence would read as "no suspects". */
@@ -116,20 +117,34 @@ async function main() {
   const work = [...suspects].map((rel) => ({ rel, suspect: true }));
   const recheck = Number(arg('recheck') ?? 25);
   let left = 0;
+  const strays = [];
+  let disputed = 0;
   for (const dir of recheck > 0 ? fs.readdirSync(REVIEW_DIR, { withFileTypes: true }) : []) {
     if (!dir.isDirectory() || !shows.has(dir.name)) continue;
-    for (const name of fs.readdirSync(path.join(REVIEW_DIR, dir.name))) {
-      if (!name.endsWith('.json')) continue;
+    const texts = fs.readdirSync(path.join(REVIEW_DIR, dir.name)).filter((n) => n.endsWith('.json')).map((n) => [n, fs.readFileSync(path.join(REVIEW_DIR, dir.name, n), 'utf8')]);
+    const queued = new Set();
+    if (texts.some(([, t]) => /"duplicateOf":\s*"/.test(t))) {
+      const records = texts.map(([n, t]) => { try { return [n, JSON.parse(t)]; } catch { return [n, null]; } });
+      for (const n of B.copyDisputes(records)) {
+        const rel = `${dir.name}/${n}`;
+        const d = records.find(([x]) => x === n)[1];
+        if (suspects.has(rel) || hasApprovedCriticName(d) || !isIncludableForRebuild(d, shows.get(dir.name), path.join(REVIEW_DIR, rel))) continue;
+        queued.add(n);
+        if (disputed++ < COPY_MAX) work.push({ rel, suspect: false }); // a paid try opened 1 page in 8 and took 20s
+      }
+    }
+    for (const [name, text] of texts) {
+      if (queued.has(name)) continue;
       const rel = `${dir.name}/${name}`;
-      const text = fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8');
       if (!text.includes('"crossOutletVerified"') && !loneShows.has(dir.name)) continue;
       let d;
       try { d = JSON.parse(text); } catch { continue; }
       if (suspects.has(rel) || !(B.verifiedUnread(d) || B.loneUnread(d, dir.name, lone)) || hasApprovedCriticName(d) || !isIncludableForRebuild(d, shows.get(dir.name), path.join(REVIEW_DIR, rel))) continue;
-      if (left++ < recheck) work.push({ rel, suspect: false });
+      if (left++ < recheck) strays.push({ rel, suspect: false });
     }
   }
-  console.log(`${TAG} ${suspects.size} suspect(s), ${left} accepted or stray credit(s) whose page was never read; ${APPLY ? 'APPLY' : 'dry run'}`);
+  work.push(...strays);
+  console.log(`${TAG} ${suspects.size} suspect(s), ${disputed} shown review(s) whose copy names someone else, ${left} accepted or stray credit(s) whose page was never read; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const tally = {};
   const count = (k) => { tally[k] = (tally[k] || 0) + 1; };

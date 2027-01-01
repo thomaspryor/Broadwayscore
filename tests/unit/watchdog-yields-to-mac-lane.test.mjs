@@ -123,6 +123,47 @@ test('offer: the heartbeat keeps ticking while the lane works', async () => {
   assert.ok(ticks >= 1);
 });
 
+test('a refused start is not the lane\'s turn: the next free slot is offered to the lane again', async () => {
+  const launch = (minAgo) => ({ event: 'launch', taskId: 'linear:BRO-9', ts: new Date(NOW - minAgo * MIN).toISOString() });
+  const claim = { event: 'watchdog-redispatch', taskId: 'linear:BRO-1', ts: new Date(NOW - 90 * MIN).toISOString() };
+  const tookTurn = async (laneRows, jobRows) => {
+    let asked = 0;
+    await offer(async () => { asked++; return { dispatched: ['BRO-8'] }; }, { readLaneLedger: () => laneRows, readDispatchLedger: () => jobRows });
+    return asked === 1;
+  };
+  assert.equal(await tookTurn([laneRow(30)], [claim]), true); // spawned, never launched
+  assert.equal(await tookTurn([laneRow(30)], [claim, launch(300)]), true); // only an older launch of the same card
+  assert.equal(await tookTurn([laneRow(30)], [claim, launch(29)]), false); // launched: the sweep's turn
+  const job = (event, minAgo) => ({ ...launch(minAgo), event });
+  assert.equal(await tookTurn([laneRow(30)], [claim, launch(29), job('job-abandoned', 28)]), true); // the runner refused it: disk, memory, login
+  assert.equal(await tookTurn([laneRow(30)], [claim, launch(29), job('job-spawned', 28), job('job-abandoned', 20)]), false); // it ran
+  assert.equal(await tookTurn([laneRow(30)], [claim, launch(29), job('job-failed', 28)]), true); // no worktree, so no worker
+  assert.equal(await tookTurn([laneRow(80)], [claim, launch(20), job('job-spawned', 19)]), true); // someone else's later launch
+  assert.equal(await tookTurn([laneRow(2)], [claim]), false); // may still be starting
+});
+
+test('a lane whose every card is refused cannot starve the High queue', async () => {
+  const MAC_CARDS = 6;
+  const state = {}; const laneRows = [];
+  let t = NOW; let sweptAt = null;
+  while (sweptAt === null && t < NOW + 6 * 60 * MIN) {
+    const took = await offerSlotToMacLane(mkPlan(), {
+      state, limit: () => 1, freeSlots: () => 1, now: () => t, env: {}, log: () => {},
+      readLaneLedger: () => laneRows, readDispatchLedger: () => [],
+      runLane: async () => { // each card cools down after one try, as in the real drain
+        if (laneRows.length >= MAC_CARDS) return { dispatched: [] };
+        const row = laneRow(0, { identifier: `BRO-${100 + laneRows.length}`, ts: new Date(t).toISOString() });
+        laneRows.push(row);
+        return { dispatched: [row.identifier] };
+      },
+    });
+    if (!took) sweptAt = t;
+    t += 90 * 1000;
+  }
+  assert.equal(laneRows.length, MAC_CARDS);
+  assert.ok(sweptAt !== null && sweptAt - NOW <= 45 * MIN, `first High card after ${(sweptAt - NOW) / MIN} min`);
+});
+
 const SWEEP_PLAN = {
   ...mkPlan({ toDispatch: [HIGH] }), toPark: [], jobBlocked: [], noLaunchPark: [], retryable: [], awaitingClaim: [], unlandedDone: [], inFlight: [],
   outage: { outage: false }, failureRate: { leaking: false }, recheckFailures: [], alreadyPasses: [],

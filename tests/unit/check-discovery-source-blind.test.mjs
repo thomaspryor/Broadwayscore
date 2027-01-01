@@ -114,6 +114,8 @@ function runCli(coverage, guardState, reconcileLog) {
     const sp = join(dir, 'state.json');
     writeFileSync(sp, JSON.stringify(guardState ?? {}));
     args.push(`--state=${sp}`);
+    // BRO-10493: nor the live Off-Broadway/London state. One real gap in it (Redcliffe, 2026-12-31) turned every landing red.
+    args.push(`--ob-state=${join(dir, 'ob-state.json')}`);
     // BRO-9549: never read the live reconciliation log from a test; a missing file is "no signal".
     const rp = join(dir, 'reconcile-log.json');
     if (reconcileLog !== undefined) writeFileSync(rp, JSON.stringify(reconcileLog));
