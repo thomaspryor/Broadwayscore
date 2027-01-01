@@ -1,0 +1,183 @@
+{
+  "issueNumber": "bro-10368",
+  "planId": "f04999e7-ac3b-465b-8969-dd08e6fbd8be",
+  "status": "pending",
+  "createdAt": "2027-01-01T20:59:04.491Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Credit 12 Times round-up reviews to the writer who signed the item for that show",
+    "steps": [
+      "The round-up item for this show is signed TWH",
+      "review-file-op",
+      "The round-up item for this show is signed TWH",
+      "review-file-op",
+      "The round-up item for this show is signed DJ",
+      "review-file-op",
+      "The round-up item for this show is signed TWH",
+      "review-file-op",
+      "The round-up item for this show is signed PN",
+      "review-file-op",
+      "The round-up item for this show is signed PN",
+      "review-file-op",
+      "The round-up item for this show is signed PN",
+      "review-file-op",
+      "The round-up item for this show is signed MS",
+      "review-file-op",
+      "The round-up item for this show is signed QL",
+      "review-file-op",
+      "Copy of a review already held under the writer who signed it",
+      "Copy of a review already held under the writer who signed it",
+      "Copy of a review already held under the writer who signed it"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "9-to-5-the-musical-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
+        "newValue": "Thomas W Hodgkinson",
+        "description": "The round-up item for this show is signed TWH"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "9-to-5-the-musical-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "9-to-5-the-musical-west-end-2019/sunday-times--thomas-w-hodgkinson.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dealing-with-clair-off-west-end-2018/times-uk--david-dougill-thomas-w-hodgkinson-and.json",
+        "field": "criticName",
+        "oldValue": "David Dougill, Thomas W Hodgkinson and",
+        "newValue": "Thomas W Hodgkinson",
+        "description": "The round-up item for this show is signed TWH"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "dealing-with-clair-off-west-end-2018/times-uk--david-dougill-thomas-w-hodgkinson-and.json",
+        "destPath": "dealing-with-clair-off-west-end-2018/times-uk--thomas-w-hodgkinson.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girls-and-boys-west-end-2018/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
+        "newValue": "David Jays",
+        "description": "The round-up item for this show is signed DJ"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "girls-and-boys-west-end-2018/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "girls-and-boys-west-end-2018/sunday-times--david-jays.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-west-end-2017/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
+        "newValue": "Thomas W Hodgkinson",
+        "description": "The round-up item for this show is signed TWH"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jane-eyre-west-end-2017/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "jane-eyre-west-end-2017/times-uk--thomas-w-hodgkinson.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "people-places-and-things-off-broadway-2017/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
+        "newValue": "Patricia Nicol",
+        "description": "The round-up item for this show is signed PN"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "people-places-and-things-off-broadway-2017/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "people-places-and-things-off-broadway-2017/times-uk--patricia-nicol.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pinocchio-west-end-2017/sunday-times--jane-edwardes.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes",
+        "newValue": "Patricia Nicol",
+        "description": "The round-up item for this show is signed PN"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "pinocchio-west-end-2017/sunday-times--jane-edwardes.json",
+        "destPath": "pinocchio-west-end-2017/sunday-times--patricia-nicol.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rosenbaums-rescue-off-west-end-2019/times-uk--thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Thomas W Hodgkinson",
+        "newValue": "Patricia Nicol",
+        "description": "The round-up item for this show is signed PN"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "rosenbaums-rescue-off-west-end-2019/times-uk--thomas-w-hodgkinson.json",
+        "destPath": "rosenbaums-rescue-off-west-end-2019/times-uk--patricia-nicol.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-brothers-size-off-west-end-2018/sunday-times--jane-edwardes.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes",
+        "newValue": "Maxie Szalwinska",
+        "description": "The round-up item for this show is signed MS"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-brothers-size-off-west-end-2018/sunday-times--jane-edwardes.json",
+        "destPath": "the-brothers-size-off-west-end-2018/sunday-times--maxie-szalwinska.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-king-of-hells-palace-off-west-end-2019/times-uk--david-dougill-jane-edwardes-thomas-w-hodgkinson-and.json",
+        "field": "criticName",
+        "oldValue": "David Dougill, Jane Edwardes, Thomas W Hodgkinson and",
+        "newValue": "Quentin Letts",
+        "description": "The round-up item for this show is signed QL"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-king-of-hells-palace-off-west-end-2019/times-uk--david-dougill-jane-edwardes-thomas-w-hodgkinson-and.json",
+        "destPath": "the-king-of-hells-palace-off-west-end-2019/times-uk--quentin-letts.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "instructions-for-correct-assembly-west-end-2018/sunday-times--patricia-nicol.json",
+        "description": "Copy of a review already held under the writer who signed it"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "when-we-have-sufficiently-tortured-each-other-west-end-2019/sunday-times--patricia-nicol.json",
+        "description": "Copy of a review already held under the writer who signed it"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "young-frankenstein-west-end-2017/times-uk--david-jays.json",
+        "description": "Copy of a review already held under the writer who signed it"
+      }
+    ]
+  }
+}
