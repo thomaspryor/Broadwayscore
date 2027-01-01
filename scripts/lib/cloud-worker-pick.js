@@ -387,6 +387,19 @@ const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
 // (dispatched 13 times). By title: the digest re-files it as "BSC Daily: ..." with no conditionKey line.
 const AGGREGATE_METRIC_RE = /^(?:BSC Daily: )?Overdue P0\/P1 queue: \d+ P0 older/;
 
+// BRO-10326: repos the board-worker routine attaches. BRO-9794's work was all in
+// tech-scorecard; two worker slots were spent learning that. Only a sentence that
+// places the work there counts (start of a line or sentence), so a card that just
+// talks about another repo is still picked.
+const OTHER_REPO = '(?:the\\s+)?thomaspryor/(?!(?:Broadwayscore|BroadwayScorecard-app|broadway-review-texts|broadway-scorecard-data)(?![\\w-]))[\\w-]+';
+const WORK_IN_OTHER_REPO_RE = new RegExp(
+  `(?:^|[.:]\\s+)[ \\t]*(?:(?:the\\s+)?work(?:\\s+and\\s+the\\s+test)?\\s+(?:is|are)\\s+in\\s+${OTHER_REPO}|attach\\s+${OTHER_REPO}\\s+first)`, 'im');
+
+/** True when any of these texts says the card's work lives in a repo this routine cannot reach. */
+function workInUnreachableRepo(texts) {
+  return (texts || []).some((t) => WORK_IN_OTHER_REPO_RE.test(String(t || '')));
+}
+
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
 function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now(), appRepo = false } = {}) {
   const hd = require('./headless-dispatchability.js');
@@ -398,6 +411,7 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // (autofix-canary.js). A cloud worker closing it would do the test's job.
   // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
   if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
+  if (workInUnreachableRepo([issue.description, ...((issue.comments && issue.comments.nodes) || []).map((c) => c && c.body)])) return 'other-repo';
   if (AGGREGATE_METRIC_RE.test(String(issue.title || ''))) return 'aggregate-metric';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
@@ -433,6 +447,7 @@ const START_NOW_FIX_HINTS = {
   'ios-app-repo': 'iPhone-app cards are taken by the Claude worker lane only',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
   'dispatch-probe': 'CANARY cards test the Mac dispatch pipeline; drop START-NOW',
+  'other-repo': 'the board workers only reach the Broadwayscore, app and data repos; drop START-NOW',
   'aggregate-metric': 'the card only counts other cards and clears when they close; work those cards and drop START-NOW',
 };
 
@@ -508,6 +523,7 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
  * (BRO-5407). `nodes` are the card's comments. -> reason string or null
  */
 function historySkipReason(issue, nodes, nowMs, { cloudLane = false } = {}) {
+  if (workInUnreachableRepo((nodes || []).map((c) => c && c.body))) return 'other-repo';
   const paused = pausedHistorySkipReason(nodes || [], nowMs, { priority: issue && issue.priority, pausedBacklog: isPausedBacklog(issue), cloudLane, description: (issue && issue.description) || '' });
   if (paused) return paused;
   // BRO-7116: the same cap linear-next.js enforces at dispatch, so queues skip the card
@@ -1047,7 +1063,7 @@ function findResumeCard(issues, landRefs, opts) {
   return findResumeCandidates(issues, landRefs, opts)[0] || null;
 }
 
-module.exports = { releasedToWorker, takesHandedOffCard,
+module.exports = { workInUnreachableRepo, releasedToWorker, takesHandedOffCard,
   leaveCodexCards,
   isMachineComment, RECLAIM_TO_BACKLOG_RE, laneUnworkableReason, LANE_UNWORKABLE_MAX_MS,
   IDLE_MS, STRANDED_MS, RESUME_WINDOW_MS, MAX_LAND_RUNS, RECENT_PAUSE_MS, RECENT_PAUSE_URGENT_MS, MAX_PAUSES, AWAITING_OWNER_MAX_MS, isPausedBacklog,
