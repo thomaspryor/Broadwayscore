@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10381b",
   "planId": "deb2b4ff-adb2-4cf8-bccd-07bb98d89fd8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T05:05:33.944Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T07:47:21.914Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "christmas-carol-goes-wrong-west-end-2026/theatermania--jonas-schwartz.json wrongProductionReason: null -> \"Reviews the Center Theatre Group run at the Ahmanson, Los Angeles, not the Wyndhams West End production\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json wrongProductionReason: \"dateless-revival\" -> \"Reviews the Center Theatre Group run at the Ahmanson, Los Angeles, not the Wyndhams West End production\""
+    }
+  ],
+  "executedIn": "ci"
 }
