@@ -46013,7 +46013,7 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
@@ -46024,7 +46024,9 @@
       "lastSurfacedAt": "2027-01-01T12:39:19.166Z",
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-10484"
+      "linearIdentifier": "BRO-10484",
+      "resolvedAt": "2027-01-01T15:18:19.492Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -68656,21 +68658,18 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2026-12-30T15:07:00.528Z",
-      "incidentOpenedAt": "2026-12-30T15:07:00.528Z",
+      "incidentOpenedAt": "2027-01-01T15:18:19.462Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T21:28:16.066Z",
-      "lastNotifiedAt": "2026-12-30T15:07:00.528Z",
-      "lastSurfacedAt": "2026-12-30T15:07:00.528Z",
-      "notifyCount": 1,
+      "lastSeen": "2027-01-01T15:18:19.462Z",
+      "lastNotifiedAt": "2027-01-01T15:18:19.462Z",
+      "lastSurfacedAt": "2027-01-01T15:18:19.462Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-31T00:10:57.566Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",

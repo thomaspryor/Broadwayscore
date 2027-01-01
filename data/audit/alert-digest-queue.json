@@ -262,6 +262,21 @@
     "queuedAt": "2027-01-01T14:51:47.661Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+    "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\naugust-osage-county-2007/nytimes--charles-isherwood.json wrongProduction: wrongProduction: current value doesn't match expected (data changed since plan was created)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+    "fields": [],
+    "queuedAt": "2027-01-01T15:18:19.463Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7",
     "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
     "description": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10439-short-web-search-rows. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506",
