@@ -66003,13 +66003,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T19:07:43.364Z",
+      "lastSeen": "2027-01-01T20:07:08.776Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -68657,7 +68657,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2026-12-30T15:07:00.528Z",
@@ -68669,7 +68669,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2027-01-01T20:07:08.815Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",
@@ -69763,7 +69765,7 @@
       "resolvedAt": "2027-01-01T17:02:16.001Z"
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: reviews.json: other productions' reviews are not counted on the older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2027-01-01T16:09:47.680Z",
@@ -69775,7 +69777,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2027-01-01T20:07:08.856Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0": {
       "status": "open",
@@ -69784,13 +69788,13 @@
       "firstSeen": "2027-01-01T17:14:32.578Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.578Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T19:07:43.248Z",
+      "lastSeen": "2027-01-01T20:07:08.643Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.578Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.578Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources": {
       "status": "open",
@@ -69799,13 +69803,13 @@
       "firstSeen": "2027-01-01T17:14:32.615Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.615Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T19:07:43.289Z",
+      "lastSeen": "2027-01-01T20:07:08.692Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.615Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.615Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-10439-refetched-search-rows": {
       "status": "resolved",
@@ -69939,6 +69943,20 @@
       "lastSeen": "2027-01-01T19:21:59.955Z",
       "lastNotifiedAt": "2027-01-01T19:21:59.955Z",
       "lastSurfacedAt": "2027-01-01T19:21:59.955Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: each whole row is stored complete (tests/unit/short-archive-rows-dn-times-ew.test.mjs)",
+      "firstSeen": "2027-01-01T20:07:08.733Z",
+      "incidentOpenedAt": "2027-01-01T20:07:08.733Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-01T20:07:08.733Z",
+      "lastNotifiedAt": "2027-01-01T20:07:08.733Z",
+      "lastSurfacedAt": "2027-01-01T20:07:08.733Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
