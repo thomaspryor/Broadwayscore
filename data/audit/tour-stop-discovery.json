@@ -7206,11 +7206,12 @@
       "ingested": 0
     },
     "and-juliet-tour-2024|2026-10-20|Boise": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 10,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "buena-vista-social-club-tour-2026|2026-10-20|Orlando": {
       "at": "2027-01-01",
@@ -9916,10 +9917,11 @@
       "ingested": 0
     },
     "and-juliet-tour-2024|2026-10-27|Palm Desert": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 7,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "beetlejuice-tour-2026|2026-10-27|Springfield": {
@@ -12716,10 +12718,11 @@
       "ingested": 2
     },
     "and-juliet-tour-2024|2026-11-03|Albuquerque": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 4,
+      "attempts": 1,
+      "candidates": 1,
       "ingested": 0
     },
     "beetlejuice-tour-2026|2026-11-03|Houston": {
@@ -16406,11 +16409,12 @@
       "ingested": 1
     },
     "and-juliet-tour-2024|2026-11-11|Sioux Falls": {
-      "at": "2026-12-05",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 3,
+      "ingested": 1
     },
     "beetlejuice-tour-2026|2026-11-11|Abilene": {
       "at": "2027-01-01",
@@ -46535,31 +46539,50 @@
     "hells-kitchen-tour-2025|2026-10-27|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/hells-kitchen": "2027-01-01",
     "dirty-dancing-tour-2026|2026-11-18|Boston|https://hieshowcase.com/796/arts-and-entertainment/review-you-will-have-time-of-your-life-at-dirty-dancing": "2027-01-01",
     "dirty-dancing-tour-2026|2026-11-03|Charlotte|https://charlotte.kidsoutandabout.com/content/review-stage-production-dirty-dancing": "2027-01-01",
-    "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa|https://www.tulsapeople.com/about-town/phantom-of-the-opera-returns-to-the-tulsa-pac-a-q-a-with-jordan-lee/article_23c82326-f74d-4ab0-ada0-7d241bba1f36.html": "2027-01-01"
+    "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa|https://www.tulsapeople.com/about-town/phantom-of-the-opera-returns-to-the-tulsa-pac-a-q-a-with-jordan-lee/article_23c82326-f74d-4ab0-ada0-7d241bba1f36.html": "2027-01-01",
+    "and-juliet-tour-2024|2026-10-27|Palm Desert|https://www.palm-desert-theater.com/reviews/our/-juliet": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T15:45:27.318Z",
-    "searched": 3,
-    "ingested": 1,
-    "outOfWindow": 0,
+    "at": "2027-01-01T17:10:44.984Z",
+    "searched": 4,
+    "ingested": 2,
+    "outOfWindow": 1,
     "stops": [
       {
-        "key": "mamma-mia-tour-2026|2026-10-20|Hartford",
+        "key": "and-juliet-tour-2024|2026-11-11|Sioux Falls",
         "why": "backfill",
         "searched": true,
-        "query": "\"Mamma Mia!\" review Hartford",
-        "candidates": 7,
+        "query": "\"& Juliet\" review Sioux Falls",
+        "candidates": 3,
         "ingested": [
           {
-            "url": "https://oazis.app/en/event/mamma-mia-hartford-2026-10-22",
-            "outletId": "oazis",
+            "url": "https://www.thedakotascout.com/p/review-juliet-turns-the-bard-upside-down-with-pop-nostalgia-big-laughs-a-whole-lot-of-heart",
+            "outletId": null,
             "action": "new"
           }
         ],
         "outOfWindow": 0,
-        "errors": 2,
+        "errors": 0,
         "serpFailed": false,
-        "complete": false
+        "complete": true
+      },
+      {
+        "key": "and-juliet-tour-2024|2026-10-20|Boise",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"& Juliet\" review Boise",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://www.spokesman.com/stories/2026/oct/14/review-tragedy-turned-comedy-juliet-gives-voice-to/",
+            "outletId": "the-spokesman-review",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
       }
     ]
   },
@@ -50708,7 +50731,8 @@
     "foodfamilytravel.com|review the phantom of the opera brings b": "2027-01-01",
     "lansingcitypulse.com|the notebook tugs at the heartstrings la": "2027-01-01",
     "dctheaterarts.org|mamma mia on tour at the national is pur": "2027-01-01",
-    "oazis.app|mamma mia in hartford oct 22 2026 7 30 p": "2027-01-01"
+    "oazis.app|mamma mia in hartford oct 22 2026 7 30 p": "2027-01-01",
+    "broadwayworld.com|juliet to mark fourth anniversary on bro": "2027-01-01"
   },
   "refusedV": 3
 }
