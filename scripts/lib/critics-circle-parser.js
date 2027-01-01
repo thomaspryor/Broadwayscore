@@ -80,6 +80,7 @@ function fetchCCPage() {
         }
         let body = '';
         res.on('data', (c) => (body += c));
+        res.on('error', reject);
         res.on('end', () => resolve(body));
       })
       .on('error', reject)

@@ -76,6 +76,7 @@ function bdRequest(method, urlPath, body) {
       (res) => {
         let data = '';
         res.on('data', (c) => (data += c));
+        res.on('error', reject);
         res.on('end', () => resolve({ status: res.statusCode, body: data }));
       }
     );

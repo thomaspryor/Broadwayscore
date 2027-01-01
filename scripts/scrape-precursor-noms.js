@@ -68,6 +68,7 @@ function fetchWikitext(title) {
     const req = https.get(url, { headers: { 'User-Agent': 'broadway-scorecard/1.0 (research)' }, timeout: 15000 }, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const data = JSON.parse(body);

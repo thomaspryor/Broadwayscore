@@ -43,6 +43,7 @@ async function fetchJson(url) {
     const req = https.get(url, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try { resolve(JSON.parse(data)); }
         catch (e) { reject(new Error(`Failed to parse JSON from ${url}`)); }
@@ -74,6 +75,8 @@ async function downloadImageUnchecked(url, destPath) {
         return reject(new Error(`HTTP ${res.statusCode} for ${finalUrl}`));
       }
       ws = fs.createWriteStream(destPath);
+      // Dropped mid-body: pipe() never ends ws, so 'finish' never comes.
+      res.on('error', (err) => { abandonPartialFile(); reject(err); });
       res.pipe(ws);
       ws.on('finish', () => { ws.close(); resolve(); });
       ws.on('error', reject);
