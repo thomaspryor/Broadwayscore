@@ -90,14 +90,19 @@ test('a review that never says "review" is kept, but only the page check can fil
     const r = await firstPass('theatre', path, 'End of the World and Hard-Boiled Wonderland, Barbican - highly enjoyable piece of theatrical craftsmanship', '2026-10-10', win);
     assert.deepEqual(r, { filed: [WONDERLAND.id], checked: [WONDERLAND.id] }, `window=${win}`);
   }
-  assert.ok(!c.serpUrlFilter.test(U + path), 'search hits are not page-checked, so they keep the strict filter');
+  assert.ok(!c.urlFilter.test(U + path), 'search hits are not page-checked, so the strict filter still refuses it');
 });
 
-test('the listing filter drops features, round-ups and TV, and never a page the strict filter keeps', () => {
-  for (const p of ['/theatre/best-2026-theatre', '/theatre/first-person-emily-woof-going-solo-beatles', '/theatre/macbeth-bbc-four', '/dance/rip-matz-skoog-enb-director-and-iconic-dancer', '/comedy/edinburgh-fringe-2026-reviews-susie-mccabe-sid-singh', '/theatre', '/film/la-gradiva']) {
-    assert.ok(!c.urlFilter.test(U + p), `${p} must be dropped`);
-  }
-  for (const p of ['/theatre/interview-riverside-studios-review-tense-two-hander', '/comedy/ed-gamble-live-prime-video-review-marriage-massage-and-pastries']) {
-    assert.ok(c.urlFilter.test(U + p), `${p} must be kept`);
+test('features, news, TV and round-ups are never read as reviews, even when the page check would say yes', async () => {
+  for (const [path, headline] of [
+    ['/theatre/robert-icke-staging-lives-others', 'Robert Icke on staging The Lives of Others'],
+    ['/theatre/lives-others-transfer-broadway', 'The Lives of Others to transfer to Broadway'],
+    ['/theatre/christmas-carol-old-vic-making-magic', 'A Christmas Carol at the Old Vic: making the magic'],
+    ['/theatre/first-person-giles-terera-scrooge', 'First Person: Giles Terera on A Christmas Carol, Old Vic - and playing Scrooge'],
+    ['/theatre/best-2026-theatre', 'Best of 2026: Theatre'],
+    ['/theatre/christmas-carol-bbc-one', 'A Christmas Carol, BBC One - a chilly retelling'],
+    ['/theatre/christmas-carol-old-vic', 'A Christmas Carol, Old Vic'],
+  ]) {
+    for (const win of [true, false]) assert.deepEqual(await firstPass('theatre', path, headline, '2026-11-26', win), { filed: [], checked: [] }, `${path} window=${win}`);
   }
 });

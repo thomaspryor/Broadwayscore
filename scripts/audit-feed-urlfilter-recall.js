@@ -23,10 +23,11 @@ const path = require('path');
  * "Kept" means no filter would drop the url, not that a source still lists it (a search only covers recent openings).
  */
 function sourceUrlFilters(cfg) {
-  const main = cfg && (cfg.urlFilter || cfg.mainPageCovers);
+  // titleOrUrlFilter alone (amNY, BRO-9429): the slug half is checkable, the headline half is not (headlineGatedUrls).
+  const main = cfg && (cfg.urlFilter || cfg.mainPageCovers || cfg.titleOrUrlFilter);
   if (!(main instanceof RegExp)) return null;
   const filters = [main];
-  if (!cfg.urlFilter && (cfg.extraUrls || []).some((e) => typeof e === 'string' || !('urlFilter' in e))) return null; // reads unfiltered
+  if (!cfg.urlFilter && !cfg.titleOrUrlFilter && (cfg.extraUrls || []).some((e) => typeof e === 'string' || !('urlFilter' in e))) return null; // reads unfiltered
   if (cfg.perShowSerpRules && cfg.perShowSerpRules.urlFilter instanceof RegExp) filters.push(cfg.perShowSerpRules.urlFilter);
   for (const e of cfg.extraUrls || []) {
     if (e && typeof e === 'object' && 'urlFilter' in e) {
@@ -47,7 +48,8 @@ function unauditedOutlets(configs, reviews, { since = '' } = {}) {
 
 /** PURE. Url patterns a source keeps only when the tile headline matches too (orHeadline): not checkable from a stored URL. */
 function headlineGatedUrls(cfg) {
-  return [...(cfg.extraUrls || []), cfg.perShowSerpRules].map((e) => e && e.orHeadline && e.orHeadline.url).filter(Boolean);
+  const byLabel = !cfg.urlFilter && !cfg.mainPageCovers && cfg.titleOrUrlFilter ? [/^/] : []; // any url, if its headline carries the label
+  return [cfg, ...(cfg.extraUrls || []), cfg.perShowSerpRules].map((e) => e && e.orHeadline && e.orHeadline.url).filter(Boolean).concat(byLabel);
 }
 
 /**

@@ -94,3 +94,20 @@ test('BRO-8348: the backup search keeps only Standard review addresses', () => {
   assert.equal(poller.serpHitAllowed('standard', 'https://www.standard.co.uk/culture/theatre/cinderella-london-palladium-review-b1310000.html'), true);
   assert.equal(poller.serpHitAllowed('thestage', 'https://www.thestage.co.uk/reviews/x'), true);
 });
+
+test('BRO-9429: an outlet filtered by headline label stays audited, and a label-only url is reported as headline-decided', () => {
+  const require9429 = createRequire(import.meta.url);
+  const { urlFilterRecall: recall } = require9429('./audit-feed-urlfilter-recall.js');
+  const rows = recall({
+    amny: { strategy: 'rss', titleOrUrlFilter: /^review \||\/review-/i },
+    artsdesk: { strategy: 'listing-html', urlFilter: /-review-/, orHeadline: { url: /\/theatre\//, headline: /, .+ - / }, extraUrls: ['https://x.test/dance'] },
+  }, [
+    { outletId: 'amny', url: 'https://a.test/review-x/', publishDate: '2026-12-01' },
+    { outletId: 'amny', url: 'https://a.test/seven-guitars/', publishDate: '2026-12-01' },
+    { outletId: 'artsdesk', url: 'https://x.test/theatre/end-world-barbican', publishDate: '2026-12-01' },
+    { outletId: 'artsdesk', url: 'https://x.test/film/y', publishDate: '2026-12-01' },
+  ]);
+  const by = Object.fromEntries(rows.map((r) => [r.outletId, r]));
+  assert.deepEqual([by.amny.kept, by.amny.missed, by.amny.headlineOnly], [1, [], ['https://a.test/seven-guitars/']]);
+  assert.deepEqual([by.artsdesk.missed, by.artsdesk.headlineOnly], [['https://x.test/film/y'], ['https://x.test/theatre/end-world-barbican']]);
+});
