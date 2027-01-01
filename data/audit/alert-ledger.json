@@ -65996,21 +65996,18 @@
       "resolvedAt": "2026-12-26T06:31:53.430Z"
     },
     "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
       "firstSeen": "2026-12-26T08:01:32.210Z",
-      "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
+      "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T19:33:08.521Z",
-      "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
-      "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
-      "notifyCount": 2,
+      "lastSeen": "2027-01-01T18:05:34.037Z",
+      "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
+      "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 9,
-      "resolvedAt": "2027-01-01T02:27:18.644Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -68663,13 +68660,13 @@
       "firstSeen": "2026-12-30T15:07:00.528Z",
       "incidentOpenedAt": "2027-01-01T15:18:19.462Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T17:14:32.648Z",
+      "lastSeen": "2027-01-01T18:05:33.979Z",
       "lastNotifiedAt": "2027-01-01T15:18:19.462Z",
       "lastSurfacedAt": "2027-01-01T15:18:19.462Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",
@@ -69768,13 +69765,13 @@
       "firstSeen": "2027-01-01T16:09:47.680Z",
       "incidentOpenedAt": "2027-01-01T16:09:47.680Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T17:14:32.680Z",
+      "lastSeen": "2027-01-01T18:05:34.010Z",
       "lastNotifiedAt": "2027-01-01T16:09:47.680Z",
       "lastSurfacedAt": "2027-01-01T16:09:47.680Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0": {
       "status": "open",
@@ -69783,12 +69780,13 @@
       "firstSeen": "2027-01-01T17:14:32.578Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.578Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T17:14:32.578Z",
+      "lastSeen": "2027-01-01T18:05:33.913Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.578Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.578Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources": {
       "status": "open",
@@ -69797,12 +69795,13 @@
       "firstSeen": "2027-01-01T17:14:32.615Z",
       "incidentOpenedAt": "2027-01-01T17:14:32.615Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T17:14:32.615Z",
+      "lastSeen": "2027-01-01T18:05:33.948Z",
       "lastNotifiedAt": "2027-01-01T17:14:32.615Z",
       "lastSurfacedAt": "2027-01-01T17:14:32.615Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-10439-refetched-search-rows": {
       "status": "resolved",
