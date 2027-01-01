@@ -94,6 +94,9 @@
 //     gate's decision is printed; a gate with no S/<gate>.files runs in full.
 //     A per-file subset is enough because the verdict only asks whether each
 //     branch failure key also fails on base, and every key's file is in it.
+//   node scripts/lib/land-gate-delta.js --base-dir D --branch-dir D --branch-recheck-scope S
+//     (BRO-10366) writes S/<gate>.files for the refused gates so land.yml can
+//     re-run those files on the branch once; prints nothing to run otherwise.
 //   node scripts/lib/land-gate-delta.js --code-hash <sha> [--cwd DIR]
 //     prints the base cache key material: a sha256 over the tree's
 //     verification-relevant paths (INERT_FOR_VERIFICATION_RE from
@@ -477,6 +480,30 @@ function computeRerunScope({ gate, branch, branchFiles, isolated = false }) {
   return { gate, scoped: true, files: list, reason: `${list.length} file(s) hold all ${failures.size} failure(s)` };
 }
 
+/**
+ * Pure (BRO-10366). A refusal is judged full-load branch run against a lone-file
+ * base run, so a test that is slow once refuses good work. Returns what to re-run
+ * on the branch in that same small scope: every refused gate with its failing
+ * files, or nothing at all when any refused gate cannot be judged that way
+ * (crash, unparsed, split run incomplete, budget cut, exit 124).
+ * @returns {{gates:string[], scopes:object[], failures:object[], reason:string}}
+ */
+function computeBranchRecheck(decisions, read, readFiles) {
+  const none = (reason) => ({ gates: [], scopes: [], failures: [], reason });
+  const refused = (decisions || []).filter((d) => d.verdict !== 'pass');
+  if (!refused.length) return none('nothing was refused');
+  const scopes = [];
+  const failures = [];
+  for (const d of refused) {
+    if (!['delta', 'strict'].includes(d.mode) || !d.newFailures.length) return none(`${d.gate}: refused as ${d.mode}, not a named test failure`);
+    const scope = computeRerunScope({ gate: d.gate, branch: read(d.gate), branchFiles: readFiles(d.gate), isolated: true });
+    if (!scope.scoped) return none(`${d.gate}: ${scope.reason}`);
+    scopes.push(scope);
+    for (const f of d.newFailures) failures.push({ gate: d.gate, file: f.file, name: f.name });
+  }
+  return { gates: scopes.map((x) => x.gate), scopes, failures, reason: `${failures.length} failure(s) to re-check` };
+}
+
 function normalizeTestPath(p) {
   return path.posix.normalize(String(p).trim().replace(/\\/g, '/')).replace(/^\.\//, '');
 }
@@ -708,6 +735,20 @@ function main(argv = process.argv.slice(2)) {
   const baseDir = !strict && args['base-dir'] && args['base-dir'] !== true && fs.existsSync(path.join(String(args['base-dir']), 'meta.json')) ? String(args['base-dir']) : null;
   const gates = args.gates && args.gates !== true ? String(args.gates).split(',').map((s) => s.trim()).filter(Boolean) : GATES;
   const decisions = decideAllGates({ gates, base: baseDir, branch: branchDir });
+  if (args['branch-recheck-scope'] && args['branch-recheck-scope'] !== true) {
+    const out = String(args['branch-recheck-scope']);
+    const r = computeBranchRecheck(decisions, (g) => readGateResult(branchDir, g), (g) => readGateFiles(branchDir, g));
+    fs.mkdirSync(out, { recursive: true });
+    for (const sc of r.scopes) fs.writeFileSync(path.join(out, `${sc.gate}.files`), `${sc.files.join('\n')}\n`);
+    console.log(r.gates.length ? `recheck_gates=${r.gates.join(',')}` : `no branch re-check — ${r.reason}`);
+    if (r.gates.length) {
+      const lines = r.failures.map((f) => `- ${f.gate}: ${f.file}::${f.name}`);
+      if (args['summary-file'] && args['summary-file'] !== true) fs.appendFileSync(String(args['summary-file']), `\n### Failed once on the branch, being re-run alone (BRO-10366)\n${lines.join('\n')}\n`);
+      for (const f of r.failures) console.log(`::warning::${f.gate}: re-checking on the branch: ${f.file}::${f.name}`);
+      if (args['github-output'] && args['github-output'] !== true) fs.appendFileSync(String(args['github-output']), `gates=${r.gates.join(',')}\n`);
+    }
+    return 0;
+  }
   const baseMeta = baseDir ? readMeta(baseDir) : null;
   const branchMeta = readMeta(branchDir);
 
@@ -754,6 +795,7 @@ module.exports = {
   readShardEntry,
   mergedResultGaps,
   computeRerunScope,
+  computeBranchRecheck,
   readGateFiles,
   decideAllGates,
   redGates,

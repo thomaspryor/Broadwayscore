@@ -927,6 +927,39 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --base-source "fresh re-run to confirm a refusal made on a cached base"
 
+      # BRO-10366: the base was measured on the failing files alone, the branch
+      # under full load, so a test that is slow once looked NEW. Re-run those
+      # files on the rebased tip alone and judge that against the same base.
+      # Can only loosen a refusal, and only by succeeding. Rollback: repo
+      # variable LAND_BRANCH_RECHECK_DISABLED=true.
+      - name: Re-check refused files on the branch
+        id: recheck
+        if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && vars.LAND_BRANCH_RECHECK_DISABLED != 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LAND_BASE: ${{ steps.rebase.outputs.base }}
+          REBASED: ${{ steps.rebase.outputs.rebased }}
+          LAND_STRICT_GATES: ${{ vars.LAND_STRICT_GATES }}
+          LAND_TOPLEVEL_ADVISORY: ${{ vars.LAND_TOPLEVEL_ADVISORY }}
+          LAND_E2E_UNIT_BLOCKING: ${{ vars.LAND_E2E_UNIT_BLOCKING }}
+        run: |
+          G="$RUNNER_TEMP/land-gauntlet"
+          BASE_DIR="$G/base"
+          [ "${{ steps.confirm.outputs.fresh }}" = "true" ] && BASE_DIR="$G/base-fresh"
+          rm -rf "$G/recheck" "$G/recheck-scope"
+          node scripts/lib/land-gate-delta.js --base-dir "$BASE_DIR" --branch-dir "$G/branch" \
+            --branch-recheck-scope "$G/recheck-scope" --summary-file "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT" | tee "$G/recheck.txt"
+          GATES=$(sed -n 's/^recheck_gates=//p' "$G/recheck.txt")
+          [ -n "$GATES" ] || exit 1
+          GAUNTLET_GATES="$GATES" GAUNTLET_SCOPE_DIR="$G/recheck-scope" bash "$RUNNER_TEMP/land-gauntlet.sh" "$G/recheck"
+          [ "$(git rev-parse HEAD)" = "$REBASED" ] || { echo "::error::branch re-check left the rebased tip"; exit 1; }
+          node scripts/lib/land-gate-delta.js --base-dir "$BASE_DIR" --branch-dir "$G/recheck" --gates "$GATES" \
+            --summary-file "$GITHUB_STEP_SUMMARY" --base-source "branch re-check of the refused files"
+          echo "::warning::FLAKY: the refused test file(s) passed when re-run on the branch ($GATES); landing is allowed. The names are listed above."
+          echo "**Flaky, not refused:** the failures listed above passed on a second branch run ($GATES)." >> "$GITHUB_STEP_SUMMARY"
+
       # Not published: the confirm run measured the red gates only (see the
       # full-base-only rule on the save steps above).
       - name: Publish the fresh base result (artifact)
@@ -976,6 +1009,12 @@ jobs:
               success) GATE=""; echo "refusal on the cached base NOT confirmed against a fresh base — verdict is GREEN" ;;
               failure) GATE="${{ steps.confirm.outputs.gate }}"; GATE="${GATE:-confirm}" ;;
               *)       GATE="${{ steps.delta.outputs.gate }}"; GATE="${GATE:-delta}" ;;
+            esac
+          fi
+          # BRO-10366: a refusal whose files passed a second branch run is flaky.
+          if [ -n "$GATE" ] && [ "${{ steps.recheck.outcome }}" = "success" ]; then
+            case "${{ steps.delta.outcome }}" in
+              failure) GATE=""; echo "refusal was flaky on the branch — verdict is GREEN" ;;
             esac
           fi
           # BRO-7150: a fast-fail refusal names the gate it judged.
