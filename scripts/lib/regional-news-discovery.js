@@ -137,7 +137,7 @@ function reviewItems(items, show, now = new Date(), shows = []) {
     const at = it.pubDate.getTime();
     if (!Number.isFinite(at) || at < from || at > Date.parse(range.dateMax) || !it.link) continue;
     const title = stripSource(it.title, it.sourceName);
-    if (!isReviewHeadline({ ...it, title: withoutStop(title, show) }, show) || NEWS_HEADLINE.test(title) || looksLikeScreenVersion({ url: '', title })) continue;
+    if (![title, withoutStop(title, show)].some((t) => isReviewHeadline({ ...it, title: t }, show)) || NEWS_HEADLINE.test(title) || looksLikeScreenVersion({ url: '', title })) continue;
     // BroadwayWorld prints "Review:" on every review, so its other headlines are never one.
     if (/broadwayworld/i.test(it.sourceName || '') && !/\breview\b/i.test(title)) continue;
     if (headlineNamesElsewhere(title, show, shows)) continue;
