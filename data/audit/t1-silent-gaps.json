@@ -1,32 +1,7 @@
 {
-  "generatedAt": "2027-01-01T03:51:15.850Z",
+  "generatedAt": "2027-01-01T04:24:50.450Z",
   "windowDays": 45,
   "showsScanned": 232,
-  "gaps": [
-    {
-      "showId": "john-proctor-is-the-villain-regional-2026",
-      "title": "John Proctor is the Villain",
-      "openingDate": "2026-11-19",
-      "file": "telegraph--unknown.json",
-      "outletId": "telegraph",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.telegraph.co.uk/theatre/tickets/london/john-proctor-is-the-villain/",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "Refusing to ingest — https://www.telegraph.co.uk/theatre/tickets/london/john-proctor-is-the-villain/ matches a known non-review domain (ticket/listing/social/reference/venue/PR-firm). See scripts/lib/domain-filters.js."
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=john-proctor-is-the-villain-regional-2026 --url=https://www.telegraph.co.uk/theatre/tickets/london/john-proctor-is-the-villain/ --outlet=telegraph   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2027-01-01T03:19:08.203Z",
-      "fileAgeHours": 0.5144252777777778,
-      "gapSeenAt": "2027-01-01T03:51:15.850Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    }
-  ],
+  "gaps": [],
   "contradictions": []
 }

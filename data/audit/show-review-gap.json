@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T03:48:48.708Z",
+  "generatedAt": "2027-01-01T04:24:21.649Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3576,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3589,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 70,
     "automatedExcluded": 927,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 10827
+    "priorProductionCitations": 10844
   },
   "results": [
     {
@@ -272553,6 +272553,451 @@
         "candidateCount": 13
       },
       "computedAt": "2026-12-24T20:47:21.803Z"
+    },
+    {
+      "showId": "illinoise-regional-2024",
+      "title": "Illinoise",
+      "openingDate": "2024-02-03",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-01-28",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory",
+        "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426",
+        "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
+        "https://nystagereview.com/2024/03/07/illinoise-an-explosion-of-transporting-music-and-dance/",
+        "https://www.newyorktheatreguide.com/reviews/illinoise-off-broadway-review-sufjan-stevens",
+        "https://newyorktheater.me/2024/03/07/illinoise-review/",
+        "https://www.nytimes.com/2024/03/07/theater/illinoise-review-sufjan-stevens-justin-pick.html",
+        "https://www.slantmagazine.com/theater/illinoise-review-sufjan-stevens-justin-peck/",
+        "https://www.theatermania.com/news/review-illinoise-is-a-folk-ballet-for-the-emotionally-wounded_1732498/",
+        "https://www.washingtonpost.com/entertainment/theater/2024/03/07/illinoise-park-avenue-armory/",
+        "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+        "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+        "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+        "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+        "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+        "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+        "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+        "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+        "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/03/07/illinoise-an-explosion-of-transporting-music-and-dance/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/illinoise-off-broadway-review-sufjan-stevens",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://newyorktheater.me/2024/03/07/illinoise-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2024/03/07/theater/illinoise-review-sufjan-stevens-justin-pick.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/illinoise-review-sufjan-stevens-justin-peck/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-illinoise-is-a-folk-ballet-for-the-emotionally-wounded_1732498/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2024/03/07/illinoise-park-avenue-armory/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 686,
+        "byReason": {
+          "not-http-url": 105,
+          "production-database-listing": 11,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 485,
+          "non-review-host": 71,
+          "non-stage-review": 2
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory",
+          "publishDate": "2024-03-08"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426",
+          "publishDate": "2024-04-26"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307",
+          "publishDate": "2024-03-07"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/03/07/illinoise-an-explosion-of-transporting-music-and-dance/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/illinoise-off-broadway-review-sufjan-stevens",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2024/03/07/illinoise-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2024/03/07/theater/illinoise-review-sufjan-stevens-justin-pick.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/illinoise-review-sufjan-stevens-justin-peck/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-illinoise-is-a-folk-ballet-for-the-emotionally-wounded_1732498/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2024/03/07/illinoise-park-avenue-armory/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-01T04:24:21.649Z"
     },
     {
       "showId": "iluminate-off-broadway-2023",
@@ -685467,22 +685912,13 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T03:48:48.707Z",
+    "at": "2027-01-01T04:24:21.649Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "spring-awakening-off-broadway-2026",
-      "punch-west-end-2025"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "beaches-regional-2024"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 1,
-    "oldestDueRowAtStart": {
-      "showId": "pirates-the-penzance-musical-2025",
-      "computedAt": "2026-12-18T03:06:56.363Z",
-      "ageHours": 336.5
-    },
+    "oldestDueRowAtStart": null,
     "oldestDueRowAfterRun": null
   }
 }

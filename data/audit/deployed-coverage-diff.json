@@ -1,16 +1,38 @@
 {
-  "generatedAt": "2027-01-01T03:52:30.285Z",
+  "generatedAt": "2027-01-01T04:25:35.200Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 326,
-  "clean": 323,
-  "defective": 3,
+  "clean": 317,
+  "defective": 9,
   "byType": {
-    "score-drift": 2,
-    "missing-from-prod": 1
+    "score-drift": 7,
+    "missing-from-prod": 4
   },
   "shows": [
+    {
+      "showId": "odyssey-regional-2026",
+      "title": "Odyssey",
+      "openingDate": "2026-12-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: maryland-theatre-guide"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 74.33)"
+        }
+      ],
+      "missingFromProd": [
+        "maryland-theatre-guide"
+      ],
+      "localCount": 3,
+      "deployedCount": 2,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
+    },
     {
       "showId": "anything-goes-regional-2026",
       "title": "Anything Goes",
@@ -19,17 +41,60 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, musical-theatre-review, pinkprincetheatre"
+          "detail": "5 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, musical-theatre-review, pinkprincetheatre, thereviewshub, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.35 vs local 90.49 (Δ6.14)"
         }
       ],
       "missingFromProd": [
         "all-that-dazzles-uk",
         "musical-theatre-review",
-        "pinkprincetheatre"
+        "pinkprincetheatre",
+        "thereviewshub",
+        "whatsonstage"
       ],
-      "localCount": 6,
+      "localCount": 8,
       "deployedCount": 3,
       "firstDefectAt": "2027-01-01T03:52:22.564Z"
+    },
+    {
+      "showId": "six-tour-2022",
+      "title": "SIX",
+      "openingDate": "2022-09-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: around-the-town-chicago, writingbookishnotes"
+        }
+      ],
+      "missingFromProd": [
+        "around-the-town-chicago",
+        "writingbookishnotes"
+      ],
+      "localCount": 11,
+      "deployedCount": 9,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
+    },
+    {
+      "showId": "wicked-tour-2021",
+      "title": "Wicked",
+      "openingDate": "2021-08-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: chicagotribune"
+        }
+      ],
+      "missingFromProd": [
+        "chicagotribune"
+      ],
+      "localCount": 66,
+      "deployedCount": 65,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
     },
     {
       "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
@@ -62,6 +127,54 @@
       "localCount": 32,
       "deployedCount": 32,
       "firstDefectAt": "2027-01-01T03:52:22.564Z"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 53.36 vs local 53.67 (Δ0.31)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 23,
+      "deployedCount": 23,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
+    },
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.18 vs local 79.24 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 30,
+      "deployedCount": 30,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
+    },
+    {
+      "showId": "degenerates-return-off-broadway-2026",
+      "title": "Degenerates",
+      "openingDate": "2026-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.23 vs local 78.29 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 26,
+      "deployedCount": 26,
+      "firstDefectAt": "2027-01-01T04:25:30.205Z"
     }
   ],
   "persistentDefective": 0,
