@@ -271,6 +271,48 @@
     "queuedAt": "2027-01-01T01:28:22.538Z"
   },
   {
+    "conditionKey": "corpus-drift:sibling-title-misroute",
+    "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff) (still open — BRO-9345)",
+    "description": "Still firing after 81 notifications since it was filed. Tracked at BRO-9345.\n\ncheck-corpus-drift.js audit \"sibling-title-misroute\" (node scripts/audit-sibling-title-misroute.js --strict) has been drifting. Latest output:\n\n    the-prom-tour-2021  amny--matt-windman.json  (tour-review: review date is outside every tour of this title)\n    the-prom-tour-2021  ap--unknown.json  (tour-review: review date is outside every tour of this title)\n    the-prom-tour-2021  vulture--helen-shaw.json  (tour-review: review date is outside every tour of this title)\n    the-sound-of-music-tour-2025  timeout--kris-vire.json  (tour-review: review date is outside every tour of this title)\n    the-whos-tommy-tour-2026  deadline--greg-evans.json  (tour-review: review date is outside every tour of this title)\n    the-wiz-tour-2026  around-the-town-chicago--julia-w-rath.json  (tour-review: review date is outside every tour of this title)\n    titanique-west-end-2024  cititour--brian-scott-lipton.json  (cross-market: US-only outlet \"cititour\" reviewing WE show)\n    titanique-west-end-2024  thewrap--robert-hofler.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    titanique-west-end-2024  wsj--charles-isherwood.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  dailybeast--tim-teeman.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  latimes--charles-mcnulty.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elisabeth-vincentelli.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elysa-gardner.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  nydailynews--chris-jones.json  (cross-market: US-only outlet \"nydailynews\" reviewing WE show)\n    to-kill-a-mockingbird-west-end-2026  thewrap--thom-geier.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    waitress-tour-2017  amny--matt-windman.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2017  artsfuse--unknown.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2017  rollingstone--unknown.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2017  variety--unknown.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2019  amny--matt-windman.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2019  hollywood-reporter--unknown.json  (tour-review: review date is outside every tour of this title)\n    waitress-tour-2019  nytg--unknown.json  (tour-review: review date is outside every tour of this title)\n    water-for-elephants-tour-2025  observer--david-cote.json  (tour-review: review date is outside every tour of this title)\n    white-christmas-west-end-2014  usatoday--charles-isherwood.json  (cross-market: US-only outlet \"usatoday\" reviewing WE show)\n    wicked-west-end-2021  timeout--david-cote.json  (cross-market: Broadway URL pattern: /newyork\\.timeout\\.com/i)\n  ⚠️  Domain collision on \"thetimes.co.uk\": keeping times-uk, ignoring sunday-times\n  ⚠️  Domain collision on \"timeout.com\": keeping timeout, ignoring timeout-london\n  ⚠️  Domain collision on \"dailymail.co.uk\": keeping daily-mail, ignoring mail-on-sunday\n  ⚠️  Domain collision on \"telegraph.co.uk\": keeping telegraph, ignoring sunday-telegraph\n  ⚠️  Domain collision on \"express.co.uk\": keeping express-uk, ignoring sunday-express\n  ⚠️  Domain collision on \"timeout.com\": keeping timeout, ignoring timeout-sydney\n\n✗ STRICT: 6 sibling-title misroute(s) NOT in baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/sibling-title-misroute-baseline.json):\n    [reroute] hamilton-2015 -> hamilton-regional-2016  act-three-the-reviews--doug-marino.json  (same-title-sibling: url-year, publish-date)\n    [reroute] purpose-2025 -> purpose-regional-2024  frontmezzjunkies--steven-ross.json  (sibling-venue-in-url: \"steppenwolf\")\n    [ambiguous] beetlejuice-2022  albuquerque-journal--adrian-gomez.json  (ambiguous-production)\n    [same-url] a-beautiful-noise-the-neil-diamond-musical-2022 -> a-beautiful-noise-the-neil-diamond-musical-tour-2024  columbus-underground--richard-sanford.json  (same url as a-beautiful-noise-the-neil-diamond-musical-tour-2024/columbus-underground--richard-sanford.json)\n    [same-url] romeo-and-juliet-off-broadway-2026 -> romeo-and-juliet-west-end-2026  frontmezzjunkies--ross.json  (same url as romeo-and-juliet-west-end-2026/frontmezzjunkies--steven-ross.json)\n    [same-url] the-motive-and-the-cue-lyttelton-west-end-2023 -> the-motive-and-the-cue-west-end-2023  thestage--sam-marlowe.json  (same url as the-motive-and-the-cue-west-end-2023/thestage--sam-marlowe.json)\n  Verify by hand, then either fix the file or run --update-baseline once it's a confirmed, deliberately-unfixed FP.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9345",
+    "fields": [],
+    "queuedAt": "2027-01-01T01:58:29.675Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 8 earlier run(s) with 4+ held reviews, no page and no verdict:\n  tempest|broadway|2015-06 reviews=10 outlets=10 \"The Tempest\" 2015-06-15..2015-07-08 on the-tempest-1995,the-tempest-off-broadway-2023\n  assassins|broadway|2017-07 reviews=6 outlets=4 \"Assassins\" 2017-07-13..2017-07-18 on assassins-chichester-festival-regional-2023,assassins-off-broadway-2021,assassins-regional-2019\n  chorusline|broadway|2018-11 reviews=4 outlets=4 \"A Chorus Line\" 2018-11-15..2018-11-16 on a-chorus-line-1975,a-chorus-line-2006,a-chorus-line-regional-2021\n  midsummernightsdream|west-end|2016-02 reviews=4 outlets=4 \"A Midsummer Night's Dream\" 2016-02-26..2016-06-08 on a-midsummer-nights-dream-off-west-end-2019,a-midsummer-nights-dream-off-broadway-2015,a-midsummer-nights-dream-globe-off-west-end-2026,a-midsummer-nights-dream-jentes-regional-2026\n  beautyandthebeast|broadway|2018-05 reviews=4 outlets=4 \"Beauty and the Beast\" 2018-05-31..2018-07-24 on beauty-and-the-beast-off-broadway-2014,beauty-and-the-beast-1994\n  evita|broadway|2019-07 reviews=4 outlets=4 \"Evita\" 2019-07-31..2019-11-18 on evita-1979,evita-2012,evita-regional-2023\n  fairview|broadway|2019-06 reviews=4 outlets=4 \"Fairview\" 2019-06-15..2019-06-25 on fairview-off-broadway-2018\n  prom|broadway|2020-12 reviews=4 outlets=4 \"The Prom\" 2020-12-01..2020-12-15 on the-prom-2018,the-prom-tour-2021\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T01:58:29.759Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T01:58:30.184Z"
+  },
+  {
     "conditionKey": "aggregator-health:lbo-roundups:coverage-drop",
     "title": "London Box Office roundups: archive coverage dropped below its own baseline",
     "description": "London Box Office roundups: archive coverage 26% in 2026Q3+2026Q4 vs 41% baseline (2025Q3+2025Q4+2026Q1+2026Q2)\n\nMonitor: node scripts/audit-aggregator-health.js (BRO-6098). Coverage compares the last 2 full quarters with the 4 before; workflow checks use the last 30 scheduled runs.",
