@@ -21976,18 +21976,20 @@
       "ingested": 0
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-11-05|Kansas City": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
-      "candidates": 2,
-      "ingested": 0
+      "candidates": 4,
+      "ingested": 1
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-10-28|Boston": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
-      "candidates": 3,
-      "ingested": 0
+      "candidates": 4,
+      "ingested": 1
     },
     "spamilton-an-american-parody-tour-2018|2026-10-10|Franklin": {
       "at": "2026-11-29",
@@ -22020,18 +22022,20 @@
       "ingested": 0
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-09-03|Richmond": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
-      "candidates": 3,
+      "candidates": 2,
       "ingested": 0
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-08-19|Princeton": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
       "candidates": 5,
-      "ingested": 0
+      "ingested": 1
     },
     "spamilton-an-american-parody-tour-2018|2026-06-13|Cranston": {
       "at": "2026-11-29",
@@ -22048,7 +22052,8 @@
       "ingested": 0
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-06-03|Charleston": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
       "candidates": 1,
@@ -22139,10 +22144,11 @@
       "ingested": 0
     },
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-01-15|Santa Monica": {
-      "at": "2026-11-29",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
       "attempts": 1,
-      "candidates": 3,
+      "candidates": 4,
       "ingested": 0
     },
     "spamilton-an-american-parody-tour-2018|2025-11-16|Wytheville": {
@@ -46481,11 +46487,66 @@
     "water-for-elephants-tour-2025|2026-10-27|Tempe|https://www.statepress.com/article/2026/10/review-water-for-elephants": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T13:08:09.265Z",
-    "searched": 5,
-    "ingested": 0,
-    "outOfWindow": 1,
-    "stops": []
+    "at": "2027-01-01T13:15:19.531Z",
+    "searched": 6,
+    "ingested": 3,
+    "outOfWindow": 0,
+    "stops": [
+      {
+        "key": "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-11-05|Kansas City",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"All the Devils Are Here: How Shakespeare Invented the Villain\" review Kansas City",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://www.theatermirror.net/patrick-page-brings-shakespeares-characters-to-life-in-his-masterpiece-all-the-devils-are-here/",
+            "outletId": "theater-mirror",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-10-28|Boston",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"All the Devils Are Here: How Shakespeare Invented the Villain\" review Boston",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://www.bostonglobe.com/2026/10/21/arts/patrick-page-all-the-devils-are-here/",
+            "outletId": "boston-globe",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024|2026-08-19|Princeton",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"All the Devils Are Here: How Shakespeare Invented the Villain\" review Princeton",
+        "candidates": 5,
+        "ingested": [
+          {
+            "url": "https://www.njarts.net/one-actor-many-shakespearean-villains-in-patrick-pages-theatrical-talk-all-the-devils-are-here/",
+            "outletId": "njarts",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50580,7 +50641,13 @@
     "latimes.com|water for elephants brings circus to tow": "2027-01-01",
     "theshowreport.org|review water for elephants segerstrom ce": "2027-01-01",
     "itsnotaboutme.tv|theatre water for elephants": "2027-01-01",
-    "reno-theater.com|water for elephants national tour review": "2027-01-01"
+    "reno-theater.com|water for elephants national tour review": "2027-01-01",
+    "theatermirror.net|patrick page brings shakespeare s charac": "2027-01-01",
+    "bostonglobe.com|patrick page brings all the devils are h": "2027-01-01",
+    "towntopics.com|actor patrick page brings all the devils": "2027-01-01",
+    "princetoninfo.com|patrick page explores shakespeare s dark": "2027-01-01",
+    "tapinto.net|what the princeton reviewers are saying ": "2027-01-01",
+    "latimes.com|drag artists petition asks kennedy cente": "2027-01-01"
   },
   "refusedV": 3
 }
