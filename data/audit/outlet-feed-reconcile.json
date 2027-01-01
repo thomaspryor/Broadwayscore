@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T10:39:36.967Z",
+  "generatedAt": "2027-01-01T11:43:43.587Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,20 +13,16 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "theatre-reviews-limited",
-      "error": "Timeout fetching https://www.theatrereviews.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
       "outletId": "theupcoming",
       "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
+    },
+    {
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
       "outletId": "theartsdispatch",
@@ -43,13 +39,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 959,
+  "itemsScanned": 972,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

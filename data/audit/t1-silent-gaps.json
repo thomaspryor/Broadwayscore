@@ -1,7 +1,32 @@
 {
-  "generatedAt": "2027-01-01T10:38:25.472Z",
+  "generatedAt": "2027-01-01T11:42:41.310Z",
   "windowDays": 45,
   "showsScanned": 232,
-  "gaps": [],
+  "gaps": [
+    {
+      "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+      "title": "A Christmas Carol the Musical",
+      "openingDate": "2026-11-30",
+      "file": "timeout--unknown.json",
+      "outletId": "timeout",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+      "recovery": {
+        "attempted": true,
+        "ok": true,
+        "reason": null
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=a-christmas-carol-the-musical-off-broadway-2026 --url=https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1 --outlet=timeout   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2027-01-01T11:03:31.673Z",
+      "fileAgeHours": 0.6489947222222222,
+      "gapSeenAt": "2027-01-01T11:42:41.309Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    }
+  ],
   "contradictions": []
 }
