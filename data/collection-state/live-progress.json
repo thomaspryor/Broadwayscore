@@ -1,54 +1,19 @@
 {
-  "updatedAt": "2027-01-01T20:24:19.282Z",
-  "processed": 100,
-  "failed": 61,
-  "successRate": "62.1%",
+  "updatedAt": "2027-01-01T20:45:58.204Z",
+  "processed": 12,
+  "failed": 4,
+  "successRate": "75.0%",
   "tierBreakdown": {
-    "playwright": 61,
+    "playwright": 9,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 23,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 10,
-    "archive": 15
+    "brightdata": 0,
+    "archiveToday": 1,
+    "archive": 2
   },
   "browserbaseSessions": 0,
-  "recentActivity": [
-    {
-      "t": "2027-01-01T19:17:02.994Z",
-      "event": "bb-session",
-      "session": "96df795c",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2027-01-01T19:54:33.929Z",
-      "event": "bb-session",
-      "session": "1834f1b5",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2027-01-01T19:57:04.304Z",
-      "event": "bb-session",
-      "session": "d4f47c3e",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2027-01-01T19:57:04.632Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T20:06:27.084Z",
-      "event": "bb-session",
-      "session": "6856dec8",
-      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
-    },
-    {
-      "t": "2027-01-01T20:06:27.388Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "recentActivity": []
 }

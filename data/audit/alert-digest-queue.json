@@ -700,20 +700,6 @@
     "queuedAt": "2027-01-01T18:58:46.149Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T19:37:48.997Z"
-  },
-  {
     "conditionKey": "cron-health-failed:Update Show Status",
     "title": "Cron's latest run failed (not yet stale): Update Show Status",
     "description": "Update Show Status: Latest run failed (last success 9h ago). Not stale yet; fix it before it is.",
@@ -786,6 +772,20 @@
     "queuedAt": "2027-01-01T20:07:08.734Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T20:34:53.841Z"
+  },
+  {
     "conditionKey": "land:land/bro-10493-thin-copy",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10493-thin-copy",
     "description": "land.yml did not land land/bro-10493-thin-copy: the scripts-lib-tests gate went red at 171d476b71. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53190903363",
@@ -815,5 +815,94 @@
       }
     ],
     "queuedAt": "2027-01-01T20:27:01.973Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts",
+    "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
+    "description": "The \"Run self-contradictory-clear drain acceptance test (needs review-texts)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53196355084",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Run self-contradictory-clear drain acceptance test (needs review-texts)"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53196355084)"
+      }
+    ],
+    "queuedAt": "2027-01-01T20:48:27.379Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10439-inlander",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10439-inlander",
+    "description": "land.yml did not land land/bro-10439-inlander: the scripts-lib-tests gate went red at 978f53e46b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53196207290",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10439-inlander"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "978f53e46b6755e65adfe442d0acd20c01a62b8e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53196207290"
+      }
+    ],
+    "queuedAt": "2027-01-01T20:43:47.228Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10493-thin-copy-2",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10493-thin-copy-2",
+    "description": "land.yml did not land land/bro-10493-thin-copy-2: the scripts-lib-tests gate went red at b04911c83d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53195790299",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10493-thin-copy-2"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "b04911c83d1bc18800e59c4db046f00f26491cf2"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53195790299"
+      }
+    ],
+    "queuedAt": "2027-01-01T21:04:05.309Z"
   }
 ]

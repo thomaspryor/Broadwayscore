@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const synd = require('../../scripts/lib/syndication-pairs.js');
 const { explainExclusion } = require('../../scripts/lib/review-guards.js');
 
@@ -124,4 +125,20 @@ test('a same-outlet review published days apart is a different article and does 
   fs.writeFileSync(path.join(dir, 'deadline--greg-evans.json'), JSON.stringify(rev('deadline', 'Greg Evans', { publishDate: '2026-11-08' })));
   const prims2 = synd.bylinelessPortalPrimaryFiles(fs.readdirSync(dir), { criticName: 'DEADLINE', fileName: 'headtopics--deadline.json' });
   assert.equal(synd.hasLiveBylinelessPortalPrimary(dir, prims2, { portalDate: '2026-11-08' }), true);
+});
+
+test('a byline-less NewsBreak copy defers to the review with the same headline address, and to no other (BRO-10446)', () => {
+  const portal = rev('newsbreak', null, { url: 'https://www.newsbreak.com/broadwayworld-417742930/5051817846299-review-big-fish-at-the-broadwater-theater-main-stage' });
+  const bww = (slug) => JSON.stringify(rev('broadwayworld', 'Edmund Whelan', { url: `https://www.broadwayworld.com/los-angeles/article/${slug}` }));
+  const file = 'newsbreak--unknown.json';
+  const dir = setup({ [file]: portal });
+  const original = path.join(dir, 'broadwayworld--edmund-whelan.json');
+  const verdict = () => explainExclusion(portal, show, path.join(dir, file));
+  assert.notEqual(verdict(), 'knownSyndicationSecondary', 'alone: kept');
+  fs.writeFileSync(original, bww('Review-BIG-FISH-at-The-Muny-20261206'));
+  assert.notEqual(verdict(), 'knownSyndicationSecondary', 'the same outlet on another staging: kept');
+  fs.writeFileSync(original, bww('Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206'));
+  assert.equal(verdict(), 'knownSyndicationSecondary');
+  const { primaryFilesFor } = require('../../scripts/lib/dedup-survivor.js');
+  assert.deepEqual(primaryFilesFor(file, { criticName: null, outletKey: 'newsbreak', url: portal.url, showDir: dir }, fs.readdirSync(dir)), ['broadwayworld--edmund-whelan.json']);
 });

@@ -184,6 +184,26 @@ function crashVerdict(crash, sessions, nowMs) {
 }
 
 /**
+ * Which hours of Sentry sessions can speak for one restart (BRO-10510).
+ * Sessions are counted per app version, in the hour they started. Normally look
+ * back 3h from the last action. When this phone says its last run did not crash
+ * and that last action is the app coming to the front, its session started right
+ * then: an 'abnormal' session from any other hour belongs to another phone, and
+ * counting it filed a crash card for an app iOS had only closed in the background.
+ */
+function sessionWindow(crash, nowMs) {
+  const at = Date.parse(crash.prevTs);
+  const end = Math.min(nowMs, Date.parse(crash.ts) + 3600e3);
+  // Narrow only on proof of a NEW session: Backgrounded 30s or more before this.
+  // Control Center or Face ID also send Became Active, and keep the old session.
+  const fresh = crash.prev2Event === 'Application Backgrounded' && at - Date.parse(crash.prev2Ts) >= 30e3;
+  if (crash.lastRunCrashed === false && crash.prevEvent === 'Application Became Active' && fresh) {
+    return { startMs: at - 60e3, endMs: Math.min(end, at + 60e3) };
+  }
+  return { startMs: at - 3 * 3600e3, endMs: end };
+}
+
+/**
  * Give each restart what the phone itself said on that launch: the app's
  * app_launch_timing event carries last_run_crashed (app versions after Dec 23).
  * launches: [{ person, ts, lastRunCrashed }]
@@ -507,7 +527,7 @@ function resolutionText(comments) {
 }
 
 module.exports = {
-  isPhoneBuild, crashVerdict, attachLastRun, sortJudged, FIRST_REPORTING_BUILD,
+  isPhoneBuild, sessionWindow, crashVerdict, attachLastRun, sortJudged, FIRST_REPORTING_BUILD,
   problemsIn, problemIds, hasProblem, problemWords, buildInvestigationCard, investigationActions, resolutionText,
   hashOf, recentCrashers, isEmergency, investigationStatus, EMERGENCY_DOING, buildEmergencyEmail, addNews,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,

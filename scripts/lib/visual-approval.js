@@ -18,6 +18,8 @@ const MAX_OPEN = 8;
 const MAX_CROPS = 3;
 // Email thumbnails: Gmail's image proxy drops huge or oddly-typed images (BRO-7486: a 360 x 152,120 px, 13.7 MB PNG).
 const GIT_TIMEOUT_MS = 120 * 1000;
+// Screenshot evidence pushes can transfer large blobs from a partial clone.
+const GIT_PUSH_TIMEOUT_MS = 10 * 60 * 1000;
 const THUMB_MAX_BYTES = 300 * 1024;
 const THUMB_MAX_WIDTH = 600;
 const THUMB_MAX_HEIGHT = 1200;
@@ -26,7 +28,7 @@ const QUESTION_LABEL_MAX = 100;
 
 function git(args, opts = {}) {
   // BRO-10105: bounded, because in a blobless checkout a diff downloads files.
-  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS, ...opts }).trim();
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], timeout: args[0] === 'push' ? GIT_PUSH_TIMEOUT_MS : GIT_TIMEOUT_MS, ...opts }).trim();
 }
 
 /** Rebase-stable id of what `head` changes relative to `base`  (land squashes and rebases, so a commit sha would not survive). --verbatim, not --stable: --stable ignores whitespace inside lines, so a re-pushed hold branch with a changed string literal would still match. */

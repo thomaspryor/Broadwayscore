@@ -162,27 +162,44 @@ function isBylinelessPortalOutlet(outletId) {
 
 const _slug = (v) => foldDiacritics(String(v || '')).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+// ".../5051817846299-review-big-fish-at-the-broadwater" and ".../Review-BIG-FISH-at-The-Broadwater-20261206" share one headline.
+// Under 5 words ("review-big-fish") is too little to call it the same article.
+const _headline = (u) => {
+  const sl = _slug(String(u || '').split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop()).replace(/^\d{6,}-/, '').replace(/-\d{8}$/, '');
+  return sl.split('-').length >= 5 ? sl : null;
+};
+const _urlOf = (dir, f) => {
+  try { return JSON.parse(require('fs').readFileSync(require('path').join(dir, f), 'utf8')).url; } catch { return null; }
+};
+
 /**
  * Files a byline-less portal copy defers to: other-outlet review files whose outlet prefix IS the outlet the portal
- * names, by its byline ("DEADLINE") or by its own filename (`headtopics--deadline.json`). Portals and
+ * names, by its byline ("DEADLINE") or its own filename (`headtopics--deadline.json`), or the page a NewsBreak
+ * address copies (same publisher, same headline). Portals and
  * unknown/unnamed shadows never count.
  * @param {string[]} fileNames show directory listing
- * @param {{criticName?:string, fileName?:string}} portal the portal copy being judged
+ * @param {{criticName?:string, fileName?:string, url?:string, showDir?:string}} portal the portal copy being judged
  * @param {(o:string)=>string} [normalize] outlet normalizer
  */
-function bylinelessPortalPrimaryFiles(fileNames, { criticName, fileName } = {}, normalize = (o) => o) {
+function bylinelessPortalPrimaryFiles(fileNames, { criticName, fileName, url, showDir } = {}, normalize = (o) => o) {
   const named = new Set();
   const add = (v) => { const sl = _slug(v); if (sl) { named.add(sl); named.add(_slug(normalize(sl))); named.add(_slug(normalize(String(v).trim()))); } }; // display name first: 'Cleveland Scene' -> clevescene
   add(criticName);
   const m = /^[^-].*?--(.+?)(?:--on-.*|-\d+)?\.json$/.exec(fileName || '');
   if (m) add(m[1]);
+  // newsbreak.com/broadwayworld-417742930/505...-<headline>: a copy without a byline keeps the publisher and the
+  // original's headline in its address. Big Fish at the Broadwater counted BroadwayWorld's review twice (BRO-10446).
+  // Both must match: another critic's or another city's BroadwayWorld review never displaces the copy.
+  const nb = showDir ? /^https?:\/\/(?:www\.)?newsbreak\.com\/([a-z0-9-]+?)-\d+\/\d/i.exec(String(url || '')) : null;
+  const copied = nb ? _headline(url) : null;
+  const publisher = nb ? _slug(normalize(nb[1])) : null;
   const out = [];
   for (const f of fileNames || []) {
     const mm = /^(.+?)--.+\.json$/.exec(f);
     if (!mm || f === fileName || /^(unknown|unnamed)$/.test(mm[1])) continue;
     const o = _slug(normalize(mm[1]));
     if (SYNDICATION_PORTAL_OUTLETS.includes(o) || isBylinelessPortalOutlet(o)) continue;
-    if (named.has(o) || named.has(_slug(mm[1]))) out.push(f);
+    if (named.has(o) || named.has(_slug(mm[1])) || (copied && o === publisher && _headline(_urlOf(showDir, f)) === copied)) out.push(f);
   }
   return out;
 }

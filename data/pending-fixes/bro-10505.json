@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10505",
   "planId": "3c13132e-388a-4291-a33b-fef153d4f444",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T18:59:54.571Z",
   "submitter": {
     "name": null,
@@ -130,5 +130,74 @@
         "description": "English National Ballet's production at the London Coliseum (TodayTix listing 47034), a ballet, not Shakespeare's play."
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T20:57:21.421Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled les-miserables-1987: \"Les Miserables\" -> \"Les Misérables\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled les-miserables-regional-2024: \"Les Miserables\" -> \"Les Misérables\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled les-miserables-regional-2026: \"Les Miserables\" -> \"Les Misérables\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled amelie-west-end-2021: \"Amelie\" -> \"Amélie\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled amelie-regional-2025: \"Amelie\" -> \"Amélie\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled loves-labours-lost-off-west-end-2026: \"Loves Labours Lost\" -> \"Love's Labour's Lost\""
+    },
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled dead-girls-quinceanera-regional-2026: \"Dead Girl's Quinceanera\" -> \"Dead Girl's Quinceañera\""
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for moby-dick-regional-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for wonder-land-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for jekyll-and-hyde-liverpool-everyman-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for noughts-and-crosses-uk-tour-regional-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for romeo-and-juliet-west-end-2027"
+    }
+  ],
+  "executedIn": "ci"
 }

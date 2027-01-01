@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-10342",
+  "planId": "6e304439-5cad-4467-b7cf-1da4a4f29770",
+  "status": "applied",
+  "createdAt": "2027-01-01T20:16:46.619Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Cut The Stage page footers from stored review texts (BRO-10342)",
+    "steps": [
+      "Cut The Stage page footers (bio, subscribe line, copyright, awards advert) from stored texts; skips locked, excluded and would-be-downgraded rows; no rescore; no review text in this plan."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Cut The Stage page footers (bio, subscribe line, copyright, awards advert) from stored texts; skips locked, excluded and would-be-downgraded rows; no rescore; no review text in this plan.",
+        "script": "strip-stage-page-tail.js",
+        "args": "--apply"
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T20:50:09.665Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-stage-page-tail.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}
