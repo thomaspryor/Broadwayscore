@@ -153,15 +153,6 @@ function pinApprovedExclusions(incoming, disk) {
 }
 
 // The other direction (BRO-9080, from BRO-10464): an approved clear ("this IS the right production / show / a review").
-// A reader treats the flag as cleared while this marker is set, and every rebuild check respects it. Roundups need
-// none: the checks skip a file whose isRoundupArticle is stored as false.
-const CLEAR_MARKER = {
-  wrongShow: 'wrongShowManualClear',
-  wrongProduction: 'wrongProductionManualClear',
-  isNonReview: 'nonReviewManualClear',
-  isRoundupArticle: null,
-};
-
 // What a check writes next to each flag. They go back to the stored values with the flag, or the review stays hidden
 // (rejectionReason) or reads as "was flagged" (the provenance trail).
 const FLAG_COMPANIONS = {
@@ -171,11 +162,14 @@ const FLAG_COMPANIONS = {
   isNonReview: ['isNonReviewReason', 'nonReviewSelfHealed', 'nonReviewSelfHealReason'],
   isRoundupArticle: ['roundupArticleReason', 'roundupNote'],
 };
-// Written once for whichever flag was set, so they go back only when no other exclusion arrives in the same write.
-const SHARED_COMPANIONS = ['rejectionReason', 'rejectedAt', 'rejectedBy', 'contentVerificationPromoted',
-  'clearBreadcrumbRetracted', 'clearBreadcrumbRetractedAt', 'clearBreadcrumbRetractedReason', 'clearBreadcrumbRetractedFields'];
+// Shared by every exclusion, so each goes back only when the value that arrived is one a re-flag writes, and no other
+// exclusion arrives with it: a garbage-text rejection or a deliberate removal in the same write stands.
+const FLAG_REJECTIONS = new Set(['wrong_show', 'wrong_production', 'not_a_review']);
+const FLAG_TIER_REASON = /^(wrong (show|production)|not a review|non-?review|roundup)/i;
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const SAME_PLAN_MS = 60 * 1000;
 
 /** Was this clear given on the page the record is on now? A review moved since then is a new question. */
 function clearIsAboutThisPage(stamp, record) {
@@ -186,7 +180,9 @@ function clearIsAboutThisPage(stamp, record) {
   if (stamp.judgedShowId && record.showId && stamp.judgedShowId !== record.showId) return false;
   const from = record._renamedFrom;
   if (from && typeof from.file === 'string' && record.showId && String(from.at || '') > at
-    && from.file.split('/')[0] !== record.showId) return false;
+    && from.file.split('/')[0] !== record.showId
+    // One plan can clear the flag and then move the file (An Act of God): that clear is about the new page.
+    && !(Date.parse(from.at) - Date.parse(at) < SAME_PLAN_MS)) return false;
   return true;
 }
 
@@ -199,8 +195,9 @@ function clearIsAboutThisText(stamp, incoming, disk) {
   return !(incoming.textFetchedAt && String(incoming.textFetchedAt) > String(stamp.at || ''));
 }
 
-/** True when the newest approval for `field` cleared it, for the page and text this record has now. */
+/** True when `field` is off and the newest approval cleared it, for the page and text this record has now. */
 function approvedClearHolds(record, field) {
+  if (record?.[field] === true) return false; // already undone: the drift audit reports it, readers keep the flag
   const stamp = newestStamp(record, field);
   return !!stamp && normalized(stamp.newValue) === null
     && clearIsAboutThisPage(stamp, record) && clearIsAboutThisText(stamp, record, record);
@@ -208,11 +205,11 @@ function approvedClearHolds(record, field) {
 
 /**
  * BRO-9080: pinApprovedExclusions for the opposite verdict. A person cleared the flag on this text, on this page, and
- * a writer is setting it again: the write keeps everything else and drops the flag. The clear marker goes on with it,
- * because the writer's own run may already have left the review out: with the marker the next run keeps it.
+ * a writer is setting it again: the write keeps everything else and drops the flag. No manual-clear marker is added:
+ * a marker survives a later url or text change, and this clear must not.
  *
  * Passes a write whose flag a newer approved stamp sets (an approved plan), one a person marked as reviewed
- * (humanReviewedWrongProduction), and a flag that was already on disk (the drift audit reports that one).
+ * (humanReviewedWrongProduction and the like), and a flag that was already on disk (the drift audit reports that one).
  * Mutates `incoming`. Returns [{ field, fixId, touched }] with the keys it changed.
  */
 function pinApprovedClears(incoming, disk) {
@@ -226,7 +223,7 @@ function pinApprovedClears(incoming, disk) {
     const stamp = newestStamp(view, field);
     if (!stamp || normalized(stamp.newValue) !== null) continue;
     if (!clearIsAboutThisPage(stamp, view) || !clearIsAboutThisText(stamp, view, disk)) continue;
-    if (field === 'wrongProduction' && incoming.humanReviewedWrongProduction === true) continue;
+    if (incoming[`humanReviewed${field[0].toUpperCase()}${field.slice(1)}`] === true) continue;
     pinned.push({ field, fixId: stamp.fixId || null, touched: [] });
   }
   if (!pinned.length) return pinned;
@@ -240,17 +237,19 @@ function pinApprovedClears(incoming, disk) {
     p.touched.push(p.field);
     for (const k of FLAG_COMPANIONS[p.field]) putBack(k, p.touched);
   }
-  const otherwiseExcluded = PINNED_EXCLUSION_FIELDS.some((f) => incoming[f] === true);
-  if (!otherwiseExcluded) {
+  if (!PINNED_EXCLUSION_FIELDS.some((f) => incoming[f] === true)) {
     const { touched } = pinned[0];
-    for (const k of SHARED_COMPANIONS) putBack(k, touched);
-    if (incoming.contentTier === 'invalid' && disk.contentTier && disk.contentTier !== 'invalid') {
-      for (const k of ['contentTier', 'contentTierReason', 'tierReason', 'incompleteReason', 'incompleteDetail']) putBack(k, touched);
+    putBack('contentVerificationPromoted', touched);
+    if (/^retracted wrong(Show|Production)AutoCleared/.test(incoming.clearBreadcrumbRetracted || '')) {
+      for (const k of ['clearBreadcrumbRetracted', 'clearBreadcrumbRetractedAt', 'clearBreadcrumbRetractedFields']) putBack(k, touched);
     }
-    // Not beside another exclusion: a wrongProduction marker also lifts wrongShow for readers (wrongShowCleared).
-    for (const p of pinned) {
-      const marker = CLEAR_MARKER[p.field];
-      if (marker && incoming[marker] !== true) { incoming[marker] = true; p.touched.push(marker); }
+    if (FLAG_REJECTIONS.has(incoming.rejectionReason) && incoming.rejectionReason !== disk.rejectionReason) {
+      for (const k of ['rejectionReason', 'rejectedAt', 'rejectedBy']) putBack(k, touched);
+    }
+    const tierReason = incoming.contentTierReason;
+    if (incoming.contentTier === 'invalid' && disk.contentTier && disk.contentTier !== 'invalid' && !incoming.rejectionReason
+      && (!tierReason || tierReason === disk.contentTierReason || FLAG_TIER_REASON.test(tierReason))) {
+      for (const k of ['contentTier', 'contentTierReason', 'tierReason', 'incompleteReason', 'incompleteDetail']) putBack(k, touched);
     }
   }
   if (merged.length !== (Array.isArray(incoming.approvedFixes) ? incoming.approvedFixes.length : 0)) incoming.approvedFixes = merged;
@@ -262,7 +261,7 @@ function pinApprovedClears(incoming, disk) {
  * kept exclusion put on the disk copy. Both write paths call it: safeWriteReview, and persistReviewSnapshot, which
  * writes on its own and had no pin until BRO-9080. Approved clears are kept first (pinApprovedClears). Mutates
  * `incoming`, and `caller` (the object the writer passed, when the guard merged it into a copy) for a kept clear.
- * Returns the exclusion pins.
+ * Returns the exclusion pins only; kept clears are logged.
  */
 function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '', caller = null } = {}) {
   const cleared = pinApprovedClears(incoming, disk);

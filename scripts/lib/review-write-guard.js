@@ -4126,7 +4126,7 @@ function safeRenameReview(srcPath, dstPath, options = {}) {
   // A move to another show is a new question about the review: clearStaleLocationFlags decides that one.
   let pinnedApprovedExclusions = [];
   if (path.resolve(path.dirname(srcPath)) === path.resolve(path.dirname(dstPath))) {
-    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(contentToWrite, srcData, { name: dstBasename });
+    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(contentToWrite, srcData, { name: dstBasename, caller: newData });
   }
   require('./critic-name-title').guardTitleByline(dstPath, contentToWrite, _getShowById);
   writeReviewFileAtomic(dstPath, JSON.stringify(contentToWrite, null, 2) + '\n');

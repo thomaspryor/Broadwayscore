@@ -82,7 +82,7 @@ const { shouldSuppressExcerptOnlyWrongShow, shouldSuppressExcerptOnlyNotAReview,
 const { invalidateWrongProductionAutoClear, invalidateWrongShowAutoClear } = require('../lib/review-write-guard');
 const { laneBypasses } = require('../lib/opening-night-lane/trust-model');
 const { writableShowIds } = require('../lib/opening-night-lane/lease-guard');
-const { humanClearOverridingRejection } = require('../lib/human-cleared-rejection');
+const { clearBlockingNewRejection } = require('../lib/human-cleared-rejection');
 const { EXCERPT_FIELDS } = require('../lib/excerpt-fields');
 // Shared with the cascade gate's queue counter (scripts/count-scoring-queue.js)
 // so "would this review be scoreable?" has exactly one answer — see task #652.
@@ -1598,7 +1598,7 @@ async function main(): Promise<void> {
           showTitle: showTitles.get(reviewFile.showId || '') || undefined,
         });
         // Human-cleared / combined / lane files keep the Haiku rescue path below, so the guard defers to it.
-        if (excerptGuard.suppress && !humanClearOverridingRejection(fileData, rejection)) {
+        if (excerptGuard.suppress && !clearBlockingNewRejection(fileData, rejection)) {
           console.log(`SKIP-REJECT (wrong_show on excerpt only, URL names show; awaiting fullText): ${rejectionReasoning?.substring(0, 80) || ''}`);
           stampTerminalScoringFailure(fileData, `excerpt_only_wrong_show:${rejection}`);
           saveReviewFile(filePath, fileData);
@@ -1613,7 +1613,7 @@ async function main(): Promise<void> {
           fileData,
           showTitle: showTitles.get(reviewFile.showId || '') || undefined,
         });
-        if (notAReviewGuard.suppress && !humanClearOverridingRejection(fileData, rejection)) {
+        if (notAReviewGuard.suppress && !clearBlockingNewRejection(fileData, rejection)) {
           console.log(`SKIP-REJECT (not_a_review on excerpt only, URL is a review slug; awaiting fullText): ${rejectionReasoning?.substring(0, 80) || ''}`);
           stampTerminalScoringFailure(fileData, `excerpt_only_not_a_review:${rejection}`);
           saveReviewFile(filePath, fileData);
@@ -1626,7 +1626,7 @@ async function main(): Promise<void> {
         const aggListedGuard = shouldSuppressExcerptOnlyAggregatorListed({
           rejection, scoredTextType, fileData, show: showPriority.get(reviewFile.showId || ''),
         });
-        if (aggListedGuard.suppress && !humanClearOverridingRejection(fileData, rejection)) {
+        if (aggListedGuard.suppress && !clearBlockingNewRejection(fileData, rejection)) {
           console.log(`SKIP-REJECT (${rejection} on excerpt only, aggregator lists it; awaiting fullText): ${rejectionReasoning?.substring(0, 80) || ''}`);
           stampTerminalScoringFailure(fileData, `excerpt_only_aggregator_listed:${rejection}`);
           saveReviewFile(filePath, fileData);
@@ -1637,7 +1637,7 @@ async function main(): Promise<void> {
         // BRO-8097: a not_a_review verdict on a body under 600 chars (a stored teaser, any text type) is a verdict
         // on the teaser. Same shape as the guards above: no flag, stamped so it is not re-selected until fullText changes.
         const thinGuard = shouldSuppressThinTextNotAReview({ rejection, fileData });
-        if (thinGuard.suppress && !humanClearOverridingRejection(fileData, rejection)) {
+        if (thinGuard.suppress && !clearBlockingNewRejection(fileData, rejection)) {
           console.log(`SKIP-REJECT (not_a_review on a thin body, listed or review URL; awaiting fullText): ${rejectionReasoning?.substring(0, 80) || ''}`);
           stampTerminalScoringFailure(fileData, `thin_text_not_a_review:${rejection}`);
           saveReviewFile(filePath, fileData);
@@ -1682,7 +1682,7 @@ async function main(): Promise<void> {
         // "rejected but no score" limbo. Issue #316 ship-check (P0/B).
         // BRO-4838: the same holds for a not_a_review verdict on a file a person has said IS a review
         // (nonReviewManualClear / wrongArticle clear); the decision lives in scripts/lib/human-cleared-rejection.js.
-        const humanClear = humanClearOverridingRejection(fileData, rejection);
+        const humanClear = clearBlockingNewRejection(fileData, rejection);
         if (humanClear === 'non-review') {
           // A not_a_review verdict on a file a person read and called a review says the STORED text has no
           // evaluation in it (a truncated page, a lede plus site chrome), so a Haiku score here would be a guess.

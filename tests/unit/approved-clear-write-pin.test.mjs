@@ -18,13 +18,12 @@ const { readReviewForUpdate, persistReviewSnapshot } = require('../../scripts/li
 const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag');
 const { PINNED_EXCLUSION_FIELDS, approvedClearHolds } = require('../../scripts/lib/approved-fix-writer-guards');
 const { classifyRecord } = require('../../scripts/lib/approved-fix-drift');
-const { humanClearOverridingRejection } = require('../../scripts/lib/human-cleared-rejection');
-const { shouldSkipWrongProductionAudit } = require('../../scripts/lib/review-guards');
+const { humanClearOverridingRejection, clearBlockingNewRejection } = require('../../scripts/lib/human-cleared-rejection');
+const { shouldSkipWrongProductionAudit, wrongShowCleared } = require('../../scripts/lib/review-guards');
 const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit');
 
 const AT = '2027-01-01T00:10:00.000Z';
 const body = 'The touring company fills the house with energy, and the staging sparkles from first number to last. '.repeat(20);
-const MARKER = { wrongShow: 'wrongShowManualClear', wrongProduction: 'wrongProductionManualClear', isNonReview: 'nonReviewManualClear' };
 let n = 0;
 /** A review an approved plan cleared. `legacy`: the stamp has no binding, as every clear before BRO-10464. */
 function seed(field, { legacy = false, stamp = {}, ...extra } = {}) {
@@ -58,8 +57,8 @@ for (const legacy of [false, true]) {
     const out = read(file);
     assert.equal(out.wrongProduction, false);
     assert.equal(out.wrongProductionReason, undefined);
-    assert.equal(out.wrongProductionManualClear, true, 'the next run sees the clear');
-    assert.equal(mine.wrongProduction, false, 'the run that wrote it sees it too');
+    assert.ok(!out.wrongProductionManualClear, 'no marker that would outlive the text it was about');
+    assert.equal(mine.wrongProduction, false, 'the run that wrote it decides from the kept clear');
     assert.deepEqual(unexplained(file), []);
   });
 }
@@ -74,7 +73,6 @@ for (const field of PINNED_EXCLUSION_FIELDS) {
       assert.equal(out.contentTier, 'complete');
       assert.ok(!out.rejectionReason);
       assert.equal(out.textStatus, 'touched', 'the rest of the write lands');
-      if (MARKER[field]) assert.equal(out[MARKER[field]], true);
       assert.deepEqual(unexplained(file), []);
     });
   }
@@ -108,6 +106,8 @@ test('a flag on a page or text the clear was not about stands', () => {
     safeWriteReview(file, { ...read(file), fullText: other, wrongProduction: true }, { force: true });
     assert.equal(read(file).wrongProduction, true, `new text, legacy=${legacy}`);
   }
+  const samePlan = seed('wrongProduction', { _renamedFrom: { file: 'another-show-2001/a.json', at: '2027-01-01T00:10:00.400Z' } });
+  assert.equal(approvedClearHolds(read(samePlan), 'wrongProduction'), true, 'the plan that cleared it also moved it here');
   const cases = {
     'moved here after the clear': { routedAt: '2027-01-01T05:00:00.000Z' },
     'judged for another page': { stamp: { judgedShowId: 'another-show-2001' } },
@@ -122,20 +122,53 @@ test('a flag on a page or text the clear was not about stands', () => {
   }
 });
 
-test('a second exclusion in the same write stands, and no marker is added that would lift it', () => {
+test('a second exclusion in the same write stands', () => {
   const file = seed('wrongProduction');
   safeWriteReview(file, { ...read(file), wrongProduction: true, wrongShow: true, contentTier: 'invalid' });
   const out = read(file);
   assert.equal(out.wrongProduction, false);
   assert.equal(out.wrongShow, true);
   assert.equal(out.contentTier, 'invalid');
-  assert.ok(!out.wrongProductionManualClear);
+});
+
+test('once the text changes, a later flag on a kept clear is effective (no marker lifts it)', () => {
+  const file = seed('wrongShow');
+  safeWriteReview(file, { ...read(file), wrongShow: true });
+  assert.equal(read(file).wrongShow, false);
+  const other = 'A different article about a different evening, in a different theatre altogether. '.repeat(20);
+  safeWriteReview(file, { ...read(file), fullText: other }, { force: true });
+  safeWriteReview(file, { ...read(file), wrongShow: true });
+  assert.equal(read(file).wrongShow, true);
+  assert.equal(wrongShowCleared(read(file)), false);
+});
+
+test('an unrelated rejection, or a removal, in the same write stands', () => {
+  const file = seed('wrongProduction');
+  safeWriteReview(file, { ...read(file), wrongProduction: true, rejectionReason: 'garbage_text', contentTier: 'invalid', contentTierReason: 'Garbage content' }, { force: true });
+  let out = read(file);
+  assert.equal(out.wrongProduction, false);
+  assert.equal(out.rejectionReason, 'garbage_text');
+  assert.equal(out.contentTier, 'invalid');
+  const mine = { ...out, wrongProduction: true };
+  delete mine.rejectionReason;
+  safeWriteReview(file, mine, { force: true });
+  assert.ok(!read(file).rejectionReason);
+});
+
+test('a clear that was already undone on disk is not treated as standing', () => {
+  const file = seed('wrongProduction');
+  fs.writeFileSync(file, JSON.stringify({ ...read(file), wrongProduction: true }));
+  assert.equal(shouldSkipWrongProductionAudit(read(file)), false);
+  assert.equal(unexplained(file).length, 1, 'the audit still reports it');
 });
 
 test('a person who marks it wrong, and a record with no approval, are left alone', () => {
   const file = seed('wrongProduction');
   safeWriteReview(file, { ...read(file), wrongProduction: true, humanReviewedWrongProduction: true });
   assert.equal(read(file).wrongProduction, true);
+  const show = seed('wrongShow');
+  safeWriteReview(show, { ...read(show), wrongShow: true, humanReviewedWrongShow: true });
+  assert.equal(read(show).wrongShow, true);
   const plain = seed('wrongProduction');
   const rec = read(plain);
   delete rec.approvedFixes;
@@ -149,10 +182,14 @@ test('writers that bypass the guard ask the shared predicates, which honour the 
   const rec = (field) => read(seed(field));
   assert.equal(shouldSkipWrongProductionAudit(rec('wrongProduction')), true);
   assert.equal(shouldSkipWrongProductionAudit(rec('wrongShow')), false);
-  assert.equal(humanClearOverridingRejection(rec('wrongProduction'), 'wrong_production'), 'production-or-show');
-  assert.equal(humanClearOverridingRejection(rec('wrongShow'), 'wrong_show'), 'production-or-show');
-  assert.equal(humanClearOverridingRejection(rec('isNonReview'), 'not_a_review'), 'non-review');
-  assert.equal(humanClearOverridingRejection(rec('isNonReview'), 'garbage_text'), null);
+  assert.equal(clearBlockingNewRejection(rec('wrongProduction'), 'wrong_production'), 'production-or-show');
+  assert.equal(clearBlockingNewRejection(rec('wrongShow'), 'wrong_show'), 'production-or-show');
+  assert.equal(clearBlockingNewRejection(rec('isNonReview'), 'not_a_review'), 'non-review');
+  assert.equal(clearBlockingNewRejection(rec('isNonReview'), 'garbage_text'), null);
+  // Readers lift a stored rejection only on the marker (non-review-clear-plan-checks refuses such a half clear).
+  assert.equal(humanClearOverridingRejection(rec('isNonReview'), 'not_a_review'), null);
+  const scorer = fs.readFileSync(new URL('../../scripts/llm-scoring/index.ts', import.meta.url), 'utf8');
+  assert.match(scorer, /clearBlockingNewRejection\(fileData, rejection\)/);
 });
 
 test('an approved clear of every exclusion flag records the text it was about', () => {
