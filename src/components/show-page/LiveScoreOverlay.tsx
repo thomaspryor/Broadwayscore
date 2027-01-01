@@ -80,7 +80,7 @@ export function LiveStickyScoreHeader(props: React.ComponentProps<typeof StickyS
  */
 export function LiveCriticScorecardHeader({ score: staticScore, reviewCount: staticCount, category }: { score: number | null; reviewCount: number; category?: string }) {
   const overlay = useLiveOverlay();
-  const score = overlay ? (overlay.view.showTBD ? null : overlay.view.score ?? null) : staticScore;
+  const score: number | null = stickyScore(staticScore, overlay as never) ?? null;
   const n = overlay ? overlay.view.reviewCount : staticCount;
   const heading = <h2 id="critic-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>;
   const count = `${n} ${n === 1 ? 'review' : 'reviews'}`;
@@ -98,7 +98,7 @@ export function LiveCriticScorecardHeader({ score: staticScore, reviewCount: sta
         {heading}
         <p className="text-[13px] mt-2 leading-snug text-fg-muted">Based on {count}</p>
       </div>
-      <div className="shrink-0" data-testid="critic-scorecard-score">
+      <div className="shrink-0" data-testid="critic-scorecard-score" role="img" aria-label={`Critic score ${Math.round(score)}`}>
         <ScoreBadge score={score} category={category} size="md" showCrown />
       </div>
     </header>
@@ -132,7 +132,7 @@ export function LiveReviewsSectionIfAbsent({ category, showId, showTiers, static
   if (staticHasReviews || !overlay || overlay.reviews.length === 0) return null;
   const score = overlay.view.showTBD ? null : overlay.view.score;
   return (
-    <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading">
+    <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="critic-scorecard-heading">
       <LiveCriticScorecardHeader score={score ?? null} reviewCount={overlay.view.reviewCount} category={category} />
       {score != null && <CallResultStrip show={{ id: showId, category }} critic={score} />}
       <ReviewsList reviews={overlay.reviews} initialCount={5} category={category} showTiers={showTiers} />

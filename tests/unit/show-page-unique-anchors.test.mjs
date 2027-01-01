@@ -1,4 +1,4 @@
-// The show page places empty jump anchors (<div id="X" className="scroll-mt-20" />)
+// The show page places empty jump anchors (<div id="X" className="scroll-mt-36" />)
 // in ShowPageBelowFold. A card that also sets id="X" makes the id appear twice:
 // invalid HTML, and a #X link can land on the wrong element. Found 2026-12-07 on
 // #discount-tickets (LotteryRushCard) and #audience (AudienceBuzzCard).
@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const root = new URL('../../', import.meta.url).pathname;
 const below = fs.readFileSync(path.join(root, 'src/components/show-page/ShowPageBelowFold.tsx'), 'utf8');
-const anchors = [...below.matchAll(/<div id="([\w-]+)" className="scroll-mt-20" \/>/g)].map((m) => m[1]);
+const anchors = [...below.matchAll(/<div id="([\w-]+)" className="scroll-mt-36" \/>/g)].map((m) => m[1]);
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
