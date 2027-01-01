@@ -1358,6 +1358,7 @@ async function fetchLondonTheatrePage(url) {
           if (res2.statusCode !== 200) { reject(new Error(`HTTP ${res2.statusCode} after redirect`)); res2.resume(); return; }
           let d = '';
           res2.on('data', chunk => d += chunk);
+          res2.on('error', reject);
           res2.on('end', () => resolve(d));
         }).on('error', reject);
         redirectReq.on('timeout', () => { redirectReq.destroy(); reject(new Error('Timeout after redirect')); });
@@ -1367,6 +1368,7 @@ async function fetchLondonTheatrePage(url) {
       if (res.statusCode !== 200) { reject(new Error(`HTTP ${res.statusCode}`)); res.resume(); return; }
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve(data));
     });
     req.on('error', reject);

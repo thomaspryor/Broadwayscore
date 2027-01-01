@@ -103,6 +103,7 @@ function getPage(url, redirects = 3) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { if (body.length < 3e6) body += c; });
+      res.on('error', () => resolve(null));
       res.on('end', () => resolve(res.statusCode === 200 ? body : null));
     });
     req.on('timeout', () => { req.destroy(); resolve(null); });

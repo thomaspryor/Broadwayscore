@@ -421,6 +421,84 @@ function namesAnotherVenue(d, show) {
   return !inDeclaredRun(d, show);
 }
 
+/** Days before a run's first night that a page saved in the web archive cannot be a review of that run. */
+const ARCHIVE_LEAD_DAYS = 45;
+
+/**
+ * BRO-10445: does an undated review belong to another run of the title that has its own page? Only a date keeps an
+ * earlier run's review off a later run's page (two Slave Play 2019 reviews scored the 2021 return), so an undated one is
+ * asked about when it names another run's theater and never this show's, or when the web archive saved the page before
+ * this run began (whether or not we have a page for the run it saw).
+ * @param {object} d review record
+ * @param {object} show the show whose page it is on
+ * @param {Array<object>|function():Array<object>} siblings the title's other productions; a function is called only when needed (slow)
+ * @returns {{theater:string, openingDate:string, savedOn:string}|null} theater is '' when only the archive date speaks, savedOn
+ *   is '' when only the text does
+ */
+function undatedOtherRun(d, show, siblings, now = Date.now()) {
+  // toDateMs reads "February 10th, 2023" too; a bare Date.parse called those reviews undated.
+  const { toDateMs } = require('./date-utils');
+  if (!d || !show || !show.venue || Number.isFinite(toDateMs(d.publishDate))) return null;
+  if (/\btour\b/i.test(`${show.category || ''} ${show.venue}`) || /-tour-/.test(String(show.id))) return null;
+  // An earlier run this page counts as its own (priorRuns without inheritReviews: false) explains its theater and its time.
+  const counted = (Array.isArray(show.priorRuns) ? show.priorRuns : []).filter((p) => p && p.inheritReviews !== false);
+  let savedOn = '';
+  const m = /^(\d{4})(\d{2})(\d{2})/.exec(String(d.archiveOrgTimestamp || ''));
+  if (m) {
+    const iso = `${m[1]}-${m[2]}-${m[3]}`;
+    const saved = Date.parse(iso);
+    // A page is saved after it is written, so a copy from any time after a counted run began may be a review of that run.
+    const ours = counted.some((p) => saved >= toDateMs(p.previewsStartDate || p.openingDate)) || inDeclaredRun({ publishDate: iso }, show);
+    if (saved < toDateMs(show.previewsStartDate || show.openingDate) - ARCHIVE_LEAD_DAYS * 864e5 && !ours) savedOn = iso;
+  }
+  const text = ` ${plainWords(d.fullText)} `;
+  const own = houseNames(show);
+  let named = null;
+  if (text.length > 300 && ![...own, ...counted.flatMap(houseNames)].some((h) => saysHouse(text, h))) {
+    const ownCores = new Set(own.map((h) => h.core));
+    // A run still to open has no reviews yet; one with no opening date on file may have.
+    named = ((typeof siblings === 'function' ? siblings() : siblings) || [])
+      .filter((s) => s && s.id !== show.id && s.venue && !(toDateMs(s.openingDate) > now) && !/^(upcoming|announced)$/.test(String(s.status)))
+      .find((s) => houseNames(s).some((h) => !ownCores.has(h.core) && namesTheatre(text, h))) || null;
+  }
+  return named || savedOn ? { theater: named ? named.venue : '', openingDate: (named && named.openingDate) || '', savedOn } : null;
+}
+
+/** Does the text call this house a theater ("Golden Theatre", "Theatre Royal Haymarket")? */
+function namesTheatre(text, h) {
+  return new RegExp(` ${h.core} theat(er|re) `).test(text) || (/ theat(er|re) /.test(` ${h.full} `) && h.core.includes(' ') && text.includes(` ${h.full} `));
+}
+
+/** Does the text name this house at all? A single word counts only as a house ("Golden Theatre", "at the Golden"), not as prose. */
+function saysHouse(text, h) {
+  if (h.core.includes(' ')) return text.includes(` ${h.core} `);
+  return namesTheatre(text, h) || text.includes(` ${h.full} `) && h.full !== h.core || (!COMMON_WORD.has(h.core) && new RegExp(` (at|in|to) (the )?${h.core} `).test(text));
+}
+
+/** Lower-case words only, accents folded. */
+function plainWords(v) {
+  return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Words of a house name that are ordinary prose ("on stage", "the company"), so never a house by themselves. */
+const COMMON_WORD = new Set(['stage', 'stages', 'company', 'house', 'playhouse', 'studio', 'studios', 'center', 'centre', 'garden', 'square', 'street', 'space', 'royal', 'world', 'works', 'festival', 'place', 'arts', 'theaters', 'theatres', 'downtown', 'national', 'public', 'court', 'hall', 'room', 'academy', 'island', 'warehouse', 'factory', 'church']);
+
+/**
+ * How a review may write a run's house: `full` is the whole name, `core` the name without "the", "theatre" or
+ * "centre" at either end, never inside ("Circle in the Square", "Manhattan Theatre Club") ("Barbican Centre" and "Barbican Theatre" are one house). A city, a room or a suffix is also
+ * dropped ("Mercury Theater, Chicago", "Signature Center/Linney Courtyard", "Drury Lane- Oakbrook").
+ */
+function houseNames(s) {
+  const { venueAliases } = require('./show-names');
+  return [s.venue, s.venueSpellingNormalizedFrom].filter(Boolean).flatMap((v) => [v, ...String(v).split(/\s*[,/]\s*|\s*[-–—]\s+/).slice(0, 1)]).flatMap(venueAliases).flatMap((v) => {
+    const full = plainWords(v);
+    const core = full.replace(/^(?:(?:the|theatre|theater) )+/, '').replace(/(?: (?:theatre|theater|centre|center))+$/, '');
+    const last = core.split(' ').pop();
+    // "John Golden" is written "Golden Theatre", "Bernard B. Jacobs" is "Jacobs Theatre".
+    return [{ full, core }, ...(core.includes(' ') && last.length > 4 && !COMMON_WORD.has(last) ? [{ full, core: last }] : [])];
+  }).filter((h) => h.core.length > 3);
+}
+
 /** Was this review published during an earlier run or tour leg the show's own page declares as the same production? */
 function inDeclaredRun(d, show) {
   const { isWithinPriorRun, isWithinOptOutPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
@@ -431,16 +509,32 @@ function inDeclaredRun(d, show) {
 
 /** The prompt note one settler row needs. The url's place goes first: its note caught about twice as many (BRO-9606). */
 function promptContext(row, venueNamed) {
+  if (row.otherRun) return { otherRun: row.otherRun };
   if (row.urlPlace) return { urlPlace: row.urlPlace };
   if (row.venueInText) return { venueMismatch: row.venueInText, venueInText: true };
   return { venueMismatch: row.venueMismatch ? venueNamed() : null };
 }
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
-function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false, urlPlace = null } = {}) {
+function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false, urlPlace = null, otherRun = null } = {}) {
   const question = buildDisputePrompt(show, d, { siblings });
   const at = question.indexOf('\nAnswer with one verdict:');
   const add = (text, note) => (at === -1 ? text + note : text.slice(0, at) + note + text.slice(at));
+  // BRO-10445: the same staging on two pages, so "same director and company" settles nothing. Which run did the critic see?
+  if (otherRun) {
+    const facts = otherRun.savedOn
+      ? `Note: this review has no date, but the web archive saved this page on ${otherRun.savedOn}, before the run above began (${show.previewsStartDate || show.openingDate}).`
+        + ' It can only be about the run above if the text itself says so (its cast, its theater, or a preview performance of it).'
+      : `Note: this review has no date. The same title also ran at ${otherRun.theater}${otherRun.openingDate ? `, opening ${otherRun.openingDate}` : ''}, and that run has its own page.`;
+    const decide = otherRun.savedOn
+      ? ['Decide which run the critic saw. The page is older than the run above, so answer "other_production", even when the staging and',
+        'company are the same, unless the text itself shows the critic saw the run above.']
+      : ['Decide which run the critic saw. Naming the other theater is not enough: reviews of a transfer often say where the show was',
+        'first seen. Answer "other_production" only if the text shows the critic saw another run (it gives that run\'s theater as where the',
+        'show is playing now, its dates or its company, or calls the show new there), even when the staging and company are the same. If it',
+        'reviews the run at the venue above, or says it is re-running an earlier review for that run, or nothing settles it, answer "review".'];
+    return add(question, ['', facts, ...decide, 'In "why", quote the words that decided it.'].join('\n'));
+  }
   // Outlets re-run their own review when a show transfers intact (Variety and THR, Oslo 2017). That is their review of
   // the transfer; without this line both came back "other_production" because the first run has its own page.
   const base = add(question, [
@@ -480,5 +574,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 module.exports = {
   presentsAsReview,
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, queueDecision, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, queueDecision, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, undatedOtherRun, buildPrompt, tallyVotes, parseVerdict,
 };

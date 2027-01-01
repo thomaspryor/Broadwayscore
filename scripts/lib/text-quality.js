@@ -9,6 +9,7 @@
 // The objects add display names for use in getBestTextForScoring().
 const { EXCERPT_FIELDS: _EXCERPT_FIELD_NAMES } = require('./excerpt-fields');
 const { startsWithProse } = require('./prose-tail');
+const { stripOtherCriticsBlock } = require('./other-critics-block');
 const { isLegacyWebSearchOnly } = require('./legacy-web-search');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 // Bot-wall stub patterns (NYT anti-bot JS-loader + verify-access interstitial) —
@@ -572,8 +573,10 @@ function getBestTextForScoring(review) {
   // appended to them merely because the browser message ends in a sentence.
   if (review.fullText && review.fullText.length >= 50
       && !BROWSER_ERROR_PAGE_PATTERN.test(review.fullText)) {
-    const cleaned = restoreLostShowSection(review.fullText, cleanText(review.fullText), review.showTitle);
-    const status = assessFullText(review.fullText, true, { trustedComplete: review.contentTier === 'complete' }); // assess with cleaning
+    // BRO-10449: the lines of other reviews a page prints under its own are other critics' verdicts, not this one's.
+    const own = stripOtherCriticsBlock(review.fullText, review.outletId);
+    const cleaned = restoreLostShowSection(own, cleanText(own), review.showTitle);
+    const status = assessFullText(own, true, { trustedComplete: review.contentTier === 'complete' }); // assess with cleaning
     sources.push({
       text: cleaned,  // Return cleaned text, not raw
       type: 'fullText',

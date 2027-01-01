@@ -132,6 +132,7 @@ function callOpenAI(prompt, apiKey, model = MODELS.GPT4O) {
     }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const j = JSON.parse(data);

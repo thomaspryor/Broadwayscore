@@ -115,6 +115,7 @@ function callOpenAI(prompt, apiKey) {
     }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const parsed = JSON.parse(data);

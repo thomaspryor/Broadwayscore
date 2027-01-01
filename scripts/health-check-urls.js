@@ -90,6 +90,10 @@ function checkUrl(url, timeout = 10000) {
       }, (res) => {
         // Consume body to free socket
         res.on('data', () => {});
+        res.on('error', (err) => {
+          clearTimeout(timer);
+          resolve({ status: 'error', code: 0, error: err.message });
+        });
         res.on('end', () => {});
 
         clearTimeout(timer);

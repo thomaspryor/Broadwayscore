@@ -540,6 +540,7 @@ function httpGet(url, maxRedirects = 5) {
       }
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) resolve(data);
         else resolve(null);

@@ -66750,13 +66750,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2027-01-01T03:16:02.829Z",
-      "lastSeen": "2027-01-01T05:32:20.849Z",
+      "lastSeen": "2027-01-01T06:12:58.553Z",
       "lastNotifiedAt": "2027-01-01T03:16:02.829Z",
       "lastSurfacedAt": "2027-01-01T03:16:02.829Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 8
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66856,13 +66856,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T05:32:20.803Z",
+      "lastSeen": "2027-01-01T06:12:58.508Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 62
+      "silentRefires": 65
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -69258,6 +69258,19 @@
       "cardId": null,
       "linearIdentifier": null
     },
+    "opening-night-lane-summary:la-fanciulla-del-west-off-broadway-2026:2026-12-31": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening-night lane for la-fanciulla-del-west-off-broadway-2026: 0 unpublished, 0 failed, 3 errors",
+      "firstSeen": "2027-01-01T05:59:58.615Z",
+      "incidentOpenedAt": "2027-01-01T05:59:58.615Z",
+      "lastSeen": "2027-01-01T05:59:58.615Z",
+      "lastNotifiedAt": "2027-01-01T05:59:58.615Z",
+      "lastSurfacedAt": "2027-01-01T05:59:58.615Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
     "test-yml:red:Unit Test Shard:b72cc137": {
       "status": "resolved",
       "disposition": "auto",
@@ -69271,7 +69284,7 @@
       "cardId": null,
       "linearIdentifier": "BRO-10438",
       "silentRefires": 1,
-      "resolvedAt": "2027-01-01T05:12:18.111Z",
+      "resolvedAt": "2027-01-01T05:58:53.003Z",
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/outlet-fulltext.test.mjs::nightly queue: a major-outlet gap sorts ahead of a newer minor#0eb5a01c89": {
@@ -69397,6 +69410,59 @@
       "lastSeen": "2027-01-01T04:15:24.738Z",
       "lastNotifiedAt": "2027-01-01T04:15:24.738Z",
       "lastSurfacedAt": "2027-01-01T04:15:24.738Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "feedback-outcomes:2027-01-01T05:56:49.245977+00:00": {
+      "status": "open",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "Feedback: 1 being worked on",
+      "firstSeen": "2027-01-01T06:07:36.089Z",
+      "incidentOpenedAt": "2027-01-01T06:07:36.089Z",
+      "lastSeen": "2027-01-01T06:07:36.089Z",
+      "lastNotifiedAt": "2027-01-01T06:07:36.089Z",
+      "lastSurfacedAt": "2027-01-01T06:07:36.089Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "time-bomb-tests:unit:tests/unit/waltz-archive-status.test.mjs::every source down changes no figure, records since when, and keeps past fit entries": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/waltz-archive-status.test.mjs — every source down changes no figure, records since when, and keeps past fit entries",
+      "firstSeen": "2027-01-01T05:47:06.817Z",
+      "incidentOpenedAt": "2027-01-01T05:47:06.817Z",
+      "lastSeen": "2027-01-01T05:47:06.817Z",
+      "lastNotifiedAt": "2027-01-01T05:47:06.817Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10457"
+    },
+    "time-bomb-tests:unit:tests/unit/waltz-archive-status.test.mjs::with the archive down, the second source updates his figures and joins the stored posts": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/waltz-archive-status.test.mjs — with the archive down, the second source updates his figures and joins the stored posts",
+      "firstSeen": "2027-01-01T05:47:07.940Z",
+      "incidentOpenedAt": "2027-01-01T05:47:07.940Z",
+      "lastSeen": "2027-01-01T05:47:07.940Z",
+      "lastNotifiedAt": "2027-01-01T05:47:07.940Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10458"
+    },
+    "land:land/long-listing-reread": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: e2e-local red on land/long-listing-reread",
+      "firstSeen": "2027-01-01T05:42:12.359Z",
+      "incidentOpenedAt": "2027-01-01T05:42:12.359Z",
+      "lastSeen": "2027-01-01T05:42:12.359Z",
+      "lastNotifiedAt": "2027-01-01T05:42:12.359Z",
+      "lastSurfacedAt": "2027-01-01T05:42:12.359Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

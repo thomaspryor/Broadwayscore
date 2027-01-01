@@ -89,6 +89,7 @@ function queryParse(className, body) {
     }, res => {
       let body = '';
       res.on('data', c => body += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 401 || res.statusCode === 403) {
           reject(new Error(`Auth failed (${res.statusCode}). Token may have expired.`));

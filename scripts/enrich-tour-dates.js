@@ -66,6 +66,7 @@ function fetchJson(url) {
     https.get(url, { headers: { 'User-Agent': USER_AGENT }, timeout: 20000 }, (res) => {
       let body = '';
       res.on('data', (c) => { body += c; });
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} for ${url}`));
         try { resolve(JSON.parse(body)); } catch (e) { reject(e); }

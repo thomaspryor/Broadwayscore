@@ -490,7 +490,7 @@ const AUTO_FIX_PLAYBOOK = [
 
   // Secrets — needs manual rotation
   { match: /^Secrets:/, urgency: 'fix-now',
-    ownerText: "A password or API key the site uses may be expiring soon. Renewing some keys needs your login to that service; if so, you will be told which one.",
+    ownerText: "The weekly check of our service accounts failed: a key was refused, lacks a permission, or ran out of credit. Renewing some keys needs your login to that service; if so, you will be told which one.",
     workerInstruction: "Find which secrets need rotation and rotate them. If a rotation needs the owner's login or a payment, name the service in one plain sentence." },
 
   // API Credits — needs attention if low. Provider-specific entries first;
@@ -2760,15 +2760,18 @@ function checkCronHealth() {
         // Mac, see scripts/lib/gh-api-cache.js): 15 entries in this array is
         // 15 gh calls PER health-check.js run, and this runs on every
         // /ship-check + /wrap-up across ~dozens of dispatches/day.
-        const result = cachedShell(
-          runCacheKey(`cron:${workflow}`),
-          ghRunsQuery(workflow, { limit: 5 })
-        );
-        const runs = sortRunsNewestFirst(result ? JSON.parse(result) : []);
+        const { cronHealthVerdict, needsOlderRuns } = require('./lib/cron-health-verdict');
+        const readRuns = (limit) => {
+          const result = cachedShell(runCacheKey(`cron:${workflow}:${limit}`), ghRunsQuery(workflow, { limit }));
+          return sortRunsNewestFirst(result ? JSON.parse(result) : []);
+        };
+        let runs = readRuns(5);
+        // Five in a row still going or cancelled says nothing either way: read 100.
+        if (needsOlderRuns(runs, 5)) runs = readRuns(100);
         // Verdict logic lives in scripts/lib/cron-health-verdict.js (tested):
         // cancelled OR still-in-flight head runs pass when a success sits inside
         // maxHours (the digest fires at the same minute as several of these crons).
-        return require('./lib/cron-health-verdict').cronHealthVerdict(runs, { name, maxHours, livenessOnly }, hoursAgo, formatAge);
+        return cronHealthVerdict(runs, { name, maxHours, livenessOnly }, hoursAgo, formatAge);
       } catch (err) {
         return { name: `Cron: ${name}`, status: 'warn', message: `gh CLI failed: ${err.message.substring(0, 80)}` };
       }
@@ -2946,6 +2949,7 @@ function checkSecretsHealth() {
         if (!runs.length) {
           return { name: 'Secrets: health', status: 'warn', message: 'No secrets check runs found' };
         }
+        const { failedServicesSuffix } = require('./lib/cron-health-verdict');
         const run = runs[0];
         const age = hoursAgo(run.createdAt);
         if (age > 336) { // 14 days — weekly check
@@ -2955,7 +2959,10 @@ function checkSecretsHealth() {
           return { name: 'Secrets: health', status: 'pass', message: `Last check passed (${formatAge(age)} ago)` };
         }
         if (run.conclusion === 'failure') {
-          return { name: 'Secrets: health', status: 'error', message: `Last check FAILED (${formatAge(age)} ago)`, hint: 'Check check-secrets-health workflow logs' };
+          let failedServices = '';
+          // The names are extra: an unreadable alert list must not hide the failure itself.
+          try { failedServices = failedServicesSuffix(require('./lib/owner-alert-router').loadLedger()); } catch { /* unnamed */ }
+          return { name: 'Secrets: health', status: 'error', message: `Last check FAILED (${formatAge(age)} ago)${failedServices}`, hint: 'Check check-secrets-health workflow logs' };
         }
         if (!run.conclusion) {
           // Still running/queued — limit=1 with no status filter can return an

@@ -90,6 +90,7 @@ async function fetchTodayTixShows(location = 1) {
       https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 15000 }, (res) => {
         let body = '';
         res.on('data', chunk => body += chunk);
+        res.on('error', reject);
         res.on('end', () => resolve({ statusCode: res.statusCode, body }));
       }).on('error', reject).on('timeout', function() { this.destroy(); reject(new Error('timeout')); });
     });

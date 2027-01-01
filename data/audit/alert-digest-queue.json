@@ -160,5 +160,77 @@
       }
     ],
     "queuedAt": "2027-01-01T04:15:24.739Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2027-01-01T05:56:49.245977+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nA message with no show named — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"The NYT Critics Pick label is not showing up for some shows, like Jagged Little Pill and Next To Normal, probably others as well. Should this label be automatically picked up from the review article?\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1272",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53095713407",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2027-01-01T06:07:36.090Z"
+  },
+  {
+    "conditionKey": "land:land/long-listing-reread",
+    "title": "Landing blocked: e2e-local red on land/long-listing-reread",
+    "description": "land.yml did not land land/long-listing-reread: the e2e-local gate went red at b85242680d. The branch ref was left in place and nothing was pushed to main. First failure: land/long-listing-reread was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53087159962). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/long-listing-reread"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "b85242680dccab7b3161b1e1aa661e57157f235e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962"
+      }
+    ],
+    "queuedAt": "2027-01-01T05:42:12.359Z"
+  },
+  {
+    "conditionKey": "opening-night-lane-summary:la-fanciulla-del-west-off-broadway-2026:2026-12-31",
+    "title": "Opening-night lane for la-fanciulla-del-west-off-broadway-2026: 0 unpublished, 0 failed, 3 errors",
+    "description": "passes 118, admitted 0\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T05:59:58.616Z"
   }
 ]

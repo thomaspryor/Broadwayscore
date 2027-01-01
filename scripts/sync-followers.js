@@ -63,6 +63,7 @@ function fetchJSON(url, headers) {
     const req = https.request(options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try {
@@ -384,6 +385,7 @@ function httpJSON(method, url, body, headers) {
     const req = https.request(options, (res) => {
       let respBody = '';
       res.on('data', (chunk) => respBody += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try { resolve(JSON.parse(respBody)); } catch { resolve(respBody); }

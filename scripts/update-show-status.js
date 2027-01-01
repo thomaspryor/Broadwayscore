@@ -139,6 +139,7 @@ function fetchTodayTixPage(location, offset = 0, limit = 100) {
       }
       let body = '';
       response.on('data', chunk => body += chunk);
+      response.on('error', reject);
       response.on('end', () => {
         try { resolve(JSON.parse(body)); }
         catch (e) { reject(new Error('TodayTix JSON parse error')); }

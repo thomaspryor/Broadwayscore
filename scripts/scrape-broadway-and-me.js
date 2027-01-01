@@ -117,6 +117,7 @@ function fetchJSON(url) {
     }, res => {
       let buf = '';
       res.on('data', c => buf += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} for ${url}`));
         try { resolve(JSON.parse(buf)); }

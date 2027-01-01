@@ -16,7 +16,7 @@
  */
 
 import { getOperaDurationSuffix } from './show-market';
-import { getRunLength } from './date-utils';
+import { getRunLength, wholeMonthsBetween } from './date-utils';
 
 export interface ShowDateLineInput {
   status?: string | null;
@@ -165,6 +165,35 @@ export function getReviewPublishYears(
   return years;
 }
 
+/** A publish date as YYYY-MM-DD. A missing day or month counts as the latest it could be, so an age never rounds up. */
+function reviewDay(publishDate: string | null | undefined): string | null {
+  const text = String(publishDate || '');
+  const iso = /\b((?:19|20)\d{2})-(\d{2})(?:-(\d{2}))?/.exec(text);
+  if (iso) {
+    const lastDay = new Date(Date.UTC(Number(iso[1]), Number(iso[2]), 0)).getUTCDate();
+    return `${iso[1]}-${iso[2]}-${iso[3] ?? lastDay}`;
+  }
+  const year = /\b(?:19|20)\d{2}\b/.exec(text)?.[0];
+  return year ? `${year}-12-31` : null;
+}
+
+/**
+ * How old most of the reviews are: the upper-median review (more than half are
+ * from that day or earlier) and its age in whole years. Full dates, not year
+ * minus year: on Jan 1 2027 Hamilton read "11+ years on Broadway" above "Most
+ * reviews from 12 years ago" (BRO-10434). Null under 3 dated reviews.
+ */
+function majorityReviewAge(
+  reviews: ReadonlyArray<{ publishDate?: string | null }> | null | undefined,
+  now: Date
+): { year: number; age: number } | null {
+  const days = (reviews || []).map((r) => reviewDay(r.publishDate)).filter((d): d is string => d !== null).sort();
+  if (days.length < 3) return null;
+  const day = days[Math.floor(days.length / 2)];
+  const months = wholeMonthsBetween(day, now.toISOString());
+  return months === null ? null : { year: Number(day.slice(0, 4)), age: Math.floor(months / 12) };
+}
+
 /**
  * The year most of an open show's reviews date from, when that is 10+ years
  * ago; null otherwise. Single rule behind the "most reviews are old" caveat on
@@ -185,12 +214,8 @@ export function getReviewAgeYear(
   now: Date = new Date()
 ): number | null {
   if (show.status === 'closed') return null;
-  const years = getReviewPublishYears(reviews).sort((a, b) => a - b);
-  if (years.length < 3) return null;
-  // Upper median: more than half the reviews are from this year or earlier.
-  const majorityYear = years[Math.floor(years.length / 2)];
-  if (now.getUTCFullYear() - majorityYear < 10) return null;
-  return majorityYear;
+  const majority = majorityReviewAge(reviews, now);
+  return majority && majority.age >= 10 ? majority.year : null;
 }
 
 /**
@@ -203,6 +228,6 @@ export function getReviewAgeNote(
   reviews: ReadonlyArray<{ publishDate?: string | null }> | null | undefined,
   now: Date = new Date()
 ): string | null {
-  const year = getReviewAgeYear(show, reviews, now);
-  return year === null ? null : `Most reviews from ${now.getUTCFullYear() - year} years ago`;
+  if (getReviewAgeYear(show, reviews, now) === null) return null;
+  return `Most reviews from ${majorityReviewAge(reviews, now)!.age} years ago`;
 }

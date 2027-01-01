@@ -12,6 +12,11 @@
  *
  *   node scripts/settle-pull-quote-shows.js [--apply] [--show=ID] [--limit=600] [--max-usd=1] [--max-seconds=150]
  *
+ * Before that it compares the quotes with the texts of the show's other reviews, without a model: a line that another critic
+ * of the show wrote, or that stands under two critics and nothing on disk says whose it is, is refused the same way
+ * (pullQuoteOtherCritic; rules in scripts/lib/borrowed-quotes.js, BRO-10449). Every quote is compared on every run, as a
+ * quote goes wrong when a text is replaced, not only when it is new.
+ *
  * Dry run by default (the models are asked, nothing is written). The ledger of quotes already asked about is
  * data/audit/pull-quote-show-checked.txt: hashes only. The rebuild must not read it (it would void the row cache).
  * Prints ids and counts, never review text (public CI logs).
@@ -26,6 +31,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
   process.exit(0);
 }
 const C = require('./lib/pull-quote-show-check');
+const { borrowedRows, holdsQuote } = require('./lib/borrowed-quotes');
 const { markRescoreNeeded, isLlmScoreSource } = require('./lib/rescore-flagging');
 const { isScoreable } = require('./lib/is-scoreable');
 
@@ -34,12 +40,12 @@ const LEDGER = path.join(ROOT, 'data', 'audit', 'pull-quote-show-checked.txt');
 const BATCH = 10;
 const ROUNDS = 4; // a refused quote's replacement is checked too, this many times in one run
 
-/** The review file a row was built from: the one whose own pick is the row's quote, else the same critic's. */
+/** The review file a row was built from: the one whose own pick is the row's quote (the same critic's first), else the same critic's. */
 function findRecord(row, files, pick) {
   const mine = files.filter((f) => f.data.outletId === row.outletId || f.name.startsWith(`${row.outletId}--`));
   const hash = C.quoteHash(row.pullQuote);
   const picks = (f) => { try { return C.quoteHash(pick(f.data)) === hash; } catch { return false; } };
-  return mine.find(picks) || mine.find((f) => !f.data.duplicateOf && f.data.criticName === row.criticName) || null;
+  return mine.find((f) => f.data.criticName === row.criticName && picks(f)) || mine.find(picks) || mine.find((f) => !f.data.duplicateOf && f.data.criticName === row.criticName) || null;
 }
 
 /** Did a model score this review citing the refused quote as its evidence? Then it read the other show. Only a score the scorer may redo counts. */
@@ -99,15 +105,28 @@ function dropMovedRefusals({ rows, ledger, readShow, reread, write }) {
   return dropped;
 }
 
+/** Every row whose quote another critic of the show wrote. One show is read at a time: all of them do not fit in memory. */
+function findBorrowed({ rows, showsById, readShow }) {
+  const byShow = new Map();
+  for (const r of rows) { if (!byShow.has(r.showId)) byShow.set(r.showId, []); byShow.get(r.showId).push(r); }
+  const out = new Map();
+  for (const [id, list] of byShow) {
+    if (list.length < 2 || !list.some((r) => r.pullQuote)) continue;
+    for (const [r, v] of borrowedRows(list, readShow(id), (showsById[id] || {}).title)) out.set(r, v);
+  }
+  return out;
+}
+
 /**
- * Settle every row not in the ledger. Mutates rows' pullQuote and the ledger map; review files through `write`.
+ * Settle every row not in the ledger and every borrowed one. Mutates rows' pullQuote and the ledger map; review files through `write`.
  * @param {object} o rows, showsById, ledger, readShow(showId) -> [{name, path, data}], pick(data, show) -> quote|null,
  *   repick(file, row) -> Promise (asks the extractor to store a new quote on the file), reread(file) -> data,
  *   write(path, data) -> boolean, models, limit, stop(share = 1) -> has that share of the time passed (re-picks
- *   stop at 0.6, so there is time left to check what replaces a refused quote), save(lines) (ledger lines, after every round)
+ *   stop at 0.6, so there is time left to check what replaces a refused quote), save(lines) (ledger lines, after every round),
+ *   borrowed (from findBorrowed; optional)
  */
 async function settleRows(o) {
-  const stat = { asked: 0, ok: 0, refused: 0, unanswered: 0, replaced: 0, blank: 0, noFile: 0, rescore: 0, left: 0, changed: [], ledger: [] };
+  const stat = { asked: 0, ok: 0, refused: 0, borrowed: 0, unanswered: 0, replaced: 0, blank: 0, noFile: 0, rescore: 0, left: 0, changed: [], ledger: [] };
   const note = (row, quote, verdict) => { const k = C.ledgerKey(row.showId, quote); o.ledger.set(k, verdict); stat.ledger.push(verdict === 'refused' ? `${k} x` : k); };
   const known = (row) => o.ledger.get(C.ledgerKey(row.showId, row.pullQuote));
   // A person's own quote is never questioned, and typing one back overrides an earlier refusal.
@@ -116,27 +135,36 @@ async function settleRows(o) {
     if (typeof pullQuote !== 'string' || !pullQuote.trim()) return false;
     return C.quoteHash(o.pick({ pullQuote, showId, outletId, criticName }, it.show)) === C.quoteHash(it.row.pullQuote);
   };
+  // Another critic's line. It is never put in the ledger, which is kept per show: the same words are right on that critic's review.
+  const borrowed = new Set((o.borrowed || new Map()).keys());
+  const peers = new Map();
+  for (const r of o.rows) { if (!peers.has(r.showId)) peers.set(r.showId, []); peers.get(r.showId).push(r); }
+  const isBorrowed = (it) => borrowedRows(peers.get(it.row.showId) || [], cache.get(it.row.showId), (it.show || {}).title).has(it.row);
+  const cache = new Map();
   let saved = 0;
   const save = () => { if (o.save && stat.ledger.length > saved) { o.save(stat.ledger.slice(saved)); saved = stat.ledger.length; } };
-  let queue = o.rows.filter((r) => r.pullQuote && known(r) !== 'ok').map((row) => ({ row }));
-  // Known-refused quotes first: they need no first question and are wrong on the site right now.
-  queue.sort((a, b) => Number(known(b.row) === 'refused') - Number(known(a.row) === 'refused'));
+  let queue = o.rows.filter((r) => r.pullQuote && (known(r) !== 'ok' || borrowed.has(r))).map((row) => ({ row }));
+  // Known-refused and borrowed quotes first: they need no first question and are wrong on the site right now.
+  const settled = (it) => borrowed.has(it.row) || known(it.row) === 'refused';
+  queue.sort((a, b) => Number(settled(b)) - Number(settled(a)));
   stat.left = Math.max(0, queue.length - o.limit);
   queue = queue.slice(0, o.limit);
-  const cache = new Map();
   for (const it of queue) {
     if (!cache.has(it.row.showId)) cache.set(it.row.showId, o.readShow(it.row.showId));
     it.show = o.showsById[it.row.showId];
-    it.file = findRecord(it.row, cache.get(it.row.showId), (d) => o.pick(d, it.show));
+    // The record the comparison read, never a colleague's that yields the same quote: the refusal would land on its author.
+    const compared = borrowed.has(it.row) && o.borrowed.get(it.row).file;
+    it.file = compared ? cache.get(it.row.showId).find((f) => f.name === compared.name) || null
+      : findRecord(it.row, cache.get(it.row.showId), (d) => o.pick(d, it.show));
   }
   queue = queue.filter((it) => !human(it));
   for (let round = 0; round < ROUNDS && queue.length; round++) {
     if (o.stop()) { stat.left += queue.length; break; }
-    const ask = queue.filter((it) => !known(it.row));
+    const ask = queue.filter((it) => !known(it.row) && !borrowed.has(it.row));
     const items = ask.map((it) => ({ showId: it.row.showId, show: it.show, quote: it.row.pullQuote, article: it.file && it.file.data.fullText }));
     const answers = await judgeItems(items, o.models);
     stat.asked += ask.length;
-    const refused = queue.filter((it) => known(it.row) === 'refused');
+    const refused = queue.filter(settled);
     ask.forEach((it, i) => {
       // A replacement nobody could check is not published; the next rebuild offers it again and asks then.
       if (answers[i] === 'unanswered') { stat.unanswered++; if (it.refused) it.row.pullQuote = null; }
@@ -145,13 +173,15 @@ async function settleRows(o) {
     const next = [];
     await o.each(refused, async (it) => {
       const bad = it.row.pullQuote;
-      if (!it.refused) { it.refused = true; stat.refused++; stat.changed.push(it.row); }
+      const theirs = borrowed.delete(it.row);
+      if (!it.refused) { it.refused = true; stat.refused++; stat.borrowed += Number(theirs); stat.changed.push(it.row); }
       it.row.pullQuote = null;
       if (!it.file) { stat.noFile++; return; }
       const d = o.reread(it.file);
       if (!C.isRefusedQuote(bad, d)) {
-        d.pullQuoteOtherShow = [...(Array.isArray(d.pullQuoteOtherShow) ? d.pullQuoteOtherShow : []), C.refusalKey(bad, d.showId || it.row.showId)];
-        if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, 'score evidence quotes another show (BRO-10401)'); }
+        const field = theirs ? 'pullQuoteOtherCritic' : 'pullQuoteOtherShow';
+        d[field] = [...(Array.isArray(d[field]) ? d[field] : []), C.refusalKey(bad, d.showId || it.row.showId) + (theirs && !holdsQuote(d, bad) ? C.WHILE_ABSENT : '')];
+        if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, theirs ? 'score evidence is another critic\'s line (BRO-10449)' : 'score evidence quotes another show (BRO-10401)'); }
         if (!o.write(it.file.path, d)) return; // the ledger still blanks it on every run
       }
       if (!it.repicked && !o.stop(0.6)) { it.repicked = true; try { await o.repick({ ...it.file, data: d }, it.row); } catch { /* slow or down: the next source is used */ } }
@@ -161,11 +191,13 @@ async function settleRows(o) {
       it.row.pullQuote = q;
       next.push(it);
     });
+    // The next pick can be a colleague's too. Compared once every pick of the round is in: two reviews can pick the same line.
+    for (const it of next.filter(isBorrowed)) borrowed.add(it.row);
     queue = next;
     save();
   }
   // Same for one that ran out of rounds or time.
-  for (const it of queue) if (it.refused && !known(it.row)) it.row.pullQuote = null;
+  for (const it of queue) if (it.refused && (known(it.row) !== 'ok' || borrowed.has(it.row))) it.row.pullQuote = null;
   stat.replaced = stat.changed.filter((r) => r.pullQuote).length;
   stat.blank = stat.changed.length - stat.replaced;
   return stat;
@@ -222,11 +254,13 @@ async function main() {
     save: (lines) => { if (APPLY) fs.appendFileSync(LEDGER, `${lines.join('\n')}\n`); },
     models: { screens: [(p) => inTime(D.askGemini(p)), (p) => inTime(D.askOpenAI(p, { model: GPT4O_MINI }))], judge: (p) => inTime(D.askOpenAI(p)) },
   };
+  work.borrowed = findBorrowed(work);
+  const scanned = ((Date.now() - started) / 1000).toFixed(0);
   const stat = await quiet(() => settleRows(work));
   const dropped = await quiet(() => dropMovedRefusals(work));
 
   const at = `${((Date.now() - started) / 1000).toFixed(0)}s, $${D.spend.usd.toFixed(3)}`;
-  console.log(`[pull-quote-show] ${stat.asked} new quote(s) asked, ${stat.refused} about another show (${stat.replaced} replaced, ${stat.blank} left without a quote; ${stat.rescore} queued for a new score), ${stat.unanswered} unanswered, ${stat.left} left for the next run (${at})${APPLY ? '' : ' DRY RUN'}`);
+  console.log(`[pull-quote-show] ${stat.asked} new quote(s) asked, ${stat.refused} refused: ${stat.refused - stat.borrowed} about another show, ${stat.borrowed} by another critic of the show (${stat.replaced} replaced, ${stat.blank} left without a quote; ${stat.rescore} queued for a new score), ${stat.unanswered} unanswered, ${stat.left} left for the next run (${at}, ${scanned}s comparing reviews)${APPLY ? '' : ' DRY RUN'}`);
   if (dropped) console.log(`[pull-quote-show] ${dropped} moved review(s) freed of a refusal made for another show`);
   for (const r of stat.changed) console.log(`[pull-quote-show] ${r.showId} / ${r.outletId}: ${r.pullQuote ? 'replaced' : 'no quote'}`);
   if (!APPLY) return;
@@ -236,7 +270,7 @@ async function main() {
   }
 }
 
-module.exports = { dropMovedRefusals, findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
+module.exports = { findBorrowed, dropMovedRefusals, findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
 
 if (require.main === module) {
   main().then(() => process.exit(0)).catch((e) => { console.error(`[pull-quote-show] ${e.stack || e.message}`); process.exit(1); });

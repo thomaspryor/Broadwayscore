@@ -4464,5 +4464,52 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T03:13:54.643Z",
+    "completedAt": "2027-01-01T05:15:38.413Z",
+    "totalReviews": 106799,
+    "processed": 0,
+    "firstScored": 0,
+    "skipped": 106423,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53079211793",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "kimberly-akimbo-tour-2024",
+        "outletId": "oc-register",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T05:15:56.716Z",
+    "completedAt": "2027-01-01T05:36:34.900Z",
+    "totalReviews": 5,
+    "processed": 5,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 230944,
+      "output": 20645,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 251589
+    },
+    "costUsd": 0.30016115,
+    "runId": "53079211793",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]

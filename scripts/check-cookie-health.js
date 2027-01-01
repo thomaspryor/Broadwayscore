@@ -261,6 +261,7 @@ function httpsGet(url, headers = {}, timeoutMs = 15000) {
     const req = https.request(options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', (err) => resolve({ status: 0, body: err.message, headers: {} }));
       res.on('end', () => resolve({ status: res.statusCode, body, headers: res.headers }));
     });
 
@@ -714,6 +715,7 @@ async function fetchWithBrightDataCookies(url) {
     }, (res) => {
       let data = '';
       res.on('data', (c) => { data += c; });
+      res.on('error', (err) => resolve({ ok: false, error: err.message }));
       res.on('end', () => {
         recordBdCall({ url: bodyObj.url, fn: 'web-unlocker', success: res.statusCode === 200, status: res.statusCode });
         if (res.statusCode === 200) resolve({ ok: true, content: data });

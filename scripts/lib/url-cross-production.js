@@ -131,6 +131,13 @@ function titleKey(title) {
     .trim();
 }
 
+/** titleKey, remembered: callers compare one show with all 7,500 others, thousands of times a run. */
+const titleKeys = new Map();
+function cachedTitleKey(title) {
+  if (!titleKeys.has(title)) titleKeys.set(title, titleKey(title));
+  return titleKeys.get(title);
+}
+
 /**
  * Are two shows.json entries productions of the same title? Exact title key,
  * or one key starting or ending the other as whole words ("Kinky Boots" /
@@ -139,8 +146,8 @@ function titleKey(title) {
  * Returns null when either title is missing (unknown, not "different").
  */
 function sameShowTitle(a, b) {
-  const ka = titleKey(a && a.title);
-  const kb = titleKey(b && b.title);
+  const ka = cachedTitleKey(a && a.title);
+  const kb = cachedTitleKey(b && b.title);
   if (!ka || !kb) return null;
   if (ka === kb) return true;
   return ka.startsWith(kb + ' ') || kb.startsWith(ka + ' ')
