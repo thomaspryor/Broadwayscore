@@ -801,13 +801,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2027-01-01T01:45:30.461Z",
+      "lastSeen": "2027-01-01T04:01:57.341Z",
       "lastNotifiedAt": "2026-12-31T09:57:50.562Z",
       "lastSurfacedAt": "2026-12-31T09:57:50.562Z",
       "notifyCount": 21,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -12965,20 +12965,18 @@
       "resolveReason": "absent"
     },
     "llm-scoring:cost-breach": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "LLM scoring spend over budget",
       "firstSeen": "2026-10-07T13:20:33.805Z",
-      "incidentOpenedAt": "2026-11-12T02:44:25.738Z",
-      "lastSeen": "2026-11-13T06:42:27.533Z",
-      "lastNotifiedAt": "2026-11-12T22:47:43.437Z",
-      "lastSurfacedAt": "2026-11-12T22:47:43.437Z",
-      "notifyCount": 16,
+      "incidentOpenedAt": "2027-01-01T04:10:28.770Z",
+      "lastSeen": "2027-01-01T04:21:27.820Z",
+      "lastNotifiedAt": "2027-01-01T04:10:28.770Z",
+      "lastSurfacedAt": "2027-01-01T04:10:28.770Z",
+      "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-7395",
-      "silentRefires": 14,
-      "resolvedAt": "2026-11-15T02:57:36.187Z",
-      "resolveReason": "All 27 GitHub runs active in the last 24h are at or below the $6.00 per-run alarm line (largest cumulative cost $1.57)."
+      "linearIdentifier": "BRO-10451",
+      "silentRefires": 1
     },
     "mezzanine:session-token-expired": {
       "status": "resolved",
@@ -69368,12 +69366,13 @@
       "title": "London Box Office roundups: archive coverage dropped below its own baseline",
       "firstSeen": "2027-01-01T01:43:11.210Z",
       "incidentOpenedAt": "2027-01-01T01:43:11.210Z",
-      "lastSeen": "2027-01-01T01:43:11.210Z",
+      "lastSeen": "2027-01-01T03:59:30.836Z",
       "lastNotifiedAt": "2027-01-01T01:43:11.210Z",
       "lastSurfacedAt": "2027-01-01T01:43:11.210Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "secrets-health:Sentry": {
       "status": "open",
@@ -69385,6 +69384,19 @@
       "lastSeen": "2027-01-01T02:57:47.655Z",
       "lastNotifiedAt": "2027-01-01T02:57:47.655Z",
       "lastSurfacedAt": "2027-01-01T02:57:47.655Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-10429-outlets": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10429-outlets",
+      "firstSeen": "2027-01-01T04:15:24.738Z",
+      "incidentOpenedAt": "2027-01-01T04:15:24.738Z",
+      "lastSeen": "2027-01-01T04:15:24.738Z",
+      "lastNotifiedAt": "2027-01-01T04:15:24.738Z",
+      "lastSurfacedAt": "2027-01-01T04:15:24.738Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
