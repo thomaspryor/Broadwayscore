@@ -1421,6 +1421,7 @@ const TIMEOUT_CITY_OUTLETS = Object.freeze({
   london: 'timeout-london',
   uk: 'timeout-london',
   sydney: 'timeout-sydney',
+  chicago: 'timeout-chicago',
 });
 // Outlet ids a timeout.com / timeout.co.uk URL can legitimately carry.
 const TIMEOUT_EDITION_OUTLET_IDS = new Set(['timeout', ...Object.values(TIMEOUT_CITY_OUTLETS)]);
@@ -1431,7 +1432,7 @@ const TIMEOUT_EDITION_OUTLET_IDS = new Set(['timeout', ...Object.values(TIMEOUT_
 // long-standing NY convention: /theater-reviews, /movies, bare origin) stay
 // "timeout"; /london and /uk, and every timeout.co.uk URL, are Time Out London.
 const TIMEOUT_OTHER_CITY_EDITIONS = new Set([
-  'chicago', 'los-angeles', 'miami', 'boston', 'washington-dc', 'san-francisco',
+  'los-angeles', 'miami', 'boston', 'washington-dc', 'san-francisco',
   'las-vegas', 'austin', 'philadelphia', 'seattle', 'atlanta', 'new-orleans', 'nashville',
   'melbourne', 'australia', 'brisbane', 'perth', 'adelaide', 'auckland',
   'edinburgh', 'manchester', 'birmingham', 'bristol',

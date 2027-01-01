@@ -118,10 +118,11 @@ test('Time Out Sydney is its own T2 outlet, the same tier as the SMH and The Aus
 test('a timeout.com/<city> URL never resolves to Time Out New York outside NYC', () => {
   assert.equal(norm.resolveOutletFromUrl(WJ_TIMEOUT)?.outletId, 'timeout-sydney');
   assert.equal(norm.resolveOutletFromUrl('https://sydney.timeout.com/theatre/x')?.outletId, 'timeout-sydney');
-  for (const u of ['https://www.timeout.com/melbourne/theatre/x', 'https://www.timeout.com/chicago/theater/x',
+  for (const u of ['https://www.timeout.com/melbourne/theatre/x', 'https://www.timeout.com/boston/theater/x',
     'https://www.timeout.com/san-francisco/theater/x', 'https://www.timeout.com/brisbane/theatre/x']) {
     assert.notEqual(norm.resolveOutletFromUrl(u)?.outletId, 'timeout', u);
   }
+  assert.equal(norm.resolveOutletFromUrl('https://www.timeout.com/chicago/theater/x')?.outletId, 'timeout-chicago');
   // NYC and London are unchanged.
   assert.equal(norm.resolveOutletFromUrl('https://www.timeout.com/newyork/theater/x')?.outletId, 'timeout');
   assert.equal(norm.resolveOutletFromUrl('https://www.timeout.com/theater-reviews/x')?.outletId, 'timeout');
@@ -130,21 +131,21 @@ test('a timeout.com/<city> URL never resolves to Time Out New York outside NYC',
 
 test('class guard: a Time Out NY (or London) id on another city edition is refused everywhere', () => {
   assert.equal(norm.timeoutEditionMismatch('timeout', WJ_TIMEOUT)?.expected, 'timeout-sydney');
-  const chicago = norm.timeoutEditionMismatch('timeout', 'https://www.timeout.com/chicago/theater/x');
-  assert.ok(chicago && chicago.expected === null, 'unregistered city: mismatch with no outlet to move to');
+  const other = norm.timeoutEditionMismatch('timeout', 'https://www.timeout.com/boston/theater/x');
+  assert.ok(other && other.expected === null, 'unregistered city: mismatch with no outlet to move to');
   assert.ok(norm.timeoutEditionMismatch('timeout-london', WJ_TIMEOUT), 'London id on a Sydney URL');
   assert.equal(norm.timeoutEditionMismatch('timeout-sydney', WJ_TIMEOUT), null);
   assert.equal(norm.timeoutEditionMismatch('Time Out New York', 'https://www.timeout.com/newyork/theater/x'), null);
   assert.equal(norm.timeoutEditionMismatch('timeout', 'https://www.theguardian.com/stage/x'), null);
   // The write-path domain gate and the rebuild's host-mismatch audit both use it.
   assert.equal(validateUrlDomain(WJ_TIMEOUT, 'timeout').valid, false);
-  assert.equal(validateUrlDomain('https://www.timeout.com/chicago/theater/x', 'timeout').valid, false);
+  assert.equal(validateUrlDomain('https://www.timeout.com/boston/theater/x', 'timeout').valid, false);
   assert.equal(validateUrlDomain(WJ_TIMEOUT, 'timeout-sydney').valid, true);
   assert.equal(validateUrlDomain('https://www.timeout.com/newyork/theater/x', 'timeout').valid, true);
   // The rebuild heals a registered edition from the URL; an unregistered city has no heal target,
   // so the rebuild's host-mismatch audit flags it.
   assert.deepEqual(norm.resolveOutletFromUrlIfPathInformed(WJ_TIMEOUT), { outletId: 'timeout-sydney', displayName: 'Time Out Sydney' });
-  const audit = classifyOutletHostMismatch({ outletId: 'timeout', url: 'https://www.timeout.com/chicago/theater/x' }, registry);
+  const audit = classifyOutletHostMismatch({ outletId: 'timeout', url: 'https://www.timeout.com/boston/theater/x' }, registry);
   assert.equal(audit.mismatch, true);
   assert.equal(classifyOutletHostMismatch({ outletId: 'timeout-sydney', url: WJ_TIMEOUT }, registry).mismatch, false);
   assert.equal(classifyOutletHostMismatch({ outletId: 'timeout', url: 'https://www.timeout.com/newyork/theater/x' }, registry).mismatch, false);
