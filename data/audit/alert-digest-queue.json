@@ -636,5 +636,36 @@
       }
     ],
     "queuedAt": "2027-01-01T18:18:27.390Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9875-haiku-compare",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9875-haiku-compare",
+    "description": "land.yml did not land land/bro-9875-haiku-compare: the unit-tests-node gate went red at a1cf06b049. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53178623678",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9875-haiku-compare"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "a1cf06b0492a51894ddfbcf4231e5ddbe1ce1710"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53178623678"
+      }
+    ],
+    "queuedAt": "2027-01-01T18:31:04.031Z"
   }
 ]
