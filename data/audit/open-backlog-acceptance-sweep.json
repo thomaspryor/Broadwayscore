@@ -1,21 +1,24 @@
 {
-  "generatedAt": "2026-12-31T22:50:30.954Z",
+  "generatedAt": "2027-01-01T01:35:36.869Z",
   "shadow": true,
-  "checkoutSha": "4810b21c33d31d469b50da0e1a3417d6e3f3bdf2",
-  "totalCandidates": 174,
-  "eligibleCandidates": 103,
+  "checkoutSha": "0ecdeeafe18194eec5045a4c3c0fbddb61b5f43d",
+  "totalCandidates": 176,
+  "eligibleCandidates": 100,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 4,
-    "fail": 0,
-    "unverifiable": 26,
+    "fail": 1,
+    "unverifiable": 25,
     "generic": 0,
     "prepassed": 4
   },
   "genericVerify": [],
   "prepassed": [
+    {
+      "id": "BRO-10435"
+    },
     {
       "id": "BRO-10422"
     },
@@ -24,12 +27,14 @@
     },
     {
       "id": "BRO-10369"
-    },
-    {
-      "id": "BRO-10368"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10435",
+      "verifyCmd": "node --test scripts/outlet-listing-poller-the-100-word-review.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10422",
       "verifyCmd": "node --test tests/unit/orphaned-audit-writes-empty.test.mjs",
@@ -44,15 +49,20 @@
       "id": "BRO-10369",
       "verifyCmd": "node --test tests/unit/review-url-swap-other-run.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-10368",
-      "verifyCmd": "node --test scripts/lib/round-up-initials-credit.test.mjs",
-      "detail": null
     }
   ],
-  "failing": [],
+  "failing": [
+    {
+      "id": "BRO-10438"
+    }
+  ],
   "unverifiable": [
+    {
+      "id": "BRO-10440"
+    },
+    {
+      "id": "BRO-10439"
+    },
     {
       "id": "BRO-10426"
     },
@@ -114,9 +124,6 @@
       "id": "BRO-10380"
     },
     {
-      "id": "BRO-10379"
-    },
-    {
       "id": "BRO-10373"
     },
     {
@@ -124,12 +131,6 @@
     },
     {
       "id": "BRO-10371"
-    },
-    {
-      "id": "BRO-10366"
-    },
-    {
-      "id": "BRO-10362"
     }
   ],
   "landedButOpen": []
