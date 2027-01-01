@@ -10,7 +10,7 @@
  * Rules and verdicts: scripts/lib/held-out-settlement.js. Runs in enrich-reviews.yml every 6h, after the coverage-holes
  * settler and before the review-texts push.
  *
- *   node scripts/settle-held-out-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=2] [--recent-days=45] [--json=PATH]
+ *   node scripts/settle-held-out-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=2] [--recent-days=N] [--json=PATH]
  *
  * Dry run by default (votes are still cast; nothing is written). Prints file names, rules, actions and vote counts
  * only, never review text (public CI logs). Exit 1 only when a write was refused or reverted; failed votes are counted
@@ -28,6 +28,8 @@ const path = require('path');
 const S = require('./lib/held-out-settlement');
 
 const ROOT = path.join(__dirname, '..');
+/** Every show by default (BRO-10475): reviews found while filling in older shows were never voted on under the old 45-day window. */
+const ALL_DAYS = 365 * 400;
 /** X rows (not kept by hand, no live verdict), then H rows not already in X. Fewer failed attempts first. */
 function collectRows({ only, recentDays }) {
   const { scanCrossShowUrlFlags } = require('./audit-cross-show-url-flags');
@@ -80,7 +82,7 @@ function collectOwnRunRows({ showsById, showDirs, reviewDir, only }) {
 
 /**
  * Fewer failed attempts first; within that, the queues alternate, so a backlog in one never uses the whole per-run
- * limit and lets the other's recent reviews age out of their 45-day window unvoted.
+ * limit while recent reviews in the other wait.
  */
 function orderRows(...queues) {
   const all = queues.flatMap((rows, q) => rows.map((r, i) => ({ r, i, q })));
@@ -98,7 +100,7 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
 
-  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 45) });
+  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || ALL_DAYS) });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
   console.log(`[settle-held-out] ${rows.length} row(s) (cross-show ${rows.filter((r) => r.cls === 'X').length}, held-out ${rows.filter((r) => r.cls === 'H').length}, own-run ${rows.filter((r) => r.cls === 'M').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
