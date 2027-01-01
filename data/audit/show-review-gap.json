@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T16:31:27.360Z",
+  "generatedAt": "2027-01-01T17:15:56.919Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3578,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3587,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 742,
-    "missingCurrentRun": 1965,
+    "withGap": 741,
+    "missingCurrentRun": 1963,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 895,
     "totalRecoverable": 44,
@@ -16,7 +16,7 @@
     "humanExcluded": 71,
     "automatedExcluded": 918,
     "automatedExcludedListed": 723,
-    "priorProductionCitations": 10801
+    "priorProductionCitations": 10800
   },
   "results": [
     {
@@ -201406,9 +201406,6 @@
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
         "https://www.thetheatrereviewer.com/post/fly-you-fools",
-        "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
         "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
         "https://broadwaybaby.com/shows/fly-you-fools/826409",
@@ -201437,32 +201434,6 @@
           "host": "thetheatrereviewer.com",
           "knownOutletId": null,
           "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-          "host": "stagebuddy.com",
-          "knownOutletId": "stagebuddy",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-          "host": "closeupculture.com",
-          "knownOutletId": "closeupculture",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
           "sources": [
             {
               "source": "serp-census",
@@ -201585,104 +201556,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fly, You Fools!\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Fly, You Fools!\" Parker review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 1,
         "byReason": {
-          "non-review-host": 4,
-          "other-place": 5,
-          "write-path-blocked": 2,
-          "show-hub": 1,
-          "date-archive-page": 1
+          "non-review-host": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-          "host": "mixuptheatre.com",
-          "knownOutletId": "mixuptheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-08-10"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -201701,13 +201584,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-          "host": "closeupculture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
           "host": "theatrelandadventures.com",
           "priorRun": false,
@@ -201716,21 +201592,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fly-you-fools-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-fly-fools dated 2016-06-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
         {
           "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
           "host": "londontheatre1.com",
@@ -201790,13 +201651,6 @@
             "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
           },
           {
-            "outletId": "stagebuddy",
-            "outlet": "stagebuddy",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools"
-          },
-          {
             "outletId": "theatrelandadventures.com",
             "outlet": "theatrelandadventures.com",
             "critic": "Unknown",
@@ -201835,13 +201689,6 @@
             "firstSeenAt": "2026-12-19T22:05:58.985Z"
           },
           {
-            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-            "outletId": "stagebuddy",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-31T21:12:11.736Z"
-          },
-          {
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
             "outletId": "theatrelandadventures.com",
             "state": "GAP",
@@ -201871,17 +201718,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-            "host": "mixuptheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 6
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-31T21:12:11.736Z"
+      "computedAt": "2027-01-01T17:15:56.919Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -335827,8 +335668,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -335855,12 +335695,78 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" review lyric",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 6,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -335875,7 +335781,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T21:12:11.736Z"
+      "computedAt": "2027-01-01T17:15:56.919Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -352818,24 +352724,9 @@
         "https://pagesonstages.wordpress.com/2024/04/06/mary-jane/"
       ],
       "dirFiles": 39,
-      "dirClean": 30,
-      "inReviewsJson": 30,
+      "dirClean": 32,
+      "inReviewsJson": 32,
       "missing": [
-        {
-          "url": "https://www.broadwaynews.com/the-broadway-review-mary-jane-a-heart-shattering-drama-that-puts-care-at-its-core/",
-          "host": "broadwaynews.com",
-          "knownOutletId": "broadwaynews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-react-to-mary-jane-starring-rachel-mcadams"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "http://www.nydailynews.com/entertainment/theater-arts/carrie-coon-shines-mary-jane-theater-review-article-1.3520571",
           "host": "nydailynews.com",
@@ -352916,6 +352807,10 @@
         },
         {
           "host": "washingtonpost.com",
+          "count": 1
+        },
+        {
+          "host": "wsj.com",
           "count": 1
         }
       ],
@@ -353030,12 +352925,12 @@
       "candidatesRejected": {
         "count": 503,
         "byReason": {
-          "aggregator-internal-nav": 328,
           "non-review-host": 67,
           "not-http-url": 65,
           "production-database-listing": 25,
           "aggregator-section-root": 12,
-          "non-stage-review": 6
+          "aggregator-internal-nav": 330,
+          "non-stage-review": 4
         }
       },
       "dedupedVariants": [],
@@ -353077,37 +352972,20 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.broadwaynews.com/the-broadway-review-mary-jane-a-heart-shattering-drama-that-puts-care-at-its-core/",
-          "host": "broadwaynews.com",
-          "outletId": "broadwaynews",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "broadwaynews",
-            "outlet": "broadwaynews",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwaynews.com/the-broadway-review-mary-jane-a-heart-shattering-drama-that-puts-care-at-its-core/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.broadwaynews.com/the-broadway-review-mary-jane-a-heart-shattering-drama-that-puts-care-at-its-core/",
+            "outletId": "broadwaynews.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
           {
             "url": "https://cititour.com/NYC_Broadway/Mary-Jane/1228",
             "outletId": "cititour.com",
@@ -353251,13 +353129,6 @@
             "outletId": "pagesonstages.wordpress.com",
             "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.broadwaynews.com/the-broadway-review-mary-jane-a-heart-shattering-drama-that-puts-care-at-its-core/",
-            "outletId": "broadwaynews",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
           }
         ],
         "censusSchema": 4,
@@ -353278,10 +353149,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 23,
+        "liveCount": 24,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-18T17:30:27.129Z"
+      "computedAt": "2027-01-01T17:15:56.919Z"
     },
     {
       "showId": "mary-jane-regional-2026",
@@ -399777,7 +399648,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T21:12:11.736Z"
+      "computedAt": "2027-01-01T17:15:56.919Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -684731,21 +684602,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T16:31:27.360Z",
+    "at": "2027-01-01T17:15:56.919Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "spring-awakening-off-broadway-2026",
-      "uncle-vanya-2024"
+      "mary-jane-2024"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "illinoise-2024"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "illinoise-2024",
-      "computedAt": "2026-12-18T16:09:15.438Z",
-      "ageHours": 336.2
+      "showId": "mary-jane-2024",
+      "computedAt": "2026-12-18T17:30:27.129Z",
+      "ageHours": 335.7
     },
     "oldestDueRowAfterRun": null
   }
