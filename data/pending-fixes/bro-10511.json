@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10511",
   "planId": "8791eb1c-d433-45d8-a54d-fdb2b5a37b83",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:35:25.758Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "amelie-west-end-2021/times-uk--clive-davis.json: publishDate"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T22:15:00.342Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twelfth-night-royal-shakespeare-regional-2025/times-uk--clive-davis.json url: \"https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-rsc-samuel-west-p7r6dp2l7\" -> \"https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-royal-shakespeare-theatre-stratford-upon-avon-5tpstvkpp\" (retracted llmPullQuote, archivePath, archiveOrgUrl, archiveOrgTimestamp, fetchMethod, wordCount)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amelie-west-end-2021/times-uk--clive-davis.json url: \"https://www.thetimes.com/article/amelie-the-musical-review-inventive-direction-and-delicate-choreography-make-for-an-exhilarating-experience-dm7gw9gsq\" -> \"https://www.thetimes.com/culture/theatre-dance/article/amelie-review-charming-west-end-adaptation-of-the-french-film-is-a-triumph-hsxcdnvsh\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amelie-west-end-2021/times-uk--clive-davis.json publishDate: \"December 4th, 2019\" -> \"2021-06-02\""
+    }
+  ],
+  "executedIn": "ci"
 }
