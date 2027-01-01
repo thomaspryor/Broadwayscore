@@ -126,10 +126,10 @@ try {
 const nytPickShowIds = new Set();
 try {
   const picksData = JSON.parse(fs.readFileSync(path.join(dataDir, 'nyt-critics-picks.json'), 'utf-8'));
-  const pickUrlSet = new Set((picksData.urls || []).map(u => u.replace(/^https?:\/\//, '').replace(/\/$/, '')));
+  const pickUrlSet = new Set((picksData.urls || []).map(u => u.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, '')));
   for (const review of reviews) {
     if (review.outletId !== 'nytimes' || !review.url) continue;
-    const canonical = review.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const canonical = review.url.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, '');
     if (pickUrlSet.has(canonical)) nytPickShowIds.add(review.showId);
   }
   // Also include manual Critics_Pick designations

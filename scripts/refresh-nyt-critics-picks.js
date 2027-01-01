@@ -44,6 +44,12 @@
  * --review-url=<url> (repeatable) to check specific URLs, e.g. to confirm one
  * by hand with --dry-run. --no-review-pages skips the pass.
  *
+ * Held-label pass (BRO-10461): the two sources above never look at older
+ * reviews, so a 2019 or 2023 pick had no badge (reader report #1272). This pass
+ * fetches nothing: it adds NYT reviews of any age whose aggregator excerpt on
+ * file opens with "CRITIC'S PICK" (scripts/lib/nyt-pick-backfill.js).
+ * --held-only runs just this pass, with no network.
+ *
  * --max-pages=1 checks only the newest ~10 picks. The opening-night poller
  * uses it so a pick published on opening night gets its badge in the same
  * run (scripts/lib/nyt-pick-refresh-needed.js decides when).
@@ -55,6 +61,7 @@ const https = require('https');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { findUnpickedNytUrls, readShowReviews, canonicalPickUrl } = require('./lib/nyt-pick-refresh-needed');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { findHeldPicks } = require('./lib/nyt-pick-backfill');
 const {
   selectUrlsToCheck, classifyReviewPages, recordChecks, looksLikeArticlePage,
 } = require('./lib/nyt-review-page-pick');
@@ -206,6 +213,7 @@ function parseMaxPages(argv) {
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
+  if (process.argv.includes('--held-only')) return runHeldOnly({ dryRun });
   const maxPages = parseMaxPages(process.argv.slice(2));
   // Proxy fetches can be slow; stop paging before the workflow timeout. A
   // partial scrape still merges additively.
@@ -270,6 +278,14 @@ async function main() {
     metaPatch = { source: BASE_URL, lastScrapeCount: scraped.length, lastUpdated: new Date().toISOString() };
   }
 
+  // Before the page pass, so a pick proven for free is not also fetched from NYT.
+  const held = heldLabelPass(urls, { excluded: notPicksOf(prev) });
+  if (held.length) {
+    const merged = mergePicks(urls, held);
+    urls = merged.urls;
+    added = [...added, ...merged.added];
+  }
+
   let pageState = (prev && prev._meta && prev._meta.pageChecks) || {};
   if (!process.argv.includes('--no-review-pages')) {
     // Own budget: the poller gives the spotlight 2 min, and a blocked spotlight
@@ -309,18 +325,54 @@ async function main() {
   if (spotlightRefused) process.exit(1);
 }
 
+/** NYT reviews on file, per show ($SHOWS when set, else every show). */
+function listNytReviews(reviewTextsDir = path.join(__dirname, '..', 'data', 'review-texts')) {
+  const fromEnv = (process.env.SHOWS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const showIds = fromEnv.length ? fromEnv : listShowDirs(reviewTextsDir, { silent: true });
+  return showIds.map(showId => ({ showId, reviews: readShowReviews(reviewTextsDir, showId, 'nytimes') }));
+}
+
+/** Picks proven by excerpts on file. Never throws: no review-texts checkout means no picks. */
+function heldLabelPass(pickUrls, { list = listNytReviews, excluded = [] } = {}) {
+  let shows;
+  try {
+    shows = list();
+  } catch (err) {
+    console.warn(`Held-label pass: could not list reviews (${err.message}); skipping.`);
+    return [];
+  }
+  const { picks, ambiguous } = findHeldPicks({ shows, pickUrls, excluded });
+  if (!shows.some(s => s.reviews.length)) console.warn('::warning::Held-label pass read no NYT reviews; is data/review-texts checked out?');
+  console.log(`Held-label pass: ${picks.length} new pick(s) from excerpts on file`);
+  picks.forEach(u => console.log('  + (label on file) ' + u));
+  ambiguous.forEach(a => console.warn(`  ? ${a.showId}: label on two NYT articles, added neither: ${a.urls.join(' ')}`));
+  return picks;
+}
+
+/** URLs checked by hand and found not to be picks; the held-label pass never adds them back. */
+function notPicksOf(file) {
+  return (file && file._meta && file._meta.notPicks) || [];
+}
+
+function runHeldOnly({ dryRun }) {
+  const prev = readExisting();
+  if (!prev || !Array.isArray(prev.urls)) throw new Error(`${OUTPUT_PATH} is missing or unreadable`);
+  const { urls, added } = mergePicks(prev.urls, heldLabelPass(prev.urls, { excluded: notPicksOf(prev) }));
+  if (dryRun || !added.length) {
+    console.log(`${dryRun ? '[DRY RUN] ' : ''}${added.length} new pick(s), ${urls.length} total; nothing written.`);
+    return;
+  }
+  fs.writeFileSync(OUTPUT_PATH, JSON.stringify({ ...prev, _meta: { ...prev._meta, count: urls.length }, urls }, null, 2) + '\n');
+  console.log(`Wrote ${urls.length} URLs (${added.length} new) to ${OUTPUT_PATH}`);
+}
+
 function parseReviewUrlArgs(argv) {
   return argv.filter(a => a.startsWith('--review-url=')).map(a => a.slice('--review-url='.length)).filter(Boolean);
 }
 
 /** Recent NYT reviews we hold (3-day window) that are not on the pick list. */
 function findUnpickedCandidates(pickUrls, now = new Date()) {
-  const root = path.join(__dirname, '..');
-  const reviewTextsDir = path.join(root, 'data', 'review-texts');
-  const fromEnv = (process.env.SHOWS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const showIds = fromEnv.length ? fromEnv : listShowDirs(reviewTextsDir, { silent: true });
-  const shows = showIds.map(showId => ({ showId, reviews: readShowReviews(reviewTextsDir, showId, 'nytimes') }));
-  return findUnpickedNytUrls({ shows, pickUrls, now });
+  return findUnpickedNytUrls({ shows: listNytReviews(), pickUrls, now });
 }
 
 // NYT blocks the fetchPage() chain (Scrapingdog 400/500, ScrapingBee 500,
@@ -425,7 +477,7 @@ async function reviewPagePass({ urls, pageState, budget, argv, now = new Date(),
   };
 }
 
-module.exports = { fetchReviewPage, fetchSpotlightPage, extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, MAX_NEW_PER_RUN, MAX_PAGES };
+module.exports = { fetchReviewPage, fetchSpotlightPage, extractReviewUrls, looksLikeSpotlightPage, evaluateScrape, mergePicks, parseMaxPages, parseReviewUrlArgs, reviewPagePass, heldLabelPass, MAX_NEW_PER_RUN, MAX_PAGES };
 
 if (require.main === module) {
   main().catch(err => {
