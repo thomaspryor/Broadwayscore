@@ -340,6 +340,20 @@
     "queuedAt": "2027-01-01T09:29:01.497Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T10:13:44.378Z"
+  },
+  {
     "conditionKey": "land:land/bro-10464-approved-stays",
     "title": "Landing blocked: rebase red on land/bro-10464-approved-stays",
     "description": "land.yml did not land land/bro-10464-approved-stays: the rebase gate went red at 205038077c. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10464-approved-stays @ 205038077c (origin/land/bro-10464-approved-stays) → origin/main @ f8ef85ed16 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ c65816627e: Rebasing (1/2) error: could not apply 78e9f4b9bf4e... fix(BRO-10464, BRO-10359): an approved fix stays, a ticketed report is not waiting, a refused branch trial is not a lost push hint: Resolve all confli Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53117299536",
