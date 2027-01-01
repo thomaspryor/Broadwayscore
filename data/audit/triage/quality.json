@@ -1,7 +1,7 @@
 {
   "system": "quality",
-  "status": "pass",
-  "lastChecked": "2026-12-31T22:39:15.046Z",
+  "status": "warn",
+  "lastChecked": "2027-01-01T01:22:06.316Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -24,17 +24,17 @@
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 577 hand-corrected ratings (483 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 620 hand-corrected ratings (526 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.3% scored (71398/72658)"
+      "message": "98.5% scored (71695/72814)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
+      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (6h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2129 outlet(s), 105938 review(s)"
+      "message": "No broken-extractor signature in 2137 outlet(s), 106153 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2129 outlet(s), 105938 review(s)"
+      "message": "No broken-extractor signature in 2137 outlet(s), 106153 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -88,13 +88,13 @@
     },
     {
       "name": "Quality: coverageExpectation drift",
-      "status": "pass",
-      "message": "No coverageExpectation re-probes needed"
+      "status": "warn",
+      "message": "3 outlet(s) need coverageExpectation re-decision: ap, broadwaynews, latimes"
     },
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 9h ago)"
+      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 12h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

@@ -1,15 +1,20 @@
 {
   "system": "workflow repeat-failure",
-  "status": "warn",
-  "lastChecked": "2026-12-30T16:25:15.343Z",
+  "status": "error",
+  "lastChecked": "2027-01-01T01:22:06.325Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Cron re-dispatch / sweep / Sweep",
-      "status": "warn",
-      "message": "Cron re-dispatch / sweep / Sweep failed 3 times in the last 24h — 2+ consecutive green runs since; likely self-healed, failures will age out of the window."
+      "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run scripts/lib tests shard",
+      "status": "error",
+      "message": "Test Suite / Unit Test Shard (4) / Run scripts/lib tests shard failed 3 times in the last 24h — likely broken, not transient."
+    },
+    {
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
+      "status": "error",
+      "message": "Test Suite / Test Summary / Check results failed 3 times in the last 24h — likely broken, not transient."
     }
   ]
 }

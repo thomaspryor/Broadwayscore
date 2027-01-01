@@ -1,15 +1,15 @@
 {
   "system": "data freshness",
-  "status": "warn",
-  "lastChecked": "2026-12-31T22:39:15.050Z",
+  "status": "pass",
+  "lastChecked": "2027-01-01T01:22:06.323Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
-      "status": "warn",
-      "message": "1 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines."
+      "status": "pass",
+      "message": "No open show is missing a poster, synopsis or tickets"
     }
   ]
 }
