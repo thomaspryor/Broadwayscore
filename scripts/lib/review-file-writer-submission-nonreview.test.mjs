@@ -56,6 +56,7 @@ test('refuses the venue / ticketing / listing hosts cleaned up in BRO-8593', () 
       ['barbican', 'https://www.barbican.org.uk/whats-on/2026/event/death-note-the-musical'],
       ['nationaltheatre', 'https://www.nationaltheatre.org.uk/whats-on/golden-boy-2026/'],
       ['royalcourttheatre', 'https://royalcourttheatre.com/events/man-to-man'],
+      ['oazis', 'https://oazis.app/en/event/hadestown-colorado-springs-2026-11-30'],
       ['eventbrite', 'https://www.eventbrite.com/e/moonrise-a-dinner-experience-at-paradise-club-tickets-1997723558942'],
       ['noelcowardtheatre', 'https://www.noelcowardtheatre.co.uk/whats-on/the-comedy-about-spies'],
       ['lwtheatres', 'https://lwtheatres.co.uk/whats-on/the-comedy-about-spies/'],

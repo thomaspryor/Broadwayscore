@@ -386,6 +386,9 @@ const CENSUS_JUNK_DOMAINS = new Set([
   'capitalcitytickets.com', 'tickettailor.com', 'londontheatres.com', 'theatrebreaks.co.uk',
   'designmynight.com', 'paramounttheatreseattle.net', 'playtoomuch.com', 'tinyout.com',
   'everout.com', 'chicagoplays.com', 'encoreplus.app',
+  // BRO-10370: an event-listing app. 23 files by 2027-01-01, every one a listing, 0 rows in
+  // reviews.json. The only unblocked listing host with 5 or more files and no counted review.
+  'oazis.app',
   // venues, producing companies and schools (marketing pages)
   'donmarwarehouse.com', 'openairtheatre.com', 'pinecrestplayers.com', 'bitteater.no',
   'uglybuckettheatre.co.uk', 'jigsaw-arts.co.uk',
