@@ -30,10 +30,12 @@ test('an urgent card keeps its priority, a second line replaces the first', () =
   assert.equal(again.match(/^START-NOW-SINCE:/gm).length, 1);
 });
 
-test('no line, a card that is not Todo, or NO-DISPATCH: nothing is written', () => {
+test('no line, a card that is not Todo, NO-DISPATCH or a held park: nothing is written', () => {
   assert.equal(run({ comment: 'the START-NOW: line is explained in the docs' }), null);
   assert.match(run({ stateType: 'started' }).warn, /--state Todo/);
   assert.match(run({ description: 'NO-DISPATCH: owner' }).warn, /NO-DISPATCH/);
+  assert.match(run({ description: 'PARKED: waiting for the lawyer to call back' }).warn, /PARKED/);
+  assert.match(run({ description: undefined }).warn, /could not be read/, 'never overwrite a description it did not see');
 });
 
 test('linear-brain update applies it', () => {

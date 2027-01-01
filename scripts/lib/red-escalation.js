@@ -140,6 +140,8 @@ function startNowFromComment({ comment, description, priority, stateType, nowIso
   if (!m) return null;
   if (stateType !== 'unstarted') return { warn: 'START-NOW does nothing here: the worker takes it only from a Todo card. Add --state Todo.' };
   if (NO_DISPATCH_RE.test(String(description || ''))) return { warn: 'START-NOW does nothing here: the description has a NO-DISPATCH line.' };
+  if (typeof description !== 'string') return { warn: 'START-NOW was not applied: the card\'s description could not be read.' };
+  if (require('./headless-dispatchability.js').hasHeldParkLine(description)) return { warn: 'START-NOW does nothing here: a PARKED line in the description holds the card. Settle that first.' };
   const p = Number(priority);
   const input = { description: stampStartNow(description, { nowIso, why: m[1].trim().slice(0, 200) || 'see the newest comment' }) };
   if (!(p >= 1 && p <= HIGH_PRIORITY)) input.priority = HIGH_PRIORITY;
