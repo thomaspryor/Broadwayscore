@@ -150,6 +150,10 @@ test('an unbound clear stops holding once the text or url changed, in this write
   assert.equal(approvedClearHolds(read(file), 'wrongProduction'), false);
   safeWriteReview(file, tourFlag(read(file)));
   assert.equal(read(file).wrongProduction, true);
+  const dropped = seed('wrongProduction', { legacy: true });
+  const { approvedFixes, ...noHistory } = { ...read(dropped), fullText: other };
+  safeWriteReview(dropped, noHistory, { force: true });
+  assert.equal(approvedClearHolds(read(dropped), 'wrongProduction'), false, 'also when the writer dropped the stamps');
   for (const extra of [{ urlDiscoveredAt: '2027-01-02' }, { _urlChangedClear: { from: 'a', to: 'b', at: '2027-01-01' } }]) {
     assert.equal(approvedClearHolds(read(seed('wrongProduction', { legacy: true, ...extra })), 'wrongProduction'), false);
   }
@@ -228,6 +232,7 @@ test('writers that bypass the guard ask the shared predicates, which honour the 
   assert.equal(shouldSkipWrongProductionAudit(rec('wrongShow')), false);
   assert.equal(clearBlockingNewRejection(rec('wrongProduction'), 'wrong_production'), 'production-or-show');
   assert.equal(clearBlockingNewRejection(rec('wrongShow'), 'wrong_show'), 'production-or-show');
+  assert.equal(clearBlockingNewRejection(rec('wrongShow'), 'wrong_production'), null, 'only the kind that was cleared');
   assert.equal(clearBlockingNewRejection(rec('isNonReview'), 'not_a_review'), 'non-review');
   assert.equal(clearBlockingNewRejection(rec('isNonReview'), 'garbage_text'), null);
   // Readers lift a stored rejection only on the marker (non-review-clear-plan-checks refuses such a half clear).

@@ -46,8 +46,8 @@ function humanClearOverridingRejection(d, rejection) {
 function clearBlockingNewRejection(d, rejection) {
   const human = humanClearOverridingRejection(d, rejection);
   if (human || !d || typeof d !== 'object') return human;
-  if ((rejection === 'wrong_production' || rejection === 'wrong_show')
-    && (approvedClearHolds(d, 'wrongProduction') || approvedClearHolds(d, 'wrongShow'))) return 'production-or-show';
+  if (rejection === 'wrong_production' && approvedClearHolds(d, 'wrongProduction')) return 'production-or-show';
+  if (rejection === 'wrong_show' && approvedClearHolds(d, 'wrongShow')) return 'production-or-show';
   if (rejection === 'not_a_review' && approvedClearHolds(d, 'isNonReview')) return 'non-review';
   return null;
 }

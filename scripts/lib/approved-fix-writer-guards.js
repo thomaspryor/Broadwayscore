@@ -316,8 +316,8 @@ function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '',
       }
     }
   }
-  bindClearsBeforeChange(incoming, disk);
   const pinned = pinApprovedExclusions(incoming, disk);
+  bindClearsBeforeChange(incoming, disk); // after the pin, which writes back stamps the writer dropped
   if (!pinned.length) return pinned;
   if (disk.contentTier === 'invalid' && incoming.contentTier !== 'invalid') {
     incoming.contentTier = 'invalid';
