@@ -382,6 +382,11 @@ function takesHandedOffCard(issue, nowMs = Date.now()) {
 
 const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
 
+// BRO-5613: the P0/P1 queue-age alert card (check-priority-queue-health.js) only counts other cards.
+// It clears when those close, and each is picked on its own, so a worker on it can only pause
+// (dispatched 13 times). Matches the router's own marker line, not a card that quotes the key in prose.
+const AGGREGATE_METRIC_RE = /^\s*\[conditionKey:priority-queue:overdue\]/m;
+
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
 function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now(), appRepo = false } = {}) {
   const hd = require('./headless-dispatchability.js');
@@ -393,6 +398,8 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // (autofix-canary.js). A cloud worker closing it would do the test's job.
   // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
   if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
+  // Description only: comments quote the marker.
+  if (AGGREGATE_METRIC_RE.test(require('./alert-key.js').unescapeMarkdown(issue.description))) return 'aggregate-metric';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
   // BRO-2204: a card marked "NO-DISPATCH:" must not be launched by any
@@ -427,6 +434,7 @@ const START_NOW_FIX_HINTS = {
   'ios-app-repo': 'iPhone-app cards are taken by the Claude worker lane only',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
   'dispatch-probe': 'CANARY cards test the Mac dispatch pipeline; drop START-NOW',
+  'aggregate-metric': 'the card only counts other cards and clears when they close; work those cards and drop START-NOW',
 };
 
 /**

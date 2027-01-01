@@ -83,7 +83,7 @@ function isStorageCard(issue) {
 }
 
 /**
- * PURE. -> { by, why }: `by` is session | owner | date | storage | probe | root-cause | mac | worker, or null (stranded).
+ * PURE. -> { by, why }: `by` is session | owner | date | storage | probe | alert | root-cause | mac | worker, or null (stranded).
  * @param {object} issue open Linear issue with comments.nodes
  * @param {{category: string, nowMs: number, recurrence?: object|null, grace?: boolean}} ctx category from
  *   categorizeBoard. grace: false judges the card as it stands, without the time a fresh comment buys: only a
@@ -112,6 +112,7 @@ function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
 
   const skip = pickerSkip(issue, nowMs + HORIZON_MS);
   if (skip === 'dispatch-probe') return { by: 'probe', why: 'pipeline test card' };
+  if (skip === 'aggregate-metric') return { by: 'alert', why: 'only counts other cards; clears when they close' };
   // Ends when the stamp's date comes; idle-cards.js counts far-off ones apart.
   if (skip === 'recheck-pending') return { by: 'date', why: 'waits for its RECHECK-AFTER date' };
   if (skip === 'not-before') return { by: 'date', why: 'waits for its NOT-BEFORE time' };
