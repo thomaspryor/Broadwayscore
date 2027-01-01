@@ -1,12 +1,6 @@
 {
-  "generatedAt": "2026-12-31T22:00:43.416Z",
-  "promoted": [
-    {
-      "id": "katzchen-off-west-end-2027",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
-    }
-  ],
+  "generatedAt": "2027-01-01T21:45:15.030Z",
+  "promoted": [],
   "rejected": [
     {
       "title": "Three and a Bit",
@@ -1297,14 +1291,6 @@
       "reason": "already in shows.json as mrs-macbeth-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "NARCISSUS - Rehearsed Reading",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
-    },
-    {
       "title": "Now F**king What?",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1609,12 +1595,12 @@
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "How's it Going? Featuring Iain Morris",
+      "title": "Kätzchen",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-23))"
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as katzchen-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "KNOTS IV",
@@ -1633,20 +1619,20 @@
       "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
     },
     {
-      "title": "Narcissus as Plot Form: A Transsexual Rage(r)",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
-    },
-    {
       "title": "The Definition (Rehearsed Reading)",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
+    },
+    {
+      "title": "Narcissus (Rehearsed Reading)",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
     }
   ]
 }
