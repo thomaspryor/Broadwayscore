@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T09:14:48.996Z",
+  "generatedAt": "2027-01-01T10:37:48.471Z",
   "windowDays": 1095,
-  "targets": 5,
-  "auditedThisRun": 5,
-  "carriedForward": 3586,
+  "targets": 9,
+  "auditedThisRun": 9,
+  "carriedForward": 3582,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 744,
-    "missingCurrentRun": 1970,
+    "withGap": 743,
+    "missingCurrentRun": 1967,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 900,
     "totalRecoverable": 44,
     "totalRecovered": 287,
     "humanExcluded": 71,
-    "automatedExcluded": 928,
+    "automatedExcluded": 926,
     "automatedExcludedListed": 729,
-    "priorProductionCitations": 10814
+    "priorProductionCitations": 10811
   },
   "results": [
     {
@@ -23646,19 +23646,12 @@
         "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
         "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
         "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
-        "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
-        "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-        "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
         "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
-        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-        "https://forallevents.com/reviews/review-midsummer-nights-dream/",
-        "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
-        "https://secretstagereviews.co.uk/reviews/midsummer-nights-dream-review",
         "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review"
       ],
-      "dirFiles": 12,
-      "dirClean": 10,
-      "inReviewsJson": 10,
+      "dirFiles": 13,
+      "dirClean": 11,
+      "inReviewsJson": 11,
       "missing": [
         {
           "url": "http://www.nytimes.com/2013/11/04/theater/reviews/taymors-midsummer-nights-dream-opens-brooklyn-theater.html",
@@ -23750,53 +23743,23 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "knownOutletId": "letsplaytheatricalreview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
-          "host": "forallevents.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [
+        {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
         {
           "host": "dctheaterarts.org",
           "count": 1
         },
         {
           "host": "featurepresentationvideo.substack.com",
+          "count": 1
+        },
+        {
+          "host": "mdtheatreguide.com",
           "count": 1
         },
         {
@@ -23817,6 +23780,10 @@
         },
         {
           "host": "washingtoncitypaper.com",
+          "count": 1
+        },
+        {
+          "host": "washingtonpost.com",
           "count": 1
         }
       ],
@@ -23854,92 +23821,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Midsummer Night's Dream\" review harman",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Midsummer Night's Dream\" Shakespeare review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 290,
+        "count": 281,
         "byReason": {
+          "non-review-host": 25,
+          "aggregator-internal-nav": 208,
           "not-http-url": 44,
-          "aggregator-internal-nav": 209,
-          "aggregator-section-root": 4,
-          "non-review-host": 30,
-          "date-archive-page": 2,
-          "no-review-evidence": 1
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -23947,24 +23838,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103",
           "publishDate": "2013-11-03"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
-          "host": "quayslife.com",
-          "knownOutletId": "quays-life",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-09-28"
-        },
-        {
-          "url": "https://secretstagereviews.co.uk/reviews/midsummer-nights-dream-review",
-          "host": "secretstagereviews.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-09-12"
         }
       ],
       "automatedExcludedListed": 1,
@@ -24018,58 +23891,14 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
-          "host": "forallevents.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "outletId": "letsplaytheatricalreview",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-midsummer-nights-dream-harman-regional-2026: https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream is already owned by a-midsummer-nights-dream-jentes-regional-2026 — one of the two is contaminated. Inspect data/review-texts/a-midsummer-nights-dream-jentes-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "letsplaytheatricalreview",
-            "outlet": "letsplaytheatricalreview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream"
-          },
-          {
-            "outletId": "forallevents.com",
-            "outlet": "forallevents.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/"
-          },
           {
             "outletId": "metrmag",
             "outlet": "metrmag",
@@ -24081,36 +23910,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-31T22:18:38.063Z"
-          },
-          {
-            "url": "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
-            "outletId": "mdtheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-31T22:18:38.063Z"
-          },
-          {
             "url": "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
             "outletId": "morristheatredc.com",
             "state": "live",
             "firstSeenAt": "2026-12-24T11:32:37.233Z"
-          },
-          {
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-            "outletId": "letsplaytheatricalreview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-31T22:18:38.063Z"
-          },
-          {
-            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
-            "outletId": "forallevents.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-31T22:18:38.063Z"
           },
           {
             "url": "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
@@ -24121,22 +23924,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
-            "host": "quayslife.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://secretstagereviews.co.uk/reviews/midsummer-nights-dream-review",
-            "host": "secretstagereviews.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 3,
-        "candidateCount": 6
+        "excluded": [],
+        "liveCount": 1,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-31T22:18:38.063Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -94227,17 +94019,15 @@
         "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
         "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
         "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
-        "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
         "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
         "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
+        "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
+        "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
         "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
-        "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
         "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
         "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
         "https://www.southamptontheatre.co.uk/reviews/customer-reviews/bill-bailey-vaudevillean",
-        "https://hitthetheatre.co.uk/london/shows/bill-bailey",
-        "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
-        "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/"
+        "https://hitthetheatre.co.uk/london/shows/bill-bailey"
       ],
       "dirFiles": 10,
       "dirClean": 7,
@@ -94304,7 +94094,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "chortle.co.uk",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -94322,8 +94117,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -94353,92 +94147,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Bill Bailey: Vaudevillean\" review haymarket",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 3,
-          "ticketing-listing": 1,
-          "write-path-blocked": 1,
-          "ticketing-reseller": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-02-14"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -94552,12 +94268,6 @@
             "firstSeenAt": "2026-12-17T07:02:19.777Z"
           },
           {
-            "url": "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
-            "outletId": "chortle.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-31T07:41:58.631Z"
-          },
-          {
             "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
             "outletId": "theguardian.com",
             "state": "live",
@@ -94618,17 +94328,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
-            "host": "thetimes.com",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 7,
-        "candidateCount": 11
+        "excluded": [],
+        "liveCount": 6,
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-31T14:13:08.198Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -177296,8 +177000,7 @@
       "category": "broadway",
       "previewsStartDate": "2024-11-09",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20241117",
-        "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
+        "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20241117"
       ],
       "aggregatorListedUrls": [
         "https://www.nytimes.com/2024/11/17/theater/elf-review-broadway.html",
@@ -177310,8 +177013,6 @@
         "https://nystagereview.com/2024/11/17/elf-irrepressible-holiday-hijinks-for-adults-and-kids-too/",
         "https://nystagereview.com/2024/11/17/elf-ho-ho-hokum-done-with-flair/",
         "https://newyorktheater.me/2024/11/17/elf-broadway-review",
-        "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/",
-        "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/",
         "https://www.theatermania.com/news/review-elf-on-broadway-is-a-holiday-delight-even-the-scrooges-will-enjoy_1755816/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=LF4NK7",
         "https://www.talkinbroadway.com/page/world/Elf2024.html",
@@ -177320,13 +177021,17 @@
         "https://culturesauce.com/2024/11/17/elf-broadway-review-grey-henson/",
         "https://pagesonstages.com/2024/11/23/elf/"
       ],
-      "dirFiles": 29,
-      "dirClean": 17,
-      "inReviewsJson": 17,
+      "dirFiles": 27,
+      "dirClean": 18,
+      "inReviewsJson": 18,
       "missing": [],
       "dirOnly": [
         {
           "host": "broadwaynews.com",
+          "count": 1
+        },
+        {
+          "host": "cititour.com",
           "count": 1
         },
         {
@@ -177366,66 +177071,6 @@
             }
           ],
           "reverify": true
-        },
-        {
-          "url": "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/",
-          "host": "oklahoman.com",
-          "knownOutletId": "oklahoman",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "oklahoman--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
-          "url": "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "chicagotribune--emily-mcclanathan.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -177435,23 +177080,20 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 603,
+        "count": 278,
         "byReason": {
-          "not-http-url": 120,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 424,
-          "non-review-host": 51
+          "non-review-host": 25,
+          "aggregator-internal-nav": 212,
+          "not-http-url": 37,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210",
-          "publishDate": "2025-12-10"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {
+        "https://nystagereview.com/2024/11/17/elf-ho-ho-hokum-done-with-flair/": "2026-12-18T09:24:01.093Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -177574,7 +177216,7 @@
         "liveCount": 15,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-18T09:24:01.093Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "elf-lyons-the-woman-on-the-edge-off-broadway-2026",
@@ -316364,91 +316006,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Glenn review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 7,
-          "venue-production-page": 3,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -316463,7 +316026,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T22:18:38.063Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -319213,197 +318776,37 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-        "https://www.fandango.com/critic-reviews"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "knownOutletId": "fandango",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"La Fanciulla del West\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 2
-          },
-          {
-            "arm": "naive-p0",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 3,
-          "cast-album-review": 1,
-          "bare-host": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fandango.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "fandango",
-            "outlet": "fandango",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.fandango.com/critic-reviews"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://www.fandango.com/critic-reviews",
-            "outletId": "fandango",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2027-01-01T09:14:48.996Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "host": "nytimes.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 0
       },
-      "computedAt": "2027-01-01T09:14:48.996Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -391332,7 +390735,7 @@
       "showId": "nacho-ate-spiderman-regional-2026",
       "title": "Nacho Ate Spiderman",
       "openingDate": "2026-11-12",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -391348,7 +390751,7 @@
         "https://outinjersey.net/nacho-ate-spiderman-spit-it-out-spit-it-out/"
       ],
       "dirFiles": 10,
-      "dirClean": 6,
+      "dirClean": 5,
       "inReviewsJson": 5,
       "missing": [
         {
@@ -391365,10 +390768,6 @@
         }
       ],
       "dirOnly": [
-        {
-          "host": "broadwayworld.com",
-          "count": 1
-        },
         {
           "host": "stageandcinema.com",
           "count": 1
@@ -391458,6 +390857,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -391554,7 +390954,7 @@
         "liveCount": 4,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-18T09:24:01.093Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "nachtland-off-west-end-2024",
@@ -454791,7 +454191,6 @@
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
         "https://www.encoremichigan.com/2019/01/rent-rolls-into-fisher-for-anniversary-tour/",
         "https://www.theoaklandpress.com/entertainment/rent-remains-joyous-and-relevant-in-its-return-to-fisher/article_be39f090-140a-11e9-9583-bf12ec2f3981.html",
-        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
         "https://www.broadwayworld.com/san-francisco/article/Review-RENT-at-SF-Playhouse-20261218",
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
@@ -454805,9 +454204,9 @@
         "https://www.timeout.com/london/theatre/rent-5-review",
         "https://oazis.app/en/event/rent-san-francisco"
       ],
-      "dirFiles": 14,
-      "dirClean": 6,
-      "inReviewsJson": 6,
+      "dirFiles": 15,
+      "dirClean": 7,
+      "inReviewsJson": 7,
       "missing": [
         {
           "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
@@ -454989,6 +454388,10 @@
       ],
       "dirOnly": [
         {
+          "host": "localnewsmatters.org",
+          "count": 1
+        },
+        {
           "host": "stageandcinema.com",
           "count": 1
         },
@@ -454998,39 +454401,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-          "host": "picturethispost.com",
-          "knownOutletId": "picture-this-post",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "picture-this-post--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
           "host": "leagueofcincytheatres.info",
@@ -455122,82 +454492,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Rent\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Rent\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Rent\" review francisco",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 3
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 611,
+        "count": 601,
         "byReason": {
-          "not-http-url": 115,
+          "non-review-host": 49,
           "aggregator-internal-nav": 429,
-          "aggregator-section-root": 8,
-          "non-review-host": 56,
-          "news-roundup-site": 1,
-          "bare-host": 1,
-          "census-junk-host": 1
+          "not-http-url": 115,
+          "aggregator-section-root": 8
         }
       },
       "dedupedVariants": [],
@@ -455469,17 +454773,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-            "host": "picturethispost.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-31T22:18:38.063Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -515956,12 +515254,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"That Math Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Math Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Math Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Math Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Math Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null,
+            "hidden": 3
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 7,
+          "show-listing-page": 1,
+          "stored-date-before-production": 1,
+          "ticketing-reseller": 1,
+          "merch-store": 1,
+          "aggregator-internal-nav": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -515976,7 +515333,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T13:53:07.734Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "that-parenting-musical-off-broadway-2024",
@@ -587939,7 +587296,6 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
-        "https://www.thestage.co.uk/reviews/the-nutcracker-and-the-mouse-king",
         "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
       ],
       "dirFiles": 3,
@@ -587964,8 +587320,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -587995,92 +587350,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker And The Mouse King\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 1,
-          "tag-index-page": 1,
-          "static-asset": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.thestage.co.uk/reviews/the-nutcracker-and-the-mouse-king",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2014-12-01"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
@@ -588103,17 +587380,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.thestage.co.uk/reviews/the-nutcracker-and-the-mouse-king",
-            "host": "thestage.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T13:53:07.734Z"
+      "computedAt": "2027-01-01T10:37:48.471Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -686317,18 +685588,20 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T09:14:48.996Z",
+    "at": "2027-01-01T10:37:48.471Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "six-the-musical-west-end-2021"
+      "nacho-ate-spiderman-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "elf-2024"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "six-the-musical-west-end-2021",
-      "computedAt": "2026-10-11T21:47:22.687Z",
-      "ageHours": 1955.4
+      "showId": "nacho-ate-spiderman-regional-2026",
+      "computedAt": "2026-12-18T09:24:01.093Z",
+      "ageHours": 337.2
     },
     "oldestDueRowAfterRun": null
   }

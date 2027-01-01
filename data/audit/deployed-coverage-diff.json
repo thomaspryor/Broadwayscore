@@ -1,46 +1,377 @@
 {
-  "generatedAt": "2027-01-01T09:18:06.713Z",
+  "generatedAt": "2027-01-01T10:39:21.159Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 326,
-  "clean": 324,
-  "defective": 2,
+  "checked": 322,
+  "clean": 302,
+  "defective": 20,
   "byType": {
-    "score-drift": 2
+    "missing-from-prod": 15,
+    "score-drift": 5
   },
   "shows": [
     {
-      "showId": "odyssey-regional-2026",
-      "title": "Odyssey",
-      "openingDate": "2026-12-20",
+      "showId": "flying-monkeys-regional-2026",
+      "title": "Flying Monkeys",
+      "openingDate": "2026-12-08",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 74.33)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: wbez"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 2,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-01T09:17:59.608Z"
+      "missingFromProd": [
+        "wbez"
+      ],
+      "localCount": 14,
+      "deployedCount": 13,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
     },
     {
-      "showId": "a-christmas-carol-off-broadway-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-12-03",
+      "showId": "mrs-doubtfire-regional-2026",
+      "title": "Mrs. Doubtfire",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: scenestr, the-scoop-au"
+        }
+      ],
+      "missingFromProd": [
+        "scenestr",
+        "the-scoop-au"
+      ],
+      "localCount": 13,
+      "deployedCount": 11,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "anything-goes-regional-2026",
+      "title": "Anything Goes",
+      "openingDate": "2026-11-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "5 scored outlet(s) absent from the deployed payload: harry-theatre-life, juliarank, london-theatre-reviews, the-recs, theatre-weekly"
+        }
+      ],
+      "missingFromProd": [
+        "harry-theatre-life",
+        "juliarank",
+        "london-theatre-reviews",
+        "the-recs",
+        "theatre-weekly"
+      ],
+      "localCount": 14,
+      "deployedCount": 9,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "frozen-marriott-regional-2026",
+      "title": "Frozen",
+      "openingDate": "2026-11-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: daily-herald"
+        }
+      ],
+      "missingFromProd": [
+        "daily-herald"
+      ],
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+      "title": "Jesus Christ Superstar",
+      "openingDate": "2026-10-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theverdictnyc"
+        }
+      ],
+      "missingFromProd": [
+        "theverdictnyc"
+      ],
+      "localCount": 36,
+      "deployedCount": 35,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: the-skinny"
+        }
+      ],
+      "missingFromProd": [
+        "the-skinny"
+      ],
+      "localCount": 10,
+      "deployedCount": 9,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "cats-uk-tour-regional-2026",
+      "title": "Cats",
+      "openingDate": "2026-10-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: enjoy-things, getthechance, jadar"
+        }
+      ],
+      "missingFromProd": [
+        "enjoy-things",
+        "getthechance",
+        "jadar"
+      ],
+      "localCount": 13,
+      "deployedCount": 10,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "mystic-pizza-tour-2026",
+      "title": "Mystic Pizza",
+      "openingDate": "2026-09-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theverdictnyc"
+        }
+      ],
+      "missingFromProd": [
+        "theverdictnyc"
+      ],
+      "localCount": 6,
+      "deployedCount": 5,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
+      "title": "The Curious Incident of the Dog in the Night-Time",
+      "openingDate": "2026-09-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: a-youngish-perspective, charles-hutchinson-press, londontheatre1"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective",
+        "charles-hutchinson-press",
+        "londontheatre1"
+      ],
+      "localCount": 11,
+      "deployedCount": 8,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "the-mousetrap-uk-tour-regional-2026",
+      "title": "The Mousetrap",
+      "openingDate": "2026-09-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: jadar"
+        }
+      ],
+      "missingFromProd": [
+        "jadar"
+      ],
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "burlesque-the-musical-uk-tour-regional-2026",
+      "title": "Burlesque The Musical",
+      "openingDate": "2026-08-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: harry-theatre-life"
+        }
+      ],
+      "missingFromProd": [
+        "harry-theatre-life"
+      ],
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "the-silence-of-the-lambs-uk-tour-regional-2026",
+      "title": "The Silence of the Lambs",
+      "openingDate": "2026-08-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: a-youngish-perspective, east-midlands-theatre, fairypoweredproductions, jadar"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective",
+        "east-midlands-theatre",
+        "fairypoweredproductions",
+        "jadar"
+      ],
+      "localCount": 11,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "schmigadoon-2026",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theverdictnyc"
+        }
+      ],
+      "missingFromProd": [
+        "theverdictnyc"
+      ],
+      "localCount": 45,
+      "deployedCount": 44,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "paddington-the-musical-west-end-2025",
+      "title": "Paddington The Musical",
+      "openingDate": "2025-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theverdictnyc"
+        }
+      ],
+      "missingFromProd": [
+        "theverdictnyc"
+      ],
+      "localCount": 40,
+      "deployedCount": 39,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "oh-mary-2024",
+      "title": "Oh, Mary!",
+      "openingDate": "2024-07-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theverdictnyc"
+        }
+      ],
+      "missingFromProd": [
+        "theverdictnyc"
+      ],
+      "localCount": 35,
+      "deployedCount": 34,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "rent-west-end-2026",
+      "title": "Rent",
+      "openingDate": "2026-10-08",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 85.47 vs local 83.1 (Δ2.37)"
+          "detail": "deployed cs 78.12 vs local 77.75 (Δ0.37)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 6,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-01T09:17:59.608Z"
+      "localCount": 39,
+      "deployedCount": 39,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "sinatra-the-musical-west-end-2026",
+      "title": "Sinatra The Musical",
+      "openingDate": "2026-06-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 63.63 vs local 63.24 (Δ0.39)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 45,
+      "deployedCount": 45,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "little-shop-of-horrors-off-broadway-2019",
+      "title": "Little Shop of Horrors",
+      "openingDate": "2019-09-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.67 vs local 83.84 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 25,
+      "deployedCount": 25,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "showstopper-the-improvised-musical-west-end-2023",
+      "title": "Showstopper! The Improvised Musical",
+      "openingDate": "2015-09-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.75 vs local 87 (Δ0.25)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+    },
+    {
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.63 vs local 87.69 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2027-01-01T10:39:16.499Z"
     }
   ],
   "persistentDefective": 0,
