@@ -525,6 +525,7 @@ function observeHttpsResponse(kind, url, res) {
     const chunks = [];
     const compressed = !!(res.headers && res.headers['content-encoding'] && res.headers['content-encoding'] !== 'identity');
     res.on('data', (c) => { if (!compressed) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c))); });
+    // response-error-ok: observer only, nothing waits on it; the caller's own listener settles the request.
     res.on('end', () => {
       try {
         if (!(res.statusCode >= 200 && res.statusCode < 300)) return;

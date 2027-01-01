@@ -243,6 +243,7 @@ function fetchEntriesPage(url, key, useAdmin) {
     const req = https.request(urlObj, options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) {
           reject(new Error(`Supabase fetch failed (HTTP ${res.statusCode}): ${body.substring(0, 200)}`));

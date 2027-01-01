@@ -130,6 +130,7 @@ function httpsJson(method, url, headers, body) {
     }, res => {
       let out = '';
       res.on('data', c => out += c);
+      res.on('error', () => resolve({ status: 0, json: null }));
       res.on('end', () => {
         try { resolve({ status: res.statusCode, json: JSON.parse(out) }); }
         catch { resolve({ status: res.statusCode, json: null }); }
