@@ -304,7 +304,15 @@ function stripStagePageTail(text) {
       // bio: a short last sentence run that names a writing job and is not review prose
       // a bio set off by one space is accepted only when the page's subscription promo followed it
       const m = STAGE_BIO_ANY_RE.exec(t) || (promoSeen ? STAGE_BIO_SPACE_RE.exec(t) : null);
-      if (m && STAGE_BIO_JOB_RE.test(m[1]) && !STAGE_CUTOFF_END_RE.test(m[1]) && !/[.!?]["'”’]?\s+[A-Z]/.test(m[1].replace(/^[^.]*\.\s+(?=(?:He|She|They|Follow (?:him|her|them))\b)/, ''))) n = t.slice(0, m.index);
+      if (m && STAGE_BIO_JOB_RE.test(m[1])) {
+        const firstSentence = m[1].split(/[.!?]\s/)[0];
+        // A review sentence such as "Scott is superb as the writer" is not a bio.
+        if (!/\bis (?:superb|excellent|brilliant|wonderful|great|good|convincing|effective|fine) as\b/i.test(firstSentence)) {
+          const continuations = m[1].replace(/[.!?]["'”’]?\s+(?=(?:He|She|They|Follow (?:him|her|them))\b)/g, ' ');
+          if (STAGE_CUTOFF_END_RE.test(m[1]) || /[.!?]["'”’]?\s+[A-Z]/.test(continuations)) return text;
+          n = t.slice(0, m.index);
+        }
+      }
     }
     if (n === t) break;
     t = n.replace(/\s+$/, '');

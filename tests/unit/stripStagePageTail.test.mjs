@@ -20,6 +20,27 @@ const tails = [
 const tail = tails[0];
 const body = 'The actors deliver a measured performance that holds the audience throughout the evening. '.repeat(10).trim();
 
+test('removes multi-sentence Stage biographies from real stored footers', () => {
+  const bios = [
+    'Sam Marlowe is reviews editor for The Stage. She trained and worked as an actor before becoming a full-time arts writer with a special interest in theatre and performance. She has written extensively for the Times, as well as the Independent, the i paper, Time Out, Metro, theartsdesk.com and the Chicago Tribune',
+    'Holly is a culture journalist and theatre critic. She is an editor for Backstage Magazine and reviews theatre regularly for The Stage and London Theatre. She has also written for Exeunt, the Guardian, the i Paper, the Standard, Stylist, Vogue, and other outlets.',
+    'Rosemary is a freelance critic, specialising in theatre, dance and visual art. She has written for the TLS, New Statesman, Time Out and The i, among others. She is the current Chair of the Critics’ Circle (Drama Section).',
+  ];
+  for (const bio of bios) {
+    const input = `${body} ${bio} Invest in The Stage today with a subscription starting at just £7.99 © Copyright Playbook Media Trading Company Limited 2026.`;
+    assert.equal(stripStagePageTail(input), body, bio.slice(0, 20));
+    assert.equal(storedTextForm(input, { outletId: 'thestage' }).text, body, bio.slice(0, 20));
+  }
+});
+
+test('keeps the whole footer when a possible bio cannot be safely removed', () => {
+  const input = `${body} Alex is a theatre critic. A separate sentence has an uncertain subject. Invest in The Stage today with a subscription starting at just £7.99 © Copyright Playbook Media Trading Company Limited 2026.`;
+  assert.equal(stripStagePageTail(input), input);
+  assert.equal(storedTextForm(input, { outletId: 'thestage' }).text, input);
+  const prose = `${body} Scott is superb as the writer. Invest in The Stage today with a subscription starting at just £7.99 © Copyright Playbook Media Trading Company Limited 2026.`;
+  assert.equal(stripStagePageTail(prose), `${body} Scott is superb as the writer.`);
+});
+
 test('removes the real Stage bio, subscription pitch and copyright', () => {
   for (const fixture of tails) assert.equal(stripStagePageTail(`${body} ${fixture}`), body);
 });
