@@ -7274,11 +7274,12 @@
       "ingested": 0
     },
     "beauty-and-the-beast-tour-2025|2026-10-20|Denver": {
-      "at": "2026-11-19",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 6,
-      "candidates": 3,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 7,
+      "ingested": 0
     },
     "the-sound-of-music-tour-2025|2026-10-20|Minneapolis": {
       "at": "2027-01-01",
@@ -15856,10 +15857,11 @@
       "ingested": 0
     },
     "beauty-and-the-beast-tour-2025|2026-11-10|Calgary": {
-      "at": "2026-12-04",
-      "done": false,
-      "attempts": 5,
-      "candidates": 4,
+      "at": "2027-01-01",
+      "v": 3,
+      "done": true,
+      "attempts": 1,
+      "candidates": 5,
       "ingested": 1
     },
     "the-sound-of-music-tour-2025|2026-11-10|Cincinnati": {
@@ -19109,11 +19111,12 @@
       "ingested": 0
     },
     "beauty-and-the-beast-tour-2025|2026-11-17|Edmonton": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": false,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 2
     },
     "the-sound-of-music-tour-2025|2026-11-17|Boston": {
       "at": "2027-01-01",
@@ -21741,8 +21744,8 @@
       "at": "2027-01-01",
       "v": 3,
       "done": false,
-      "attempts": 1,
-      "candidates": 4,
+      "attempts": 2,
+      "candidates": 5,
       "ingested": 0
     },
     "the-sound-of-music-tour-2025|2026-11-24|Milwaukee": {
@@ -46485,14 +46488,57 @@
     "the-sound-of-music-tour-2025|2026-11-17|Boston|https://www.metrmag.com/latest-reviews/the-sound-of-music-by-rodgers-and-hammerstein-theatre-at-the-mount-gardner-ma-review": "2027-01-01",
     "https://itsnotaboutme.tv/news/theatre-water-for-elephants": "2027-01-01",
     "water-for-elephants-tour-2025|2026-10-27|Tempe|https://www.statepress.com/article/2026/10/review-water-for-elephants": "2027-01-01",
-    "https://www.onthereels.com/after-46-years-a-christmas-carol": "2027-01-01"
+    "https://www.onthereels.com/after-46-years-a-christmas-carol": "2027-01-01",
+    "beauty-and-the-beast-tour-2025|2026-10-20|Denver|https://ingoodtastedenver.com/beauty-and-the-beast": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T13:25:35.904Z",
-    "searched": 2,
-    "ingested": 0,
-    "outOfWindow": 0,
-    "stops": []
+    "at": "2027-01-01T13:38:01.180Z",
+    "searched": 4,
+    "ingested": 3,
+    "outOfWindow": 1,
+    "stops": [
+      {
+        "key": "beauty-and-the-beast-tour-2025|2026-11-17|Edmonton",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"Beauty and the Beast\" review Edmonton",
+        "candidates": 5,
+        "ingested": [
+          {
+            "url": "https://www.broadwayworld.com/edmonton/article/Review-BEAUTY-AND-THE-BEAST-Enchants-Audiences-at-Edmontons-Northern-Alberta-Jubilee-Auditorium-20261120",
+            "outletId": "broadwayworld",
+            "action": "new"
+          },
+          {
+            "url": "https://infoedmonton.com/article/review-beauty-and-the-beast-casts-a-spell-at-the-jubilee/",
+            "outletId": null,
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 1,
+        "serpFailed": false,
+        "complete": false
+      },
+      {
+        "key": "beauty-and-the-beast-tour-2025|2026-11-10|Calgary",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"Beauty and the Beast\" review Calgary",
+        "candidates": 5,
+        "ingested": [
+          {
+            "url": "https://calgaryherald.com/arts-life/theatre/review-beauty-and-the-beast-wins-hearts-with-love-story/",
+            "outletId": "calgary-herald",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50593,7 +50639,13 @@
     "towntopics.com|actor patrick page brings all the devils": "2027-01-01",
     "princetoninfo.com|patrick page explores shakespeare s dark": "2027-01-01",
     "tapinto.net|what the princeton reviewers are saying ": "2027-01-01",
-    "latimes.com|drag artists petition asks kennedy cente": "2027-01-01"
+    "latimes.com|drag artists petition asks kennedy cente": "2027-01-01",
+    "vancouversun.com|double dose of disney beauty and the bea": "2027-01-01",
+    "broadwayworld.com|beauty and the beast at queen elizabeth ": "2027-01-01",
+    "infoedmonton.com|review beauty and the beast casts a spel": "2027-01-01",
+    "calgaryherald.com|review beauty and the beast wins hearts ": "2027-01-01",
+    "calgaryherald.com|preview broadway s new beauty and the be": "2027-01-01",
+    "cbsnews.com|behind the scenes of disney s beauty and": "2027-01-01"
   },
   "refusedV": 3
 }
