@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-31T21:34:56.168Z",
+    "at": "2027-01-01T09:49:08.525Z",
     "gateOk": true,
-    "open": 16,
+    "open": 33,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -450,5 +450,34 @@
   "london:macbeth-off-west-end-2025:macbeth-west-end-2024": {
     "at": "2026-12-30T15:50:26.260Z",
     "outcome": "split"
+  },
+  "regional:our-town-regional-2002:on-the-town-2014,our-town-2024": {
+    "at": "2027-01-01T09:48:59.277Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "our-town-regional-2002>our-town-2024",
+      "our-town-regional-2002>on-the-town-2014"
+    ]
+  },
+  "regional:spamalot-regional-2005:spamalot-2023": {
+    "at": "2027-01-01T09:48:59.277Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "spamalot-regional-2005>spamalot-2023"
+    ]
+  },
+  "regional:ragtime-regional-1996:ragtime-2009,ragtime-2025": {
+    "at": "2027-01-01T09:48:59.277Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "ragtime-regional-1996>ragtime-2025",
+      "ragtime-regional-1996>ragtime-2009"
+    ]
   }
 }
