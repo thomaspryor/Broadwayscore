@@ -1,46 +1,89 @@
 {
-  "lastRun": "2026-12-29T00:16:31.310Z",
+  "lastRun": "2027-01-01T03:20:25.311Z",
   "shows": [
     {
-      "showId": "waiting-in-the-wings-regional-2026",
-      "query": "\"Waiting in the Wings\" review Topanga Canyon",
-      "candidates": 5,
+      "showId": "north-by-northwest-regional-2026",
+      "query": "\"North by Northwest\" review San Francisco",
+      "candidates": 4,
       "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 5
+      "newOutletCandidates": [
+        {
+          "url": "https://beyondchron.org/act-offers-delightful-whimsy-in-north-by-northwest",
+          "domain": "beyondchron.org",
+          "title": "ACT Offers Fun, Whimsy in Hitchcock's “North by Northwest”"
+        }
+      ],
+      "skippedExisting": 2,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 1
     },
     {
-      "showId": "summer-1976-regional-2026",
-      "query": "\"Summer, 1976\" review Stockbridge",
+      "showId": "ill-be-seeing-you-pitlochry-festival-regional-2026",
+      "query": "\"I'll Be Seeing You\" review Pitlochry",
+      "candidates": 4,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/AllEdinburghTheatre/posts/review-ill-be-seeing-you-from-the-pft-company-at-pitlochry-festival-theatre-unti/1762924759168819/",
+          "domain": "facebook.com",
+          "title": "REVIEW: I'll Be Seeing You from the PFT company at Pitlochry ..."
+        },
+        {
+          "url": "https://www.threads.com/@pitlochryft/post/DcyLKL3HOCb/ill-be-seeing-you-listed-in-the-guardians-top-shows-to-see-this-autumn/",
+          "domain": "threads.com",
+          "title": "I'LL BE SEEING YOU listed in The Guardian's top 10 ... - Threads"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/simon-russell-beale-ill-be-seeing-you-pitlochry",
+          "domain": "telegraph.co.uk",
+          "title": "Simon Russell Beale has somehow managed to make Liberace dull"
+        }
+      ],
+      "skippedExisting": 1,
+      "skippedUnregistered": 3,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "twelfth-night-crucible-regional-2026",
+      "query": "\"Twelfth Night\" review Sheffield",
+      "candidates": 2,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://currentshakespeare.substack.com/shakespeares-twelfth-night-review",
+          "domain": "currentshakespeare.substack.com",
+          "title": "Shakespeare's Twelfth Night Review - by Matt Stubbins"
+        }
+      ],
+      "skippedExisting": 0,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "the-39-steps-hull-truck-regional-2026",
+      "query": "\"The 39 Steps\" review Hull",
+      "candidates": 8,
+      "ingested": [],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.facebook.com/hulltruck/posts/audiences-are-still-sharing-their-enjoyment-of-the-39-steps-its-a-fabulous-adapt/1559467132877587/",
+          "domain": "facebook.com",
+          "title": "The 39 Steps at Hull Truck Theatre audience reviews - Facebook"
+        },
+        {
+          "url": "https://www.facebook.com/hulltruck/videos/we-caught-up-with-the-39-steps-cast-director-and-designer-to-hear-more-about-the/2150292849034271/",
+          "domain": "facebook.com",
+          "title": "We caught up with The 39 Steps Cast, Director and Designer to hear ..."
+        }
+      ],
+      "skippedExisting": 4,
+      "skippedUnregistered": 2,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "these-are-our-neighbours-citizens-regional-2026",
+      "query": "\"These Are Our Neighbours\" review Glasgow",
       "candidates": 1,
-      "ingested": [
-        {
-          "url": "https://www.broadwayworld.com/boston/article/Review-SUMMER-1976-at-Berkshire-Theatre-Group-20261012",
-          "outletId": "broadwayworld",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "beetlejuice-regional-2026",
-      "query": "\"Beetlejuice The Musical\" review NSW",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 2
-    },
-    {
-      "showId": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
-      "query": "\"Dr. Seuss's How the Grinch Stole Christmas!\" review San Diego",
-      "candidates": 1,
       "ingested": [],
       "newOutletCandidates": [],
       "skippedExisting": 0,
@@ -48,429 +91,263 @@
       "skippedNotReview": 1
     },
     {
-      "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
-      "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review Chelsea",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/apollinairetheatre/posts/a-little-glimpse-into-the-world-of-king-philips-head-is-still-on-that-pike-just/1813405047457871/",
-          "domain": "facebook.com",
-          "title": "A little glimpse into the world of King Philip's Head Is Still on That ..."
-        }
-      ],
-      "skippedExisting": 0,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "query": "\"A Christmas Carol\" review Olney",
-      "candidates": 4,
-      "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 1,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 3
-    },
-    {
-      "showId": "an-irish-carol-regional-2026",
-      "query": "\"An Irish Carol\" review Washington",
+      "showId": "chopin-in-winter-regional-2026",
+      "query": "\"Chopin in Winter\" review Chicago",
       "candidates": 3,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://keegantheatre.com/2026/12/07/dc-theater-arts-review-an-irish-carol-2026/",
-          "domain": "keegantheatre.com",
-          "title": "DC Theater Arts Review: AN IRISH CAROL 2026"
-        }
-      ],
-      "skippedExisting": 1,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "inspecting-carol-regional-2026",
-      "query": "\"Inspecting Carol\" review North Hollywood",
-      "candidates": 6,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://thegrouprep.com/show/inspecting-carol",
-          "domain": "thegrouprep.com",
-          "title": "Inspecting Carol | The Group Rep Theatre Company"
-        }
-      ],
-      "skippedExisting": 2,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 2
-    },
-    {
-      "showId": "the-other-cinderella-regional-2026",
-      "query": "\"The Other Cinderella\" review Chicago",
-      "candidates": 4,
       "ingested": [
         {
-          "url": "https://www.spotlightonlake.com/posts/other-cinderella-turns-50-black-ensemble",
-          "outletId": "spotlightonlake",
+          "url": "https://thirdcoastreview.com/stages/2026/09/30/review-chopin-in-winter-chopin-theatre",
+          "outletId": "third-coast-review",
+          "action": "new"
+        },
+        {
+          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/chopin-in-winter-chopin-theatre/",
+          "outletId": "chicago-reader",
           "action": "new"
         }
       ],
       "newOutletCandidates": [],
-      "skippedExisting": 2,
+      "skippedExisting": 0,
       "skippedUnregistered": 0,
       "skippedNotReview": 1
     },
     {
-      "showId": "1972-regional-2026",
-      "query": "\"1972\" review Cambridge",
+      "showId": "the-winters-tale-regional-2026",
+      "query": "\"The Winter's Tale\" review Chicago",
+      "candidates": 4,
+      "ingested": [
+        {
+          "url": "https://chicagoonstage.com/the-winters-tale-cannot-escape-problem-play-curse-at-chicago-shakespeare/",
+          "outletId": "chicagoonstage",
+          "action": "new"
+        },
+        {
+          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/winters-tale-chicago-shakespeare-theater-2026/",
+          "outletId": "chicago-reader",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "heroes-of-the-fourth-turning-red-regional-2026",
+      "query": "\"Heroes of the Fourth Turning\" review Chicago",
+      "candidates": 2,
+      "ingested": [],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "nixon-in-china-regional-2026",
+      "query": "\"Nixon in China\" review Washington",
       "candidates": 4,
       "ingested": [],
       "newOutletCandidates": [
         {
-          "url": "https://csindie.com/review-1972",
-          "domain": "csindie.com",
-          "title": "Review: '1972' - Cambridge | Somerville Independent -"
-        }
-      ],
-      "skippedExisting": 3,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "a-strange-loop-regional-2026",
-      "query": "\"A Strange Loop\" review Chicago",
-      "candidates": 5,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.reddit.com/r/ChicagoTheater/comments/1x261po/a_strange_loop/",
-          "domain": "reddit.com",
-          "title": "A Strange Loop : r/ChicagoTheater - Reddit"
-        }
-      ],
-      "skippedExisting": 2,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "annie-uk-tour-regional-2026",
-      "query": "\"Annie\" UK tour review",
-      "candidates": 6,
-      "ingested": [
-        {
-          "url": "https://corrblimey.uk/2026/09/16/review-annie-the-edinburgh-playhouse/",
-          "outletId": "corrblimey",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 3
-    },
-    {
-      "showId": "bernadette-the-musical-regional-2026",
-      "query": "\"Bernadette, The Musical\" review Chicago",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/FrEdwardLooney/videos/come-with-me-to-chicago-and-hear-my-reflections-about-bernadette-the-musical-now/2689443434748795/",
-          "domain": "facebook.com",
-          "title": "Come with me to Chicago and hear my reflections about Bernadette ..."
+          "url": "https://washingtonclassicalreview.com/2026/11/15/wno-makes-the-best-of-a-problematic-venue-with-a-starry-stripped-down-nixon-in-china/",
+          "domain": "washingtonclassicalreview.com",
+          "title": "WNO makes the best of a problematic venue with a starry and lean ..."
         }
       ],
       "skippedExisting": 0,
       "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "charles-dickens-a-christmas-carol-regional-2026",
-      "query": "\"Charles Dickens’ “A Christmas Carol”\" review Boston",
-      "candidates": 3,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/100090674270582/posts/boston-add-this-one-to-your-christmas-bucket-list-charles-dickens-a-christmas-ca/1133674889664976/",
-          "domain": "facebook.com",
-          "title": "Charles Dickens' A Christmas Carol at Emerson Cutler Majestic ..."
-        },
-        {
-          "url": "https://www.facebook.com/TheCourierofMontgomeryCounty/posts/review-main-street-theaters-an-irish-carol-turns-dickens-into-a-darkly-funny-dub/1777365804389781/",
-          "domain": "facebook.com",
-          "title": "Review: Main Street Theater's “An Irish Carol” turns Dickens into a ..."
-        }
-      ],
-      "skippedExisting": 0,
-      "skippedUnregistered": 2,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "dear-evan-hansen-cygnet-regional-2026",
-      "query": "\"Dear Evan Hansen\" review San Diego",
-      "candidates": 7,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/sandiegotheatrecriticscircle/posts/cygnet-theatres-dear-evan-hansen-is-beautifully-performed-and-technically-impres/1551958133640398/",
-          "domain": "facebook.com",
-          "title": "San Diego Theatre Critics Circle reviews 'Dear Evan Hansen'"
-        },
-        {
-          "url": "https://www.san-diego-theater.com/shows/cygnet-theatre/dear-evan-hansen",
-          "domain": "san-diego-theater.com",
-          "title": "Dear Evan Hansen · Cygnet Theatre - San Diego Theater"
-        }
-      ],
-      "skippedExisting": 2,
-      "skippedUnregistered": 2,
       "skippedNotReview": 2
     },
     {
-      "showId": "even-these-things-royal-exchange-regional-2026",
-      "query": "\"Even These Things\" review Manchester",
-      "candidates": 6,
-      "ingested": [
-        {
-          "url": "https://www.thereviewshub.com/even-these-things-the-royal-exchange-manchester/",
-          "outletId": "thereviewshub",
-          "action": "new"
-        },
-        {
-          "url": "https://jadar.uk/2026/05/21/review-even-these-things",
-          "outletId": "jadar",
-          "action": "new"
-        },
-        {
-          "url": "https://www.theatrereviewsnorth.com/post/even-these-things",
-          "outletId": "theatrereviewsnorth",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [
-        {
-          "url": "https://harpymagazine.com/home-1/even-these-things-royal-exchange-theatre-review",
-          "domain": "harpymagazine.com",
-          "title": "Even These Things at Royal Exchange Theatre Review — Harpy."
-        },
-        {
-          "url": "https://www.thegrouchycritic.com/even-these-things-review-%F0%9F%8C%9F%F0%9F%8C%9F%F0%9F%8C%9F",
-          "domain": "thegrouchycritic.com",
-          "title": "Even These Things – Review - The Grouchy Critic"
-        }
-      ],
-      "skippedExisting": 1,
-      "skippedUnregistered": 2,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "green-corridors-regional-2026-city-garage-theatre",
-      "query": "\"Green Corridors\" review Santa Monica",
-      "candidates": 2,
+      "showId": "to-kill-a-mockingbird-regional-2026",
+      "query": "\"To Kill a Mockingbird\" review Boston",
+      "candidates": 3,
       "ingested": [],
       "newOutletCandidates": [
         {
-          "url": "https://seefilmla.org/review-green-corridors/",
-          "domain": "seefilmla.org",
-          "title": "Review: “Green Corridors” - South East European Film Festival"
+          "url": "https://www.facebook.com/HuntingtonTheatre/posts/we-could-not-agree-more-harper-lees-to-kill-a-mockingbird-is-not-to-be-missed-th/1608386624652923/",
+          "domain": "facebook.com",
+          "title": "To kill a mockingbird play review boston - Facebook"
         }
       ],
-      "skippedExisting": 1,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "i-hate-hamlet-regional-2026",
-      "query": "\"I Hate Hamlet\" review Chicago",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [],
       "skippedExisting": 0,
-      "skippedUnregistered": 0,
+      "skippedUnregistered": 1,
       "skippedNotReview": 2
-    },
-    {
-      "showId": "king-hedley-ii-regional-2026",
-      "query": "\"King Hedley II\" review Chicago",
-      "candidates": 3,
-      "ingested": [
-        {
-          "url": "https://www.wbez.org/theater-stages/2026/11/04/king-hedley-ii-august-wilson-city-lit-chicago-theater-review-play-november",
-          "outletId": "wbez",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "macbeth-hull-truck-regional-2026",
-      "query": "\"Macbeth\" review Hull",
-      "candidates": 5,
-      "ingested": [
-        {
-          "url": "https://www.thereviewshub.com/macbeth-hull-truck-theatre/",
-          "outletId": "thereviewshub",
-          "action": "new"
-        },
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/macbeth-octagon-theatre-25394",
-          "outletId": "british-theatre",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [
-        {
-          "url": "https://hullwhatson.com/macbeth-hull-truck-review-2026/",
-          "domain": "hullwhatson.com",
-          "title": "Macbeth at Hull Truck review: Gripping from the start"
-        }
-      ],
-      "skippedExisting": 2,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 0
-    },
-    {
-      "showId": "moon-man-walk-regional-2026",
-      "query": "\"Moon Man Walk\" review Gloucester",
-      "candidates": 3,
-      "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 0,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 3
-    },
-    {
-      "showId": "once-regional-2026",
-      "query": "\"Once\" review Herndon",
-      "candidates": 3,
-      "ingested": [
-        {
-          "url": "https://www.broadwayworld.com/washington-dc/article/Review-ONCE-at-NextStop-Theatre-20260616",
-          "outletId": "broadwayworld",
-          "action": "new"
-        }
-      ],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.fairfaxtimes.com/articles/nextstop-theatre-stages-intimate-musical-once/article_f30c4b97-92e6-4f03-9042-f3fb2b63bbd3.html",
-          "domain": "fairfaxtimes.com",
-          "title": "NextStop Theatre stages intimate musical \"Once\" | Articles"
-        }
-      ],
-      "skippedExisting": 0,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "purpose-regional-2026",
-      "query": "\"Purpose\" review Boston",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 1,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "shear-madness-regional-2026",
-      "query": "\"Shear Madness\" review Stoneham",
-      "candidates": 3,
-      "ingested": [],
-      "newOutletCandidates": [],
-      "skippedExisting": 2,
-      "skippedUnregistered": 0,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "sweeney-todd-birmingham-rep-regional-2026",
-      "query": "\"Sweeney Todd\" review Birmingham",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/chichidancefit/videos/a-deliciously-dark-night-at-the-theatre-sweeney-todd-it-was-chilling-compelling/2094793097784549/",
-          "domain": "facebook.com",
-          "title": "A deliciously dark night at the theatre… Sweeney Todd ... - Facebook"
-        }
-      ],
-      "skippedExisting": 0,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "the-crucible-regional-2027",
-      "query": "\"The Crucible\" review Mill Valley",
-      "candidates": 0,
-      "ingested": [],
-      "newOutletCandidates": []
-    },
-    {
-      "showId": "the-last-5-years-regional-2026",
-      "query": "\"The Last 5 Years\" review Glenview",
-      "candidates": 2,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://www.facebook.com/oillamptheater/videos/audiences-and-critics-agree-the-last-five-years-is-a-hit-the-last-five-years-wri/1516025510312037/",
-          "domain": "facebook.com",
-          "title": "Audiences and critics agree THE LAST FIVE YEARS is a HIT! THE ..."
-        }
-      ],
-      "skippedExisting": 0,
-      "skippedUnregistered": 1,
-      "skippedNotReview": 1
-    },
-    {
-      "showId": "the-prince-part-2-regional-2026",
-      "query": "\"The Prince, Part 2\" review Berkeley",
-      "candidates": 3,
-      "ingested": [],
-      "newOutletCandidates": [
-        {
-          "url": "https://cordellreports.com/2026/07/28/the-prince-part-1-the-life-and-times-of-niccolo-machiavelli/",
-          "domain": "cordellreports.com",
-          "title": "The Prince Part 1 – the Life and Times of Niccolo Machiavelli"
-        },
-        {
-          "url": "https://www.facebook.com/posts/another-great-review-for-the-prince-part-2",
-          "domain": "facebook.com",
-          "title": "The Prince Part 2 review at Central Works Theater - Facebook"
-        }
-      ],
-      "skippedExisting": 1,
-      "skippedUnregistered": 2,
-      "skippedNotReview": 0
     },
     {
       "showId": "the-wash-regional-2026",
       "query": "\"The Wash\" review Boston",
-      "candidates": 2,
+      "candidates": 5,
       "ingested": [],
       "newOutletCandidates": [
         {
-          "url": "https://www.facebook.com/joyce.kulhawik/posts/i-wish-more-had-come-out-in-the-wash-joyceschoices-review-of-the-wash-presented-/1495884905691804/",
-          "domain": "facebook.com",
-          "title": "Joyce's review of The Wash theater production - Facebook"
+          "url": "https://www.frontporcharts.org/the-wash",
+          "domain": "frontporcharts.org",
+          "title": "The Wash | Discover, Engage, Reserve Your Seat"
+        }
+      ],
+      "skippedExisting": 2,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "dr-jekyll-and-mr-hyde-regional-2026",
+      "query": "\"Dr. Jekyll and Mr. Hyde\" review Lowell",
+      "candidates": 1,
+      "ingested": [
+        {
+          "url": "https://sleeplesscritic.com/2026/10/30/review-exploring-mans-darker-side-in-merrimack-repertory-theatres-chilling-thriller-dr-jekyll-and-mr-hyde/",
+          "outletId": "sleeplesscritic",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 0,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "liberation-regional-2026",
+      "query": "\"Liberation\" review Berkeley",
+      "candidates": 2,
+      "ingested": [
+        {
+          "url": "https://localnewsmatters.org/2026/10/30/review-1970s-feminists-come-to-life-in-berkeley-reps-highly-entertaining-liberation/",
+          "outletId": "localnewsmatters",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "alice-formerly-of-wonderland-regional-2026",
+      "query": "\"Alice, Formerly of Wonderland\" review Palo Alto",
+      "candidates": 1,
+      "ingested": [],
+      "newOutletCandidates": [],
+      "skippedExisting": 0,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "inspecting-carol-regional-2026",
+      "query": "\"Inspecting Carol\" review North Hollywood",
+      "candidates": 1,
+      "ingested": [],
+      "newOutletCandidates": [],
+      "skippedExisting": 0,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "john-proctor-is-the-villain-regional-2026",
+      "query": "\"John Proctor is the Villain\" review San Francisco",
+      "candidates": 4,
+      "ingested": [
+        {
+          "url": "https://www.kqed.org/arts/13995767/review-john-proctor-is-the-villain-san-francisco-act",
+          "outletId": "kqed",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.theaterdogs.net/reviews/john-proctor-is-the-villain",
+          "domain": "theaterdogs.net",
+          "title": "'John Proctor' is villainously good at ACT - Chad Jones' TheaterDogs"
         }
       ],
       "skippedExisting": 0,
       "skippedUnregistered": 1,
+      "skippedNotReview": 2
+    },
+    {
+      "showId": "odyssey-regional-2026",
+      "query": "\"Odyssey\" review Washington",
+      "candidates": 3,
+      "ingested": [
+        {
+          "url": "https://mdtheatreguide.com/2026/12/theatre-review-the-odyssey-presented-by-the-washington-national-opera-at-arena-stage/",
+          "outletId": "maryland-theatre-guide",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 1,
+      "skippedUnregistered": 0,
       "skippedNotReview": 1
     },
     {
-      "showId": "waitress-tour-2026",
-      "query": "\"Waitress\" national tour review",
-      "candidates": 2,
+      "showId": "anything-goes-regional-2026",
+      "query": "\"Anything Goes\" review Sonning",
+      "candidates": 5,
+      "ingested": [
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-anything-goes-the-mill-at-sonning",
+          "outletId": "all-that-dazzles-uk",
+          "action": "new"
+        },
+        {
+          "url": "https://www.pinkprincetheatre.com/post/review-anything-goes-the-mill-at-sonning",
+          "outletId": "pinkprincetheatre",
+          "action": "new"
+        },
+        {
+          "url": "https://musicaltheatrereview.com/anything-goes-the-mill-at-sonning",
+          "outletId": "musical-theatre-review",
+          "action": "new"
+        },
+        {
+          "url": "https://www.thisisallthings.com/reviews/anything-goes",
+          "outletId": "thisisallthings",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [],
+      "skippedExisting": 0,
+      "skippedUnregistered": 0,
+      "skippedNotReview": 0
+    },
+    {
+      "showId": "the-haunting-of-hill-house-uk-tour-regional-2026",
+      "query": "\"The Haunting of Hill House\" UK tour review",
+      "candidates": 4,
       "ingested": [],
       "newOutletCandidates": [
         {
-          "url": "https://www.facebook.com/austincriticstable/posts/elise-krentzels-review-of-touring-production-of-waitress/1488678020031990/",
+          "url": "https://www.facebook.com/EverythingTheatre/posts/review-the-haunting-of-hill-house-richmond-theatre-the-production-ultimately-mis/1896736902454534/",
           "domain": "facebook.com",
-          "title": "Waitress touring production review in Austin 2026 - Facebook"
+          "title": "The Haunting of Hill House theatre review: lacking atmosphere"
+        }
+      ],
+      "skippedExisting": 2,
+      "skippedUnregistered": 1,
+      "skippedNotReview": 1
+    },
+    {
+      "showId": "sylvia-uk-tour-regional-2026",
+      "query": "\"Sylvia\" UK tour review",
+      "candidates": 4,
+      "ingested": [
+        {
+          "url": "https://musicaltheatrereview.com/sylvia-curve-leicester-and-touring",
+          "outletId": "musical-theatre-review",
+          "action": "new"
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/sylvia-curve-theatre-leicester-review",
+          "outletId": "theatreandtonic",
+          "action": "new"
+        }
+      ],
+      "newOutletCandidates": [
+        {
+          "url": "https://www.reddit.com/r/musicals/comments/1x2thzr/sylvia_a_musical_revolution_uk_tour/",
+          "domain": "reddit.com",
+          "title": "SYLVIA- A Musical Revolution UK Tour - Reddit"
         }
       ],
       "skippedExisting": 0,
