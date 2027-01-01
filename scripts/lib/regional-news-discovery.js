@@ -15,6 +15,7 @@ const cheerio = require('cheerio');
 const { fetchGoogleNewsFeed, decodeGoogleNewsLink } = require('./google-news-decode');
 const { parseGoogleNewsItems, isReviewHeadline } = require('./google-news-rss');
 const { buildDiscoveryQuery, buildDiscoveryDateRange, cityFromVenue } = require('./regional-serp-discovery');
+const { looksLikeScreenVersion } = require('./tour-stop-discovery');
 const { isUkTourVenue, isUkRegionalVenue, stripUkTourSuffix } = require('./market-label');
 
 const MAX_ITEMS = 25;
@@ -79,16 +80,46 @@ function articleProse(html) {
   return `${$('meta[property="og:title"]').attr('content') || ''} ${main}`;
 }
 
+// Inside the opening window a headline needs no "review" (isReviewHeadline), which also lets news about the show through.
+const NEWS_HEADLINE = /^(?:video|photos?|watch|listen)\b|\b(?:cast|dates?) set for\b|\bnow playing\b|\bopens (?:this|next|on|at|in|hallowe?en|tonight|\w+day)\b|\bannounc\w+|\bround[- ]?ups?\b|\bsitzprobe\b|\b(?:4k|blu-?ray|dvd)\b|\btickets?\b|\bto (?:star|open|play|return)\b/i;
+// "Little Shop of Horrors at Liverpool Playhouse": a place named like this, and not ours, is another staging.
+const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
+
+/** The headline places the review somewhere else: another theater, or the house of a different staging we list. */
+function headlineNamesElsewhere(title, show, shows) {
+  const siblings = (shows || []).filter((s) => s.id !== show.id && s.venue && fold(s.title) === fold(show.title) && !isUkTourVenue(s.venue));
+  const hay = fold(title);
+  const own = new Set(housePhrases(show.venue));
+  if (siblings.some((s) => housePhrases(s.venue).some((p) => !own.has(p) && hay.includes(` ${p} `)))) return true;
+  return !isUkTourVenue(show.venue) && HEADLINE_HOUSE.test(title) && !namesPlace(title, show);
+}
+
 const TOURING = /\btour(?:s|ing)?\b/i;
 const STAGE = /\b(?:theatre|theater|musical|stage|playhouse|hippodrome|opera house)\b/i;
-/** Whether the article is about this production. Touring shows are reviewed in every town, so "on tour" counts for them. */
+const LEAD = 1000;
+/**
+ * Whether the article is about this production: it names the place near the top, or more than once. One passing mention
+ * far down ("a run at Berkeley Rep was announced") is what a review of another staging has. Touring shows are reviewed in
+ * every town, so "on tour" counts for them.
+ */
 function proseNamesProduction(prose, show, opts) {
-  if (namesPlace(prose, show, opts)) return true;
-  return isUkTourVenue(show.venue) && TOURING.test(prose) && STAGE.test(prose);
+  const text = String(prose || '');
+  if (namesPlace(text.slice(0, LEAD), show, opts)) return true;
+  const sentences = text.slice(LEAD).split(/(?<=[.!?])\s+/);
+  if (sentences.filter((x) => namesPlace(x, show, opts)).length >= 2) return true;
+  return isUkTourVenue(show.venue) && TOURING.test(text) && STAGE.test(text);
+}
+
+/** Published while the show ran or within two weeks of its close: the bar for trusting a local outlet without a place name. */
+function duringRun(show, pubDate) {
+  const start = Date.parse(show.previewsStartDate || show.openingDate || '');
+  const end = show.closingDate ? Date.parse(show.closingDate) + 14 * DAY : Infinity;
+  const at = pubDate.getTime();
+  return Number.isFinite(start) && at >= start - DAY && at <= end;
 }
 
 /** Feed items worth resolving: the headline names the show, reads as a review, and falls inside the window. */
-function reviewItems(items, show, now = new Date()) {
+function reviewItems(items, show, now = new Date(), shows = []) {
   const range = buildDiscoveryDateRange(show, now);
   const from = Math.max(Date.parse(range.dateMin), Date.parse(show.previewsStartDate || show.openingDate || '') - 7 * DAY || 0);
   const seen = new Set();
@@ -97,7 +128,10 @@ function reviewItems(items, show, now = new Date()) {
     const at = it.pubDate.getTime();
     if (!Number.isFinite(at) || at < from || at > Date.parse(range.dateMax) || !it.link) continue;
     const title = stripSource(it.title, it.sourceName);
-    if (!isReviewHeadline({ ...it, title }, show)) continue;
+    if (!isReviewHeadline({ ...it, title }, show) || NEWS_HEADLINE.test(title) || looksLikeScreenVersion({ url: '', title })) continue;
+    // BroadwayWorld prints "Review:" on every review, so its other headlines are never one.
+    if (/broadwayworld/i.test(it.sourceName || '') && !/\breview\b/i.test(title)) continue;
+    if (headlineNamesElsewhere(title, show, shows)) continue;
     const key = `${it.sourceName}|${title}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -129,13 +163,13 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
   const items = [];
   let misses = 0;
   let unproven = 0;
-  for (const it of reviewItems(parseGoogleNewsItems(xml), show, now)) {
+  for (const it of reviewItems(parseGoogleNewsItems(xml), show, now, shows)) {
     if (misses >= DECODE_MISS_STOP) break; // Google changed or is refusing: stop asking for this show
     const link = await decodeImpl(it.link).catch(() => null);
     if (!link) { misses++; continue; }
     misses = 0;
     if (skipUrl(link)) continue;
-    if (!namesPlace(it.title, show, { houseOnly }) && !(isLocal(link) && !houseOnly)) {
+    if (!namesPlace(it.title, show, { houseOnly }) && !(!houseOnly && duringRun(show, it.pubDate) && isLocal(link))) {
       const page = fetchPageImpl ? await fetchPageImpl(link).catch(() => null) : null;
       if (!page || !proseNamesProduction(articleProse(page.content), show, { houseOnly })) { unproven++; continue; }
     }
@@ -145,4 +179,4 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
   return { ok: true, items, unproven };
 }
 
-module.exports = { newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, discoverRegionalNews };
+module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, discoverRegionalNews };

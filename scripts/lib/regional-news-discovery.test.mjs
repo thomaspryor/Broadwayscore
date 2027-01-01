@@ -64,3 +64,28 @@ test('a feed that does not load is reported, and a blocked decoder stops early',
   await run(LIB, rows, { decodeImpl: async () => { calls++; return null; } });
   assert.equal(calls, 3);
 });
+
+test('news in the opening window, round-ups, home video and other stagings are refused (real items, 2026-12-31)', () => {
+  const show = (title, venue, openingDate) => ({ id: 'x', title, market: 'regional', status: 'open', venue, openingDate, closingDate: '2026-12-30' });
+  const kept = (s, title, source, date, shows = []) => N.reviewItems([row(title, source, date)], s, NOW, shows).length;
+  const vape = show('VAPE! The Grease Parody', 'The Apollo Theater, Chicago, IL', '2026-10-20');
+  assert.equal(kept(vape, 'Cast Set For VAPE! THE GREASE PARODY in Chicago', 'BroadwayWorld', '2026-10-21'), 0);
+  assert.equal(kept(vape, 'Review: The gleefully absurd ‘Vape! The Grease Parody’', 'The DePaulia', '2026-10-28'), 1);
+  const ayli = show('As You Like It', 'Royal Shakespeare Theatre, Stratford-upon-Avon', '2026-10-06');
+  assert.equal(kept(ayli, 'Review Round Up: As You like it, Royal Shakespeare Theatre (RSC), 2026', 'Love London Love Culture', '2026-10-11'), 0);
+  const shop = show('Little Shop of Horrors', 'Hope Mill Theatre, Manchester', '2026-10-07');
+  assert.equal(kept(shop, 'Review: Little Shop of Horrors at Liverpool Playhouse *****', 'Arts City Liverpool', '2026-10-20'), 0);
+  assert.equal(kept(shop, 'Review: LITTLE SHOP OF HORRORS, Hope Mill Theatre', 'BroadwayWorld', '2026-10-08'), 1);
+  const doubt = show('Mrs. Doubtfire', 'Curve, Leicester (UK Tour)', '2026-10-01');
+  assert.equal(kept(doubt, 'Mrs. Doubtfire (4K Review) — A Family Classic Gets A Modern Makeover', 'Filmhounds', '2026-11-03'), 0);
+  assert.equal(kept(doubt, 'Review: Mrs. Doubtfire at Theatre Royal Plymouth', 'One Plymouth', '2026-11-03'), 1);
+  const london = { id: 'we', title: 'Mrs. Doubtfire', venue: 'Fortune Theatre', market: 'west-end' };
+  assert.equal(kept(doubt, 'Mrs. Doubtfire (2025/26 cast) – Fortune Theatre | Review', 'London Theatre 1', '2026-11-03', [doubt, london]), 0);
+});
+
+test('one passing mention of the place far down an article about another staging proves nothing', () => {
+  const other = `${'The Broadway production opened to cheers. '.repeat(40)} A Berkeley Rep run was announced.`;
+  assert.equal(N.proseNamesProduction(other, LIB), false);
+  assert.equal(N.proseNamesProduction(`${other} At Berkeley Rep the cast is new.`, LIB), true);
+  assert.equal(N.proseNamesProduction('Berkeley Rep opens its season with a winner.', LIB), true);
+});
