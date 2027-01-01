@@ -8134,5 +8134,52 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T22:35:25.337Z",
+    "completedAt": "2027-01-01T22:39:23.585Z",
+    "totalReviews": 108763,
+    "processed": 363,
+    "firstScored": 361,
+    "skipped": 108059,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2444755,
+      "output": 124473,
+      "cacheRead": 1511334,
+      "cacheWrite": 11331,
+      "total": 6093600
+    },
+    "costUsd": 2.2294110249999997,
+    "runId": "53208688708",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "white-rooster-regional-2026",
+        "outletId": "chicagotribune",
+        "error": "hallucinated_score: LLM admitted scoring non-review content"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T22:40:54.772Z",
+    "completedAt": "2027-01-01T22:44:27.803Z",
+    "totalReviews": 123,
+    "processed": 123,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 282423,
+      "output": 23809,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 306232
+    },
+    "costUsd": 0.26159005,
+    "runId": "53208688708",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]
