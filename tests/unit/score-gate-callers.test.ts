@@ -101,11 +101,9 @@ test('the cards print with scoreDisplayArg, and every prebuilt card file carries
   for (const f of writers) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), /entry\.scorePublic = true/, f);
 });
 
-test('the shared card serializer, the trip planner and the app rows carry a score the show page prints', async () => {
-  const { serializeShowForClient } = await import('../../src/lib/serialize-show');
-  const card = { id: 'x-2001', slug: 'x', title: 'X', venue: 'V', openingDate: '2001-01-01', status: 'closed', type: 'play' };
-  assert.equal(serializeShowForClient({ ...card, scorePublic: true }).scorePublic, true);
-  assert.ok(!serializeShowForClient(card).scorePublic);
+test('the shared card serializer, the trip planner and the app rows carry a score the show page prints', () => {
+  // Read as text: importing the serializer would load live data files.
+  assert.match(fs.readFileSync(path.join(ROOT, 'src/lib/serialize-show.ts'), 'utf8'), /scorePublic: show\.scorePublic,/);
   const trip = fs.readFileSync(path.join(ROOT, 'src/lib/trip-data.ts'), 'utf8');
   assert.match(trip, /ranked \|\| !!s\.scorePublic/);
   assert.match(trip, /\.sort\(\(a, b\) => \(ranks\.get/, 'a score on few reviews must not move a show up the planner');

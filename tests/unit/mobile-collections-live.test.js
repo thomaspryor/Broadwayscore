@@ -11,7 +11,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
 const { buildCollections, buildWhatsPlayingFeed, buildTripFeed, trimTripFile, sizes } = require('../../scripts/generate-mobile-collections.js');
-const { getBroadwayShows, getWestEndShows } = require('../../src/lib/data-core.ts');
+const { getBroadwayShows, getShowById, getWestEndShows } = require('../../src/lib/data-core.ts');
 const { getShowGrosses } = require('../../src/lib/data-grosses.ts');
 const { getAudienceBuzz } = require('../../src/lib/data-audience.ts');
 const { thisWeekRows, allTimeLeaderRows } = require('../../src/lib/box-office-this-week.ts');
@@ -72,7 +72,11 @@ test('trip planner feed: one file per city, best reviewed first, no city mixed i
     assert.deepEqual(file.index.ids, file.shows.map((s) => s.id), `${city}: rows and index agree`);
     assert.ok(file.shows.length > 50, `${city}: ${file.shows.length} shows`);
     assert.ok(file.shows.every((s) => london.has(s.category) === (city === 'london')), `${city}: only its own shows`);
-    for (let i = 1; i < file.shows.length; i++) assert.ok((file.shows[i - 1].score ?? -1) >= (file.shows[i].score ?? -1), `${city}: score order at ${i}`);
+    // A score public on few reviews prints but never ranks, so it sits among the unscored shows (BRO-10437).
+    const ranked = file.shows.filter((s) => !getShowById(s.id)?.scorePublic);
+    for (let i = 1; i < ranked.length; i++) assert.ok((ranked[i - 1].score ?? -1) >= (ranked[i].score ?? -1), `${city}: score order at ${i}`);
+    const lastRanked = file.shows.findLastIndex((s) => s.score != null && !getShowById(s.id)?.scorePublic);
+    assert.ok(file.shows.every((s, i) => i > lastRanked || !getShowById(s.id)?.scorePublic), `${city}: a score on few reviews never outranks a ranked show`);
     assert.ok(Object.values(file.index.days).some((d) => d.p.length > 5), `${city}: some day has performances`);
     const gzip = sizes(JSON.stringify(index)).gzip + sizes(JSON.stringify(file)).gzip;
     assert.ok(gzip <= BUDGET_GZIP, `${city}: ${gzip} B gzip > ${BUDGET_GZIP}`);
