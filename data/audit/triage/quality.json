@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2027-01-01T10:27:22.815Z",
+  "lastChecked": "2027-01-01T11:10:53.818Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -29,12 +29,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.4% scored (72122/73268)"
+      "message": "98.5% scored (72191/73325)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
+      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (1h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -49,7 +49,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 581 unregistered host(s)"
+      "message": "No probable domain moves in 580 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106824 review(s)"
+      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106824 review(s)"
+      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -94,7 +94,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 21h ago)"
+      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 22h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

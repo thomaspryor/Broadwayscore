@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "pass",
-  "lastChecked": "2027-01-01T10:27:22.812Z",
+  "lastChecked": "2027-01-01T11:10:53.817Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -99,7 +99,7 @@
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (69397 checked; 2 newer rating(s) waiting for the next rebuild)"
+      "message": "No published review score contradicts the critic's rating (69468 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -109,7 +109,7 @@
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 11414 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 11431 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
