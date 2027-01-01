@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:58:54.558Z",
+  "generatedAt": "2027-01-01T14:00:54.182Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,8 +13,16 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
+      "outletId": "one-minute-critic",
+      "error": "HTTP 403 for https://1minutecritic.com/feed"
+    },
+    {
       "outletId": "thereviewshub",
       "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
       "outletId": "theater-pizzazz",
@@ -37,6 +45,22 @@
       "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+    },
+    {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
     },
@@ -49,15 +73,27 @@
       "error": "HTTP 403 for https://fringereview.co.uk/review/feed/"
     },
     {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+    },
+    {
       "outletId": "everything-theatre",
       "error": "All scraping methods failed"
     },
     {
       "outletId": "theatre-weekly",
       "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "openingnight",
+      "error": "fetchPage returned an unexpected page for https://openingnight.online/wp-json/wp/v2/posts?categories=28,31,590,609&per_p"
     }
   ],
-  "itemsScanned": 886,
+  "itemsScanned": 810,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:58:39.150Z",
+  "generatedAt": "2027-01-01T14:00:38.691Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,41 +11,40 @@
   },
   "shows": [
     {
-      "showId": "anything-goes-regional-2026",
-      "title": "Anything Goes",
-      "openingDate": "2026-11-19",
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-18",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: adventuresintheatreland, theatre-vibe"
+          "detail": "1 scored outlet(s) absent from the deployed payload: 1883magazine"
         }
       ],
       "missingFromProd": [
-        "adventuresintheatreland",
-        "theatre-vibe"
+        "1883magazine"
       ],
-      "localCount": 16,
-      "deployedCount": 14,
-      "firstDefectAt": "2027-01-01T11:58:30.958Z"
+      "localCount": 17,
+      "deployedCount": 16,
+      "firstDefectAt": "2027-01-01T14:00:35.641Z"
     },
     {
-      "showId": "back-to-the-future-uk-tour-regional-2026",
-      "title": "Back to the Future: The Musical",
-      "openingDate": "2026-10-08",
+      "showId": "the-fantasticks-2026",
+      "title": "The Fantasticks",
+      "openingDate": "2026-11-16",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
+          "detail": "1 scored outlet(s) absent from the deployed payload: the-100-word-review"
         }
       ],
       "missingFromProd": [
-        "theatreandtonic"
+        "the-100-word-review"
       ],
-      "localCount": 11,
-      "deployedCount": 10,
-      "firstDefectAt": "2027-01-01T11:58:30.958Z"
+      "localCount": 40,
+      "deployedCount": 39,
+      "firstDefectAt": "2027-01-01T14:00:35.641Z"
     }
   ],
   "persistentDefective": 0,

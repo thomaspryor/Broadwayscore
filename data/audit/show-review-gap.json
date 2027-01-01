@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T11:57:06.370Z",
+  "generatedAt": "2027-01-01T13:58:49.194Z",
   "windowDays": 1095,
-  "targets": 2,
-  "auditedThisRun": 2,
-  "carriedForward": 3589,
+  "targets": 19,
+  "auditedThisRun": 19,
+  "carriedForward": 3572,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 742,
-    "missingCurrentRun": 1967,
+    "missingCurrentRun": 1966,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 896,
     "totalRecoverable": 44,
     "totalRecovered": 287,
-    "humanExcluded": 69,
-    "automatedExcluded": 921,
-    "automatedExcludedListed": 727,
-    "priorProductionCitations": 10811
+    "humanExcluded": 70,
+    "automatedExcluded": 920,
+    "automatedExcludedListed": 726,
+    "priorProductionCitations": 10801
   },
   "results": [
     {
@@ -20686,7 +20686,7 @@
     {
       "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
       "title": "A Homo Alone 2: Yikes, We Did It Again!",
-      "openingDate": "2026-11-19",
+      "openingDate": "2026-11-18",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-13",
@@ -20866,6 +20866,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -21016,7 +21017,7 @@
         "liveCount": 14,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-25T13:40:28.502Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
@@ -35981,7 +35982,6 @@
         "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://alangodwin.substack.com/a-wonderful-life",
-        "https://www.theatreinla.com/a-wonderful-life",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
@@ -35990,7 +35990,7 @@
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/"
       ],
-      "dirFiles": 13,
+      "dirFiles": 15,
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
@@ -36050,35 +36050,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://www.theatreinla.com/a-wonderful-life",
-          "host": "theatreinla.com",
-          "knownOutletId": "theatreinla",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreinla--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.theatreinla.com/a-wonderful-life"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
         {
           "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
           "host": "thewrap.com",
@@ -36290,15 +36261,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 96,
+        "count": 97,
         "byReason": {
           "not-http-url": 20,
           "aggregator-internal-nav": 38,
-          "aggregator-section-root": 5,
           "non-review-host": 21,
-          "production-database-listing": 9,
+          "aggregator-section-root": 5,
           "non-stage-review": 2,
-          "bare-host": 1
+          "census-junk-host": 1,
+          "bare-host": 1,
+          "production-database-listing": 9
         }
       },
       "dedupedVariants": [],
@@ -36311,7 +36283,7 @@
           "reason": "same-title-new-york-run"
         }
       ],
-      "automatedExcludedListed": 8,
+      "automatedExcludedListed": 7,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -36358,7 +36330,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-wonderful-life-regional-2026/mickeyjotheatre--mickey-jo-boucher.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -36406,13 +36378,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://alangodwin.substack.com/a-wonderful-life"
-          },
-          {
-            "outletId": "theatreinla",
-            "outlet": "theatreinla",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatreinla.com/a-wonderful-life"
           },
           {
             "outletId": "thewrap",
@@ -36513,13 +36478,6 @@
             "firstSeenAt": "2026-12-22T04:40:06.958Z"
           },
           {
-            "url": "https://www.theatreinla.com/a-wonderful-life",
-            "outletId": "theatreinla",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T00:29:08.037Z"
-          },
-          {
             "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
             "outletId": "thewrap",
             "state": "GAP",
@@ -36572,9 +36530,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 11
+        "candidateCount": 10
       },
-      "computedAt": "2027-01-01T00:55:42.014Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -37673,7 +37631,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -97862,37 +97820,140 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "aggregatorListedUrls": [
+        "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+        "https://stageraw.com/bobs-holiday-office-party-6/",
+        "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party"
+      ],
+      "dirFiles": 2,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bob's Holiday Office Party\" review zephyr",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 1,
+          "census-junk-host": 1,
+          "write-path-blocked": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party",
+          "host": "larchmontbuzz.com",
+          "knownOutletId": "larchmont-buzz",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-11"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "no-census-yet",
+        "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+            "outletId": "discoverhollywood.com",
+            "state": "live",
+            "firstSeenAt": "2027-01-01T13:58:49.194Z"
+          },
+          {
+            "url": "https://stageraw.com/bobs-holiday-office-party-6/",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2027-01-01T13:58:49.194Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
+        "excluded": [
+          {
+            "url": "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party",
+            "host": "larchmontbuzz.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-31T17:09:35.019Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -202726,7 +202787,7 @@
         "https://chicago.suntimes.com/theater/2026/12/09/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
         "https://aroundthetownchicago.com/theatre-reviews/flying-monkeys-reviewed-by-frank-meccia-and-a-second-from-paul-lisnek-curtain-call-chicago/"
       ],
-      "dirFiles": 18,
+      "dirFiles": 19,
       "dirClean": 13,
       "inReviewsJson": 13,
       "missing": [],
@@ -202822,7 +202883,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -237071,25 +237132,14 @@
         "https://www.seeingdance.com/hamlet-hail-to-the-thief-261115/",
         "https://www.afridiziak.com/reviews/hamlet-hail-to-the-thief/",
         "https://www.mrcarlwoodward.com/blog1/hamlet-hail-to-the-thief",
+        "https://www.londonboxoffice.co.uk/news/post/review-hamlet-hail-to-the-thief-at-the-barbican",
         "https://warks.muddystilettos.co.uk/arts-culture/review-hamlet-hail-to-the-thief",
         "https://www.curtaincallreviews.co.uk/hamlet-hail-to-the-thief",
-        "https://variety.com/radiohead-hamlet-hail-to-the-thief-barbican-1236771204",
-        "https://theatreweekly.com/new-production-images-released-for-hamlet-hail-to-the-thief-at-the-barbican-theatre/",
-        "https://www.rollingstone.co.uk/music/live-reviews/hamlet-hail-to-the-thief-review-photos-radiohead-thom-yorke-50031/",
-        "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-hamlet-hail-thief-unmissable-31588332",
-        "https://www.standard.co.uk/culture/theatre/hamlet-hail-to-the-thief-aviva-studios-manchester-review-b1226517.html",
-        "https://www.theguardian.com/stage/2025/may/07/hamlet-hail-to-the-thief-review-study-of-righteous-anger-links-shakespeare-to-radiohead",
-        "https://www.thestage.co.uk/reviews/hamlet-hail-to-the-thief-review-aviva-studios-factory-international-manchester-william-shakespeare-rsc-radiohead",
-        "https://www.thetimes.com/culture/theatre-dance/article/hamlet-hail-to-the-thief-review-moments-to-savour-amid-maelstrom-f3nk7h68s",
-        "https://www.ft.com/content/17bc7914-34e7-4498-afc6-073c1847b69f",
-        "https://www.timeout.com/uk/news/review-hamlet-hail-to-the-thief-at-factory-international-manchester-050825",
-        "https://www.telegraph.co.uk/theatre/what-to-see/hamlet-hail-to-the-thief-review-radiohead/",
-        "https://www.londonboxoffice.co.uk/news/post/review-hamlet-hail-to-the-thief-at-the-barbican",
-        "https://www.britishtheatreguide.info/reviews/hamlet-hail-to-barbican-theatr-26211"
+        "https://variety.com/radiohead-hamlet-hail-to-the-thief-barbican-1236771204"
       ],
       "dirFiles": 49,
-      "dirClean": 37,
-      "inReviewsJson": 38,
+      "dirClean": 36,
+      "inReviewsJson": 37,
       "missing": [
         {
           "url": "https://warks.muddystilettos.co.uk/arts-culture/review-hamlet-hail-to-the-thief",
@@ -237107,21 +237157,12 @@
           "url": "https://www.curtaincallreviews.co.uk/hamlet-hail-to-the-thief",
           "host": "curtaincallreviews.co.uk",
           "knownOutletId": "curtain-call-reviews",
+          "serpCensus": true,
           "sources": [
             {
               "source": "serp-census",
               "sourceUrl": null
-            },
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-hamlet-hail-to-the-thief-barbican-theatre"
             }
-          ],
-          "listingDate": "2026-11-13",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
           ]
         },
         {
@@ -237135,166 +237176,13 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://theatreweekly.com/new-production-images-released-for-hamlet-hail-to-the-thief-at-the-barbican-theatre/",
-          "host": "theatreweekly.com",
-          "knownOutletId": "theatre-weekly",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.rollingstone.co.uk/music/live-reviews/hamlet-hail-to-the-thief-review-photos-radiohead-thom-yorke-50031/",
-          "host": "rollingstone.co.uk",
-          "knownOutletId": "rollingstone",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-hamlet-hail-thief-unmissable-31588332",
-          "host": "manchestereveningnews.co.uk",
-          "knownOutletId": "manchester-evening-news",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/hamlet-hail-to-the-thief-aviva-studios-manchester-review-b1226517.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2025/may/07/hamlet-hail-to-the-thief-review-study-of-righteous-anger-links-shakespeare-to-radiohead",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/hamlet-hail-to-the-thief-review-aviva-studios-factory-international-manchester-william-shakespeare-rsc-radiohead",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/hamlet-hail-to-the-thief-review-moments-to-savour-amid-maelstrom-f3nk7h68s",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.ft.com/content/17bc7914-34e7-4498-afc6-073c1847b69f",
-          "host": "ft.com",
-          "knownOutletId": "financialtimes",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.timeout.com/uk/news/review-hamlet-hail-to-the-thief-at-factory-international-manchester-050825",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": []
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/hamlet-hail-to-the-thief-review-radiohead/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "priorRun": true,
-          "priorRunSource": "sibling-held:hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/290260/news/reviews/hamlet-hail-to-the-thief-review-round-up/"
-            },
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-hamlet-hail-to-the-thief-barbican-theatre"
-            }
-          ],
-          "listingDate": "2026-11-13",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 3,
-          "weRefStarsSource": "bestoftheatre"
         }
       ],
       "dirOnly": [
+        {
+          "host": "britishtheatreguide.info",
+          "count": 1
+        },
         {
           "host": "islingtontribune.co.uk",
           "count": 1
@@ -237308,160 +237196,58 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
-      "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 37,
-        "sources": {
-          "westendtheatre": {
-            "found": true,
-            "rows": 9,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": true,
-            "rows": 1,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": true,
-            "rows": 27,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 28,
-        "corroborated": 26,
-        "perSource": {
-          "lbo-roundup": {
-            "cited": 1,
-            "corroborated": 1
-          },
-          "bestoftheatre": {
-            "cited": 25,
-            "corroborated": 25
-          }
+      "flaggedMisses": [
+        {
+          "url": "https://www.londonboxoffice.co.uk/news/post/hamlet-hail-to-the-thief-photos",
+          "host": "londonboxoffice.co.uk",
+          "knownOutletId": "london-box-office",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-box-office--shehrazade-zafar-arif.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.londonboxoffice.co.uk/news/post/hamlet-hail-to-the-thief-photos"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         }
-      },
+      ],
+      "citedNoUrl": [],
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 314,
+        "count": 311,
         "byReason": {
-          "non-review-host": 29,
-          "aggregator-internal-nav": 205,
-          "not-http-url": 72,
+          "not-http-url": 60,
+          "aggregator-internal-nav": 219,
+          "non-review-host": 25,
           "aggregator-section-root": 4,
-          "non-stage-review": 2,
-          "roundup-page": 2
+          "roundup-page": 2,
+          "outlet-news-not-review": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.rollingstone.co.uk/music/live-reviews/hamlet-hail-to-the-thief-review-photos-radiohead-thom-yorke-50031/",
-          "host": "rollingstone.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-hamlet-hail-thief-unmissable-31588332",
-          "host": "manchestereveningnews.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/hamlet-hail-to-the-thief-aviva-studios-manchester-review-b1226517.html",
-          "host": "standard.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2025/may/07/hamlet-hail-to-the-thief-review-study-of-righteous-anger-links-shakespeare-to-radiohead",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/hamlet-hail-to-the-thief-review-aviva-studios-factory-international-manchester-william-shakespeare-rsc-radiohead",
-          "host": "thestage.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/hamlet-hail-to-the-thief-review-moments-to-savour-amid-maelstrom-f3nk7h68s",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.ft.com/content/17bc7914-34e7-4498-afc6-073c1847b69f",
-          "host": "ft.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/uk/news/review-hamlet-hail-to-the-thief-at-factory-international-manchester-050825",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/hamlet-hail-to-the-thief-review-radiohead/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
       "ingestResults": [
-        {
-          "url": "https://www.curtaincallreviews.co.uk/hamlet-hail-to-the-thief",
-          "host": "curtaincallreviews.co.uk",
-          "outletId": "curtain-call-reviews",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "hamlet-hail-to-the-thief-off-west-end-2026: https://www.curtaincallreviews.co.uk/hamlet-hail-to-the-thief has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
         {
           "url": "https://warks.muddystilettos.co.uk/arts-culture/review-hamlet-hail-to-the-thief",
           "host": "muddystilettos.co.uk",
@@ -237478,6 +237264,21 @@
           "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
+          "url": "https://www.curtaincallreviews.co.uk/hamlet-hail-to-the-thief",
+          "host": "curtaincallreviews.co.uk",
+          "outletId": "curtain-call-reviews",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
           "url": "https://variety.com/radiohead-hamlet-hail-to-the-thief-barbican-1236771204",
           "host": "variety.com",
           "outletId": "variety",
@@ -237491,24 +237292,10 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        },
-        {
-          "url": "https://theatreweekly.com/new-production-images-released-for-hamlet-hail-to-the-thief-at-the-barbican-theatre/",
-          "host": "theatreweekly.com",
-          "outletId": "theatre-weekly",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/hamlet-hail-to-the-thief-off-west-end-2026/theatre-weekly--greg-stewart.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -237532,13 +237319,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://variety.com/radiohead-hamlet-hail-to-the-thief-barbican-1236771204"
-          },
-          {
-            "outletId": "theatre-weekly",
-            "outlet": "theatre-weekly",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://theatreweekly.com/new-production-images-released-for-hamlet-hail-to-the-thief-at-the-barbican-theatre/"
           }
         ],
         "suppressedMissing": [],
@@ -237730,12 +237510,6 @@
             "firstSeenAt": "2026-11-12T00:50:39.376Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/hamlet-hail-to-the-thief-photos",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-12T00:50:39.376Z"
-          },
-          {
             "url": "https://www.theatremonkey.com/2026/11/hamlet-hail-to-the-thief-barbican-theatre/",
             "outletId": "theatremonkey.com",
             "state": "live",
@@ -237796,12 +237570,6 @@
             "firstSeenAt": "2026-12-25T12:46:16.179Z"
           },
           {
-            "url": "https://www.britishtheatreguide.info/reviews/hamlet-hail-to-barbican-theatr-26211",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-11-15T10:34:07.188Z"
-          },
-          {
             "url": "https://warks.muddystilettos.co.uk/arts-culture/review-hamlet-hail-to-the-thief",
             "outletId": "muddystilettos",
             "state": "GAP",
@@ -237821,21 +237589,20 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-17T17:45:37.164Z"
-          },
-          {
-            "url": "https://theatreweekly.com/new-production-images-released-for-hamlet-hail-to-the-thief-at-the-barbican-theatre/",
-            "outletId": "theatre-weekly",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-13T00:08:38.050Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 33,
-        "candidateCount": 37
+        "excluded": [
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/hamlet-hail-to-the-thief-photos",
+            "host": "londonboxoffice.co.uk",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 32,
+        "candidateCount": 35
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "hamlet-off-broadway-2024",
@@ -284363,7 +284130,7 @@
         "https://chicagoconcertreviews.com/2026/12/18/its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-theater-wit/",
         "https://aroundthetownchicago.com/theatre-reviews/its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-reviewed-by-frank-meccia/"
       ],
-      "dirFiles": 8,
+      "dirFiles": 9,
       "dirClean": 6,
       "inReviewsJson": 6,
       "missing": [],
@@ -284423,7 +284190,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -287648,12 +287415,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Jacob Mosley: One Night\" review reverie",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 8,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -287668,7 +287502,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T17:09:35.019Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -318710,7 +318544,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T11:41:45.389Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -369846,13 +369680,17 @@
         "https://theatreandtonic.co.uk/blog/miss-bennett-christmas-at-pemberley-park-theatre-review",
         "https://ayoungishperspective.co.uk/2026/12/10/review-christmas-at-pemberley/"
       ],
-      "dirFiles": 33,
+      "dirFiles": 34,
       "dirClean": 26,
       "inReviewsJson": 27,
       "missing": [],
       "dirOnly": [
         {
           "host": "adventuresintheatreland.com",
+          "count": 1
+        },
+        {
+          "host": "fringereview.co.uk",
           "count": 1
         },
         {
@@ -369878,10 +369716,6 @@
         {
           "host": "thetimes.com",
           "count": 1
-        },
-        {
-          "host": "viewfromthegods.co.uk",
-          "count": 1
         }
       ],
       "flaggedMisses": [],
@@ -369901,7 +369735,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -370104,7 +369939,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -409311,7 +409146,7 @@
         "https://www.londontheatredirect.com/news/event/one-day-the-musical",
         "https://www.telegraph.co.uk/theatre/what-to-see/one-day-the-musical-garrick-theatre-review/"
       ],
-      "dirFiles": 65,
+      "dirFiles": 68,
       "dirClean": 44,
       "inReviewsJson": 46,
       "missing": [
@@ -409915,7 +409750,7 @@
         "liveCount": 24,
         "candidateCount": 27
       },
-      "computedAt": "2027-01-01T00:55:42.014Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -427608,8 +427443,8 @@
         "byReason": {
           "not-http-url": 54,
           "aggregator-internal-nav": 213,
-          "aggregator-section-root": 4,
           "non-review-host": 24,
+          "aggregator-section-root": 4,
           "roundup-page": 2
         }
       },
@@ -427682,7 +427517,7 @@
         "liveCount": 8,
         "candidateCount": 8
       },
-      "computedAt": "2027-01-01T00:55:42.014Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "penelope-regional-2024",
@@ -433630,7 +433465,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -489938,12 +489773,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Standing On the Corner\" review cherry",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null,
+            "hidden": 3
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 6,
+          "non-stage-review": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -490000,7 +489903,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T17:09:35.019Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -494865,7 +494768,6 @@
         "https://www.wandermum.co.uk/stick-man-theatre-review/",
         "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
         "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
-        "https://www.timeout.com/london/theatre/stick-man-review",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
       ],
@@ -494978,37 +494880,6 @@
           "reverify": true
         },
         {
-          "url": "https://www.timeout.com/london/theatre/stick-man-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout-london--james-manning.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/london/theatre/stick-man-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-10-10",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
           "host": "ayoungertheatre.com",
           "knownOutletId": "a-younger-theatre",
@@ -495083,8 +494954,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -495338,7 +495208,7 @@
         "liveCount": 3,
         "candidateCount": 9
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -536847,7 +536717,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T00:55:42.014Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "the-crucible-crucible-regional-2024",
@@ -575425,8 +575295,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -575482,19 +575351,19 @@
       ],
       "ingestResults": [
         {
-          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-          "host": "edinburghguide.com",
-          "outletId": "edinburgh-guide",
+          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
+          "host": "theguardian.com",
+          "outletId": "guardian",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-little-match-girl-off-west-end-2026: https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554 dated 2011-11-23, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
@@ -575509,7 +575378,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
@@ -575559,9 +575428,9 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
-          "host": "theguardian.com",
-          "outletId": "guardian"
+          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
+          "host": "edinburghguide.com",
+          "outletId": "edinburgh-guide"
         }
       ],
       "listedGapSince": {},
@@ -575783,7 +575652,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -590785,7 +590654,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T00:05:45.034Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "the-party-girls-uk-tour-regional-2025",
@@ -611991,7 +611860,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2027-01-01T00:55:42.014Z"
+      "computedAt": "2027-01-01T13:58:49.194Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -685280,18 +685149,23 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T11:57:06.370Z",
+    "at": "2027-01-01T13:58:49.193Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-kings-ransom-off-west-end-2026"
+      "hamlet-hail-to-the-thief-off-west-end-2026",
+      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
+      "one-day-the-musical-west-end-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "tinderella-off-west-end-2026",
-      "computedAt": "2026-12-31T15:50:14.690Z",
-      "ageHours": 20.1
+      "showId": "hamlet-hail-to-the-thief-off-west-end-2026",
+      "computedAt": "2026-12-25T12:46:16.179Z",
+      "ageHours": 169.1
     },
     "oldestDueRowAfterRun": null
   }
