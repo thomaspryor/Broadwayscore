@@ -44,6 +44,11 @@ const PANTOS = [
   { id: 'cinderella-lyric-hammersmith-off-west-end-2026', title: 'Cinderella', venue: 'Lyric Hammersmith Theatre', previews: '2026-11-14', opened: '2026-11-21' },
 ].map(toShow);
 
+test('the old /feed/ keeps its items when the category feed is dead', () => {
+  const old = OUTLET_STRATEGY_CONFIG.theupcoming.extraUrls.find(u => u.url.endsWith('.uk/feed/'));
+  assert.strictEqual(old.rescuesPrimary, true);
+});
+
 test('every past case files to its own show only, daily and in the opening window', async () => {
   const shows = [...CASES.map(toShow), ...PANTOS];
   for (const c of CASES) {
