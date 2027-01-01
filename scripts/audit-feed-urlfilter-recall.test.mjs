@@ -96,9 +96,7 @@ test('BRO-8348: the backup search keeps only Standard review addresses', () => {
 });
 
 test('BRO-9429: an outlet filtered by headline label stays audited, and a label-only url is reported as headline-decided', () => {
-  const require9429 = createRequire(import.meta.url);
-  const { urlFilterRecall: recall } = require9429('./audit-feed-urlfilter-recall.js');
-  const rows = recall({
+  const rows = urlFilterRecall({
     amny: { strategy: 'rss', titleOrUrlFilter: /^review \||\/review-/i },
     artsdesk: { strategy: 'listing-html', urlFilter: /-review-/, orHeadline: { url: /\/theatre\//, headline: /, .+ - / }, extraUrls: ['https://x.test/dance'] },
   }, [
