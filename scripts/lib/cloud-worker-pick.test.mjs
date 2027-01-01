@@ -1253,21 +1253,16 @@ test('BRO-9883: every app-parity card the watcher files is an iPhone-app card', 
 
 // BRO-5613: the queue-age alert card only counts other cards; workers took it 13 times and could only pause.
 test('the P0/P1 queue-age alert card is never picked; the cards it counts still are', () => {
-  const { buildCardNotes } = require('./owner-alert-router.js');
-  const notes = (conditionKey) => buildCardNotes({ description: '1 P0 open; 22 P1 open', conditionKey });
-  const KEY = 'priority-queue:overdue';
-  // Read the key from the filer, so a rename there fails here.
-  assert.ok(fs.readFileSync(new URL('../check-priority-queue-health.js', import.meta.url), 'utf8').includes(`ALERT_KEY = '${KEY}'`));
+  const filer = fs.readFileSync(new URL('../check-priority-queue-health.js', import.meta.url), 'utf8');
+  // Read the title shape from the filer, so a rename there fails here.
+  assert.ok(filer.includes('title: `Overdue P0/P1 queue: ${result.p0Overdue} P0 older than 24h'));
   const title = 'Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d';
-  const alert = issue({ identifier: 'BRO-5613', priority: 1, title, description: notes(KEY) });
-  const stored = { ...alert, description: alert.description.replace(/[[\]]/g, '\\$&') }; // as Linear stores it
-  for (const card of [alert, stored]) {
+  const alert = issue({ identifier: 'BRO-5613', priority: 1, title });
+  for (const card of [alert, { ...alert, title: `BSC Daily: ${title}` }]) {
     assert.equal(skipReason(card, NOW), 'aggregate-metric');
     assert.equal(skipReason(card, NOW, { codex: true }), 'aggregate-metric');
   }
-  assert.equal(pickCloudCard([stored, issue()], { nowMs: NOW }).pick.identifier, 'BRO-100');
-  // Another alert, a comment quoting the marker, and a code card about this alert stay pickable.
-  assert.equal(skipReason({ ...alert, description: notes('priority-queue:other') }, NOW), null);
-  assert.equal(skipReason(issue({ comments: { nodes: [{ body: `[conditionKey:${KEY}]`, createdAt: OLD }] } }), NOW), null);
-  assert.equal(skipReason(issue({ description: `The card with [conditionKey:${KEY}] loops.\n${BODY}` }), NOW), null);
+  assert.equal(pickCloudCard([alert, issue()], { nowMs: NOW }).pick.identifier, 'BRO-100');
+  // A code card about this alert stays pickable.
+  assert.equal(skipReason(issue({ title: 'Stop the Overdue P0/P1 queue card looping' }), NOW), null);
 });

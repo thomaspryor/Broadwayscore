@@ -41,7 +41,7 @@ test('a card something will move is not called stuck', () => {
   assert.equal(step({ comments: { nodes: [c('Claimed by x', 3)] }, state: { name: 'In Progress', type: 'started' } }).by, 'session');
   assert.equal(step({ comments: { nodes: [c('a note', 3)] } }).by, 'worker');
   assert.equal(step({ title: 'CANARY: dispatch test' }).by, 'probe');
-  assert.equal(step({ description: `${VERIFY}\n\n\\[conditionKey:priority-queue:overdue\\]` }).by, 'alert');
+  assert.equal(step({ title: 'Overdue P0/P1 queue: 1 P0 older than 24h, 12 P1 older than 7d' }).by, 'alert');
   assert.equal(step({ title: 'Codex login store (do not close)' }).by, 'storage');
   assert.equal(step({ description: `MAC-ONLY: needs the installed launchd plists\n${VERIFY}`, comments: { nodes: [c('a note', 3)] } }, 'mac-lane').by, 'mac');
 });
