@@ -11,7 +11,7 @@ const LEDGER = path.join(os.tmpdir(), `mac-lane-first-ledger-${process.pid}.json
 process.env.DISPATCH_LEDGER_PATH = LEDGER;
 process.once('exit', () => fs.rmSync(LEDGER, { force: true }));
 
-const { macLaneStep, offerSlotToMacLane, lastLaneStartMs, laneLaunchesSince, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS } = require('../../scripts/lib/mac-lane-first.js');
+const { macLaneStep, offerSlotToMacLane, lastLaneStartMs, laneLaunchesSince, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS, LANE_MAX_REFUSED_RUN } = require('../../scripts/lib/mac-lane-first.js');
 const core = require('../../scripts/lib/dispatch-watchdog-core.js');
 const flowHealth = require('../../scripts/lib/dispatch-flow-health.js');
 const watchdog = require('../../scripts/dispatch-watchdog.js');
@@ -160,8 +160,8 @@ test('a lane whose every card is refused cannot starve the High queue', async ()
     if (!took) sweptAt = t;
     t += 90 * 1000;
   }
-  assert.equal(laneRows.length, MAC_CARDS);
-  assert.ok(sweptAt !== null && sweptAt - NOW <= 45 * MIN, `first High card after ${(sweptAt - NOW) / MIN} min`);
+  assert.equal(laneRows.length, LANE_MAX_REFUSED_RUN); // then the High queue, with cards still to offer
+  assert.ok(sweptAt !== null && sweptAt - NOW <= 20 * MIN, `first High card after ${(sweptAt - NOW) / MIN} min`);
 });
 
 const SWEEP_PLAN = {

@@ -106,6 +106,7 @@ function inWindow(ts, cutoff) {
 // reconciler got around to writing them — see dispatch-reconcile.js's
 // outcomeWindowTs header for the 2026-09-14 incident that forced this.
 const { outcomeWindowTs, ORPHAN_TIMEOUT_H } = require('./dispatch-reconcile.js');
+const { isMachineRefusedOutcome } = require('./attempt-memory.js');
 
 // A dispatch cannot have reported back before reconciliation has had a chance
 // to look at it, and reconciliation declares nothing until ORPHAN_TIMEOUT_H has
@@ -166,6 +167,7 @@ function assessAutofixEffectiveness(rows, opts = {}) {
       continue;
     }
     if (ev === 'card-pass') passes++;
+    else if (isMachineRefusedOutcome(r)) continue; // BRO-10086: the Mac refused the launch, no fix was tried
     else if (ev === 'card-fail') fails++;
     else dispatched++;
   }

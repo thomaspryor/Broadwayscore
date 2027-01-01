@@ -22,6 +22,9 @@ const LANE_START_GRACE_MS = 5 * 60 * 1000;
 const LANE_LAUNCH_WINDOW_MS = 30 * 60 * 1000;
 // The lane had nothing to start: do not re-read the whole board on every 90 s sweep.
 const LANE_EMPTY_RETRY_MS = 30 * 60 * 1000;
+// A start the Mac refused may be tried again after 30 minutes, so refused starts alone could hold every free slot.
+// After this many in a row the High queue gets its try.
+const LANE_MAX_REFUSED_RUN = 3;
 // Every global hold stops the lane too, except the watchdog's own pacing of how many cards it claims: the lane
 // has its own daily cap (linear-drain-parked.js).
 const PACING_HOLDS = new Set(['dayBudget', 'hourly']);
@@ -79,6 +82,13 @@ function lastLaneLaunchMs(laneEntries, dispatchEntries, nowMs) {
   return newestMs(laneEntries, nowMs, (e) => isLaneRow(e) && laneStartLaunched(e, byCard));
 }
 
+/** PURE. Lane starts since the High queue's last claim that did not run. */
+function refusedRunSince(laneEntries, dispatchEntries, sinceMs, nowMs) {
+  const from = sinceMs === null ? -Infinity : sinceMs;
+  const starts = (laneEntries || []).filter((e) => e && isLaneRow(e) && Date.parse(e.ts) > from && Date.parse(e.ts) <= nowMs).length;
+  return starts - laneLaunchesSince(laneEntries, dispatchEntries, from, nowMs);
+}
+
 /** PURE. How many Mac-lane starts since sinceMs really launched. */
 function laneLaunchesSince(laneEntries, dispatchEntries, sinceMs, nowMs) {
   const byCard = jobRowsByCard(dispatchEntries, nowMs);
@@ -96,9 +106,9 @@ function laneLaunchesSince(laneEntries, dispatchEntries, sinceMs, nowMs) {
  *
  * lastLaunchedMs is the lane's last turn. A start linear-next refused is not a turn: counting it gave the slot to
  * a High card for a whole job each time (Dec 30 to Jan 1: 2 of 32 Mac jobs were Mac-only, with 6 waiting). The
- * High queue still gets its turn: a refused card cools down for 6 h, so the lane soon has nothing to offer.
+ * High queue still gets its turn after LANE_MAX_REFUSED_RUN refused starts.
  */
-function macLaneStep({ plan, limit, freeSlots, lastStartMs = null, lastLaunchedMs = lastStartMs, lastClaimMs = null, lastEmptyMs = null, nowMs, env = process.env }) {
+function macLaneStep({ plan, limit, freeSlots, lastStartMs = null, lastLaunchedMs = lastStartMs, lastClaimMs = null, lastEmptyMs = null, refusedRun = 0, nowMs, env = process.env }) {
   if (env.MAC_LANE_FIRST_DISABLED === '1') return 'sweep';
   if (limit === Infinity) return 'sweep';
   if (!(freeSlots > 0)) return 'wait'; // also: the slot was filled after this plan was made
@@ -109,6 +119,7 @@ function macLaneStep({ plan, limit, freeSlots, lastStartMs = null, lastLaunchedM
   if ((plan.toDispatch || []).length) {
     if ([...(plan.retryable || []), ...(plan.p01Queue || []), ...plan.toDispatch].some((i) => i.priority === 'P0')) return 'sweep';
     if (lastLaunchedMs !== null && (lastClaimMs === null || lastClaimMs < lastLaunchedMs)) return 'sweep'; // the sweep's turn
+    if (refusedRun >= LANE_MAX_REFUSED_RUN) return 'sweep';
   }
   if (lastEmptyMs !== null && nowMs - lastEmptyMs < LANE_EMPTY_RETRY_MS) return 'sweep';
   return 'lane';
@@ -125,7 +136,8 @@ async function offerSlotToMacLane(plan, { state, runLane, readLaneLedger, readDi
     const nowMs = now();
     const laneRows = readLaneLedger();
     const jobRows = readDispatchLedger();
-    const step = macLaneStep({ plan, limit: limit(), freeSlots: freeSlots(), lastStartMs: lastLaneStartMs(laneRows, nowMs), lastLaunchedMs: lastLaneLaunchMs(laneRows, jobRows, nowMs), lastClaimMs: lastSweepClaimMs(jobRows, nowMs), lastEmptyMs: state.lastEmptyMs ?? null, nowMs, env });
+    const lastClaimMs = lastSweepClaimMs(jobRows, nowMs);
+    const step = macLaneStep({ plan, limit: limit(), freeSlots: freeSlots(), lastStartMs: lastLaneStartMs(laneRows, nowMs), lastLaunchedMs: lastLaneLaunchMs(laneRows, jobRows, nowMs), lastClaimMs, refusedRun: refusedRunSince(laneRows, jobRows, lastClaimMs, nowMs), lastEmptyMs: state.lastEmptyMs ?? null, nowMs, env });
     if (step === 'sweep') return false;
     if (step === 'wait') return true;
     if (onTick) drip = setInterval(onTick, tickMs);
@@ -151,4 +163,4 @@ async function offerSlotToMacLane(plan, { state, runLane, readLaneLedger, readDi
   } finally { if (drip) clearInterval(drip); }
 }
 
-module.exports = { macLaneStep, offerSlotToMacLane, lastLaneStartMs, lastLaneLaunchMs, lastSweepClaimMs, laneLaunchesSince, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS };
+module.exports = { macLaneStep, offerSlotToMacLane, lastLaneStartMs, lastLaneLaunchMs, lastSweepClaimMs, laneLaunchesSince, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS, LANE_MAX_REFUSED_RUN };

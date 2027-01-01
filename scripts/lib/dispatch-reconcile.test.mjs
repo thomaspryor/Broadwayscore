@@ -332,6 +332,7 @@ test('the kind vocabulary is EXACTLY these three — adding one is a breaking ch
   // a new kind cannot be added without editing this line, which is the prompt
   // to go handle it at every call site.
   assert.deepEqual(Object.entries(DECISION_KINDS).sort((a, b) => a[0].localeCompare(b[0])), [
+    ['MACHINE_REFUSED', 'machine-refused'],
     ['ORPHAN', 'orphan'],
     ['RETRY_TIMEOUT', 'retry-timeout'],
     ['TERMINAL', 'terminal'],
@@ -339,7 +340,7 @@ test('the kind vocabulary is EXACTLY these three — adding one is a breaking ch
   assert.ok(Object.isFrozen(DECISION_KINDS), 'DECISION_KINDS must be frozen — callers branch on it');
 });
 
-test('every decision carries one of the three kinds, and a still-running job yields none', () => {
+test('every decision carries one of the known kinds, and a still-running job yields none', () => {
   const ledger = [
     { ts: '2026-08-30T06:00:00Z', event: 'auto-dispatch', taskId: 'orphaned' },
     { ts: '2026-08-30T06:00:00Z', event: 'auto-dispatch', taskId: 'retried' },

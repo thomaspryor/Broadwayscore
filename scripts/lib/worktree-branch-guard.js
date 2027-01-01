@@ -121,6 +121,33 @@ function unlandedCommitsFor(branch, repoDir, defaultBranch) {
   return classifyJobBranch(branch, repoDir, defaultBranch).unlandedCommits;
 }
 
+/**
+ * BRO-10086: two kinds of "unlanded" branch must not hold a card forever. Both blocked Mac-only cards from
+ * December 26 on (BRO-8827, 9661, 10266).
+ *   - its work is on main, but a conflict during the landing rebase changed the patch, so `git cherry` still
+ *     lists it: branchLandedDespiteRebase knows that case;
+ *   - the job ended and its commits are saved on origin as parked/<branch> (unlanded-backup.js), whose card note
+ *     tells the next worker to continue from there. savedRef is set only while origin's copy is this exact tip: a
+ *     resumed job that commits again moves the tip and the branch blocks as before.
+ * Any git or network failure keeps the block.
+ */
+function explainUnlanded(name, classification, repoDir) {
+  if (!classification.unlandedCommits.length) return classification;
+  try {
+    const hud = require('./headless-unlanded-detection.js');
+    const r = hud.branchLandedDespiteRebase({ repo: repoDir, branch: name, tips: hud.recentLandingTips(repoDir) });
+    if (r.landed) return { status: 'landed', reason: r.reason, unlandedCommits: [] };
+  } catch { /* keep the block */ }
+  if (!name.startsWith('job/')) return classification;
+  try {
+    const git = (args) => gitGuard.runGitOrThrow(args, { cwd: repoDir, encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const ref = `parked/${name}`;
+    const tip = git(['rev-parse', '--verify', `refs/heads/${name}^{commit}`]);
+    if (git(['ls-remote', 'origin', `refs/heads/${ref}`]).split(/\s/)[0] === tip) return { ...classification, savedRef: ref };
+  } catch { /* keep the block */ }
+  return classification;
+}
+
 // taskId is required and used to pre-filter BEFORE any per-branch git call —
 // see the file header for why this is not optional.
 function listWorkBranchStatuses(taskId, { repoDir, defaultBranch = 'main' } = {}) {
@@ -153,8 +180,8 @@ function listWorkBranchStatuses(taskId, { repoDir, defaultBranch = 'main' } = {}
 
   return candidates.map(name => {
     try {
-      const classification = classifyJobBranch(name, repoDir, defaultBranch);
-      console.error(`[work-branch] ${name}: ${classification.status} (${classification.reason})`);
+      const classification = explainUnlanded(name, classifyJobBranch(name, repoDir, defaultBranch), repoDir);
+      console.error(`[work-branch] ${name}: ${classification.status} (${classification.reason})${classification.savedRef ? `; saved on origin as ${classification.savedRef}` : ''}`);
       return { name, ...classification };
     } catch {
       return { name, status: 'unknown', reason: 'branch check failed', unlandedCommits: [] };

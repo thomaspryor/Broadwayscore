@@ -365,7 +365,7 @@ function watchdogSpendRows(entries, now) {
   for (const { cardId, job, kind } of decisions) {
     // Orphan: no job ever spawned at all — no cost was incurred, same
     // treatment linear-drain-parked.js's own ORPHAN branch gives it.
-    if (kind === dispatchReconcile.DECISION_KINDS.ORPHAN) continue;
+    if (kind === dispatchReconcile.DECISION_KINDS.ORPHAN || kind === dispatchReconcile.DECISION_KINDS.MACHINE_REFUSED) continue;
     if (kind === dispatchReconcile.DECISION_KINDS.RETRY_TIMEOUT) {
       // Codex adversarial review: the resumed chain's own job may already
       // have incurred real cost before it stalled — dropping this silently
