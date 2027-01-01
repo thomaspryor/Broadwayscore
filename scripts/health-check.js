@@ -1020,6 +1020,7 @@ function checkSync() {
     return {
       name: 'Sync: phantom show detection',
       status: 'warn',
+      items: phantomCandidates.map((s) => s.id),
       message: `${phantomCandidates.length} open show(s) with TBA venue, no reviews, no opening date: ${names}`,
       hint: 'These may be phantom shows created by auto-discover. Verify each is a real production, then add openingDate or real venue, or delete from shows.json.'
     };
@@ -1449,6 +1450,7 @@ function checkQuality() {
       const w = disagreements[0];
       return {
         name, status: 'warn',
+        items: disagreements.map((d) => d.key),
         message: `${disagreements.length} hand-corrected rating(s) the extractor still misreads (e.g. ${w.key}: vetted ${w.vetted}, extractor ${w.extractor} via ${w.source})`,
         hint: 'The extractor bug behind a manual fix is still live and will raise the next star-vs-score card. Fix scripts/lib/score-extractors.js (not just the file) + add a case to scripts/lib/score-extractors-bro8350.test.mjs.',
       };
@@ -1588,6 +1590,7 @@ function checkQuality() {
       return {
         name: 'Quality: missing contentTier',
         status: 'warn',
+        items: hits.map((h) => `${h.showId}/${h.file}`),
         message: `${hits.length} review(s) have fullText + a real byline + no rejection flags but NO contentTier, and are NOT in reviews.json (e.g. ${worst.showId}/${worst.file})`,
         hint: 'A review-text file lost its contentTier without fullText changing, so rebuild never re-derives it. Run classifyContentTier on it and restore contentTier by hand, or add contentTier to the show\'s review file directly.',
       };
@@ -1629,6 +1632,7 @@ function checkQuality() {
       return {
         name: 'Quality: outlet domain moves',
         status: 'warn',
+        items: moves.map((m) => m.host),
         message: `${moves.length} unregistered host(s) name-match a registered outlet (e.g. ${worst.host} → ${worst.outletId}) — probable domain move dropping reviews via domain-mismatch`,
         // BRO-7822: the hourly census job auto-resolves the unambiguous shapes
         // (scripts/resolve-outlet-domain-moves.js); what is left here needs judgment.
@@ -1704,6 +1708,7 @@ function checkQuality() {
       return {
         name,
         status: 'warn',
+        items: bway.map((h) => h.id),
         message: `${bway.length} Broadway show(s) from the Show Score era have no Show Score URL or score (${ids}${bway.length > 5 ? ', ...' : ''}); ${ob} off-Broadway too, and ${scoreless} closed shows mapped but scoreless`,
         hint: 'The weekly update-show-score run tries discovery (Show Score search, then slug guesses) for a few of these each week and retries each one monthly. One still listed after a try has a page the checks refused: search show-score.com for it and add the URL to data/show-score-urls.json, then run update-show-score with show_id set.',
       };
@@ -1764,6 +1769,7 @@ function checkQuality() {
       return {
         name: 'Quality: outlet stub rate',
         status: 'warn',
+        items: flaggedOutletIds,
         message: `${flaggedOutletIds.length} outlet(s) show a broken-extractor signature (worst: ${worst.outletId} — ${worst.recentStubCount}/${worst.recentTotal} recent stubs, ${(worst.recentStubRate * 100).toFixed(0)}%)`,
         hint: 'Run `node scripts/audit-outlet-stub-rate.js` — likely a redesigned article-extractor.js pattern no longer matching. See tests/unit/theatermania-extractor.test.mjs for the fix pattern (regression test + updated extraction pattern).',
       };
@@ -1799,6 +1805,7 @@ function checkQuality() {
       return {
         name: 'Quality: outlet invalid-content rate',
         status: 'warn',
+        items: flaggedOutletIds,
         message: `${flaggedOutletIds.length} outlet(s) show a broken-extractor signature (worst: ${worst.outletId} — ${worst.recentInvalidCount}/${worst.recentTotal} recent invalid, ${(worst.recentInvalidRate * 100).toFixed(0)}% vs ${(worst.baselineInvalidRate * 100).toFixed(0)}% baseline)`,
         hint: 'Run `node scripts/audit-outlet-stub-rate.js` — wrongProduction/wrongShow-reasoned records are excluded from this check (see tasks #24/#243 for that FP sweep), so a flag here should be a genuine article-extractor.js regression. Spot-check contentTierReason on the flagged files to confirm before diving in.',
       };
@@ -1887,6 +1894,7 @@ function checkQuality() {
     runCheck('Data quality: cross-outlet attribution drift', () => {
       const name = 'Data quality: cross-outlet attribution drift';
       const snapFile = path.join(AUDIT_DIR, 'cross-outlet-attribution-drift.json');
+      const { driftItems } = require('./check-cross-outlet-attribution-drift');
       if (!fs.existsSync(snapFile)) {
         return { name, status: 'warn', message: 'No drift-check snapshot yet (cron not yet run)', hint: 'node scripts/check-cross-outlet-attribution-drift.js' };
       }
@@ -1902,7 +1910,7 @@ function checkQuality() {
         return { name, status: 'warn', message: `Skipped (${formatAge(age)} ago) — data/review-texts was not checked out in that run`, hint: 'Should not happen in data-health-check.yml, which always checks out review-texts; investigate the workflow run.' };
       }
       if (!snap.passed) {
-        return { name, status: 'warn', message: `Unreviewed cross-outlet attribution suspect(s) found (${formatAge(age)} ago)`, hint: 'node scripts/audit-cross-outlet-attributions.js --json (and --include-fulltext / --playbill-bleed) to triage' };
+        return { name, status: 'warn', items: driftItems(snap), message: `Unreviewed cross-outlet attribution suspect(s) found (${formatAge(age)} ago)`, hint: 'node scripts/audit-cross-outlet-attributions.js --json (and --include-fulltext / --playbill-bleed) to triage' };
       }
       return { name, status: 'pass', message: `No unreviewed suspects (${formatAge(age)} ago)` };
     }),
@@ -2361,6 +2369,7 @@ function checkOutletHealth() {
       return {
         name,
         status: 'warn',
+        items: visible.map((g) => `${g.showId}::${g.outletId}`),
         message: `${visible.length} usual-critic review(s) the automatic search could not settle${searching}: ${visible.slice(0, 8).map(rec.ownerLine).join(' ')}${visible.length > 8 ? ' ...' : ''}`,
         hint: 'Run `node scripts/audit-expected-critics.js`; ingest the review, or `--ack=show::outlet --note="<evidence>"` when the outlet did not review it. Per-cell search attempts: node scripts/recover-expected-critics.js --plan-only and its state file (BRO-7312).',
       };
@@ -2381,6 +2390,7 @@ function checkOutletHealth() {
       return {
         name: 'Quality: coverageExpectation drift',
         status: 'warn',
+        items: result.needsReprobe.map(String),
         message: `${result.needsReprobe.length} outlet(s) need coverageExpectation re-decision: ${result.needsReprobe.join(', ')}`,
         hint: 'Run `node scripts/audit-standing-coverage.js --coverage-expectation` and update outlet-registry.json coverageExpectation/coverageExpectationDecidedAt.',
       };
@@ -4574,7 +4584,8 @@ async function getOpenFeedbackReviewIssues() {
       skipped: false,
       issues: response
         .filter(i => !i.pull_request)
-        .map(i => ({ number: i.number, title: i.title, createdAt: i.created_at, url: i.html_url })),
+        .map(i => ({ number: i.number, title: i.title, createdAt: i.created_at, updatedAt: i.updated_at, url: i.html_url,
+          labels: (i.labels || []).map(l => (typeof l === 'string' ? l : l.name)) })),
     };
   } catch (err) {
     console.error(`[Feedback issues] API error: ${err.message}`);
@@ -4615,6 +4626,7 @@ function readerReportBacklogResults(summary, now = new Date()) {
   return [{
     name,
     status: 'warn',
+    items: stale.map((i) => ({ key: `#${i.number}`, since: i.createdAt })),
     message: `${stale.length} reader report(s) open longer than a day (oldest ${days}d): ${stale.slice(0, 5).map((i) => `#${i.number}`).join(', ')}`,
     hint: 'Each should have a worker card (label carded). Finish the oldest first and close the issue with what changed; node scripts/card-parked-feedback.js files any missing card.',
   }];
@@ -4626,11 +4638,23 @@ function readerReportBacklogResults(summary, now = new Date()) {
 // BRO-5164: a read that found nothing returns a same-name pass row (the only
 // way health-row-probe.js can read a fixed row as 'absent'); a skipped or
 // failed read returns [] so it can never verify a fix.
+// BRO-10359: an issue whose ticket is filed is not waiting to be sorted. #1272 was ticketed 29 minutes after it
+// arrived and still made this row 17 minutes later. A ticket with no word on the issue for a day counts again.
+const FEEDBACK_TICKET_LABELS = ['carded', 'linear-card'];
+function feedbackIssueWaiting(issue, now) {
+  if (!(issue.labels || []).some((l) => FEEDBACK_TICKET_LABELS.includes(l))) return true;
+  const quietMs = now - new Date(issue.updatedAt);
+  return !(quietMs <= 24 * 3600000);
+}
+
 function feedbackBacklogResults(feedbackSummary, now = new Date()) {
   if (!feedbackSummary || feedbackSummary.skipped || !Array.isArray(feedbackSummary.issues)) return [];
-  const issues = feedbackSummary.issues;
+  const issues = feedbackSummary.issues.filter((i) => feedbackIssueWaiting(i, now));
   if (issues.length === 0) {
-    return [{ name: 'Feedback: needs-manual-review backlog', status: 'pass', message: 'No open user-feedback issues awaiting manual review' }];
+    const ticketed = feedbackSummary.issues.length;
+    return [{ name: 'Feedback: needs-manual-review backlog', status: 'pass', message: ticketed
+      ? `No user-feedback issue without a ticket (${ticketed} open, each ticketed and touched in the last day)`
+      : 'No open user-feedback issues awaiting manual review' }];
   }
   const newest = [...issues].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
   const oldest = [...issues].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))[0];
@@ -4730,6 +4754,7 @@ function obClosingBacklogResults(report, now = new Date(), shows = null) {
   const blindResult = blind.length ? [{
     name: 'Data: OB shows no closing signal can detect',
     status: 'warn',
+    items: blind.map((b) => b.showId),
     message: `${blind.length} open Off-Broadway show(s) have no TodayTix id, no review texts and no closingDate, so a closure would go unnoticed. Oldest: ${blind.reduce((a, b) => (b.daysOpen > a.daysOpen ? b : a)).showId}`,
     hint: 'Verify each on its venue/ticketing page; set closingDate (and status if closed) in shows.json (data repo), or add closingDate once announced.',
   }] : Array.isArray(report.unmonitoredOpenShows)
@@ -4824,6 +4849,7 @@ function tourAutomationResults({ sweep, dates, autocreate } = {}, now = new Date
     out.push({
       name: 'Data: tour dates need a look',
       status: 'warn',
+      items: problems.map((p) => p.id),
       message: `${problems.length} tour(s) could not be dated automatically: ${problems.map(p => `${p.id} (${p.problem})`).join('; ')}`,
       hint: 'See data/audit/tour-dates.json. A page that parses to nothing usually means Tours To You changed layout or the slug differs (set tourScheduleSlug on the entry).',
     });
@@ -5031,6 +5057,7 @@ function cloudMemoryDriftResults(report, now = new Date()) {
     out.push({
       name: 'Memory: cloud notes not reaching the Mac',
       status: 'warn',
+      items: aged.map((a) => a.name),
       message: `${aged.length} cloud-memory note(s) differ from the Mac's memory for over ${CLOUD_MEMORY_DRIFT_MAX_HOURS}h. Oldest: ${aged[0].name} (${aged[0].reason}, ${Math.round(aged[0].hours)}h)`,
       hint: "The Mac's session-stop sync (scripts/sync-memory-to-repo.sh --commit from ~/Broadwayscore) is not adopting them; check that checkout is on main and can pull. List: data/audit/cloud-memory-drift.json.",
     });
@@ -5135,6 +5162,7 @@ function reverseDiscoveryBacklogResults(report, state, now = new Date()) {
   return [{
     name: 'Data: reviewed shows missing from shows.json',
     status: ranked.status,
+    items: ranked.keys,
     message,
     hint: 'Review data/audit/reverse-discovery-candidates.json; validate each via node scripts/validate-show-venue.js, then add per CLAUDE.md §3.',
   }];

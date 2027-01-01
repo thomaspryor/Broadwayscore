@@ -12,7 +12,7 @@ function approvedFixDriftResults(run) {
   }
   return [{ name, status: report.unexplainedCount > 0 ? 'warn' : 'pass',
     message: `${report.unexplainedCount} unexplained approved-fix drift(s) across ${report.scannedWithApprovedFixes} files with approvals`,
-    ...(report.unexplainedCount > 0 ? { hint: 'node scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.' } : {}),
+    ...(report.unexplainedCount > 0 ? { items: (report.unexplained || []).map((d) => `${d.file}|${d.field}`), hint: 'node scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.' } : {}),
   }];
 }
 

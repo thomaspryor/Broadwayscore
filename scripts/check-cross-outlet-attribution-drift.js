@@ -63,17 +63,40 @@ function parseCount(output, label) {
   return m ? Number(m[1]) : null;
 }
 
-function main() {
-  // --help/-h BEFORE runTest(): this script shells out to a 120s `node --test`
-  // pass over the whole review corpus and then writes a snapshot file, which
-  // is exactly the "real side effects on --help" class test.yml's help-flag
-  // safety audit blocks on (it reddened Lint Workflows in run 31857433854).
-  // Same pattern as classify-unscored-blocked-url.js / collect-review-texts.js.
-  if (hasHelpFlag(process.argv.slice(2))) {
-    console.log(USAGE);
-    return;
-  }
-  const { exitCode, output } = runTest();
+/**
+ * BRO-10359: the cases behind a failed run, so each has its own clock in the digest (scripts/lib/health-first-seen.js).
+ * Without them, a review flagged 13 minutes after it arrived read as a problem "since Dec 18", while the repair that
+ * confirmed it an hour later had not had a turn. `files` are the three scans' suspects; a failed assertion the scans do
+ * not explain is a case of its own. Returns null (the row keeps the category clock: shown) when a failure has no name.
+ */
+function casesOf({ output, files }) {
+  const failed = [...String(output || '').matchAll(/^(?:not ok \d+ - |✖ )(.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1].trim()).filter((n) => n !== 'failing tests:');
+  const count = parseCount(output, 'fail');
+  const names = [...new Set(failed)];
+  if (!names.length || names.length !== count) return null;
+  const SCANS = /suspects remain|byline-bleed groups remain/;
+  const scanned = names.filter((n) => SCANS.test(n));
+  if (scanned.length && !files.length) return null;
+  return [...files, ...names.filter((n) => !SCANS.test(n)).map((n) => `assertion: ${n}`)];
+}
+
+const NEW_TEXT_MS = 48 * 3_600_000;
+/**
+ * Dated only when the text came in within the last two days: it cannot have been doubted before that. An older review can
+ * become doubtful today (its name was filled in, or a second credit arrived), so it stays undated and its first sighting counts.
+ */
+function dated(key, readReview, nowMs = Date.now()) {
+  let d = null;
+  try { d = readReview(key); } catch { /* not a review file, or gone */ }
+  const since = d && (d.textFetchedAt || d.firstSeenAt);
+  return nowMs - Date.parse(since || '') < NEW_TEXT_MS ? { key, since } : { key };
+}
+
+/** What health-check.js puts on the row; undefined for a snapshot without cases. */
+const driftItems = (snap) => (snap && Array.isArray(snap.cases) && snap.cases.length ? snap.cases : undefined);
+
+/** The snapshot for one test run. `suspects` lists the scans' files and is only called for a failed run. */
+function buildSnapshot({ exitCode, output }, { suspects, readReview }) {
   const passed = exitCode === 0;
   const total = parseCount(output, 'tests');
   const skipped = parseCount(output, 'skipped');
@@ -84,7 +107,11 @@ function main() {
   // of surfacing that the parser itself needs updating.
   const summaryUnparseable = total === null;
   const allSkipped = !summaryUnparseable && skipped !== null && skipped === total;
-  const snapshot = {
+  let cases = null;
+  if (!passed && !summaryUnparseable) {
+    try { cases = casesOf({ output, files: suspects() }); } catch (err) { console.log(`cases not listed: ${err.message}`); }
+  }
+  return {
     updatedAt: new Date().toISOString(),
     exitCode,
     passed,
@@ -92,8 +119,26 @@ function main() {
     summaryUnparseable,
     total,
     skipped,
+    ...(cases ? { cases: cases.map((c) => dated(c, readReview)) } : {}),
     outputTail: output.length > OUTPUT_TAIL_CHARS ? output.slice(-OUTPUT_TAIL_CHARS) : output,
   };
+}
+
+function main() {
+  // --help/-h BEFORE runTest(): this script shells out to a 120s `node --test`
+  // pass over the whole review corpus and then writes a snapshot file, which
+  // is exactly the "real side effects on --help" class test.yml's help-flag
+  // safety audit blocks on (it reddened Lint Workflows in run 31857433854).
+  // Same pattern as classify-unscored-blocked-url.js / collect-review-texts.js.
+  if (hasHelpFlag(process.argv.slice(2))) {
+    console.log(USAGE);
+    return;
+  }
+  const snapshot = buildSnapshot(runTest(), {
+    suspects: () => [...require('./settle-cross-outlet-bylines').auditSuspects()],
+    readReview: (rel) => JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'review-texts', rel), 'utf8')),
+  });
+  const { exitCode, passed, allSkipped, summaryUnparseable } = snapshot;
   fs.mkdirSync(path.dirname(SNAPSHOT_PATH), { recursive: true });
   fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(snapshot, null, 2) + '\n');
   if (summaryUnparseable) {
@@ -110,6 +155,6 @@ function main() {
   process.exitCode = 0;
 }
 
-module.exports = { parseCount };
+module.exports = { parseCount, casesOf, dated, driftItems, buildSnapshot };
 
 if (require.main === module) main();

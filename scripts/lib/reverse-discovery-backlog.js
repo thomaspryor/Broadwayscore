@@ -79,14 +79,16 @@ function rankReverseDiscoveryBacklog({ candidates, state, nowMs, isStillMissing 
 
   const withAge = candidates.map((c) => {
     let ageDays = null;
+    let key = null;
     try {
-      const entry = st[candidateKey(c)];
+      key = candidateKey(c);
+      const entry = st[key];
       const seen = entry && entry.firstSeen ? Date.parse(entry.firstSeen) : NaN;
       if (Number.isFinite(seen)) ageDays = Math.floor((nowMs - seen) / 86400000);
     } catch {
       // A malformed candidate must not take down the whole digest.
     }
-    return { ...c, ageDays, evidenceAnchored: EVIDENCE_SOURCES.has(c.source) };
+    return { ...c, ageDays, key, evidenceAnchored: EVIDENCE_SOURCES.has(c.source) };
   });
 
   // Oldest first, exactly as obClosingBacklogResults ranks: entries with no
@@ -117,6 +119,7 @@ function rankReverseDiscoveryBacklog({ candidates, state, nowMs, isStillMissing 
 
   return {
     count: withAge.length,
+    keys: withAge.every((c) => c.key) ? withAge.map((c) => c.key) : undefined, // each show's own clock in the digest (BRO-10359)
     status: agedEvidence.length > 0 ? 'error' : 'warn',
     oldest,
     agedEvidence,

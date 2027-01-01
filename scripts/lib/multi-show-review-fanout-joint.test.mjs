@@ -810,11 +810,24 @@ test('BRO-10427: undoing such an old split marks the other show\'s half instead 
   for (const s of SHOWS) fs.mkdirSync(path.join(dir, s.id));
   const file = path.join(dir, SHOWS[0].id, 'g--c.json'), childFile = path.join(dir, SHOWS[1].id, 'g--c.json');
   const common = { outletId: 'g', outlet: 'G', criticName: 'C', url: 'https://e.com/a', contentTier: 'complete', publishDate: '2016-12-17', multiShowSplitAnchorKind: 'joint' };
-  fs.writeFileSync(file, JSON.stringify({ ...common, showId: SHOWS[0].id, fullText: text, multiShowSplitParent: true, multiShowSplitTextLength: 900, multiShowSplitOriginalLength: text.length, multiShowSplitChildShowIds: [SHOWS[1].id] }));
-  fs.writeFileSync(childFile, JSON.stringify({ ...common, showId: SHOWS[1].id, fullText: text.slice(-900), multiShowSplitChild: true, multiShowSplitParentShowId: SHOWS[0].id }));
+  const write = (childExtra) => {
+    fs.writeFileSync(file, JSON.stringify({ ...common, showId: SHOWS[0].id, fullText: text, multiShowSplitParent: true, multiShowSplitTextLength: 900, multiShowSplitOriginalLength: text.length, multiShowSplitChildShowIds: [SHOWS[1].id] }));
+    fs.writeFileSync(childFile, JSON.stringify({ ...common, showId: SHOWS[1].id, fullText: text.slice(-900), multiShowSplitChild: true, multiShowSplitParentShowId: SHOWS[0].id, ...childExtra }));
+  };
+  write({});
   try {
     assert.ok(applyMultiShowFanoutToFile(file, { shows: SHOWS, reviewTextsDir: dir, joint: true }).unsplit);
     assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).fullText, text);
     assert.equal(JSON.parse(fs.readFileSync(childFile, 'utf8')).wrongShow, true);
+
+    // BRO-10464: an approved fix said the half IS a review of its show: it stays shown with its text, and the two files
+    // stay one article for the url check.
+    write({ approvedFixes: [{ fixId: 'f', field: 'wrongShow', at: '2027-01-01T00:00:00Z', newValue: false }] });
+    applyMultiShowFanoutToFile(file, { shows: SHOWS, reviewTextsDir: dir, joint: true });
+    const kept = JSON.parse(fs.readFileSync(childFile, 'utf8')), parent = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.notEqual(kept.wrongShow, true);
+    assert.equal(kept.fullText, text.slice(-900));
+    assert.deepEqual([kept.isCombinedReview, kept.combinedWith, kept.multiShowSplitChild], [true, [SHOWS[0].id], undefined]);
+    assert.deepEqual([parent.isCombinedReview, parent.combinedWith, parent.multiShowSplitParent], [true, [SHOWS[1].id], undefined]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

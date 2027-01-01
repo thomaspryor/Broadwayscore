@@ -1669,6 +1669,7 @@ function unsplitArticle(filePath, data, reviewTextsDir, ownShowId, opts = {}) {
     return out;
   };
   const children = [];
+  const approvedShows = [];
   for (const childShowId of data.multiShowSplitChildShowIds || []) {
     const childPath = path.join(reviewTextsDir, childShowId, path.basename(filePath));
     let child;
@@ -1687,9 +1688,20 @@ function unsplitArticle(filePath, data, reviewTextsDir, ownShowId, opts = {}) {
       }
       continue;
     }
+    const neverReviewed = !!(opts.notReviewed && opts.notReviewed.has(childShowId));
+    if (neverReviewed && !require('./approved-fix-writer-guards').canChangeApprovedField(child, 'wrongShow', true)) {
+      // An approved fix says this file is a review of this show (BRO-10464). Its text stays, since the approval is tied to it,
+      // and both files become joint copies: without that, the url check would hide one of the pair as a duplicate.
+      const kept = { ...child, multiShowUnsplitAt: now, isCombinedReview: true, combinedWith: [ownShowId] };
+      for (const k of SPLIT_FIELDS) delete kept[k];
+      safeWriteReview(childPath, kept, { merge: false, force: true });
+      approvedShows.push(childShowId);
+      children.push(childShowId);
+      continue;
+    }
     const next = strip(child);
     next.fullText = data.fullText;
-    if (opts.notReviewed && opts.notReviewed.has(childShowId)) {
+    if (neverReviewed) {
       // Named only as a performer's earlier job: this show was never reviewed here, so the whole article is not its review.
       // lane-exempt: takes back a file this splitter made itself; the article's own review stays on its own show.
       invalidateWrongShowAutoClear(next);
@@ -1699,7 +1711,9 @@ function unsplitArticle(filePath, data, reviewTextsDir, ownShowId, opts = {}) {
     safeWriteReview(childPath, next, { merge: false, force: true });
     children.push(childShowId);
   }
-  safeWriteReview(filePath, strip(data), { merge: false, force: true });
+  const parent = strip(data);
+  if (!combined && approvedShows.length) Object.assign(parent, { isCombinedReview: true, combinedWith: approvedShows });
+  safeWriteReview(filePath, parent, { merge: false, force: true });
   return { children };
 }
 
