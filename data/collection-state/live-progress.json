@@ -1,113 +1,21 @@
 {
-  "updatedAt": "2027-01-01T00:40:52.048Z",
-  "processed": 166,
-  "failed": 298,
-  "successRate": "35.8%",
+  "updatedAt": "2027-01-01T00:58:12.501Z",
+  "processed": 228,
+  "failed": 326,
+  "successRate": "41.2%",
   "tierBreakdown": {
-    "playwright": 104,
-    "amp": 5,
-    "browserbase": 5,
-    "directCookies": 0,
-    "scrapingdog": 13,
+    "playwright": 130,
+    "amp": 8,
+    "browserbase": 7,
+    "directCookies": 3,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 29,
-    "archive": 41
+    "brightdata": 10,
+    "archiveToday": 32,
+    "archive": 71
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 27,
   "recentActivity": [
-    {
-      "t": "2026-12-31T23:53:16.049Z",
-      "event": "bb-session",
-      "session": "e3be5e04",
-      "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.1048461"
-    },
-    {
-      "t": "2026-12-31T23:53:29.441Z",
-      "event": "bb-session",
-      "session": "c9b3a5d5",
-      "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.1048461"
-    },
-    {
-      "t": "2026-12-31T23:54:04.981Z",
-      "event": "bb-session",
-      "session": "31073782",
-      "url": "https://stream.wsj.com/story/latest-headlines/SS-2-63399/SS-2-461881/"
-    },
-    {
-      "t": "2026-12-31T23:54:05.412Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2027-01-01T00:03:24.874Z",
-      "event": "bb-session",
-      "session": "d2bf757d",
-      "url": "https://variety.com/2024/legit/reviews/romeo-juliet-broadway-review-kit-connor-r"
-    },
-    {
-      "t": "2027-01-01T00:03:45.933Z",
-      "event": "bb-session",
-      "session": "4c4eb498",
-      "url": "https://variety.com/2024/legit/reviews/romeo-juliet-broadway-review-kit-connor-r"
-    },
-    {
-      "t": "2027-01-01T00:04:18.007Z",
-      "event": "bb-session",
-      "session": "14bb7d8e",
-      "url": "https://variety.com/2024/legit/reviews/left-on-tenth-review-julianna-margulies-p"
-    },
-    {
-      "t": "2027-01-01T00:04:43.682Z",
-      "event": "bb-session",
-      "session": "14dab879",
-      "url": "https://www.washingtonpost.com/theater-dance/2024/11/14/left-on-tenth-review-jul"
-    },
-    {
-      "t": "2027-01-01T00:04:44.145Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2027-01-01T00:07:21.318Z",
-      "event": "bb-session",
-      "session": "8fd8d40e",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
-    },
-    {
-      "t": "2027-01-01T00:07:28.917Z",
-      "event": "bb-session",
-      "session": "fa84604d",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
-    },
-    {
-      "t": "2027-01-01T00:08:27.766Z",
-      "event": "bb-session",
-      "session": "d02788b2",
-      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
-    },
-    {
-      "t": "2027-01-01T00:08:28.304Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T00:12:10.326Z",
-      "event": "bb-session",
-      "session": "a9e69e0a",
-      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
-    },
-    {
-      "t": "2027-01-01T00:12:10.814Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T00:14:48.299Z",
-      "event": "bb-session",
-      "session": "c068f85e",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-sign-in-sidney-brusteins-wi"
-    },
     {
       "t": "2027-01-01T00:16:04.921Z",
       "event": "bb-session",
@@ -131,6 +39,96 @@
       "event": "bb-session",
       "session": "a95d6f24",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/parade-broadway-review-12353386"
+    },
+    {
+      "t": "2027-01-01T00:32:50.701Z",
+      "event": "bb-session",
+      "session": "e9c232fa",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-collaboration-broadway-revi"
+    },
+    {
+      "t": "2027-01-01T00:33:00.322Z",
+      "event": "bb-session",
+      "session": "f7001d41",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-collaboration-broadway-revi"
+    },
+    {
+      "t": "2027-01-01T00:33:13.665Z",
+      "event": "bb-session",
+      "session": "45c81764",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-collaboration-01-16-2"
+    },
+    {
+      "t": "2027-01-01T00:33:14.063Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2027-01-01T00:35:13.811Z",
+      "event": "bb-session",
+      "session": "40266a49",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/some-like-it-hot-broadway-revie"
+    },
+    {
+      "t": "2027-01-01T00:35:33.700Z",
+      "event": "bb-session",
+      "session": "6fd36a63",
+      "url": "https://www.newyorker.com/magazine/2022/11/28/some-like-it-hot-dresses-up-for-br"
+    },
+    {
+      "t": "2027-01-01T00:35:34.117Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2027-01-01T00:36:28.635Z",
+      "event": "bb-session",
+      "session": "7a5a6b65",
+      "url": "https://www.washingtonpost.com/entertainment/review-broadways-some-like-it-hot-b"
+    },
+    {
+      "t": "2027-01-01T00:36:29.140Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T00:36:43.933Z",
+      "event": "bb-session",
+      "session": "a433ef2e",
+      "url": "https://www.washingtonpost.com/entertainment/review-broadways-some-like-it-hot-b"
+    },
+    {
+      "t": "2027-01-01T00:36:44.316Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T00:38:46.618Z",
+      "event": "bb-session",
+      "session": "a6f1bf44",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/aint-no-mo-11-28-22"
+    },
+    {
+      "t": "2027-01-01T00:38:47.052Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2027-01-01T00:48:01.314Z",
+      "event": "bb-session",
+      "session": "cc012c5d",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/kpop-broadway-review-1235251136"
+    },
+    {
+      "t": "2027-01-01T00:53:30.550Z",
+      "event": "bb-session",
+      "session": "b6ab02c2",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/kimberly-akimbo-11-21-22"
+    },
+    {
+      "t": "2027-01-01T00:53:31.022Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
