@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'zzz-scratch-bro-10129', title: 'Scratch Show', category: 'west-end' }]));
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { AGGREGATOR_EXCERPT_FIELDS } = require('../../scripts/lib/aggregator-excerpt-labels');
 const { EXCERPT_FIELDS } = require('../../scripts/lib/excerpt-fields');
@@ -32,6 +33,11 @@ test('a wrongShow file with any listing quote is not deleted', () => {
   const { shouldDeleteWrongShowBlocker } = require('../../scripts/lib/wrong-show-blocker-cleanup');
   eachField((f) => assert.equal(shouldDeleteWrongShowBlocker({ wrongShow: true, [f]: QUOTE }, false), false, f));
   assert.equal(shouldDeleteWrongShowBlocker({ wrongShow: true }, false), true);
+  // A url that names another show proves the flag right: the sweep's quote does not save that junk (BRO-7204).
+  // bwwExcerpt and showScoreExcerpt have always kept a file, so nothing becomes newly deletable.
+  eachField((f) => assert.equal(shouldDeleteWrongShowBlocker({ wrongShow: true, [f]: QUOTE }, false, () => true),
+    !['bwwExcerpt', 'showScoreExcerpt'].includes(f), f));
+  assert.equal(shouldDeleteWrongShowBlocker({ wrongShow: true, theStageExcerpt: QUOTE, assignedScore: 80 }, false, () => true), false);
 });
 
 test('a listing quote is review-shaped evidence', () => {
@@ -134,6 +140,7 @@ const NAMED_READERS = {
   'spreads the whole row first, so no field is lost': ['extract-stagedoor-reviews'],
   'reads the other fields too': ['classifier-prompts', 'rebuild-all-reviews', 'find-duplicate-reviews', 'clean-review-entities', 'propose-mid-quotation-pullquote-fixes',
     'explain-silent-gaps', 'audit-pull-quotes'],
+  'keeps the two fields that always saved a file, then reads the whole list': ['wrong-show-blocker-cleanup'],
   'New York runs only': ['import-date-piles'],
   'could queue paid rescores if widened': ['flag-rescore-needed', 'mark-excerpt-scores'],
   'keeps a row where it is when it finds no text': ['migrate-reroute-backlog'],

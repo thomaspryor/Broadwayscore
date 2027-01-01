@@ -68,6 +68,18 @@ test('cleaner deletes the junk file AND tombstones it; the sweep re-create is th
   assert.equal(fs.existsSync(target(root)), false, 'wrong-show file NOT resurrected');
 });
 
+// BRO-10129: a listing quote is real evidence unless the url itself names another show.
+test('cleaner keeps a quoted file whose url does not name another show (the flag may be wrong)', () => {
+  const root = freshRoot();
+  const own = 'https://www.independent.co.uk/culture/theatre/cabaret-kit-kat-club-review-b1.html';
+  fs.writeFileSync(target(root), JSON.stringify({ ...JUNK, url: own }, null, 2));
+  const out = execFileSync('node', [path.join(ROOT, 'scripts/clear-wrong-show-blockers.js'), '--apply'], {
+    env: { ...process.env, REVIEW_TEXTS_DIR: root }, encoding: 'utf8',
+  });
+  assert.match(out, /Deleted: 0/);
+  assert.equal(fs.existsSync(target(root)), true);
+});
+
 test('url variants (scheme, www, query, trailing slash) hit the same tombstone', () => {
   const root = freshRoot();
   tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 't' });

@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'zzz-scratch-bro-10129', title: 'Scratch Show', category: 'west-end' }]));
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { EXCERPT_FIELDS } = require('../../scripts/lib/excerpt-fields');
 const { excerptFieldsFor, excerptFieldForSource, getAggregatorExcerpts } = require('../../scripts/lib/aggregator-excerpt-labels');
@@ -45,7 +46,10 @@ test('fields set by name are kept, and the three original keys always exist', ()
 test('createReviewFile stores a West End quote in its own field only', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10129-'));
   try {
-    const script = `const { createReviewFile } = require('./scripts/gather-reviews.js');
+    // An empty critic registry stands in for the live one (untracked core data).
+    const script = `const fs = require('fs'); const read = fs.readFileSync;
+      fs.readFileSync = (p, ...a) => (String(p).endsWith('critic-registry.json') ? '{"critics":{}}' : read(p, ...a));
+      const { createReviewFile } = require('./scripts/gather-reviews.js');
       createReviewFile('zzz-scratch-bro-10129', ${JSON.stringify({
     outlet: 'The Guardian', criticName: 'Michael Billington', source: 'westendtheatre', excerpt: QUOTE,
     url: 'https://www.theguardian.com/stage/2026/jan/05/zzz-scratch-review',

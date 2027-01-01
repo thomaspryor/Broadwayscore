@@ -18,6 +18,8 @@ const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { shouldDeleteWrongShowBlocker, shouldRefuseSurge } = require('./lib/wrong-show-blocker-cleanup');
 const { writeTombstoneRun } = require('./lib/wrong-show-url-tombstones');
+const { urlNamesOtherShow } = require('./lib/url-names-other-show');
+const { readShowsList } = require('./lib/shows-json-path');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -48,6 +50,19 @@ const FIX_SURGE_THRESHOLD = 100;
 
 const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 
+// Loaded only when a file's fate depends on it. Unreadable shows.json = no evidence, so the file is kept.
+let _shows = null;
+function namesOtherShow(url, showId) {
+  if (!_shows) {
+    try { _shows = readShowsList(); } catch (e) {
+      console.warn(`  shows.json unreadable (${e.message}): keeping every file that carries a listing quote`);
+      _shows = [];
+    }
+  }
+  const own = _shows.find((s) => s.id === showId);
+  return !!(url && own && urlNamesOtherShow(url, own, _shows));
+}
+
 let deleted = 0;
 let kept = 0;
 let total = 0;
@@ -67,7 +82,7 @@ for (const showDir of listShowDirs(REVIEW_TEXTS_DIR)) {
       if (!data.wrongShow) continue;
       total++;
 
-      if (shouldDeleteWrongShowBlocker(data, includeScored)) {
+      if (shouldDeleteWrongShowBlocker(data, includeScored, () => namesOtherShow(data.url, showDir))) {
         toDelete.push({ filepath, showDir, file, url: data.url || null });
       } else {
         kept++;
