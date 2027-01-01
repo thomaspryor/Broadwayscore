@@ -759,6 +759,8 @@ function hasBylineDatelineHeader(text) {
  * audit's class name, or null when the quote may be stored.
  */
 function llmQuoteHardRejectReason(quote, fullText) {
+  // Copying the stored text verbatim does not make encoded subscriber text readable.
+  if (typeof quote === 'string' && require('./llm-quote-grounding').isShiftedText(quote)) return 'shifted-text';
   if (isInternalNote(quote)) return 'internal-note';
   if (isMidWordTruncation(quote, fullText ? [fullText] : [])) return 'mid-word-truncation';
   if (typeof quote === 'string' && PUNCT_FRAGMENT_START_RE.test(quote)) return 'punctuation-start-fragment';

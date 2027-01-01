@@ -1,4 +1,3 @@
-// LIVE-DATA-LANE: reads data/critic-registry.json (untracked core data); data/shows.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // Pull-quote contiguity (2026-10-19): displayed quotes must be a passage the
 // critic actually wrote. Covers the four Other Desert Cities shapes with
 // synthetic fullText: a dropped mid-sentence clause (NY Post), a trailing
@@ -7,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { skipUnlessData } from './core-data-present.mjs';
+import { rebuild } from '../../tests/helpers/rebuild-quote-fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -17,10 +16,7 @@ const {
 const {
   trimToCompleteSentence, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt,
 } = require('./rebuild-helpers.js');
-// rebuild-all-reviews.js reads data/shows.json at module load (BRO-8815): load it
-// lazily so the pure-guard tests above still run in a checkout without core data.
-const NEEDS_REBUILD_DATA = skipUnlessData('data/shows.json', 'data/critic-registry.json');
-const selectBestExcerpt = (...args) => require('../rebuild-all-reviews.js').selectBestExcerpt(...args);
+const { selectBestExcerpt } = rebuild;
 
 const PAD = ' The set is a handsome, sun-bleached Palm Springs living room. The lighting does quiet, careful work across both acts. '.repeat(3);
 
@@ -163,7 +159,7 @@ describe('snapToSourceSpan', () => {
   });
 });
 
-describe('BRO-6439: showNotMentioned body does not defer a correct aggregator quote', { skip: NEEDS_REBUILD_DATA }, () => {
+describe('BRO-6439: showNotMentioned body does not defer a correct aggregator quote', () => {
   it('keeps the bwwExcerpt when the recovered body is a different article', () => {
     const quote = "It's spritely directed and choreographed by Casey Nicholaw, well sung by a huge 35-person cast and hits that sweet spot Disney Theatrical Productions do so well.";
     const data = { showId: 'aladdin-2014', outletId: 'ap', bwwExcerpt: quote, assignedScore: 80, showNotMentioned: true, textStatus: 'incomplete',
@@ -198,7 +194,7 @@ describe('isTrustedContiguitySource / startsWithPageChrome / phraseContradictsSc
   });
 });
 
-describe('selectBestExcerpt (real cascade)', { skip: NEEDS_REBUILD_DATA }, () => {
+describe('selectBestExcerpt (real cascade)', () => {
   const base = { showId: 'contiguity-test-show', textStatus: 'complete' };
 
   it('NY Post: a spliced llmPullQuote snaps to the real source sentence', () => {
@@ -229,7 +225,7 @@ describe('selectBestExcerpt (real cascade)', { skip: NEEDS_REBUILD_DATA }, () =>
   });
 
   it('skips the contiguity check against a body flagged as another article', () => {
-    const q = selectBestExcerpt({ ...base, fullText: POST_TEXT, wrongShow: true, llmPullQuote: GUARDIAN_FULL, llmScore: { score: 85 } }, 'Other Desert Cities');
+    const q = selectBestExcerpt({ ...base, fullText: POST_TEXT, wrongShow: true, llmPullQuote: GUARDIAN_FULL, bwwExcerpt: GUARDIAN_FULL, llmScore: { score: 85 } }, 'Other Desert Cities');
     assert.equal(q, GUARDIAN_FULL);
   });
 
@@ -239,11 +235,11 @@ describe('selectBestExcerpt (real cascade)', { skip: NEEDS_REBUILD_DATA }, () =>
     assert.ok(!q || !/^Gift this article/i.test(q), q);
   });
 
-  it('a spliced quote still ships when it is the only candidate (never quote-less)', () => {
+  it('a spliced quote on file survives truncation; an unsupported one does not ship', () => {
     const q = selectBestExcerpt({ ...base, fullText: POST_TEXT.slice(0, 600), textStatus: 'truncated', llmPullQuote: POST_SPLICED }, 'Other Desert Cities');
     assert.equal(q, POST_SPLICED);
     const q2 = selectBestExcerpt({ ...base, fullText: 'x'.repeat(10), llmPullQuote: POST_SPLICED }, 'Other Desert Cities');
-    assert.equal(q2, POST_SPLICED);
+    assert.equal(q2, null);
   });
 
   it('People: a long aggregator passage ships cut at a sentence end, not with "..."', () => {
@@ -302,7 +298,7 @@ describe('leading credits header (BRO-5718, Talkin\' Broadway)', () => {
     assert.ok(!startsWithPageChrome(prose));
   });
 
-  it('selectBestExcerpt raw fallback never shows the credits block', { skip: NEEDS_REBUILD_DATA }, () => {
+  it('selectBestExcerpt raw fallback never shows the credits block', () => {
     const q = selectBestExcerpt({ ...base2, fullText: HEADER + PROSE + PAD }, 'Other Desert Cities');
     assert.ok(q && !/Theat(?:re|er) Review by|Scenic design by|Directed by/i.test(q), q);
     assert.ok(q.startsWith('Other Desert Cities is a sharp'), q);
@@ -311,7 +307,7 @@ describe('leading credits header (BRO-5718, Talkin\' Broadway)', () => {
 
 // Slant on The Fantasticks (2026-11-16): a split at "Schmigadoon!" left a
 // comma-led fragment that shipped as the pull quote (pull-quote-guards.startsAsFragment).
-describe('selectBestExcerpt never ships a comma-led fragment', { skip: NEEDS_REBUILD_DATA }, () => {
+describe('selectBestExcerpt never ships a comma-led fragment', () => {
   const PAD = ' The set is a simple platform under a paper moon, lit with real care by the designer. '.repeat(3);
   const GOOD = 'It’s a delight to see him working on a smaller canvas now, finding comic chemistry among his cast with a fine brush.';
   const FRAG = ', director Christopher Gattelli spread large-scale charm through witty ensemble storytelling.';

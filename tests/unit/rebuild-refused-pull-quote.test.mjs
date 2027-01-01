@@ -1,12 +1,11 @@
-// LIVE-DATA-LANE: reads data/shows.json (untracked core data, loaded when rebuild-all-reviews.js is required). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-10401: a quote refused as being about another show is skipped by every rebuild, whichever source it comes back from.
-import '../../scripts/lib/skip-file-unless-core-data.mjs';
+import { rebuild } from '../helpers/rebuild-quote-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { finalizePullQuote } = require('../../scripts/rebuild-all-reviews.js');
+const { finalizePullQuote } = rebuild;
 const { quoteHash } = require('../../scripts/lib/pull-quote-show-check.js');
 
 const FIRST = 'The revival is a thoroughly gripping production that deserves every bit of praise it gets from audiences.';
@@ -34,7 +33,7 @@ const PROSE = 'The revival is a bright and generous evening that earns its long 
 test('the rebuild publishes the prose of a noticed quote, and the critic sentence on hand comes first', () => {
   const HEDGE = 'Even given these lapses, however, this remains the most lucid account of the play that I have ever seen.';
   assert.equal(pick({ llmScore: { score: 85 }, dtliExcerpt: PROSE + LOGIN }), PROSE);
-  assert.equal(pick({ llmScore: { score: 85 }, llmPullQuote: HEDGE, dtliExcerpt: PROSE + LOGIN }), HEDGE);
+  assert.equal(pick({ fullText: HEDGE, llmScore: { score: 85 }, llmPullQuote: HEDGE, dtliExcerpt: PROSE + LOGIN }), HEDGE);
   // An aside is not a critic's sentence, so it does not keep the clean one out.
   assert.equal(pick({ llmScore: { score: 85 }, showScoreExcerpt: '(and the whole evening somehow never takes flight at all in this telling', dtliExcerpt: PROSE + LOGIN }), PROSE);
 });

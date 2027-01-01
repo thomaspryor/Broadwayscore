@@ -23,7 +23,7 @@
 const { EXCERPT_FIELDS } = require('./excerpt-fields');
 const { decodeHtmlEntities } = require('./text-cleaning');
 const { foldDiacritics } = require('./title-match');
-const { fixMojibake } = require('./rebuild-helpers');
+const { fixMojibake, cleanExcerpt } = require('./rebuild-helpers');
 
 // Every record field that holds words from the review itself. Never the
 // model's own output (llmScore.*), which would let a phrase ground itself.
@@ -171,7 +171,8 @@ function stretchShare(telling, source, start, end) {
 // every letter one place on ("uif qmbz" is "the play"). The scorer reads
 // through it, so its phrase is real although the stored body looks like noise.
 // "boe" ("and") is also a surname, so it only counts next to another marker.
-const isShiftedText = (t) => /\b(?:uif|xjui)\b/i.test(t) || (/\bboe\b/i.test(t) && /\b(?:pg|jt|gps|uibu)\b/i.test(t));
+const isShiftedText = (t) => /\b(?:uif|xjui)\b/i.test(t)
+  || /\b(?:boe\s+(?:pg|jt|gps|uibu)|(?:pg|jt|gps|uibu)\s+boe)\b/i.test(t);
 const unshiftLetters = (s) => s.replace(/[a-z]/gi, (c) => (c === 'a' ? 'z' : c === 'A' ? 'Z' : String.fromCharCode(c.charCodeAt(0) - 1)));
 
 /**
@@ -198,15 +199,39 @@ function isScrambledBody(data) {
  *
  * @param {string} quote  cleaned keyPhrase / keyQuote
  * @param {object} data   review-texts record
+ * @param {object} options  verbatimOnly forbids the scan word-share tolerance
  * @returns {boolean} false when no text on the record supports it (or it has no text)
  */
-function isLlmQuoteGrounded(quote, data) {
+function isLlmQuoteGrounded(quote, data, { verbatimOnly = false } = {}) {
   if (typeof quote !== 'string' || !quote.trim() || !data) return false;
+  // A verbatim copy of a letter-shifted body is still unreadable (BRO-10348).
+  if (isShiftedText(quote)) return false;
   const sources = QUOTE_SOURCE_FIELDS.map((f) => data[f]).filter((t) => typeof t === 'string' && t.trim())
     .map((t) => fixMojibake(decodeHtmlEntities(t)));
   sources.push(...sources.filter((t) => isShiftedText(t)).map(unshiftLetters));
   const read = sources.map(readText);
-  return read.some((t) => quoteInOrder(quote, t)) || read.some((t) => shareIn(quote, t) >= MIN_WORD_SHARE);
+  return read.some((t) => quoteInOrder(quote, t)) || (!verbatimOnly && read.some((t) => shareIn(quote, t) >= MIN_WORD_SHARE));
 }
 
-module.exports = { isLlmQuoteGrounded, isScrambledBody, wordShareNearby, QUOTE_SOURCE_FIELDS, MIN_WORD_SHARE };
+/**
+ * BRO-10348: shared publication decision for every model quote, including
+ * llmPullQuote. An unsupported candidate never enters the deferred queue.
+ * A clean source sentence may replace a paraphrase, but a scrambled body
+ * must neither supply that sentence nor become the raw fallback.
+ */
+function groundLlmQuote(quote, data, contiguitySource = null) {
+  const cleaned = cleanExcerpt(quote);
+  const shiftedBody = isShiftedText(data.fullText || '');
+  // A model can copy a corrupt stretch without any of the body's telltale
+  // markers. Such a body cannot vouch for its model outputs: require a
+  // separate excerpt, rather than letting the corrupt words ground themselves.
+  const grounded = !!cleaned && isLlmQuoteGrounded(cleaned, shiftedBody ? { ...data, fullText: null } : data,
+    { verbatimOnly: shiftedBody });
+  const blockBody = shiftedBody || (!!cleaned && !grounded && isScrambledBody(data));
+  if (!cleaned || grounded) return { quote: cleaned, blockBody };
+  const { snapToSourceSpan, startsWithPageChrome } = require('./pull-quote-guards');
+  const span = !blockBody && !isShiftedText(cleaned) && contiguitySource && snapToSourceSpan(cleaned, contiguitySource);
+  return { quote: span && !startsWithPageChrome(span) ? span : null, blockBody };
+}
+
+module.exports = { isLlmQuoteGrounded, isScrambledBody, isShiftedText, groundLlmQuote, wordShareNearby, QUOTE_SOURCE_FIELDS, MIN_WORD_SHARE };

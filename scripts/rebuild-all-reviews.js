@@ -59,7 +59,7 @@ function parseReviewFileText(raw) {
   }
 }
 const { decodeHtmlEntities } = require('./lib/text-cleaning');
-const { isLlmQuoteGrounded, isScrambledBody } = require('./lib/llm-quote-grounding');
+const { groundLlmQuote, isShiftedText } = require('./lib/llm-quote-grounding');
 const { createFingerprintMemo } = require('./lib/fingerprint-memo');
 const { resolveRelativeReviewUrl, reverseCrossMarketExclusion } = require('./lib/recovery-exclusions');
 const { buildOutletRegionMap, buildRegisteredOutletIds, evaluateForwardCrossMarketGuard, evaluateReverseLondonCrossMarketGuard, evaluateUrlPathCrossMarketGuard, urlPathOppositeMarketIndicator, urlPathGuardTreatsShowAsUk, evaluateLateDualMarketUkOnBroadway, outletIsUkSideSelfHealRegion, UK_MARKET_REGIONS, outletIsUkMarketRegion, buildCrossMarketCriticIndex, findSiblingInOtherMarket, classifyDualMarketNullUrl, outletRegionExplicitlyNotLondon } = require('./lib/cross-market-guard');
@@ -813,7 +813,7 @@ function selectBestExcerpt(data, showTitle) {
       // otherwise sail past every new guard and ship, with the corpus audit
       // reporting it only after the fact. Mid-word truncation is deliberately
       // NOT applied — a human editor may legitimately quote a prefix.
-      if (!isInternalNote(cleaned) && !hasCopyrightChrome(cleaned) && !isPromoTeaser(cleaned)
+      if (!isShiftedText(cleaned) && !isInternalNote(cleaned) && !hasCopyrightChrome(cleaned) && !isPromoTeaser(cleaned)
           && !hasListingChrome(cleaned) && !isTagCloudExcerpt(cleaned)) {
         // cleanExcerpt no longer hard-cuts; a human quote with no sentence end
         // within the limit keeps the old word-boundary cut + "...".
@@ -854,7 +854,9 @@ function selectBestExcerpt(data, showTitle) {
   // article is authoritative (pull-quote-guards.isTrustedContiguitySource) —
   // a quote from past the end of a truncated scrape, or checked against a
   // wrong-show body, is not evidence of splicing.
-  let contiguitySource = isTrustedContiguitySource(data)
+  // Letter-shifted subscriber text is never a sentence source, even without an LLM candidate.
+  let scrambledBodyClosed = isShiftedText(data.fullText || '');
+  let contiguitySource = !scrambledBodyClosed && isTrustedContiguitySource(data)
     ? fixMissingPeriods(fixMojibake(decodeHtmlEntities(data.fullText)))
     : null;
   const reviewScore = data.llmScore?.score ?? null;
@@ -904,7 +906,7 @@ function selectBestExcerpt(data, showTitle) {
     return null;
   }
   function screenExcerpt(excerpt, source, rank, abbreviationChecked) {
-    if (!excerpt) return null;
+    if (!excerpt || isShiftedText(excerpt)) return null;
     if (rank == null) rank = EXCERPT_SOURCE_RANK[source];
     if (rank == null) rank = EXCERPT_SOURCE_RANK.fullText;
 
@@ -1214,13 +1216,24 @@ function selectBestExcerpt(data, showTitle) {
     return excerpt;
   }
 
+  // Every model source must be grounded before validation can defer it (BRO-10348).
+  let ungroundedLogged = false;
+  function groundedPhrase(quote, source) {
+    const result = groundLlmQuote(quote, data, contiguitySource);
+    if (result.blockBody) { scrambledBodyClosed = true; contiguitySource = null; }
+    if (result.quote) return result.quote;
+    if (!ungroundedLogged) console.log(`  🚫 [ungrounded-phrase] ${showId}: "${source}" is not in the review's own text`);
+    ungroundedLogged = true;
+    return null;
+  }
+
   // 0. Try dedicated LLM pull quote (highest quality — focused extraction prompt)
   //    Quality gate: reject generic/scene-setting, trim mid-sentence cutoffs
   if (data.llmPullQuote && data.llmPullQuote.length > 30) {
     // BRO-9684: a setup sentence ships with the critic's own next sentence (its payoff).
     const llmQuote = (data.fullText && extendThroughPayoff(data.llmPullQuote, data.fullText)) || data.llmPullQuote;
     const trimmed = trimToCompleteSentence(llmQuote);
-    const cleaned = cleanExcerpt(trimmed);
+    const cleaned = groundedPhrase(trimmed, 'llmPullQuote');
     // A setup that could not be extended is a last-resort fallback only: any
     // accepted candidate from a later source beats it.
     if (cleaned && isSetupSentence(cleaned)) {
@@ -1230,24 +1243,6 @@ function selectBestExcerpt(data, showTitle) {
       const validated = validateExcerpt(cleaned, 'llmPullQuote');
       if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: validated });
     }
-  }
-
-  // BRO-10340: the scorer sometimes writes its own sentence instead of copying one. A phrase found in none of the
-  // record's own texts is dropped here, whatever state the body is in (Layer 2g only judges a trusted body).
-  // Once a phrase is refused, a print-scan or letter-shifted body may not supply the replacement: no snapping to it and
-  // no body extraction. The review shows an excerpt or no quote. Records with no refusal are untouched.
-  let ungroundedLogged = false;
-  let scrambledBodyClosed = false;
-  function groundedPhrase(quote, source) {
-    const cleaned = cleanExcerpt(quote);
-    if (!cleaned || isLlmQuoteGrounded(cleaned, data)) return cleaned;
-    if (isScrambledBody(data)) { scrambledBodyClosed = true; contiguitySource = null; }
-    // Reworded from a real sentence of a trusted body: publish that sentence, as Layer 2g does.
-    const span = contiguitySource && snapToSourceSpan(cleaned, contiguitySource);
-    if (span && !startsWithPageChrome(span)) return span;
-    if (!ungroundedLogged) console.log(`  🚫 [ungrounded-phrase] ${showId}: "${source}" is not in the review's own text`);
-    ungroundedLogged = true; // once per review: both keyPhrase passes and keyQuote come through here
-    return null;
   }
 
   // 1. Try LLM-extracted key phrases (from scoring pipeline)
