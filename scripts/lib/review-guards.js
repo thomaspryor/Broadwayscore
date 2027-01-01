@@ -3952,7 +3952,9 @@ function shouldSkipWrongProductionAudit(data) {
     humanClearsWrongProduction(data) ||
     data.wrongProductionManualClear === true ||
     data.wrongProductionOverride === true ||
-    data.allowCrossMarket === true
+    data.allowCrossMarket === true ||
+    // BRO-9080: an approved plan's clear, with or without the marker beside it.
+    require('./approved-fix-writer-guards').approvedClearHolds(data, 'wrongProduction')
   );
 }
 

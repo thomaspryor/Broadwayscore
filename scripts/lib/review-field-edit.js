@@ -761,8 +761,9 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   // the cross-outlet audit treats it as verified triage (hasApprovedCriticName), so it
   // must stop counting once the url or body changes.
   // BRO-10464: so is "this IS the right production / show", now that automatic flaggers respect it.
-  const clearsWrongRun = (field === 'wrongProduction' || field === 'wrongShow') && newValue === false;
-  if (newValue === true || field === 'criticName' || clearsWrongRun) stampEntry.boundTo = require('./approved-fix-flag').approvedFixBinding(next);
+  // BRO-9080: and every other exclusion flag's clear, which the write guard keeps (pinApprovedClears).
+  const clearsExclusion = newValue === false && require('./approved-fix-writer-guards').PINNED_EXCLUSION_FIELDS.includes(field);
+  if (newValue === true || field === 'criticName' || clearsExclusion) stampEntry.boundTo = require('./approved-fix-flag').approvedFixBinding(next);
   next.approvedFixes = [...prior, stampEntry];
   if ((field === 'wrongShow' || field === 'wrongProduction') && newValue === false) {
     const retiered = retierAfterFlagClear(next);

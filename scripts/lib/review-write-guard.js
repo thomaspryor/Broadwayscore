@@ -1854,6 +1854,7 @@ function writeReviewFileAtomic(filePath, contents) {
 
 function safeWriteReview(filePath, newData, options = {}) {
   const { force = false, merge = true } = options;
+  const callerRecord = newData;
   // A file missing only because this checkout is sparse is not new: writing it
   // replaces the committed review wholesale on the next commit (2026-09-25,
   // the-children-2017 WSJ; sparse-checkout-guard.js). Not bypassable by force.
@@ -3180,7 +3181,8 @@ function safeWriteReview(filePath, newData, options = {}) {
   if (newData && fs.existsSync(filePath)) {
     let disk = null;
     try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: nothing on disk to keep */ }
-    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(newData, disk, { name: path.basename(filePath) });
+    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(newData, disk, { name: path.basename(filePath), caller: callerRecord });
+    if (autoFlaggedWrongProduction && newData.wrongProduction !== true) autoFlaggedWrongProduction = false; // an approved clear held (BRO-9080)
   }
 
   // BRO-10292 / BRO-7575: an honoured clear of wrongProduction takes along the trail that explained the flag,
