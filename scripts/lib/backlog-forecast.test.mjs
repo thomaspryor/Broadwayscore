@@ -35,6 +35,18 @@ test('stalled: 0 drained in the last 24h with a backlog fails even when the sche
   assert.equal(z.verdict, 'stalled');
 });
 
+test('BRO-9198: no drain over the week but some in the last day is slow, still a FAIL (real nights 2026-12-24 to 12-31)', () => {
+  const nights = [['24', 3137, 1824, 887], ['30', 4854, 3788, 1178], ['31', 4712, 3627, 1178]].map(([d, openTotal, openLive, terminal]) => ({ ts: `2026-12-${d}T08:04:00Z`, status: 'ran', openTotal, openLive, terminal }));
+  const t = F.trendRate(F.openSeries(nights).rows.map((r) => ({ ts: r.ts, value: r.drainValue })), { nowMs: Date.parse('2026-12-31T08:05:00Z'), windowDays: 7.5 });
+  assert.equal(t.ratePerHour, 0);
+  assert.equal(t.drained24h, 142);
+  const r = F.forecast({ name: 'gap-recovery-open', size: 3627, ratePerHour: t.ratePerHour, rate24h: t.drained24h, phases: [{ hoursPerDay: 24, days: Infinity }] });
+  assert.deepEqual([r.verdict, r.ok, r.daysToEmpty], ['slow', false, null]);
+  const H = require('../health-check.js');
+  const row = F.applyForecast({ ts: '2026-12-31T08:04:00Z', status: 'ran' }, { results: [r] });
+  assert.match(H.backlogForecastResults([row], Date.parse('2026-12-31T10:00:00Z'))[0].message, /^FAIL: 3627 left, never empties at the current pace/);
+});
+
 test('no-drainer: a backlog with nothing scheduled fails', () => {
   for (const phases of [[], [{ hoursPerDay: 0, days: Infinity }], [{ hoursPerDay: 5, days: 0 }]]) {
     const r = F.forecast({ name: 'q', size: 10, ratePerHour: 20, phases });

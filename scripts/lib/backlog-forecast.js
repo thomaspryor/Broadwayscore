@@ -6,7 +6,7 @@
  * queue (a refused fixed Wayback pace; the nightly's 25-min prefix lane; a 24h post-sweep drain at ~480 cached/day
  * against ~5860 queued). These functions take a backlog's size, a measured drain rate (items per hour of drainer time)
  * and the drainer schedule (phases of hours/day the drainer actually runs), project the days to empty, and give a verdict:
- *   ok | slow (won't empty within thresholdDays) | stalled (rate 0 over the last 24h) | no-drainer (nothing runs it).
+ *   ok | slow (won't empty within thresholdDays) | stalled (rate 0 over the last 24h, or 0 overall with no 24h drain measured) | no-drainer (nothing runs it).
  * The reader is scripts/backlog-forecast.js.
  */
 
@@ -57,7 +57,8 @@ function forecast({ name, size, ratePerHour, rate24h = null, phases = [], thresh
   if (n === 0) reason = 'empty';
   else if (!active.length) { verdict = 'no-drainer'; reason = `${n} ${unit} queued and nothing is scheduled to drain them`; }
   else if (rate24h !== null && rate24h !== undefined && Number(rate24h) <= 0) { verdict = 'stalled'; reason = `${n} ${unit} queued and 0 drained in the last 24h`; }
-  else if (rate <= 0 && active.every((p) => !(Number(p.ratePerHour) > 0))) { verdict = 'stalled'; reason = `${n} ${unit} queued and the measured rate is 0`; }
+  // BRO-9198: 0 over the window but a real drain in the last day is slow, not stalled (2026-12-31: 142 drained, called "no net progress").
+  else if (!(Number(rate24h) > 0) && rate <= 0 && active.every((p) => !(Number(p.ratePerHour) > 0))) { verdict = 'stalled'; reason = `${n} ${unit} queued and the measured rate is 0`; }
   else if (!(daysToEmpty <= thresholdDays)) {
     verdict = 'slow';
     reason = `${n} ${unit} at ${round1(rate)}/drainer-hour (${describeSchedule(phases)}) empties in ${fmtDays(daysToEmpty)}, over the ${thresholdDays}d limit`;

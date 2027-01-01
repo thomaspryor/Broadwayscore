@@ -308,7 +308,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   for (const c of candidates || []) {
     const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
-    else { openActionable++; if (d.disposition === 'waiting') openWaiting++; if (c.strategy === 'ARCHIVE') openArchive++; }
+    else { openActionable++; if (d.disposition === 'waiting') openWaiting++; if (c.strategy === 'ARCHIVE' || (!c.strategy && (c.skipped || []).some((k) => k.strategy === 'ARCHIVE' && k.reason === 'archive_blocked'))) openArchive++; } // BRO-9198: or held by the block with no other route tonight
     // BRO-7942: a wrongShow/wrongProduction record is not a recoverable gap (the gate refuses it
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }

@@ -226,7 +226,15 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     });
   }
   stampLowImpact(out, { shows, outlets });
-  out.sort(PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates));
+  const runOrder = PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates);
+  out.sort(runOrder);
+  // BRO-9198: the archive refused our snapshot reads within the last night or so: plan those reviews' next route instead.
+  const AB = require('./lib/gap-archive-run-breaker');
+  if (OPTS.only !== 'ARCHIVE' && require('./lib/archive-rate-limiter').snapshotBlockNotedAt({ withinMs: AB.ARCHIVE_BLOCK_PLAN_WINDOW_MS }) !== null) {
+    SUMMARY.archiveReplan = AB.replanBlockedArchive(out);
+    console.log(`  the Internet Archive blocks our snapshot reads: ${SUMMARY.archiveReplan.moved} review(s) moved to their next route, ${SUMMARY.archiveReplan.held} have none now, ${SUMMARY.archiveReplan.probes} kept as the probe`);
+    out.sort(runOrder);
+  }
   return out;
 }
 

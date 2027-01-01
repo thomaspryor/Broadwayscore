@@ -280,6 +280,17 @@ function snapshotBlockError({ now = Date.now, dir = stateDir() } = {}) {
   const left = until - now();
   return left > 0 && left <= SNAPSHOT_BLOCK_TTL_MS ? require('./archive-cdx').archiveBlockedError() : null;
 }
+/**
+ * BRO-9198: when the block was last seen (ms), or null when not within `withinMs`. The note stays on disk past its TTL, so a
+ * nightly plan can tell "blocked last night too" apart from "never blocked"; a good snapshot read deletes it. Read only.
+ */
+function snapshotBlockNotedAt({ now = Date.now, dir = stateDir(), withinMs = Infinity } = {}) {
+  let until = 0;
+  try { until = Number(JSON.parse(fs.readFileSync(path.join(dir, SNAPSHOT_BLOCK_FILE), 'utf8')).untilMs) || 0; } catch { return null; }
+  const at = until - SNAPSHOT_BLOCK_TTL_MS;
+  const age = now() - at;
+  return until > 0 && age >= 0 && age <= withinMs ? at : null;
+}
 /** Note the block for every process and log one event. Best effort: a disk fault never changes the error thrown. */
 function noteSnapshotBlock(status, { now = Date.now, dir = stateDir() } = {}) {
   try {
@@ -338,7 +349,10 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
     const b = await reportFailure(host, { ...lim, reason: `HTTP ${r.status}` }).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
-  if (r.status < 400) await reportSuccess(host, lim).catch(() => {});
+  if (r.status < 400) {
+    if (snapshot) try { fs.rmSync(path.join(lim.dir || stateDir(), SNAPSHOT_BLOCK_FILE), { force: true }); } catch { /* best effort */ } // the block is over
+    await reportSuccess(host, lim).catch(() => {});
+  }
   return r;
 }
 
@@ -508,4 +522,4 @@ function withoutUrlFindQueueCap(env) {
   return out;
 }
 
-module.exports = { QUEUE_CAP_POLL_MS, QUEUE_CAP_JITTER_MS, urlFindQueueCapMs, withoutUrlFindQueueCap, EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, SNAPSHOT_BLOCK_TTL_MS, SNAPSHOT_BLOCK_FILE, isSnapshotUrl, snapshotBlockError, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };
+module.exports = { QUEUE_CAP_POLL_MS, QUEUE_CAP_JITTER_MS, urlFindQueueCapMs, withoutUrlFindQueueCap, EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, SNAPSHOT_BLOCK_TTL_MS, SNAPSHOT_BLOCK_FILE, isSnapshotUrl, snapshotBlockError, snapshotBlockNotedAt, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };

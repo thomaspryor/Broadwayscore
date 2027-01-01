@@ -39,4 +39,33 @@ function createArchiveRunBreaker({ limit = ARCHIVE_BREAKER_LIMIT } = {}) {
   };
 }
 
-module.exports = { ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };
+// A night apart plus slack: last night's block still counts when tonight's plan is made.
+const ARCHIVE_BLOCK_PLAN_WINDOW_MS = 36 * 3600e3;
+const ARCHIVE_BLOCKED_GATE = Object.freeze({ ARCHIVE: Object.freeze({ ok: false, reason: 'archive_blocked' }) });
+
+/**
+ * BRO-9198: while the archive blocks us, a review planned to ARCHIVE was only skipped by the breaker, night after night:
+ * 1,200 of 3,914 open reviews on 2027-01-01, 1,095 of them never searched for by any other route. Give each its next
+ * usable route instead (its own reselect, so every gate and cap holds). The first `probes` rows keep ARCHIVE, which is how
+ * a lifted block is noticed. A row with nothing else keeps ARCHIVE:archive_blocked in `skipped`: not a permanent skip, so
+ * it stays open as waiting and is never written off. Mutates the rows; `cands` must be in run order.
+ * @returns {{probes:number, moved:number, held:number}}
+ */
+function replanBlockedArchive(cands, { probes = 1 } = {}) {
+  const out = { probes: 0, moved: 0, held: 0 };
+  for (const c of cands || []) {
+    if (!c || !c.reselect) continue;
+    if (c.strategy === 'ARCHIVE' && out.probes < probes) { out.probes++; continue; }
+    const own = c.reselect;
+    c.reselect = (gates = {}) => own({ ...ARCHIVE_BLOCKED_GATE, ...gates }); // a lost browser session must not fall back to ARCHIVE either
+    if (c.strategy !== 'ARCHIVE') continue;
+    const sel = c.reselect();
+    c.strategy = sel.strategy;
+    c.skipped = sel.skipped;
+    c.loginUrlFirst = !!sel.loginUrlFirst;
+    if (sel.strategy) out.moved++; else out.held++;
+  }
+  return out;
+}
+
+module.exports = { ARCHIVE_BLOCK_PLAN_WINDOW_MS, replanBlockedArchive, ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };
