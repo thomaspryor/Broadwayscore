@@ -1,0 +1,60 @@
+{
+  "issueNumber": "bro-10445",
+  "planId": "d0002d3d-cab8-4cd4-b1fa-6631785f47ac",
+  "status": "pending",
+  "createdAt": "2027-01-01T02:47:05.031Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move three reviews to the page of the run they saw (Slave Play 2019, Fun Home Off-Broadway 2013) and take one 2016 Public Theater review off the Sweat Broadway page",
+    "steps": [
+      "The review says the play is now at the Golden Theatre, the 2019 run",
+      "Archived Dec 4 2019, two years before the 2021 return; reviews the 2019 transfer from New York Theatre Workshop",
+      "Headed Off Broadway review, Public Theater, opening Oct 22 2013",
+      "Reviews the fall 2016 Public Theater run; sweat-off-broadway-2016 already holds it",
+      "Why it is off the Broadway page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "slave-play-2021/cititour--brian-scott-lipton.json",
+        "destPath": "slave-play-2019/cititour--brian-scott-lipton.json",
+        "description": "The review says the play is now at the Golden Theatre, the 2019 run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "slave-play-2021/newyorker--shauna-lyon.json",
+        "destPath": "slave-play-2019/newyorker--shauna-lyon.json",
+        "description": "Archived Dec 4 2019, two years before the 2021 return; reviews the 2019 transfer from New York Theatre Workshop"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "fun-home-2015/curtainup--elyse-sommer.json",
+        "destPath": "fun-home-off-broadway-2013/curtainup--elyse-sommer.json",
+        "description": "Headed Off Broadway review, Public Theater, opening Oct 22 2013"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-2017/lighting-and-sound-america--david-barbour.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the fall 2016 Public Theater run; sweat-off-broadway-2016 already holds it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-2017/lighting-and-sound-america--david-barbour.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews the fall 2016 Public Theater run; held on sweat-off-broadway-2016",
+        "description": "Why it is off the Broadway page"
+      }
+    ]
+  }
+}
