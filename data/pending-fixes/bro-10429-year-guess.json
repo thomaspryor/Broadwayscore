@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-year-guess",
   "planId": "62f127e3-a1df-495c-a6e7-604a2c02191a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T20:25:17.343Z",
   "submitter": {
     "name": null,
@@ -158,5 +158,96 @@
         "description": "sweeney-todd-2023/queerty--matthew-wexler.json: publishDate"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T20:46:40.376Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-2016/broadway-blog--matthew-wexler.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://thebroadwayblog.com/2016/11/22/15691-falsettos-review-broadway"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-2016/broadway-blog--matthew-wexler.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-2016/zeal-nyc--chris-caggiano.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.zealnyc.com/review-falsettos-revival-retains-emotional-power-and-even-adds-more/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-2016/zeal-nyc--chris-caggiano.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/broadwayworld--michael-dale.json wrongProduction: true -> false",
+      "reviewUrl": "https://www.broadwayworld.com/article/BWW-Review-Echoes-of-GB-Shaw-in-Mark-Medoffs-CHILDREN-OF-A-LESSER-GOD-20180412"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/broadwayworld--michael-dale.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/queerty--matthew-wexler.json wrongProduction: true -> false",
+      "reviewUrl": "https://www.queerty.com/josh-groban-and-annaleigh-ashford-lead-a-gloriously-gruesome-revival-of-sweeney-todd-20230326/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/queerty--matthew-wexler.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-2018/curtainup--charles-wright.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.curtainup.com/frozenbway18"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-2018/curtainup--charles-wright.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/broadwayworld--michael-dale.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.broadwayworld.com/article/BWW-Review-Echoes-of-GB-Shaw-in-Mark-Medoffs-CHILDREN-OF-A-LESSER-GOD-20180412"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/broadwayworld--michael-dale.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/queerty--matthew-wexler.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.queerty.com/josh-groban-and-annaleigh-ashford-lead-a-gloriously-gruesome-revival-of-sweeney-todd-20230326/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/queerty--matthew-wexler.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-a-lesser-god-2018/broadwayworld--michael-dale.json publishDate: null -> \"2018-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/queerty--matthew-wexler.json publishDate: null -> \"2023-03-26\""
+    }
+  ],
+  "executedIn": "ci"
 }
