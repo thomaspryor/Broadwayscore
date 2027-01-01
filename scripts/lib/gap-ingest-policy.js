@@ -41,6 +41,7 @@ const { extractPublishDate } = require('./article-extractor');
 const { isCurrentRunRoundup } = require('./gap-reference-sources');
 const { isUrlYearInPriorRun, urlYearOf } = require('./url-discovery');
 const { toDateMs } = require('./date-utils');
+const { isWrongRunFlagged } = require('./merge-review-fields');
 
 /**
  * Date an aggregator article against the show's current opening window.
@@ -417,9 +418,9 @@ function storedPublishDateIndex(reviewTextsDir, showId, normalize = (u) => u) {
       try {
         const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
         if (!d || !d.url || !d.publishDate || !Number.isFinite(toDateMs(d.publishDate))) continue;
-        // A file already flagged as another production or show carries no trusted date for this run
+        // An uncleared flag for another production or show makes the date untrusted for this run
         // (Archduke 2026: the 2025 NYT review's flagged copy is stamped 2026-06-26).
-        if (d.wrongProduction || d.wrongShow || d.isRoundupArticle) continue;
+        if (isWrongRunFlagged(d) || d.isRoundupArticle) continue;
         const k = normalize(d.url);
         // Copies that disagree: the LATEST date wins (keeps the URL owed rather than hiding it), as pendingUrlDateIndex does.
         if (!map.has(k) || toDateMs(d.publishDate) > toDateMs(map.get(k))) map.set(k, d.publishDate);

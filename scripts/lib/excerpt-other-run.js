@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { EXCERPT_FIELDS } = require('./excerpt-fields');
 const { normalizeOutlet } = require('./review-normalization');
+const { isWrongRunFlagged } = require('./merge-review-fields');
 const YEAR = 365.25 * 86400000;
 const date = value => value ? Date.parse(String(value).replace(/(\d)(st|nd|rd|th)\b/gi, '$1')) : NaN;
 const normalize = value => String(value || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
@@ -52,8 +53,8 @@ function findExcerptOtherRun({ review, openingDate, siblings, title }) {
     const siblingOpening = date(sibling.openingDate);
     for (const item of sibling.reviews || []) {
       const other = item.data || item;
-      // A flagged sibling is itself a misfiled or unusable record: it proves nothing about origin.
-      if (other.wrongProduction || other.wrongShow || other.isRoundupArticle) continue;
+      // An uncleared flag makes the sibling unusable as evidence of origin.
+      if (isWrongRunFlagged(other) || other.isRoundupArticle) continue;
       const published = date(other.publishDate);
       if (!Number.isFinite(published) || !Number.isFinite(siblingOpening) ||
           Math.abs(published - opening) <= YEAR || Math.abs(published - siblingOpening) > YEAR ||
@@ -110,7 +111,7 @@ function findStoredExcerptOtherRun({ showId, review, rootDir, shows, readDir = r
   if (!show || !run || !run.siblings || !run.siblings.length) return null;
   const excerpts = excerptsOf(review);
   const alreadyHere = allowListedHere && readDir(path.join(rootDir, showId)).some(({ data }) =>
-    !data.wrongProduction && !data.wrongShow && outletOf(data) === outletOf(review)
+    !isWrongRunFlagged(data) && outletOf(data) === outletOf(review)
     && excerptsOf(data).some(e => excerpts.includes(e)));
   if (alreadyHere) return null;
   const siblings = run.siblings
