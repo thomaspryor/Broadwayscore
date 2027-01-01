@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { assessPushRetryDeadman, NAME } = require('./push-retry-deadman.js');
+const { assessPushRetryDeadman, isBranchTrialRefusal, NAME } = require('./push-retry-deadman.js');
 
 const NOW = Date.parse('2026-08-14T12:00:00.000Z');
 const at = (h) => new Date(NOW - h * 3600 * 1000).toISOString();
@@ -126,4 +126,23 @@ test('failures that stopped still say how many committed files their runs threw 
   const r = assessPushRetryDeadman([at(40, { unpushedCount: 3 }), at(50)], { now: NOW });
   assert.equal(r.status, 'pass');
   assert.match(r.message, /those runs discarded 3 committed file\(s\)/);
+});
+
+test('a run tried out from a land/ branch and refused is not a push failure; the same reason on main is (BRO-10359)', () => {
+  const week = [rec(40), rec(100), rec(120)];
+  const refused = (ref) => ({ ...rec(1, 'shallow-ancestry-unrecoverable'), branch: 'main', ...(ref ? { ref } : {}) });
+  assert.equal(assessPushRetryDeadman([...week, refused('land/sentry-sessions-key')], { now: NOW }).status, 'pass');
+  assert.equal(assessPushRetryDeadman([...week, refused()], { now: NOW }).status, 'error');
+  // Any other reason on a branch run still counts.
+  assert.equal(assessPushRetryDeadman([...week, { ...rec(1), ref: 'land/x' }], { now: NOW }).status, 'error');
+});
+
+test('the recorder writes the checked-out branch through to the ledger row (BRO-10359)', () => {
+  const { entryLineFromArgs } = require('../record-push-retry-failure.js');
+  const row = (ref) => JSON.parse(entryLineFromArgs({ reason: 'shallow-ancestry-unrecoverable', branch: 'main', ref }, {}));
+  assert.equal(row('land/x').ref, 'land/x');
+  assert.equal('ref' in row('main'), false);
+  assert.equal('ref' in row(''), false);
+  assert.equal(isBranchTrialRefusal(row('land/x')), true);
+  assert.equal(isBranchTrialRefusal(row('main')), false);
 });
