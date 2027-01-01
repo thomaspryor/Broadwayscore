@@ -28,6 +28,8 @@ const ODC_URL = 'https://playbill.com/article/reviews-what-do-the-critics-think-
 const BROADWAY_SHOW = 'other-desert-cities-2026';
 const LONDON_SHOW = 'the-story-west-end-2026';
 
+// These hosts are also on the junk-host list, which the writer checks first.
+const JUNK_HOST = /^named-non-review-url: census-junk-host/;
 // One page-as-review sample per ROUNDUP_HOST_OUTLETS host: [url, hostOutletId, showId]
 const SAMPLES = {
   'whatsonstage.com': ['https://www.whatsonstage.com/news/the-story-review-round-up_12345/', 'whatsonstage', LONDON_SHOW],
@@ -47,6 +49,9 @@ const SAMPLES = {
   'goldderby.com': ['https://www.goldderby.com/theater/2026/other-desert-cities-broadway-revival-reviews/', 'goldderby', BROADWAY_SHOW],
   'ladramacriticscircle.com': ['https://ladramacriticscircle.com/radio-galaxy-the-wallis/', 'la-drama-critics-circle', BROADWAY_SHOW],
   'soundcloud.com': ['https://soundcloud.com/latheatrebites/funny-girl-ahmanson-theatre-review', 'soundcloud', BROADWAY_SHOW],
+  'theatreinla.com': ['https://www.theatreinla.com/radio-galaxy/9538/', 'theatreinla', BROADWAY_SHOW],
+  'theatreinchicago.com': ['https://www.theatreinchicago.com/radio-galaxy/reviews/9168/', 'theatreinchicago', BROADWAY_SHOW, JUNK_HOST],
+  'theatreindc.com': ['https://www.theatreindc.com/radio-galaxy/reviews/5319/', 'theatreindc', BROADWAY_SHOW, JUNK_HOST],
   'broadwayworld.com': ['https://www.broadwayworld.com/article/Review-Roundup-OTHER-DESERT-CITIES-Opens-On-Broadway-20261001', 'broadwayworld', BROADWAY_SHOW],
   'newyorktheater.me': ['https://newyorktheater.me/2026/12/14/stageworthy-news-of-the-week-59/', 'nyt-theater', BROADWAY_SHOW],
 };
@@ -120,13 +125,13 @@ describe('Guard E0: roundup page as host-outlet review is refused', () => {
     assert.deepEqual(missing, [], `add a page-as-review sample URL for: ${missing.join(', ')}`);
   });
 
-  for (const [host, [url, outletId, showId]] of Object.entries(SAMPLES)) {
+  for (const [host, [url, outletId, showId, reason = /^roundup-page-as-review:/]] of Object.entries(SAMPLES)) {
     test(`chokepoint parity: ${host} page-as-review is excluded at rebuild AND refused at write`, () => {
       assert.equal(isRoundupPageAsReview({ url, outletId }), true, `sample is not page-as-review per the guard: ${url}`);
       withTmp(showId, (tmp) => {
         const result = write(showId, tmp, { url, outletId });
         assert.equal(result.action, 'skipped', `writer wrote a ${host} roundup page as a ${outletId} review`);
-        assert.match(result.reason, /^roundup-page-as-review:/);
+        assert.match(result.reason, reason);
         assert.deepEqual(fs.readdirSync(path.join(tmp, showId)), []);
       });
     });

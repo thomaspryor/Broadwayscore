@@ -4045,6 +4045,11 @@ const ROUNDUP_HOST_OUTLETS = {
   // BRO-8875, with their isRoundupUrl patterns.
   'ladramacriticscircle.com': ['la-drama-critics-circle', 'ladramacriticscircle', 'ladramacriticscircle.com', 'ladcc'],
   'soundcloud.com': ['soundcloud', 'soundcloud.com'],
+  // BRO-10429: their listing pages had the pattern (BRO-7291) but no row here, so the rebuild kept two of them as reviews
+  // (Oklahoma! and Stereophonic tours), and the live-row test then turned back every landing that ran it.
+  'theatreinla.com': ['theatreinla', 'theatre-in-la'],
+  'theatreinchicago.com': ['theatreinchicago', 'theatre-in-chicago'],
+  'theatreindc.com': ['theatreindc', 'theatre-in-dc'],
   // BRO-6580, with their isRoundupUrl patterns.
   'standard.co.uk': ['standard', 'evening-standard'],
   'dailymail.co.uk': ['daily-mail', 'mail-on-sunday', 'dailymail'],

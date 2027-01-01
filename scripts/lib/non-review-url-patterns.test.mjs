@@ -962,7 +962,11 @@ test('reviews.json: no new included review stores an aggregator-page url', () =>
   const { isBlockedReviewUrl } = require('./domain-filters.js');
   const PENDING_BLOCKED_VENUE = /^https?:\/\/foxcitiespac\.com\//i;
   assert.ok(all.filter(r => PENDING_BLOCKED_VENUE.test(r.url)).length <= 1, 'the BRO-5823 venue allowance only ever shrinks (1 row)');
-  const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url)) && isRoundupPageAsReview(r))
+  // BRO-10429: two TheatreInLA listing pages (Oklahoma! and Stereophonic tours), live until the first rebuild with their
+  // host in ROUNDUP_HOST_OUTLETS. Only ever shrink (2 rows).
+  const PENDING_CITY_LISTING = /^https?:\/\/(?:www\.)?theatrein(?:la|dc|chicago)\.com\//i;
+  assert.ok(all.filter(r => PENDING_CITY_LISTING.test(r.url)).length <= 2, 'the BRO-10429 city-listing allowance only ever shrinks (2 rows)');
+  const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url) || PENDING_CITY_LISTING.test(r.url)) && isRoundupPageAsReview(r))
     && !(PENDING_BLOCKED_VENUE.test(r.url) && isBlockedReviewUrl(r.url)));
   assert.equal(rows.length, 0, `aggregator-page urls on live reviews: ${rows.map(r => `${r.showId}/${r.outletId} ${r.url}`).join('; ')}`);
 });
@@ -1058,4 +1062,17 @@ test('listingPageUrlReason: a bare date folder is an archive, an article under i
     'https://www.nydailynews.com/2026/12/06', 'https://www.chortle.co.uk/review/2026/11/19', 'https://example.com/2026/']) assert.equal(listingPageUrlReason(u), 'date-archive-page', u);
   for (const u of ['https://www.chicagotribune.com/2026/12/09/galileo-review/', 'https://dctheatrescene.com/2026/11/20/x/', 'https://example.com/2026/12/?p=123',
     'http://www.newnownext.com/the-prom-broadway-review/11/2018/', 'https://saysmesaysmom.blogspot.com/2017/06/', 'https://www.theatermania.com/news/review-1984_81000/', 'https://example.com/2026/13']) assert.equal(listingPageUrlReason(u), null, u);
+});
+
+// BRO-10429: a url isRoundupUrl calls a listing must also be one the rebuild drops, when the site itself is the outlet.
+test('TheatreIn<City> listing pages are dropped by the rebuild, not only recognised', () => {
+  const { isRoundupUrl, isRoundupPageAsReview } = require('./review-guards.js');
+  for (const city of ['la', 'dc', 'chicago']) {
+    for (const path of ['oklahoma/9538/', 'rorschach/reviews/11446/']) {
+      const url = `https://www.theatrein${city}.com/${path}`;
+      assert.equal(isRoundupUrl(url).isRoundup, true, url);
+      assert.equal(isRoundupPageAsReview({ url, outletId: `theatrein${city}` }), true, url);
+      assert.equal(isRoundupPageAsReview({ url, outletId: 'latimes' }), false, 'a critic it quotes keeps their review');
+    }
+  }
 });
