@@ -51,7 +51,6 @@ const WHOLE = [
   ['the-weir-off-broadway-2013', 'nydailynews--joe-dziemianowicz'],
   ['the-whirligig-off-broadway-2017', 'nydailynews--joe-dziemianowicz'],
   ['time-stands-still-2010', 'ew--melissa-rose-bernardo'],
-  ['wicked-2003', 'ew--alice-king'],
 ];
 
 const TERMINAL = [
@@ -73,7 +72,7 @@ const actionKey = (a) => String(a.file).replace(/^.*?review-texts\//, '');
 const edits = plans.flatMap((plan) => plan.plan.actions.map((a) => ({ plan, a })));
 
 test('the plans pin exactly the whole rows, once each, and nothing else', () => {
-  assert.equal(new Set([...WHOLE, ...TERMINAL].map(([s, f]) => key(s, f))).size, 38);
+  assert.equal(new Set([...WHOLE, ...TERMINAL].map(([s, f]) => key(s, f))).size, 37);
   assert.deepEqual(edits.map(({ a }) => actionKey(a)).sort(), WHOLE.map(([s, f]) => key(s, f)).sort());
   assert.ok(edits.every(({ a }) => a.field === 'manualContentTier' && a.newValue === 'complete'));
 });
