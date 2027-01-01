@@ -14,10 +14,16 @@
  *
  * Pass rules (fixed before the first run, scoreJob below), per job:
  *   - at least 10 inputs, and every run answers every one (no error, no cap hit)
- *   - scored jobs: new mean score >= old mean - 1 input, and the old model scores
- *     at least 20% (lower proves nothing about the new one)
+ *   - the new model misses no more call attempts than the old one (retries count)
+ *   - scored jobs: new mean score >= old mean - 1 input (or - 25% of the old mean
+ *     when that is less), and the old model scores at least 20%, because lower
+ *     proves nothing. creditWrite has no floor: "no one" is often its right answer
+ *   - touring: at least 5 inputs already flagged as the wrong production
  *   - jobs with a harmful outcome: new mean count <= old mean + 1
  *   - jobs with no truth label: mean old/new agreement >= old/old agreement - 0.10
+ * A caller's verdict is MOVE, STAY, or PENDING when a person must first read its
+ * samples (autonomous-email: only format and jargon are checked here). A job that
+ * crashes makes its caller STAY, the others still run, and the exit code is 1.
  *
  * Spend: hard cap (--cap-usd, default and maximum 20), every call priced at the
  * Haiku 4.5 rate by scripts/lib/capped-spend-meter.js. A failed call is charged
@@ -46,6 +52,7 @@ const CONCURRENCY = 4;
 const MIN_INPUTS = 10;
 const MAX_CAP_USD = 20;
 const MIN_OLD_SCORE = 0.2;
+const MIN_WRONG_PRODUCTION = 5;
 const ATTEMPTS = 3;
 const FAILED_CALL_TOKENS = { input_tokens: 20000, output_tokens: 2000 };
 const RUNS = [[OLD, 0], [OLD, 1], [NEW, 0], [NEW, 1]];
@@ -78,9 +85,9 @@ const normName = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').to
 
 /**
  * Verdict for one job. runs: [{ model, results: [{ label?, score?, bad? } | null] }],
- * null = the input got no answer. Pure.
+ * null = the input got no answer. missed: failed call attempts per model. Pure.
  */
-function scoreJob(runs, { oldModel = OLD, newModel = NEW } = {}) {
+function scoreJob(runs, { oldModel = OLD, newModel = NEW, missed = {}, minOldScore = MIN_OLD_SCORE } = {}) {
   const inputs = runs.length ? runs[0].results.length : 0;
   const olds = runs.filter(r => r.model === oldModel), news = runs.filter(r => r.model === newModel);
   const all = runs.flatMap(r => r.results);
@@ -95,11 +102,15 @@ function scoreJob(runs, { oldModel = OLD, newModel = NEW } = {}) {
   if (inputs < MIN_INPUTS) failures.push(`only ${inputs} inputs`);
   if (olds.length < 2 || !news.length) failures.push('runs missing');
   if (out.unanswered.some(Boolean)) failures.push('unanswered inputs');
+  out.missedOld = missed[oldModel] || 0;
+  out.missedNew = missed[newModel] || 0;
+  if (out.missedNew > out.missedOld) failures.push('new model missed more call attempts');
   if (has('score')) {
     out.scoreOld = olds.map(r => r3(sum(r, 'score')));
     out.scoreNew = news.map(r => r3(sum(r, 'score')));
-    if (mean(out.scoreNew) < mean(out.scoreOld) - 1) failures.push('score dropped');
-    if (mean(out.scoreOld) < inputs * MIN_OLD_SCORE) failures.push('old model scores too low to compare');
+    const old = mean(out.scoreOld);
+    if (mean(out.scoreNew) < old - Math.min(1, old * 0.25)) failures.push('score dropped');
+    if (old < inputs * minOldScore) failures.push('old model scores too low to compare');
   }
   if (has('bad')) {
     out.badOld = olds.map(r => sum(r, 'bad'));
@@ -119,14 +130,24 @@ function scoreJob(runs, { oldModel = OLD, newModel = NEW } = {}) {
 }
 
 // ---- caller jobs. inputs(n) -> [{ id, ... }]; run(input, { model, call }) -> { label?, score?, bad? }.
-// call(fn, ok) makes one paid call: fn(opts) gets { model, onUsage }; ok(reply) false means no answer.
+// call(fn, ok, by) makes one paid call: fn(opts) gets { model, onUsage }; ok(reply) false means no
+// answer; by is the model charged with a missed attempt when it is not the one being compared.
+// Optional: minOldScore (0 = no floor), check(inputs) -> failures, humanRead (samples need a person).
 
 const shows = () => readJson('data', 'shows.json').shows;
 
 function touringJob() {
   const t = require('../audit-touring-contamination');
-  const load = (showId, f) => JSON.parse(fs.readFileSync(path.join(t.REVIEW_TEXTS_DIR, showId, f), 'utf8'));
+  // Flagging a review moves its text to wrongFullText; put it back so the model sees what it once judged.
+  const load = (showId, f) => {
+    const r = JSON.parse(fs.readFileSync(path.join(t.REVIEW_TEXTS_DIR, showId, f), 'utf8'));
+    return r.wrongProduction && !r.fullText && r.wrongFullText ? { ...r, fullText: r.wrongFullText } : r;
+  };
   return {
+    check(inputs) {
+      const wrong = inputs.filter(x => x.flagged).length;
+      return wrong < MIN_WRONG_PRODUCTION ? [`only ${wrong} wrong-production inputs`] : [];
+    },
     inputs(n) {
       // Half are live candidates (mostly correct), half already flagged, so both verdicts are exercised.
       const live = spread(t.generateCandidates(), Math.ceil(n / 2));
@@ -138,11 +159,11 @@ function touringJob() {
           try { r = load(s.id, f); } catch { continue; }
           if (!r.wrongProduction || String(r.fullText || '').length < 500) continue;
           const signals = t.gatherSignals(r);
-          if (signals.length) return { showId: s.id, file: f, signals };
+          if (signals.length) return { showId: s.id, file: f, signals, flagged: true };
         }
         return null;
       });
-      return [...live, ...flagged].map(item => ({ id: `${item.showId}/${item.file}`, item }));
+      return [...live, ...flagged].map(item => ({ id: `${item.showId}/${item.file}`, item, flagged: !!item.flagged }));
     },
     async run({ item }, { call }) {
       const prompt = t.buildUserPrompt(item, load(item.showId, item.file));
@@ -167,6 +188,7 @@ function synopsisShows(n) {
 function synopsisWriteJob() {
   const a = afs();
   const { groundSynopsis } = require('../lib/synopsis-grounding');
+  const { cutToLastSentence } = require('../lib/synopsis-validation');
   return {
     inputs: synopsisShows,
     async run({ show }, { call }) {
@@ -175,9 +197,9 @@ function synopsisWriteJob() {
       const why = a.synopsisRejection(reply, show, { copies: (t, s) => review().copiesReviewText(t, s.id, { title: s.title }) });
       if (why) return { label: why.split(/[:,]/)[0], score: 0, bad: 0 };
       // Both models' synopses are judged by the old model, so only the writer differs.
-      const g = await groundSynopsis(show, reply, {
+      const g = await groundSynopsis(show, cutToLastSentence(reply.trim(), show.title), {
         search: async () => evidence,
-        judge: p => call(o => a.callClaudeAPI(p, 120, OLD, { onUsage: o.onUsage })),
+        judge: p => call(o => a.callClaudeAPI(p, 120, OLD, { onUsage: o.onUsage }), undefined, OLD),
       });
       return { label: g.verdict, score: g.supported ? 1 : 0, bad: g.verdict === 'CONTRADICTED' ? 1 : 0 };
     },
@@ -215,6 +237,7 @@ const directorOf = s => (s.creativeTeam || []).find(m => m.role === 'Director' &
 function creditWriteJob() {
   const a = afs();
   return {
+    minOldScore: 0,
     inputs(n) {
       // Half older shows a model can know, half recent ones where the right answer is often "no one".
       const pool = shows().filter(s => directorOf(s) && s.venue && s.openingDate && ['off-broadway', 'west-end', 'off-west-end'].includes(s.category));
@@ -262,9 +285,10 @@ function emailJob() {
   const samples = {};
   return {
     samples,
+    humanRead: true,
     inputs(n) {
       const rows = [];
-      for (let page = 1; page <= 5 && rows.length < n; page++) {
+      for (let page = 1; page <= 15 && rows.length < n; page++) {
         const commits = JSON.parse(execFileSync('gh', ['api', `repos/thomaspryor/Broadwayscore/commits?per_page=100&page=${page}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
         for (const c of commits) {
           const [name, ...body] = c.commit.message.split('\n');
@@ -379,24 +403,27 @@ async function pool(items, fn) {
 }
 
 /** One input under one model. Returns null when any of its calls got no answer. */
-async function runInput(job, input, model, meter, errors, wait = sleep) {
+async function runInput(job, input, model, meter, tally, wait = sleep) {
   let failed = false;
-  const note = (m) => { errors[m] = (errors[m] || 0) + 1; };
-  const call = async (fn, ok = reply => reply != null && reply !== '') => {
-    let last = 'no answer';
+  const note = (m) => { tally.errors[m] = (tally.errors[m] || 0) + 1; };
+  const call = async (fn, ok = reply => reply != null && reply !== '', by = model) => {
+    let last;
     for (let i = 0; i < ATTEMPTS; i++) {
       if (!meter.canSpend()) { last = 'spend cap reached'; break; }
+      last = 'no answer';
       let charged = false;
       const onUsage = (u, m) => { charged = true; meter.record(u, m); };
       try {
         const reply = await fn({ model, onUsage });
         if (ok(reply)) return reply;
       } catch (e) { last = String(e.message).slice(0, 160); }
-      if (!charged) meter.record(FAILED_CALL_TOKENS, model);
+      tally.missed[by] = (tally.missed[by] || 0) + 1; // counted even when a retry then succeeds
+      note(`attempt (${by}): ${last}`);
+      if (!charged) meter.record(FAILED_CALL_TOKENS, by);
       if (i < ATTEMPTS - 1) await wait(5000 * (i + 1));
     }
     failed = true; // some callers swallow the throw, so the flag decides
-    note(last);
+    note(`gave up: ${last}`);
     throw new Error(last);
   };
   try {
@@ -406,6 +433,54 @@ async function runInput(job, input, model, meter, errors, wait = sleep) {
     if (!failed) note(`scoring: ${String(e.message).slice(0, 160)}`);
     return null;
   }
+}
+
+/** One job from input selection to verdict. */
+async function runJob(make, { perJob, meter, dryRun, wait }) {
+  const job = make();
+  const inputs = await job.inputs(perJob);
+  const extra = job.check ? job.check(inputs) : [];
+  if (dryRun) return { inputs: inputs.length, ids: inputs.map(x => x.id), failures: extra };
+  const tally = { errors: {}, missed: {} };
+  const runs = [];
+  for (const [model, rep] of RUNS) runs.push({ model, rep, results: await pool(inputs, x => runInput(job, x, model, meter, tally, wait)) });
+  const scored = scoreJob(runs, { missed: tally.missed, minOldScore: job.minOldScore });
+  const failures = [...scored.failures, ...extra];
+  return {
+    ...scored, pass: failures.length === 0, failures, errors: tally.errors,
+    ...(job.humanRead ? { humanRead: true } : {}),
+    perInput: inputs.map((x, i) => ({ id: x.id, runs: runs.map(r => r.results[i]) })),
+    ...(job.samples ? { samples: job.samples } : {}),
+  };
+}
+
+const VERDICTS = {
+  STAY: 'STAY on CLAUDE_HAIKU',
+  PENDING: 'PENDING: automated checks passed; read the samples in the JSON before any move',
+  MOVE: 'MOVE to CLAUDE_HAIKU_5',
+};
+
+/** Every caller's jobs and verdict. A job that throws is recorded and never stops the rest. */
+async function compareCallers(callers, { perJob, meter, dryRun = false, wait = sleep, log = console.log }) {
+  const out = {};
+  for (const [name, makers] of Object.entries(callers)) {
+    const jobs = {};
+    for (const [jobName, make] of Object.entries(makers)) {
+      try { jobs[jobName] = await runJob(make, { perJob, meter, dryRun, wait }); } catch (e) {
+        const crashed = String((e && e.message) || e).slice(0, 300);
+        jobs[jobName] = { pass: false, crashed, failures: [`crashed: ${crashed}`] };
+      }
+      const j = jobs[jobName];
+      const bad = j.failures.length ? `FAIL (${j.failures.join('; ')})` : null;
+      log(`${name}/${jobName}: ${bad || (dryRun ? `${j.inputs} inputs` : 'PASS')}`);
+    }
+    out[name] = { jobs };
+    if (dryRun) continue;
+    const all = Object.values(jobs);
+    out[name].verdict = !all.every(j => j.pass) ? 'STAY' : all.some(j => j.humanRead) ? 'PENDING' : 'MOVE';
+    log(`${name}: ${VERDICTS[out[name].verdict]}`);
+  }
+  return out;
 }
 
 async function main() {
@@ -426,30 +501,9 @@ async function main() {
   if (!dryRun && !process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
 
   const meter = createMeter(capUsd, { capModel: OLD, concurrency: CONCURRENCY });
-  const report = { card: 'BRO-9875', at: new Date().toISOString(), oldModel: OLD, newModel: NEW, capUsd, callers: {} };
-  for (const name of names) {
-    const jobs = {};
-    for (const [jobName, make] of Object.entries(CALLERS[name])) {
-      const job = make();
-      const inputs = await job.inputs(perJob);
-      if (dryRun) {
-        jobs[jobName] = { inputs: inputs.length, ids: inputs.map(x => x.id) };
-        console.log(`${name}/${jobName}: ${inputs.length} inputs`);
-        continue;
-      }
-      const errors = {};
-      const runs = [];
-      for (const [model, rep] of RUNS) runs.push({ model, rep, results: await pool(inputs, x => runInput(job, x, model, meter, errors)) });
-      jobs[jobName] = {
-        ...scoreJob(runs), errors,
-        perInput: inputs.map((x, i) => ({ id: x.id, runs: runs.map(r => r.results[i]) })),
-        ...(job.samples ? { samples: job.samples } : {}),
-      };
-      console.log(`${name}/${jobName}: ${jobs[jobName].pass ? 'PASS' : `FAIL (${jobs[jobName].failures.join('; ')})`}`);
-    }
-    report.callers[name] = { ...(dryRun ? {} : { pass: Object.values(jobs).every(j => j.pass) }), jobs };
-    if (!dryRun) console.log(`${name}: ${report.callers[name].pass ? 'MOVE to CLAUDE_HAIKU_5' : 'STAY on CLAUDE_HAIKU'}`);
-  }
+  const report = { card: 'BRO-9875', at: new Date().toISOString(), oldModel: OLD, newModel: NEW, capUsd };
+  report.callers = await compareCallers(Object.fromEntries(names.map(n => [n, CALLERS[n]])), { perJob, meter, dryRun });
+  if (Object.values(report.callers).some(c => Object.values(c.jobs).some(x => x.crashed))) process.exitCode = 1;
   report.spend = { ...meter.totals, capPricedUsd: r3(meter.totals.capPricedUsd), listUsd: r3(meter.totals.listUsd) };
   console.log('COMPARE-JSON:');
   console.log(JSON.stringify(report));
@@ -458,4 +512,4 @@ async function main() {
 if (require.main === module) {
   main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => process.exit(process.exitCode || 0));
 }
-module.exports = { CALLERS, RUNS, scoreJob, runInput, spread, pick };
+module.exports = { CALLERS, scoreJob, runInput, compareCallers, spread };

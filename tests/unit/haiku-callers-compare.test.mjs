@@ -87,7 +87,7 @@ test('each caller: 4.5 request unchanged, 5.5 request accepted, answer read past
   }
 });
 
-const { scoreJob, runInput, spread, CALLERS } = require('../../scripts/evals/haiku-callers-compare.js');
+const { scoreJob, runInput, compareCallers, spread, CALLERS } = require('../../scripts/evals/haiku-callers-compare.js');
 const runs = (...lists) => lists.map((results, i) => ({ model: i < 2 ? OLD : NEW, results }));
 const fill = (n, x) => Array.from({ length: n }, () => x);
 
@@ -106,6 +106,11 @@ test('scoreJob: equal runs pass; each rule can fail the job', () => {
   assert.deepEqual(scoreJob(runs(good, good, low, low)).failures, ['score dropped']);
   const zero = fill(10, { label: 'a', score: 0, bad: 0 });
   assert.deepEqual(scoreJob(runs(zero, zero, zero, zero)).failures, ['old model scores too low to compare']);
+  assert.equal(scoreJob(runs(zero, zero, zero, zero), { minOldScore: 0 }).pass, true);
+  // With a low old score the slack shrinks with it: 2 right answers may not become 0 or 1.
+  const two = [...fill(2, { label: 'a', score: 1, bad: 0 }), ...fill(8, { label: 'a', score: 0, bad: 0 })];
+  const justOne = [two[0], ...two.slice(1).map(x => ({ ...x, score: 0 }))];
+  assert.deepEqual(scoreJob(runs(two, two, justOne, justOne), { minOldScore: 0 }).failures, ['score dropped']);
   const harm = [...fill(8, { label: 'a', score: 1, bad: 0 }), ...fill(2, { label: 'a', score: 1, bad: 1 })];
   assert.deepEqual(scoreJob(runs(good, good, harm, harm)).failures, ['more harmful outcomes']);
   const a = fill(10, { label: 'a' });
@@ -119,16 +124,72 @@ test('runInput: a swallowed failure is unanswered, failed calls are charged, the
   const charged = [];
   const meter = { canSpend: () => true, record: u => charged.push(u) };
   const swallow = { run: async (_x, { call }) => { try { await call(async () => null); } catch { /* as enrichOneCard does */ } return { score: 1 }; } };
-  const errors = {};
-  assert.equal(await runInput(swallow, {}, NEW, meter, errors, async () => {}), null);
+  const tally = { errors: {}, missed: {} };
+  assert.equal(await runInput(swallow, {}, NEW, meter, tally, async () => {}), null);
   assert.equal(charged.length, 3);
-  assert.deepEqual(errors, { 'no answer': 1 });
+  assert.deepEqual(tally.missed, { [NEW]: 3 });
+  assert.equal(tally.errors['gave up: no answer'], 1);
   let calls = 0;
   const one = { run: async (_x, { call }) => ({ label: await call(async () => { calls++; return 'x'; }) }) };
-  const capped = {};
+  const capped = { errors: {}, missed: {} };
   assert.equal(await runInput(one, {}, NEW, { canSpend: () => false, record() {} }, capped, async () => {}), null);
   assert.equal(calls, 0);
-  assert.deepEqual(capped, { 'spend cap reached': 1 });
-  assert.deepEqual(await runInput(one, {}, NEW, meter, {}, async () => {}), { label: 'x' });
+  assert.deepEqual(capped, { errors: { 'gave up: spend cap reached': 1 }, missed: {} });
+  assert.deepEqual(await runInput(one, {}, NEW, meter, { errors: {}, missed: {} }, async () => {}), { label: 'x' });
   assert.deepEqual(spread([1, 2, 3, 4, 5, 6], 3), [1, 3, 5]);
+});
+
+const quiet = { perJob: 10, meter: { canSpend: () => true, record() {} }, wait: async () => {}, log() {} };
+const ids = n => Array.from({ length: n }, (_, i) => ({ id: String(i) }));
+// Each call answers, except the first try of every input whose model is in `flaky`.
+const flakyJob = (flaky, extra = {}) => () => {
+  const tried = new Set();
+  return {
+    inputs: n => ids(n),
+    run: async (x, { call }) => ({ score: 1, label: await call(async ({ model }) => {
+      const key = `${model}/${x.id}`;
+      if (flaky.includes(model) && !tried.has(key)) { tried.add(key); throw new Error('HTTP 529'); }
+      return 'a';
+    }) }),
+    ...extra,
+  };
+};
+
+test('a retry that succeeds still counts: more missed attempts on the new model means STAY', async () => {
+  const out = await compareCallers({ steady: { j: flakyJob([]) }, newFlaky: { j: flakyJob([NEW]) }, oldFlaky: { j: flakyJob([OLD]) } }, quiet);
+  assert.equal(out.steady.verdict, 'MOVE');
+  assert.equal(out.newFlaky.verdict, 'STAY');
+  assert.deepEqual(out.newFlaky.jobs.j.unanswered, [0, 0, 0, 0]);
+  assert.equal(out.newFlaky.jobs.j.missedNew, 10);
+  assert.deepEqual(out.newFlaky.jobs.j.failures, ['new model missed more call attempts']);
+  assert.equal(out.oldFlaky.verdict, 'MOVE');
+  // A missed attempt by the fixed old-model judge is not held against the new model.
+  const judged = { inputs: n => ids(n), run: async (_x, { call }) => { try { await call(async () => null, undefined, OLD); } catch { /* unanswered */ } return { score: 1 }; } };
+  const j = (await compareCallers({ c: { j: () => judged } }, quiet)).c.jobs.j;
+  assert.equal(j.missedNew, 0);
+  assert.ok(j.missedOld > 0);
+});
+
+test('input selection that throws makes its caller STAY and the rest still report', async () => {
+  const lines = [];
+  const broken = () => ({ inputs() { throw new Error('gh: HTTP 502'); }, run() {} });
+  const out = await compareCallers({ a: { bad: broken, good: flakyJob([]) }, b: { good: flakyJob([]) } }, { ...quiet, log: l => lines.push(l) });
+  assert.equal(out.a.verdict, 'STAY');
+  assert.equal(out.a.jobs.bad.crashed, 'gh: HTTP 502');
+  assert.equal(out.a.jobs.good.pass, true);
+  assert.equal(out.b.verdict, 'MOVE');
+  assert.ok(lines.includes('a: STAY on CLAUDE_HAIKU'));
+  const dry = await compareCallers({ a: { bad: broken } }, { ...quiet, dryRun: true });
+  assert.equal(dry.a.jobs.bad.crashed, 'gh: HTTP 502');
+});
+
+test('a job that needs a person is PENDING, never MOVE; its own input check can fail it', async () => {
+  const lines = [];
+  const out = await compareCallers({
+    email: { j: flakyJob([], { humanRead: true }) }, touring: { j: flakyJob([], { check: () => ['only 2 wrong-production inputs'] }) },
+  }, { ...quiet, log: l => lines.push(l) });
+  assert.equal(out.email.verdict, 'PENDING');
+  assert.ok(!lines.some(l => l.startsWith('email') && l.includes('MOVE')));
+  assert.equal(out.touring.verdict, 'STAY');
+  assert.equal(CALLERS['autonomous-email'].plainLanguage().humanRead, true);
 });

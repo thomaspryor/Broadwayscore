@@ -29,7 +29,7 @@ const path = require('path');
 const https = require('https');
 
 // Load .env if available (launchd/cron/worktree runs don't inherit a login shell)
-require('./lib/load-env').loadEnv();
+if (require.main === module) require('./lib/load-env').loadEnv(); // never on require (BRO-9102)
 
 const { serpQuery } = require('./lib/url-discovery');
 const { worthResolving, PER_SEARCH_MAX } = require('./lib/serp-opaque-resolve');
