@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2027-01-01T19:51:44.572Z",
+  "generatedAt": "2027-01-01T20:41:17.331Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 322,
-  "clean": 321,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "the-notebook-tour-2025",
-      "title": "The Notebook",
-      "openingDate": "2025-09-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: the-daily-gazette"
-        }
-      ],
-      "missingFromProd": [
-        "the-daily-gazette"
-      ],
-      "localCount": 64,
-      "deployedCount": 63,
-      "firstDefectAt": "2027-01-01T19:51:41.028Z"
-    }
-  ],
+  "clean": 322,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
