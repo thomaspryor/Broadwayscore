@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
 import { getCreativeLink } from '@/lib/data-creative';
-import { formatShowDate, getMarketDate } from '@/lib/date-utils';
+import { formatShowDate, getMarketDate, getTimeRunning } from '@/lib/date-utils';
 import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
 import { getCriticConsensus } from '@/lib/data-guides';
@@ -107,14 +107,7 @@ function formatNumber(n: number): string {
 
 // Helper: how long has it been running
 function getRunningDuration(openingDate: string): string {
-  const open = new Date(openingDate);
-  const now = new Date();
-  const years = Math.floor((now.getTime() - open.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-  if (years < 1) {
-    const months = Math.floor((now.getTime() - open.getTime()) / (30.44 * 24 * 60 * 60 * 1000));
-    return months <= 1 ? '< 1 month' : `${months} months`;
-  }
-  return years === 1 ? '1 year' : `${years} years`;
+  return getTimeRunning(openingDate) ?? 'TBD';
 }
 
 // Helper: format opening date
