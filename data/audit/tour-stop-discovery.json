@@ -7213,11 +7213,12 @@
       "ingested": 0
     },
     "buena-vista-social-club-tour-2026|2026-10-20|Orlando": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 9,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 7,
+      "ingested": 1
     },
     "jersey-boys-tour-2026|2026-10-20|Milwaukee": {
       "at": "2027-01-01",
@@ -9919,10 +9920,11 @@
       "ingested": 0
     },
     "buena-vista-social-club-tour-2026|2026-10-27|Atlanta": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 4,
+      "attempts": 1,
+      "candidates": 1,
       "ingested": 0
     },
     "death-becomes-her-tour-2026|2026-10-27|Omaha": {
@@ -12710,11 +12712,12 @@
       "ingested": 1
     },
     "buena-vista-social-club-tour-2026|2026-11-03|Dallas": {
-      "at": "2026-11-27",
-      "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 1
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
     },
     "death-becomes-her-tour-2026|2026-11-03|Nashville": {
       "at": "2026-11-27",
@@ -19010,11 +19013,12 @@
       "ingested": 0
     },
     "buena-vista-social-club-tour-2026|2026-11-17|Houston": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 3,
+      "ingested": 0
     },
     "death-becomes-her-tour-2026|2026-11-17|Atlanta": {
       "at": "2026-12-11",
@@ -46457,40 +46461,22 @@
     "beetlejuice-tour-2026|2026-10-27|Springfield|https://www.springfieldmo-theater.com/reviews/customer-reviews/beetlejuice": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T12:35:23.479Z",
-    "searched": 5,
+    "at": "2027-01-01T12:42:00.142Z",
+    "searched": 4,
     "ingested": 1,
     "outOfWindow": 0,
     "stops": [
       {
-        "key": "the-whos-tommy-tour-2026|2026-11-17|San Jose",
+        "key": "buena-vista-social-club-tour-2026|2026-10-20|Orlando",
         "why": "backfill",
         "searched": true,
-        "query": "\"The Who's Tommy\" review San Jose",
-        "candidates": 5,
+        "query": "\"Buena Vista Social Club\" review Orlando",
+        "candidates": 7,
         "ingested": [
           {
-            "url": "https://www.metrosiliconvalley.com/the-whos-tommy-the-musical-in-san-jose",
-            "outletId": "metro-silicon-valley",
+            "url": "https://mamasmission.com/buena-vista-social-club-review",
+            "outletId": null,
             "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "the-whos-tommy-tour-2026|2026-10-27|Los Angeles",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Who's Tommy\" review Los Angeles",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://laexcites.com/review-the-whos-tommy-hollywood-pantages-theatre",
-            "outletId": "la-excites",
-            "action": "updated"
           }
         ],
         "outOfWindow": 0,
@@ -50568,7 +50554,12 @@
     "theatermania.com|review national tour of the who s tommy ": "2027-01-01",
     "becauseitoldyouso.com|broadway in tucson review the who s tomm": "2027-01-01",
     "broadwayworld.com|review the who s tommy the musical at co": "2027-01-01",
-    "discoverhollywood.com|the who s tommy hollywood pantages theat": "2027-01-01"
+    "discoverhollywood.com|the who s tommy hollywood pantages theat": "2027-01-01",
+    "houstonchronicle.com|buena vista social club musical is a cel": "2027-01-01",
+    "yahoo.com|buena vista social club brings the music": "2027-01-01",
+    "onstagentx.com|buena vista social club broadway dallas ": "2027-01-01",
+    "voxatl.org|buena vista social club speaks where wor": "2027-01-01",
+    "attractionsmagazine.com|review buena vista social club brings th": "2027-01-01"
   },
   "refusedV": 3
 }
