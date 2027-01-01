@@ -222,13 +222,14 @@ describe('bypass corpus — Class 3: cross-show bwwRoundupUrl', () => {
   it('roundup-url-mismatch fires', () => assertPluginFires('roundup-url-mismatch', SHOW, ctx));
 
   // BRO-10359: 25 live reviews carry another show's roundup link while their own address names the right show.
-  it('a stale roundup link on the right review is backlog; an address naming no title of this show is evidence', () => {
+  it('a stale roundup link on the right review is backlog; a review naming this show in neither address nor text is evidence', () => {
     const { run, isMisfiledEvidence } = require('../../scripts/lib/opening-night-checks/roundup-url-mismatch.check.js');
     const [hit] = run(SHOW, ctx).details.mismatches;
     assert.equal(hit.shipped, true);
     assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: true }), false);
-    assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: false }), true);
-    assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: false, shipped: false }), false);
+    assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: false, ownTextNamesShow: false }), true);
+    assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: false, ownTextNamesShow: true }), false);
+    assert.equal(isMisfiledEvidence({ ...hit, ownUrlNamesShow: false, ownTextNamesShow: false, shipped: false }), false);
     assert.equal(typeof hit.ownUrlNamesShow, 'boolean');
   });
 });

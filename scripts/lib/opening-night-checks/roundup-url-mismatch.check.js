@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { urlMentionsAnySlug, buildAcceptSlugs, urlSearchSlug } = require('./slug-mismatch.check.js');
+const { urlMentionsAnySlug, buildAcceptSlugs, urlSearchSlug, buildMentionRegex, fullTextNamesShowRepeatedly, fullTextAboutThisShow, urlNamesOtherShow, roundupNamesShow } = require('./slug-mismatch.check.js');
 
 const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
 
@@ -12,9 +12,25 @@ const description = 'Source review-text file has bwwRoundupUrl whose slug does n
 
 /**
  * Is the REVIEW perhaps on the wrong show, or only its roundup link? When the review's own address names this show, the link
- * is a stale label no page shows (BRO-10359: 25 of the 27 on live reviews; the other two were read by hand and are right).
+ * is a stale label no page shows (BRO-10359: 25 of the 27 on live reviews). The same when the review's own text is about
+ * this show: old addresses like nytimes.com/.../12ritz.html name nothing, and all 3 doubted were right.
  */
-const isMisfiledEvidence = (v) => !!v && v.shipped === true && v.ownUrlNamesShow === false;
+const isMisfiledEvidence = (v) => !!v && v.shipped === true && v.ownUrlNamesShow === false && v.ownTextNamesShow !== true;
+
+/**
+ * PURE. Is the review's own text about this show? It names it at least twice and never names the show the roundup link is
+ * about; when that is no show we list, it names this one more often than any we do. Anything unclear answers false.
+ */
+function textIsAboutShow(text, show, shows, roundupUrl) {
+  if (!fullTextNamesShowRepeatedly([text], buildMentionRegex(show, { titleWords: false }))) return false;
+  // urlNamesOtherShow reads long titles only; roundupNamesShow also knows one-word ones ("Review-Roundup-SIX-on-Broadway").
+  const long = urlNamesOtherShow(roundupUrl, show, shows);
+  const other = long ? { id: '', title: long } : (shows || []).find((s) => s.title !== show.title
+    && roundupNamesShow([roundupUrl], buildAcceptSlugs(s, { titleWords: false })));
+  const otherRe = other && buildMentionRegex(other, { titleWords: false });
+  if (otherRe) return !otherRe.test(text);
+  return fullTextAboutThisShow([text], show, shows);
+}
 
 function run(show, context) {
   const showDir = path.join(context.reviewTextsRoot, show.id);
@@ -65,6 +81,7 @@ function run(show, context) {
       url: data.url || null,
       shipped: Boolean(shipped),
       ownUrlNamesShow: urlMentionsAnySlug(urlSearchSlug(data.url), acceptSlugs),
+      ownTextNamesShow: textIsAboutShow(data.fullText, show, context.shows, roundupUrl),
     });
   }
 

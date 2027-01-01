@@ -1978,7 +1978,7 @@ function checkQuality() {
         scriptName: 'audit-roundup-url-mismatch-lifetime.js',
         stepName: 'roundup-url-mismatch lifetime sweep',
         unit: 'roundup attribution mismatch(es)',
-        evidenceLabel: 'an address that does not name this show',
+        evidenceLabel: 'an address and a text that do not show it is about this show',
         openRemedy: 'correct the roundup link or the show it is filed under',
       },
       {
