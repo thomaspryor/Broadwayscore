@@ -133,6 +133,19 @@ function _shingles(words, n) {
 // Longest stored body still treated as a teaser (a standfirst or meta description).
 const TEASER_MAX_WORDS = 60;
 
+// BRO-10453: captions, a byline and a copyright footer run past 60 words, so a page whose article the extractor could not
+// see was kept over every later full fetch (reader submission #1023: 121 words). When the scoring models already ruled
+// that body not_a_review it holds no review to lose, so the same-url rule reaches further. 273 stored files had this shape.
+const REJECTED_SHELL_MAX_WORDS = 200;
+
+function _teaserWordCap(existing) {
+  const rejectedShell = existing.rejectionReason === 'not_a_review'
+    && require('./stale-automated-text-verdict').isAutomatedRejecter(existing.rejectedBy)
+    && existing.isNotReview !== true && existing.isNonReview !== true
+    && !require('./contradicted-flag-basis').hasHumanAssertedFlag(existing);
+  return rejectedShell ? REJECTED_SHELL_MAX_WORDS : TEASER_MAX_WORDS;
+}
+
 /**
  * BRO-4431: true when `incomingText` is a longer copy of the SAME article as
  * the file's stored body, and that stored body is not a complete one. The
@@ -179,7 +192,7 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
   // the writer's tier check still requires the incoming body to classify
   // better than the stored one.
   if (opts.sameUrl === true && !splitParent && !multiShowWhole
-      && oldWords.length <= TEASER_MAX_WORDS && newWords.length >= oldWords.length * 4) return true;
+      && oldWords.length <= _teaserWordCap(existing) && newWords.length >= oldWords.length * 4) return true;
   // The stored stub's opening (a lede captured before a paywall/sign-up
   // wall) found in the incoming text is the same article.
   if (oldWords.length >= 15) {
@@ -239,4 +252,4 @@ function isRejectedBodyUpgrade(existing, incomingText) {
     && !require('./content-quality').isGarbageContent(next).isGarbage;
 }
 
-module.exports = { isRejectedBodyUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS };
+module.exports = { isRejectedBodyUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS };

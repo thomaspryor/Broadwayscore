@@ -254,6 +254,17 @@ test('a garbage_text verdict stands when the fetch brings nothing new, another a
   assert.equal(ingestOver(REJECTED, WHOLE, 'https://www.whatsonstage.com/news/other-show-review_200002/').fullText, REJECTED.fullText, 'different url');
 });
 
+test('BRO-10453: a page shell rejected as not_a_review is replaced by the same-url article and its verdict lifted', () => {
+  const footer = Array.from({ length: 121 }, (_, i) => `footer${i}`).join(' ');
+  const stored = { ...REJECTED, fullText: footer, contentTier: 'truncated', rejectionReason: 'not_a_review', llmScore: undefined, assignedScore: undefined };
+  const d = ingestOver(stored, WHOLE);
+  assert.equal(d.fullText, WHOLE);
+  assert.equal(d.rejectionReason, null);
+  assert.equal(d.rejectedBy, null);
+  assert.equal(d.needsRescore, true);
+  assert.equal(ingestOver(stored, WHOLE, 'https://www.whatsonstage.com/news/other-show-review_200002/').fullText, footer, 'different url');
+});
+
 test('a longer copy over a PARTIAL garbage_text body also parks the old score, not just the reason', () => {
   const partial = { ...REJECTED, fullText: PAGE_ONE.slice(0, 1200), contentTier: 'truncated', llmMetadata: { textSource: { type: 'fullText' } } };
   const d = ingestOver(partial, WHOLE);
