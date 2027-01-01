@@ -145,6 +145,8 @@ function parseVerdict(text) {
 const { isUkTourVenue, getRegionalPromptContext } = require('./market-label');
 const { buildVenueContext } = require('./venue-aliases'); // a review printed before a rename uses the old name (BRO-10128)
 
+const liveVote = require('./live-vote-binding');
+
 /** The question each model answers for a B row. Review text goes to the model only; it is never logged or stored. */
 function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const sh = show || {};
@@ -317,6 +319,11 @@ function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
   // paid for; the text retries may still bring a copy the scorer can read.
   if (!voteMayEdit(d, { isNonReview: true })) {
     return { action: 'kept-approved', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', reason: 'an approved fix says it is a review; the scorer cannot read the stored copy yet', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
+  // BRO-10493: the live-review vote found this copy too thin to judge and asked for a fetch. The same text is not judged here.
+  const live = d[liveVote.STAMP];
+  if (live && live.verdict === 'thin-copy' && live.boundTo === liveVote.binding(d)) {
+    return { action: 'waits-for-full-copy', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', reason: 'too little of the page was saved to judge it; waiting for a fresh fetch', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
   if (!tally) return { action: 'vote', needsVote: true };
   const votes = tally.counts || {};

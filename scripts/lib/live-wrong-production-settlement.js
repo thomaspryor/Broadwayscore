@@ -282,6 +282,10 @@ function hasPrintedRating(d) {
 }
 
 const NOT_A_REVIEW_REASON = 'BRO-10082 model vote: not a review of this show';
+// The coverage-holes vote (settle-coverage-holes.js) hides never-scored files on the same question, and made the same
+// mistake on 9 thin copies. Its flags are re-opened here too, so the page-kind question is asked in one place.
+const VOTE_REASONS = new RegExp(`^(?:${NOT_A_REVIEW_REASON}$|auto \\(not a review\\): models agreed the page )`);
+const VOTERS_THAT_HIDE = new Set([SETTLER, require('./coverage-hole-settlement').SETTLER]);
 
 /**
  * BRO-10493: a file this vote hid as "not a review", without the flag, when the question is open again: the text or the
@@ -290,9 +294,9 @@ const NOT_A_REVIEW_REASON = 'BRO-10082 model vote: not a review of this show';
  * Salesman among them, were still hidden on the vote about their old text on 2027-01-01.
  */
 function votedHidden(d) {
-  if (!d || d.isNonReview !== true || d.isNonReviewReason !== NOT_A_REVIEW_REASON || d._locked === true) return null;
+  if (!d || d.isNonReview !== true || !VOTE_REASONS.test(String(d.isNonReviewReason || '')) || d._locked === true) return null;
   const last = (Array.isArray(d.approvedFixes) ? d.approvedFixes : []).filter((f) => f && f.field === 'isNonReview').pop();
-  if (last && last.by !== SETTLER) return null; // someone else has ruled since
+  if (last && !VOTERS_THAT_HIDE.has(last.by)) return null; // someone else has ruled since
   const s = d[STAMP] && typeof d[STAMP] === 'object' ? d[STAMP] : {};
   // The approval holds what the flag was placed on; a failed attempt since then re-stamps `s` but not the approval.
   const changed = last && last.boundTo ? !approvedFixStillBound(last, d) : s.boundTo !== binding(d);

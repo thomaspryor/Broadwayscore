@@ -167,3 +167,17 @@ test('another city on a North American tour is this production', () => {
   assert.match(buildDisputePrompt(show, rec()), /Every city this tour plays is THIS production/);
   assert.match(buildDisputePrompt({ ...show, category: 'regional', venue: 'Goodman Theatre' }, rec()), /another city, year, tour/);
 });
+
+// The Fiddler on the Roof tour review on voxatl.org was hidden by the coverage-holes vote: one reader comment was all we had.
+test('a thin file the coverage-holes vote hid is re-opened too, and that vote then leaves the copy alone', async () => {
+  const C = require('./coverage-hole-settlement.js');
+  const d = rec({ fullText: 'Henry says: You are right, the fiddler should have been on a roof! Reply.' });
+  const hidden = C.applyPlan({ ...d }, C.planNeverScored({ cls: 'C' }, d, { tally: C.tallyVotes(NO), now: NOW }), NOW);
+  assert.equal(hidden.isNonReview, true);
+  const r = await settle(hidden, NO, YES);
+  assert.equal(r.action, 'released (thin-copy-kept)');
+  assert.equal(C.planNeverScored({ cls: 'C' }, r.next, { now: NOW }).action, 'waits-for-full-copy');
+  assert.equal(C.planNeverScored({ cls: 'C' }, { ...r.next, fullText: ARTICLE }, { now: NOW }).action, 'vote');
+  // A teaser set aside for the same critic's full review is not this vote's.
+  assert.equal(S.votedHidden({ ...hidden, isNonReviewReason: 'auto (not a review): teaser linking to the same critic\'s full review counted here' }), null);
+});
