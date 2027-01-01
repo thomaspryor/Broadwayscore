@@ -9,7 +9,7 @@
 // email always shows what the site shows.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { isMainModule } from '../lib/is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
 const { tallyCollection } = require('../lib/collection-tally');
@@ -170,6 +170,6 @@ async function main() {
   console.log(`Draft ${r.action} (not sent): https://resend.com/broadcasts/${r.id}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
   main().catch((e) => { console.error(e.message); process.exit(1); });
 }
