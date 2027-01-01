@@ -85,6 +85,15 @@ const NEWS_HEADLINE = /^(?:video|photos?|watch|listen)\b|\b(?:cast|dates?) set f
 // "Little Shop of Horrors at Liverpool Playhouse": a place named like this, and not ours, is another staging.
 const HEADLINE_HOUSE = /(?:\bat(?: the)?|@|,|[-\u2013\u2014|])\s*(?:the\s+)?[A-Z][\w'\u2019&.]*(?:\s+[A-Z][\w'\u2019&.]*)*\s+(?:Theatre|Theater|Playhouse|Hippodrome|Opera House|Grand|Arena)\b|(?:\bat(?: the)?|@)\s*(?:the\s+)?Theatre Royal\b/;
 
+// "Sylvia at Theatre Royal Plymouth": a UK tour plays a new theater each week, and the shared headline rule reads a
+// theater that is not the title's London house as another staging. Ask it about the headline without the stop; the
+// London house is refused below (headlineNamesElsewhere) and the article still has to prove the tour.
+const TOUR_STOP = /(?:\s(?:at|@)\s|\s*[,|(\u2013\u2014]\s*|\s-\s)[^,|()\u2013\u2014]*?\b(?:theatre|theater|playhouse|hippodrome|opera house|arts cent(?:re|er)|lyceum|grand|empire|festival|royal|hall)\b.*$/i;
+const withoutStop = (title, show) => {
+  const cut = isUkTourVenue(show.venue) ? title.replace(TOUR_STOP, '') : title;
+  return cut !== title && /\breview\b/i.test(title) && !/\breview\b/i.test(cut) ? `${cut} review` : cut;
+};
+
 /** The headline places the review somewhere else: another theater, or the house of a different staging we list. */
 function headlineNamesElsewhere(title, show, shows) {
   const siblings = (shows || []).filter((s) => s.id !== show.id && s.venue && fold(s.title) === fold(show.title) && !isUkTourVenue(s.venue));
@@ -128,7 +137,7 @@ function reviewItems(items, show, now = new Date(), shows = []) {
     const at = it.pubDate.getTime();
     if (!Number.isFinite(at) || at < from || at > Date.parse(range.dateMax) || !it.link) continue;
     const title = stripSource(it.title, it.sourceName);
-    if (!isReviewHeadline({ ...it, title }, show) || NEWS_HEADLINE.test(title) || looksLikeScreenVersion({ url: '', title })) continue;
+    if (!isReviewHeadline({ ...it, title: withoutStop(title, show) }, show) || NEWS_HEADLINE.test(title) || looksLikeScreenVersion({ url: '', title })) continue;
     // BroadwayWorld prints "Review:" on every review, so its other headlines are never one.
     if (/broadwayworld/i.test(it.sourceName || '') && !/\breview\b/i.test(title)) continue;
     if (headlineNamesElsewhere(title, show, shows)) continue;
@@ -154,7 +163,7 @@ function hasCityTwin(show, shows) {
  *   `isLocal(url)` says the outlet reviews mostly this city.
  */
 async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUrl = () => false, fetchPageImpl, isLocal = () => false,
-  feedImpl = fetchGoogleNewsFeed, decodeImpl = decodeGoogleNewsLink } = {}) {
+  feedImpl = fetchGoogleNewsFeed, decodeImpl = decodeGoogleNewsLink } = {}, budget = null) {
   const url = newsFeedUrl(show, now);
   if (!url) return { ok: true, items: [], unproven: 0 };
   const xml = await feedImpl(url).catch(() => null);
@@ -163,7 +172,9 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
   const items = [];
   let misses = 0;
   let unproven = 0;
+  let stopped = false; // the run ran out of time before every headline was read
   for (const it of reviewItems(parseGoogleNewsItems(xml), show, now, shows)) {
+    if (budget && budget.exceeded()) { stopped = true; break; }
     if (misses >= DECODE_MISS_STOP) break; // Google changed or is refusing: stop asking for this show
     const link = await decodeImpl(it.link).catch(() => null);
     if (!link) { misses++; continue; }
@@ -176,7 +187,7 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
     // The venue in the description is what was just proven; the one-word-title check downstream reads it.
     items.push({ url: link, title: it.title, description: show.venue, publishDate: iso(it.pubDate), fromNews: true });
   }
-  return { ok: true, items, unproven };
+  return { ok: true, items, unproven, stopped };
 }
 
 module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, discoverRegionalNews };
