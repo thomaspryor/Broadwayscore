@@ -605,5 +605,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-01T17:25:14.384Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9183-critic-credits-and-stuck-work",
+    "title": "Landing blocked: e2e-local red on land/bro-9183-critic-credits-and-stuck-work",
+    "description": "land.yml did not land land/bro-9183-critic-credits-and-stuck-work: the e2e-local gate went red at 0e03f6e924. The branch ref was left in place and nothing was pushed to main. First failure: land/bro-9183-critic-credits-and-stuck-work was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53174667844). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53174667844",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9183-critic-credits-and-stuck-work"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "0e03f6e924ce612233bd9d713865c2d7ba66de50"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53174667844"
+      }
+    ],
+    "queuedAt": "2027-01-01T18:18:27.390Z"
   }
 ]
