@@ -171,6 +171,7 @@ function persistReviewSnapshot(review, log = console.log) {
   // BRO-9080: and the same pin on approved exclusions (BRO-8953), last, after every step that can clear a flag.
   const pinned = require('./approved-fix-writer-guards').keepApprovedExclusions(merged, priorOnDisk, { log, name: path.basename(review.filePath) });
   if (pinned.length) result.pinnedApprovedExclusions = pinned;
+  require('./critic-name-title').guardTitleByline(review.filePath, merged, guard._getShowById);
   // Atomic (BRO-7171): a crash mid-write must never leave a torn review file.
   guard.writeReviewFileAtomic(review.filePath, JSON.stringify(merged, null, 2) + (review.trailingNewline ? '\n' : ''));
   adoptSnapshot(review, merged);

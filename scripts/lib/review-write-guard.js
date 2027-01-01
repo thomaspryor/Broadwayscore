@@ -3249,6 +3249,7 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  require('./critic-name-title').guardTitleByline(filePath, newData, _getShowById);
   writeReviewFileAtomic(filePath, JSON.stringify(newData, null, 2) + '\n');
   return { wrote: true, preserved, lockedSkipped, ...(pinnedApprovedExclusions.length ? { pinnedApprovedExclusions } : {}), ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}), ...(textDowngradeRefused ? { textDowngradeRefused } : {}) };
 }
