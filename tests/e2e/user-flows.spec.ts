@@ -10,8 +10,8 @@ import { filterNonCriticalErrors } from './helpers/console-errors';
  * Auth-dependent flows are tested by verifying the sign-in modal appears
  * when unauthenticated users attempt protected actions.
  *
- * NOTE: These tests run against the live site where userAccounts may be
- * feature-flagged off. Tests that require the feature flag will skip gracefully.
+ * NOTE: userAccounts is always on (feature-flags.ts returns true since BRO-4525), so a missing
+ * star row is a real failure. Don't skip on it: that hid the row being gone (BRO-10432).
  */
 
 const SHOW_SLUG = 'hamilton-2015'; // Stable, long-running show for testing
