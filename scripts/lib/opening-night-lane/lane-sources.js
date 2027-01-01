@@ -51,7 +51,7 @@ const LANE_SECTION_INDEXES = {
   theatermania: 'https://www.theatermania.com/news/?categories=reviews',
   nytg: 'https://www.newyorktheatreguide.com/reviews/broadway',
   timeout: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews',
-  theatrely: 'https://www.theatrely.com/reviews',
+  theatrely: 'https://www.theatrely.com/category/reviews',
   'lighting-and-sound-america': 'http://www.lightingandsoundamerica.com/news/result.asp?src=theatre+in+review',
   'the-100-word-review': 'https://www.the100wordreview.com/broadway',
   independent: 'https://www.the-independent.com/arts-entertainment/theatre-dance/reviews',
