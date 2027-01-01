@@ -1661,9 +1661,14 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   };
   const headlineClears = (f, x) => headlineGivesHouse(f) && !extraWords(f, x).some((w) => headHay.includes(` ${w} `))
     && !longerPieces(f, x).some((piece) => venueHay.includes(` ${piece} `));
+  // BRO-9430: nor does a rival the page names when the publisher's headline is this whole title at this house and "review".
+  // WhatsOnStage ends each page with links to its reviews of the same house's other shows: "The Smile of Her at Marylebone
+  // Theatre – review" (finished, still "open" with no closing date) voided Speculations. A rival of the same title still does.
+  const ownReview = !!headline && headlineIsLabelledReview(headline, show);
+  const sameTitle = (o) => titleForms(o).some((t) => titleForms(show).includes(t));
   const voids = (f, o) => {
     const g = houseForms(o);
-    if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o); // joined or spaced, one house
+    if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o) && (!ownReview || sameTitle(o)); // joined or spaced, one house
     return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
   return houseForms(show)

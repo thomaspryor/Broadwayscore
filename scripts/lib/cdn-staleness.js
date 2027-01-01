@@ -50,4 +50,28 @@ function cdnStaleness(headers) {
   return { stale: false, reason: null };
 }
 
-module.exports = { cdnStaleness };
+/**
+ * BRO-9430: a page cache that says "x-cache: HIT" and gives no `age` served a saved copy of unknown age. WhatsOnStage's
+ * feed does this (cache-control says 300 s), and the copy can be far older: the 2026-11-23 15:14Z read had neither the
+ * 13:50Z nor the 14:23Z review (Nine Night), the 11-24 10:14Z read not the 09:57Z one (The Afronauts). `age` known and
+ * long is not this case: Squarespace and the like keep a feed for days but drop the copy when a post goes up (checked
+ * 2027-01-01, 93 of 94 readable feeds held the same posts either way, the other a 100-item news feed that moves constantly).
+ */
+function cacheAgeUnknown(headers) {
+  const hit = /^\s*HIT\b/i.test(String(header(headers, 'x-cache') || ''));
+  const age = header(headers, 'age');
+  return hit && (age == null || String(age).trim() === '');
+}
+
+/**
+ * The same address with a throwaway parameter, which no cache has a saved copy of. Null for a WordPress deep page
+ * (?paged=N): WhatsOnStage redirects that plus any other parameter to itself forever, and its items are days old anyway.
+ */
+function cacheBustUrl(url, now = Date.now()) {
+  const u = new URL(url);
+  if (u.searchParams.has('paged')) return null;
+  u.searchParams.set('bsc_fresh', String(now));
+  return u.toString();
+}
+
+module.exports = { cdnStaleness, cacheAgeUnknown, cacheBustUrl };

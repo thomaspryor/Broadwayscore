@@ -19,13 +19,14 @@
 const { findMatchingShows } = require('./outlet-listing-helpers');
 const { canonicalizeUrlForDedup } = require('./review-guards');
 const { normalizeCritic } = require('./review-normalization');
+const { WHATSONSTAGE_REVIEW_URL_FILTER } = require('./whatsonstage-review-url');
 
 const DAY_MS = 86400000;
 
 // Outlets whose own site we can list. linkFilter keeps review posts only.
 const WP_SEARCH_SOURCES = [
   { id: 'theatermania', outletId: 'theatermania', api: 'https://www.theatermania.com/wp-json/wp/v2/news', market: 'nyc', linkFilter: /theatermania\.com\/news\/review-/ },
-  { id: 'whatsonstage', outletId: 'whatsonstage', api: 'https://www.whatsonstage.com/wp-json/wp/v2/news', market: 'london', linkFilter: /whatsonstage\.com\/news\/[^/]*-review_\d+/ },
+  { id: 'whatsonstage', outletId: 'whatsonstage', api: 'https://www.whatsonstage.com/wp-json/wp/v2/news', market: 'london', linkFilter: WHATSONSTAGE_REVIEW_URL_FILTER },
   { id: 'nysr', outletId: 'nysr', api: 'https://nystagereview.com/wp-json/wp/v2/posts', market: 'nyc', linkFilter: /nystagereview\.com\/\d{4}\/\d{2}\/\d{2}\// },
   { id: 'newyorktheater', outletId: 'nyt-theater', api: 'https://newyorktheater.me/wp-json/wp/v2/posts', market: 'nyc', linkFilter: /newyorktheater\.me\/\d{4}\/\d{2}\/\d{2}\/(?![^/]*(?:week-in-reviews|roundup|reviews-of-the-week|mixed-reviews))(?:[^/]*-)?reviews?(?:-[^/]*)?\/?$/ }, // "review" mid-slug too (BRO-6481: the end-anchored form missed 86 of 317 held reviews), never a roundup
 ];

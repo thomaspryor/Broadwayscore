@@ -71,7 +71,7 @@ const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
 const { decideFiling, pageBudgetFor } = require('./lib/outlet-item-filing');
 const { resolveNewsItems } = require('./lib/google-news-decode'); // BRO-8126
-const { cdnStaleness } = require('./lib/cdn-staleness'); // BRO-7470
+const { cdnStaleness, cacheAgeUnknown, cacheBustUrl } = require('./lib/cdn-staleness'); // BRO-7470, BRO-9430
 const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
 const {
@@ -195,8 +195,7 @@ const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(
 const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
 // Sitemaps list every article, so only slugs that say "review" are taken from them (the topic page is reviews-only and stays unfiltered).
-// BRO-9430: "<show>-review_NNN" and "<show>-review-<standfirst>_NNN"; never "review-round-up" / "reviews-...".
-const WHATSONSTAGE_REVIEW_URL_FILTER = /[/-]review(?:-(?!round-?ups?[-_/])[^/_?#]*)?_\d+(?:\/|[?#]|$)/;
+const { WHATSONSTAGE_REVIEW_URL_FILTER } = require('./lib/whatsonstage-review-url'); // BRO-9430
 // BRO-8348: opera and stage comedy reviews sit in their own sections (A Masked Ball, Bill Bailey at the Haymarket).
 const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/(?:theatre|opera|comedy|dance)\/[^/?#]*(?<!p)review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const AMNY_REVIEW_LABEL = /^\s*review\s*[|:]|\/review-/i; // BRO-9429; never "2026 YEAR IN REVIEW: ..."
@@ -861,6 +860,20 @@ async function fetchFreshPlain(url, timeoutMs = 20000, { fetcher = fetchSimpleWi
   return res ? res.body : '';
 }
 
+// BRO-9430: a feed answered from a page cache that does not say how old its copy is gets one more free read past the
+// cache (see cacheAgeUnknown). A failed or non-feed second read keeps the first.
+async function fetchFreshFeed(url, timeoutMs, { fetcher = fetchSimpleWithHeaders, isExpected = () => true, now = Date.now() } = {}) {
+  const res = await fetcher(url, timeoutMs);
+  const past = cacheAgeUnknown(res.headers) ? cacheBustUrl(url, now) : null;
+  if (!past) return res.body;
+  try {
+    const fresh = await fetcher(past, timeoutMs);
+    if (isExpected(fresh.body)) return fresh.body;
+    console.warn('  [rss] read past the page cache was not a feed, keeping the cached copy');
+  } catch (err) { console.warn(`  [rss] read past the page cache failed (${err.message}), keeping the cached copy`); }
+  return res.body;
+}
+
 // ---------------------------------------------------------------------------
 // Rejected-URL cache (cross-market / classifier rejects)
 // ---------------------------------------------------------------------------
@@ -1131,7 +1144,7 @@ function createStub(showId, outletId, outletDisplayName, url, headline, publishD
  */
 async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = true, timeoutMs, health, ignoreDomainSkips, reserveKey } = {}) {
   try {
-    const body = await fetchSimple(url, timeoutMs);
+    const body = label === 'rss' ? await fetchFreshFeed(url, timeoutMs, { isExpected }) : await fetchSimple(url, timeoutMs);
     // A 200 challenge/block page (slantmagazine's Cloudflare "Just a moment...",
     // BRO-6352) parsed to 0 items and read as "no new reviews". Treat it like a
     // failed fetch: proxy retry, then the caller's SERP fallback.
@@ -2251,6 +2264,7 @@ module.exports = {
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
+  fetchFreshFeed, // BRO-9430
   confirmOnPage, sameTitlePageReader, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
   alreadyFiled, stubCriticName,
   shouldCacheSkipReason, unexpiredRejections, // BRO-10310
