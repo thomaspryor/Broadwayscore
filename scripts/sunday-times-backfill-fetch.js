@@ -11,6 +11,11 @@ const path = require('path');
 const lib = require('./lib/sunday-times-backfill');
 const { loadCookiesForDomain } = require('./lib/cookie-loader');
 
+if (require.main === module && process.argv.some((a) => a === '--help' || a === '-h')) {
+  console.log('Usage: node scripts/sunday-times-backfill-fetch.js --cache=DIR [--budget-min=N]');
+  process.exit(0);
+}
+
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || `=${d}`).split('=').slice(1).join('=');
 
 async function main() {

@@ -11,6 +11,12 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/sunday-times-backfill');
+const { safeRenameReview, safeUnlinkReview } = require('./lib/review-write-guard');
+
+if (require.main === module && process.argv.some((a) => a === '--help' || a === '-h')) {
+  console.log('Usage: node scripts/sunday-times-backfill.js --cache=DIR --review-texts=DIR [--write] | --coverage');
+  process.exit(0);
+}
 
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || `=${d}`).split('=').slice(1).join('=');
 const DATA = path.join(__dirname, '..', 'data');
@@ -40,8 +46,7 @@ function moveMisfiled(show, textsDir, sundayLinks, write, touched) {
     if (fs.existsSync(path.join(dir, to))) continue;
     const moved = { ...d, outletId: 'sunday-times', outlet: 'The Sunday Times', ...ownPart(d, show) };
     if (write) {
-      fs.writeFileSync(path.join(dir, to), `${JSON.stringify(moved, null, 2)}\n`);
-      fs.unlinkSync(path.join(dir, f));
+      if (!safeRenameReview(path.join(dir, f), path.join(dir, to), { newData: moved }).wrote) continue;
       touched.written.push(path.join(dir, to));
       touched.deleted.push(path.join(dir, f));
     }
@@ -56,8 +61,7 @@ function dropStubs(dir, write) {
     const d = JSON.parse(fs.readFileSync(p, 'utf8'));
     return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore;
   });
-  if (write) stubs.forEach((p) => fs.unlinkSync(p));
-  return stubs;
+  return write ? stubs.filter((p) => safeUnlinkReview(p).wrote) : stubs;
 }
 
 function main() {
