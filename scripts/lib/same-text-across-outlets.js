@@ -1,0 +1,167 @@
+'use strict';
+/**
+ * One article counted twice because two outlets of one show carry it (BRO-10367, BRO-9183).
+ *
+ * The older passes in detect-syndicated-duplicates.js miss three shapes:
+ *   - a copy buried in page clutter (an aggregator page 5-10x longer than the review), so Jaccard is tiny and the
+ *     containment rule, which treats the SHORTER text as the copy, looks at the wrong side;
+ *   - a cut-down or re-trimmed copy (half the sentences shared);
+ *   - a copy with no byline, which a same-critic grouping never pairs up.
+ *
+ * Measure: the share of the shorter text's six-word runs found in the longer text. One article reads 0.48 and up, two
+ * separate reviews of a show by one critic read 0.21 and below (measured for audit-syndicated-critic-pairs.js).
+ * WHO may be hidden is not decided here: classifyCrossOutletPair() keeps its rule that two different named critics
+ * with one text are a wrong-text case, which is reported elsewhere and never hidden.
+ *
+ * Pure: callers pass live records in and write the flags themselves.
+ */
+const { classifyCrossOutletPair, isPlaceholderCritic } = require('./cross-outlet-pair-policy');
+const { getSyndicationPrimaries, SYNDICATION_PORTAL_OUTLETS } = require('./syndication-pairs');
+
+const MIN_RUNS = 60;
+const SAME_CRITIC_MIN = 0.5; // also the heal's floor (syndicated-duplicate-heal MIN_SIMILARITY)
+const OTHER_MIN = 0.8; // no shared byline: near-identical only, same as NEAR_IDENTICAL
+
+function normalizeWords(text) {
+  return String(text || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function sixWordRuns(text) {
+  const words = normalizeWords(text).split(' ');
+  const runs = new Set();
+  for (let i = 0; i + 6 <= words.length; i++) runs.add(words.slice(i, i + 6).join(' '));
+  return runs;
+}
+
+/** Share (0-1) of the shorter run set found in the longer one; null when the shorter is too short to judge. */
+function runOverlap(a, b, minRuns = MIN_RUNS) {
+  const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+  if (small.size < minRuns) return null;
+  let shared = 0;
+  for (const run of small) if (large.has(run)) shared++;
+  return shared / small.size;
+}
+
+// Cheap reject before building run sets: SAMPLES runs spread over the shorter text. Checked against a full comparison of
+// every published pair on 2027-01-01: no copy was lost.
+const SAMPLES = 32;
+function mayOverlap(a, b) {
+  const [s, l] = a.words.length <= b.words.length ? [a, b] : [b, a];
+  const n = s.words.length - 6;
+  if (n < MIN_RUNS) return false;
+  const big = ` ${l.norm} `;
+  for (let i = 0; i < SAMPLES; i++) {
+    const at = Math.floor((n * i) / (SAMPLES - 1));
+    if (big.includes(` ${s.words.slice(at, at + 6).join(' ')} `)) return true;
+  }
+  return false;
+}
+
+/** A person decided this file must stay visible. The automatic clears may be overruled by new evidence. */
+function keptByHand(data) {
+  const why = String((data && data.crossOutletClearReason) || '').trim();
+  return why !== '' && !/^(audit-duplicate-of-url-mismatch|cascade-cleared)/.test(why);
+}
+
+// "Maxie Szalwinska and": a column covering several shows, whose stars and byline belong to whichever show came first.
+const columnByline = (x) => /\s(and|&)$/i.test(String(x.data.criticName || '').trim());
+
+/** Which of two records of one article is the copy. `v` is the classifyCrossOutletPair verdict. */
+function chooseCopy(a, b, v, { show, getTier }) {
+  // The wire service is the original. Hiding it would also make the AP content scan hide the other copy for want of a
+  // live ap-- file, and the review would count nowhere.
+  if (a.outletId === 'ap') return b;
+  if (b.outletId === 'ap') return a;
+  if (v.copy) return v.copy === 'a' ? a : b;
+  const critic = [a, b].map((x) => x.data.criticName).find((n) => !isPlaceholderCritic(n));
+  const defers = (x, y) => !!critic && getSyndicationPrimaries(critic, x.outletId, { show }).includes(y.outletId);
+  const portal = (x) => SYNDICATION_PORTAL_OUTLETS.includes(x.outletId);
+  const rules = [
+    (x, y) => columnByline(x) && !columnByline(y),
+    (x, y) => defers(x, y) && !defers(y, x),
+    (x, y) => portal(x) && !portal(y),
+    (x, y) => isPlaceholderCritic(x.data.criticName) && !isPlaceholderCritic(y.data.criticName),
+    (x, y) => getTier(x.outletId) > getTier(y.outletId),
+    (x, y) => !x.data.url && !!y.data.url,
+    (x, y) => x.norm.length < y.norm.length,
+  ];
+  for (const isCopy of rules) {
+    if (isCopy(a, b)) return a;
+    if (isCopy(b, a)) return b;
+  }
+  return a.file < b.file ? b : a;
+}
+
+/**
+ * @param {{file:string, outletId:string, data:object}[]} files one show's files that count towards its score today
+ * @param {{show?:object, getTier:(outletId:string)=>number}} ctx
+ * @returns {{copy:string, keep:string, overlap:number, reason:string}[]} `keep` always names a file that is not itself a copy
+ */
+function findSameTextCopies(files, ctx) {
+  const pool = (files || []).filter((f) => typeof f.data.fullText === 'string').map((f) => {
+    const norm = normalizeWords(f.data.fullText);
+    return { ...f, norm, words: norm.split(' ') };
+  });
+  const runsOf = (f) => (f.runs = f.runs || sixWordRuns(f.data.fullText));
+  const side = (f) => ({ outletId: f.outletId, outlet: f.data.outlet, criticName: f.data.criticName, text: f.data.fullText });
+  const pairs = [];
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      const a = pool[i], b = pool[j];
+      if (a.outletId === b.outletId || !mayOverlap(a, b)) continue;
+      const overlap = runOverlap(runsOf(a), runsOf(b));
+      if (overlap === null || overlap < SAME_CRITIC_MIN) continue;
+      const v = classifyCrossOutletPair(side(a), side(b), { similarity: overlap * 100 });
+      if (v.action !== 'flag' || (v.reason !== 'same-critic' && overlap < OTHER_MIN)) continue;
+      // Sister outlets may print one article, but two full names on it mean one file holds the wrong text. Hiding by tier
+      // can then hide the real author (waitress-2016: the review was McCall's, filed a second time as Miller's).
+      const namesClash = v.reason === 'verified-family' && ![a, b].some((x) => columnByline(x) || isPlaceholderCritic(x.data.criticName) ||
+        SYNDICATION_PORTAL_OUTLETS.includes(x.outletId)); // a portal never has its own critic
+      if (namesClash) continue;
+      const copy = chooseCopy(a, b, v, ctx);
+      if (keptByHand(copy.data)) continue;
+      pairs.push({ copy: copy.file, keep: (copy === a ? b : a).file, overlap, reason: v.reason });
+    }
+  }
+  pairs.sort((x, y) => y.overlap - x.overlap || (x.copy < y.copy ? -1 : 1));
+  const keepOf = new Map();
+  const root = (f) => { while (keepOf.has(f)) f = keepOf.get(f).keep; return f; };
+  // Skipping a pair that would close a loop is what guarantees one copy of every article stays visible.
+  for (const p of pairs) if (!keepOf.has(p.copy) && root(p.keep) !== p.copy) keepOf.set(p.copy, p);
+  // A page holding two reviews overlaps both, which says nothing about the two reviews themselves: a file is only hidden
+  // when it was compared with the one that stays.
+  const direct = new Map(pairs.flatMap((p) => [[`${p.copy}|${p.keep}`, p], [`${p.keep}|${p.copy}`, p]]));
+  return [...keepOf.keys()].flatMap((copy) => {
+    const keep = root(copy);
+    const p = direct.get(`${copy}|${keep}`);
+    return p ? [{ copy, keep, overlap: p.overlap, reason: p.reason }] : [];
+  });
+}
+
+/**
+ * Which files the published rows came from: one file per row. The address decides first; a byline match only counts when
+ * a single remaining file fits, so an unpublished sibling under the same name is never taken for the published one.
+ * @param {{file:string, outletId:string, data:object}[]} files
+ * @param {{outletId:string, criticName?:string|null, url?:string|null}[]} rows the show's published rows
+ * @returns {Map<string, object>} file name to its row
+ */
+function matchPublishedFiles(files, rows) {
+  const byline = (name) => String(name || 'unknown').toLowerCase().trim();
+  const address = (u) => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+  const out = new Map();
+  const open = new Set(rows);
+  const claim = (fits) => {
+    for (const row of [...open]) {
+      const hits = files.filter((f) => !out.has(f.file) && f.outletId === row.outletId && fits(f, row));
+      if (hits.length === 1) { out.set(hits[0].file, row); open.delete(row); }
+    }
+  };
+  const sameName = (f, r) => byline(f.data.criticName) === byline(r.criticName);
+  const sameAddress = (f, r) => !!r.url && address(f.data.url) === address(r.url);
+  claim((f, r) => sameAddress(f, r) && sameName(f, r));
+  claim(sameAddress);
+  claim(sameName);
+  return out;
+}
+
+module.exports = { findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS };

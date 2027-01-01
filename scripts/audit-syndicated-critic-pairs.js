@@ -26,6 +26,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const fs = require('fs');
 const path = require('path');
 const { getSyndicationPrimaries, criticFileSlug } = require('./lib/syndication-pairs');
+const { sixWordRuns, runOverlap } = require('./lib/same-text-across-outlets');
 const { buildAuditAlert, routeAuditDecisions } = require('./lib/audit-alert');
 
 const DEFAULT_ALLOWLIST = path.join(__dirname, 'config', 'same-critic-pairs-allowlist.json');
@@ -100,20 +101,10 @@ function findUnexplainedSameCriticPairs(reviews, allowlist = [], areSeparate = (
 const SEPARATE_MAX_SHARED = 0.15;
 const SEPARATE_MIN_RUNS = 60;
 
-function sixWordRuns(text) {
-  const words = String(text || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ');
-  const runs = new Set();
-  for (let i = 0; i + 6 <= words.length; i++) runs.add(words.slice(i, i + 6).join(' '));
-  return runs;
-}
-
 /** True only when both texts are long enough to judge and share almost nothing. */
 function areSeparateTexts(a, b) {
-  const [small, large] = [sixWordRuns(a), sixWordRuns(b)].sort((x, y) => x.size - y.size);
-  if (small.size < SEPARATE_MIN_RUNS) return false;
-  let shared = 0;
-  for (const run of small) if (large.has(run)) shared++;
-  return shared / small.size < SEPARATE_MAX_SHARED;
+  const overlap = runOverlap(sixWordRuns(a), sixWordRuns(b), SEPARATE_MIN_RUNS);
+  return overlap !== null && overlap < SEPARATE_MAX_SHARED;
 }
 
 // Two different texts can also mean one byline is wrong: a Peter Marks review filed under David Rooney at the Washington

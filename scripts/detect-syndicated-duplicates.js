@@ -353,6 +353,55 @@ for (const [showId, showRevs] of Object.entries(unknownByShow)) {
 }
 console.log(`Unknown-critic outlet-pair matches: ${unknownPairsFlagged}`);
 
+// --- Same text at two outlets (BRO-10367) ---
+// Reads every counted file of a show, so it also sees copies inside page clutter, cut-down copies and copies with no
+// byline, which the same-critic pass above cannot. The rule itself: scripts/lib/same-text-across-outlets.js.
+console.log('\n--- Same-Text Scan ---');
+const { findSameTextCopies, matchPublishedFiles } = require('./lib/same-text-across-outlets');
+// Only files the site publishes today: the rebuild already settles many pairs itself (The Times and The Sunday Times),
+// and hiding the copy it would have kept changes which outlet gets the credit.
+const rowsByShow = new Map();
+for (const r of reviews) { if (!rowsByShow.has(r.showId)) rowsByShow.set(r.showId, []); rowsByShow.get(r.showId).push(r); }
+const flaggedAbove = new Set(flagged.map((f) => `${f.showId}/${f.secondaryFile}`)); // a dry run leaves them unmarked on disk
+let sameTextFlagged = 0;
+for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
+  if (SHOW_FILTER && showId !== SHOW_FILTER) continue;
+  if ((rowsByShow.get(showId) || []).length < 2) continue;
+  const showDir = path.join(REVIEW_TEXTS_DIR, showId);
+  const counted = [];
+  for (const file of fs.readdirSync(showDir).filter((f) => isReviewTextFile(f))) {
+    if (flaggedAbove.has(`${showId}/${file}`)) continue;
+    const filePath = path.join(showDir, file);
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (primaryNotCounted({ data, path: filePath }, showById[showId])) continue;
+      counted.push({ file, outletId: data.outletId || file.split('--')[0], data });
+    } catch { /* skip corrupt files */ }
+  }
+  const rowOf = matchPublishedFiles(counted, rowsByShow.get(showId));
+  const live = new Map(counted.filter((f) => rowOf.has(f.file)).map((f) => [f.file, { ...f, row: rowOf.get(f.file) }]));
+  for (const { copy, keep, overlap, reason } of findSameTextCopies([...live.values()], { show: showById[showId], getTier })) {
+    const c = live.get(copy), k = live.get(keep);
+    const similarity = Math.round(overlap * 100);
+    console.log(`  ${showId}: ${copy} is a copy of ${keep} (${similarity}%, ${reason})`);
+    if (!DRY_RUN) {
+      if (shouldSkipLockedEnrichment(c.data).skip) { lockedSkipCount++; continue; }
+      Object.assign(c.data, { isSyndicatedDuplicate: true, syndicatedPrimaryFile: `${showId}/${keep}`, syndicationSimilarity: similarity, syndicationMethod: 'same-text' });
+      const r = safeWriteReview(path.join(showDir, copy), c.data);
+      if (r.lockedSkipped) lockedSkipCount++;
+      filesWritten++;
+    }
+    flagged.push({
+      critic: c.data.criticName || k.data.criticName || 'Unknown', showId, primaryOutlet: k.outletId, secondaryOutlet: c.outletId,
+      primaryFile: keep, secondaryFile: copy, similarity, method: 'same-text', reason,
+      primaryScore: k.row.assignedScore, secondaryScore: c.row.assignedScore,
+      scoreDiff: Math.abs(k.row.assignedScore - c.row.assignedScore),
+    });
+    sameTextFlagged++;
+  }
+}
+console.log(`Same-text copies: ${sameTextFlagged}`);
+
 // --- AP content scan (catches misattributed AP wire stories) ---
 console.log('\n--- AP Content Scan ---');
 let apFlagged = 0;
