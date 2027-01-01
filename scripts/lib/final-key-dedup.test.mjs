@@ -168,3 +168,12 @@ test('BRO-8228: owning the URL never beats a fuller or a bylined row (The Observ
     }
   }
 });
+
+test('BRO-8228: on a domain split by path, the outlet the path names keeps the review', () => {
+  const base = { showId: 'x-2019', criticName: 'Andrzej Lukowski', contentTier: 'complete', url: 'https://www.timeout.com/london/theatre/101-dalmatians-review' };
+  const borrowed = { ...base, outletId: 'nysr' };
+  const owner = { ...base, outletId: 'timeout-london' };
+  for (const rows of [[borrowed, owner], [owner, borrowed]]) {
+    assert.deepEqual(dedupeBySameUrl(rows).reviews.map((r) => r.outletId), ['timeout-london']);
+  }
+});

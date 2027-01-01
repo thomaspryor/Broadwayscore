@@ -77,7 +77,11 @@ function hasNamedCritic(r) {
 function ownsUrlRank(r) {
   try {
     // Lazy: review-normalization lazily requires review-url-collision.js, required above.
-    return require('./review-normalization').outletOwnsUrlDomainIgnoringPath(r.outletId, r.url) ? 1 : 0;
+    const n = require('./review-normalization');
+    // On a path-split domain (timeout.com/london) the domain check says no for every outlet; the path names the owner.
+    if (n.outletOwnsUrlDomainIgnoringPath(r.outletId, r.url)) return 1;
+    const resolved = n.resolveOutletFromUrl(r.url);
+    return resolved && resolved.outletId === r.outletId ? 1 : 0;
   } catch { return 0; }
 }
 /** Higher sorts first; ties keep input order (the rebuild's own priority sort). */
