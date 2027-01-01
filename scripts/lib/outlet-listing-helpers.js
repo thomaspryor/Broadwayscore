@@ -994,6 +994,18 @@ function creatorPossessiveForm(show) {
   creatorFormCache.set(show, { title: show.title, teamKey, form });
   return form;
 }
+// BRO-9465: a critic may leave the creator out and name the house instead. The Upcoming headlined Matthew Bourne's
+// Cinderella "Cinderella at Sadler’s Wells | Theatre review" (2026-12-11): no rule gave it to Bourne's show, and the house
+// veto rightly kept it off the panto Cinderellas, so it was filed nowhere. The whole headline must be "<title without its
+// creator> at <the show's own house>", with at most a review label around it; the caller adds the date rule.
+const TITLE_AT_HOUSE_LABEL_RE = /\s*(?:[|\-–—:]\s*)?(?:(?:theatre|theater|dance|ballet|opera|musical|stage|show)\s+)?review\s*$/i;
+function headlineIsCreatorTitleAtOwnHouse(headline, show) {
+  const form = creatorPossessiveForm(show);
+  if (!form) return false;
+  const body = decodeEntities(String(headline || '')).replace(/^\s*review\s*[:|\-–—]\s*/i, '').replace(TITLE_AT_HOUSE_LABEL_RE, '').trim();
+  const m = body.match(/^(.+?)\s+at\s+(.+)$/i);
+  return !!m && hyphenSpaced(m[1].replace(/[_/]+/g, ' ')) === form.rest && sameHouseExactly(m[2].replace(/^the\s+/i, ''), houseFormsWithRenames(show));
+}
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Spans [start, end) in a space-padded normalized HEADLINE where the creator form appears: the creator WITH its
 // possessive ("matthew bournes"), then up to CREATOR_GAP_MAX_WORDS other words, then the rest of the title. Headline
@@ -1111,6 +1123,11 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
     if (!ok) {
       const headHay = ` ${hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '))} `;
       ok = creatorFormSpans(show, headHay).length > 0;
+    }
+    // BRO-9465: kept like a venue credit: a show at the same house matched on its own full title wins.
+    if (!ok && headlineIsCreatorTitleAtOwnHouse(headline, show) && publishedInRunWindow(show, publishDate)) {
+      ok = true;
+      venueOnly.add(show);
     }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a

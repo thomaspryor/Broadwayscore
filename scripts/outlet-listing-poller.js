@@ -476,10 +476,11 @@ const OUTLET_STRATEGY_CONFIG = {
   'plays-international':     { strategy: 'rss', url: 'https://playsinternational.org.uk/feed/' },
   // BRO-9465: /feed/ holds only 10 items across film/TV/ads (~1 day), so Ceilidh, Nine Night and Cinderella
   // scrolled off before a poll saw them (all arrived days later via audit-aggregator-gap). The theatre category
-  // feed is theatre-only; ?paged=2..3 reach ~3 weeks back. extraUrls dedupes by url.
+  // feed is theatre-only, ~2 weeks a page. The deep pages and /feed/ are backups, so noPaid: when the site began answering
+  // 403 (2026-12-28) they spent up to 3 of a run's 8 shared paid reads on items page 1 already had.
   theupcoming:               { strategy: 'rss', url: 'https://www.theupcoming.co.uk/category/theatre/feed/', extraUrls: [
-    'https://www.theupcoming.co.uk/category/theatre/feed/?paged=2', 'https://www.theupcoming.co.uk/category/theatre/feed/?paged=3',
-    'https://www.theupcoming.co.uk/feed/'] },
+    { url: 'https://www.theupcoming.co.uk/category/theatre/feed/?paged=2', noPaid: true }, { url: 'https://www.theupcoming.co.uk/category/theatre/feed/?paged=3', noPaid: true },
+    { url: 'https://www.theupcoming.co.uk/feed/', noPaid: true }] },
   // BRO-8216: Theatre and Tonic (Squarespace, live on the .co.uk alias) posts press-night reviews
   // 0-6 days late and SERP never surfaced them (Desire Under the Elms, Eurotrash, A Homo Alone 2).
   // /blog?format=rss lists every review; the filter keeps reviews only (interviews/features dropped). Headline OR
