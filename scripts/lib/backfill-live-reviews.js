@@ -39,7 +39,9 @@ function createLiveUndatedFilter(reviews, {
   return (showId, data) => {
     if (!data || data.publishDate) return false;
     // A flag a person overruled does not exclude the review from the site (BRO-9312, flaggedOut).
-    if (flaggedOut(data) || isFileExcluded({ ...data, wrongProduction: false, wrongShow: false })) return false;
+    // Nor does a parked copy left beside the article that was put back: the site shows that article (130 live undated reviews).
+    const parked = String(data.fullText || '').trim() ? null : data.wrongFullText;
+    if (flaggedOut(data) || isFileExcluded({ ...data, wrongProduction: false, wrongShow: false, wrongFullText: parked })) return false;
     const rows = index.get(key(showId, data)) || [];
     const url = canonicalReviewUrl(data.url);
     // Rebuild can recover an Unknown source byline. As with applyLiveScores,
