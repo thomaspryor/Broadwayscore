@@ -66858,7 +66858,7 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T01:52:12.921Z",
+      "lastSeen": "2027-01-01T01:55:58.572Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
@@ -69277,13 +69277,13 @@
       "title": "Test red on main: nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure] (outlet-fulltext.test.mjs)",
       "firstSeen": "2027-01-01T00:33:50.922Z",
       "incidentOpenedAt": "2027-01-01T00:33:50.922Z",
-      "lastSeen": "2027-01-01T01:29:47.473Z",
+      "lastSeen": "2027-01-01T01:55:58.618Z",
       "lastNotifiedAt": "2027-01-01T00:33:50.922Z",
       "lastSurfacedAt": "2027-01-01T00:33:50.922Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-10432-desktop-stars": {
       "status": "resolved",
@@ -69300,7 +69300,7 @@
       "resolvedAt": "2027-01-01T01:22:18.785Z"
     },
     "land:land/bro-10430-pulitzer-credits": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10430-pulitzer-credits",
       "firstSeen": "2027-01-01T00:46:28.760Z",
@@ -69310,7 +69310,8 @@
       "lastSurfacedAt": "2027-01-01T00:46:28.760Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T01:55:58.416Z"
     },
     "land:land/bro-9420-9179-9322-first-pass": {
       "status": "resolved",
