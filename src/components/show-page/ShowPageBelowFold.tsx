@@ -53,6 +53,8 @@ import type { ShowTonyInfo } from '@/lib/data-tony-noms';
 import type { TodayTixShowtimeData } from '@/lib/data-showtimes';
 import ScrollRow from '@/components/ScrollRow';
 import { getOperaHouseSuffix } from '@/lib/show-market';
+import ShowTimeline from './ShowTimeline';
+import type { TimelineRow } from '@/lib/show-timeline';
 import { getClosingExtensionCount, ordinal } from '@/lib/closing-label';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import type { TakeView } from '@/lib/show-takes-view';
@@ -95,6 +97,9 @@ export interface ShowPageBelowFoldProps {
   ranksByFormat: ShowRanks | null;
   /** BRO-9266: audience loved/gripes lists; null for shows that aren't open or have too little text. */
   audienceTake?: TakeView | null;
+  /** The Timeline card's rows (getShowTimeline); [] keeps the dates in Quick Facts. */
+  timeline: TimelineRow[];
+  timelineToday: string;
   showSchedule: ShowSchedule | null;
   currentMonday: string;
   showtimeIds: TodayTixShowtimeData | undefined;
@@ -171,6 +176,8 @@ export default function ShowPageBelowFold({
   ranks,
   ranksByFormat,
   audienceTake,
+  timeline,
+  timelineToday,
   showSchedule,
   currentMonday,
   showtimeIds,
@@ -467,6 +474,8 @@ export default function ShowPageBelowFold({
 
       {!preOpening && castAndCreative}
 
+      {timeline.length > 0 && <ShowTimeline rows={timeline} today={timelineToday} running={show.status !== 'closed'} />}
+
       {/* Quick Facts - Structured data for users and AI systems */}
       <section className="card p-5 sm:p-6 mb-8" aria-labelledby="quick-facts-heading">
         <header className="mb-4">
@@ -487,19 +496,19 @@ export default function ShowPageBelowFold({
               </dd>
             </div>
           )}
-          {formatDate(show.openingDate) && (
+          {timeline.length === 0 && formatDate(show.openingDate) && (
             <div>
               <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced' ? 'Opens' : 'Opened'}</dt>
               <dd className="text-white mt-0.5">{formatOpeningNight(show)}</dd>
             </div>
           )}
-          {show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (
+          {timeline.length === 0 && show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (
             <div>
               <dt className="text-fg-muted">Previews Start</dt>
               <dd className="text-white mt-0.5">{formatDate(show.previewsStartDate)}</dd>
             </div>
           )}
-          {show.closingDate && (
+          {timeline.length === 0 && show.closingDate && (
             <div>
               <dt className="text-fg-muted">{show.status === 'closed' ? 'Closed' : getClosingExtensionCount(show) >= 1 ? 'Extended through' : 'Closes'}</dt>
               <dd className="text-white mt-0.5">{formatDate(show.closingDate)}{show.status !== 'closed' && getClosingExtensionCount(show) >= 1 ? ` (${ordinal(getClosingExtensionCount(show))} extension)` : ''}</dd>

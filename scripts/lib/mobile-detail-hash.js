@@ -104,6 +104,8 @@ function computePerShowHash(show, globalHash, ctx, { root }) {
   // show's week and the profitability labels on commercial.json + today's
   // date, so the derived output itself is the hash input.
   hash.update(JSON.stringify(ctx.commercialExtrasFor ? ctx.commercialExtrasFor(show) : null));
+  // Timeline rows read awards, grosses and the earlier run's own record (BRO-10430).
+  hash.update(JSON.stringify(ctx.timelineFor ? ctx.timelineFor(show) : null));
   hash.update(JSON.stringify(ctx.siblingProductions ? ctx.siblingProductions(show) : null));
   // Cast/creative sections (v6): person slugs come from every show's creative
   // team (assignUniqueSlugs) and the About credits from today's date (opening

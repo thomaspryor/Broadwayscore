@@ -157,3 +157,18 @@ export function getBoxOfficeHistoryStats(slug: string): BoxOfficeHistoryStats | 
     weeksOnBoards: leftCensored ? null : weeksOnBoards,
   };
 }
+
+/** The run's best week by gross, or null when fewer than `minWeeks` weeks are on file. */
+export function getBiggestWeek(slug: string, minWeeks: number): { weekEnding: string; gross: number } | null {
+  let best: { weekEnding: string; gross: number } | null = null;
+  let weeks = 0;
+  for (const weekEnding of sortedWeeks) {
+    const gross = history.weeks[weekEnding]?.[slug]?.gross;
+    if (gross == null) continue;
+    weeks++;
+    if (!best || gross > best.gross) best = { weekEnding, gross };
+  }
+  // A run that began before our records may have had a bigger week we never saw.
+  const cutOff = history.weeks[sortedWeeks[0]]?.[slug]?.gross != null;
+  return weeks >= minWeeks && !cutOff ? best : null;
+}
