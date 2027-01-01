@@ -86,6 +86,46 @@ test('ordinary names and missing text do not trigger the encoded-text guard', ()
 
 const pick = (data) => selectBestExcerpt({ showId: 'test-show-2026', ...data }, 'Test Show');
 
+const shift = (text) => text.replace(/[a-z]/gi, (c) => c === 'z' ? 'a' : c === 'Z' ? 'A' : String.fromCharCode(c.charCodeAt(0) + 1));
+
+for (const source of ['keyPhrase', 'keyQuote', 'llmPullQuote']) {
+  const candidate = (quote) => source === 'llmPullQuote' ? { llmPullQuote: quote }
+    : { llmScore: source === 'keyQuote' ? { keyQuote: quote } : { keyPhrases: [{ quote, sentiment: 'positive' }] } };
+
+  test(`rebuild preserves decoded ${source} supported only by a shifted body`, () => {
+    const data = { fullText: `A clear opening. ${shift(`${REAL} The staging is clever.`)}`, ...candidate(REAL) };
+    assert.deepEqual(groundLlmQuote(REAL, data, data.fullText), { quote: REAL, blockBody: true });
+    assert.equal(pick(data), REAL);
+  });
+
+  test(`rebuild preserves ${source} from the readable opening of a shifted body`, () => {
+    const data = { fullText: `${REAL} ${shift('The staging is clever and the music is lively.')}`, ...candidate(REAL) };
+    assert.deepEqual(groundLlmQuote(REAL, data, data.fullText), { quote: REAL, blockBody: true });
+    assert.equal(pick(data), REAL);
+  });
+
+  test(`rebuild refuses unmarked shifted ${source} copied from the body`, () => {
+    const corrupt = shift('Brilliant actors make every quiet exchange feel urgent and alive.');
+    const data = { fullText: `${REAL} ${shift('The staging is clever.')} ${corrupt}`, ...candidate(corrupt) };
+    assert.deepEqual(groundLlmQuote(corrupt, data, data.fullText), { quote: null, blockBody: true });
+    assert.equal(pick(data), null);
+  });
+
+  test(`rebuild refuses unmarked ${source} before the first marker in a shifted sentence`, () => {
+    const corrupt = shift('Brilliant actors make every quiet exchange feel urgent and alive');
+    const data = { fullText: `${REAL} ${corrupt}, ${shift('with clever staging.')}`, ...candidate(corrupt) };
+    assert.equal(groundLlmQuote(corrupt, data).quote, null);
+    assert.equal(pick(data), null);
+  });
+
+  test(`decoded ${source} needs ordered evidence, never word-share tolerance`, () => {
+    const paraphrase = REAL.replace('urgent', 'moving');
+    const data = { fullText: shift(`${REAL} The staging is clever.`), ...candidate(paraphrase) };
+    assert.equal(groundLlmQuote(paraphrase, data).quote, null);
+    assert.equal(pick(data), null);
+  });
+}
+
 test('rebuild drops unsupported llmPullQuote before it can be deferred', () => {
   assert.equal(pick({ llmPullQuote: INVENTED }), null);
   assert.equal(pick({ llmPullQuote: INVENTED, textStatus: 'truncated', fullText: REAL, bwwExcerpt: REAL }), REAL);

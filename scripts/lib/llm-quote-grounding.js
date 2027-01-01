@@ -171,9 +171,24 @@ function stretchShare(telling, source, start, end) {
 // every letter one place on ("uif qmbz" is "the play"). The scorer reads
 // through it, so its phrase is real although the stored body looks like noise.
 // "boe" ("and") is also a surname, so it only counts next to another marker.
-const isShiftedText = (t) => /\b(?:uif|xjui)\b/i.test(t)
-  || /\b(?:boe\s+(?:pg|jt|gps|uibu)|(?:pg|jt|gps|uibu)\s+boe)\b/i.test(t);
+const SHIFTED_TEXT_RE = /\b(?:uif|xjui|boe\s+(?:pg|jt|gps|uibu)|(?:pg|jt|gps|uibu)\s+boe)\b/i;
+const isShiftedText = (t) => SHIFTED_TEXT_RE.test(t);
 const unshiftLetters = (s) => s.replace(/[a-z]/gi, (c) => (c === 'a' ? 'z' : c === 'A' ? 'Z' : String.fromCharCode(c.charCodeAt(0) - 1)));
+
+// A shift can begin mid-sentence before its first marker. Only complete
+// sentences before that sentence are candidates for readable raw evidence.
+// Decoded evidence is checked separately, never joined to the raw opening.
+function groundedInShiftedBody(quote, body) {
+  if (isShiftedText(quote)) return false;
+  const text = fixMojibake(decodeHtmlEntities(body));
+  const marker = SHIFTED_TEXT_RE.exec(text);
+  if (!marker) return false;
+  const before = text.slice(0, marker.index);
+  const boundaries = [...before.matchAll(/[.!?]["'\u2019\u201d)]*\s+|\n\s*\n/g)];
+  const last = boundaries.at(-1);
+  const opening = last ? before.slice(0, last.index + last[0].length) : '';
+  return [unshiftLetters(text), opening].some((source) => quoteInOrder(quote, readText(source)));
+}
 
 /**
  * Is the stored body unsafe to cut a sentence from: a letter-shifted
@@ -223,10 +238,10 @@ function groundLlmQuote(quote, data, contiguitySource = null) {
   const cleaned = cleanExcerpt(quote);
   const shiftedBody = isShiftedText(data.fullText || '');
   // A model can copy a corrupt stretch without any of the body's telltale
-  // markers. Such a body cannot vouch for its model outputs: require a
-  // separate excerpt, rather than letting the corrupt words ground themselves.
-  const grounded = !!cleaned && isLlmQuoteGrounded(cleaned, shiftedBody ? { ...data, fullText: null } : data,
-    { verbatimOnly: shiftedBody });
+  // markers. Use only exact decoded evidence or the readable opening, plus
+  // independent excerpts, so corrupt raw words cannot ground themselves.
+  const grounded = !!cleaned && (isLlmQuoteGrounded(cleaned, shiftedBody ? { ...data, fullText: null } : data,
+    { verbatimOnly: shiftedBody }) || (shiftedBody && groundedInShiftedBody(cleaned, data.fullText)));
   const blockBody = shiftedBody || (!!cleaned && !grounded && isScrambledBody(data));
   if (!cleaned || grounded) return { quote: cleaned, blockBody };
   const { snapToSourceSpan, startsWithPageChrome } = require('./pull-quote-guards');
