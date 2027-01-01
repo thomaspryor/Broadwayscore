@@ -64,6 +64,14 @@ test('judge: a page that is not proof is never settled as a pick or a plain no',
   assert.equal(judge('<html>Please verify you are human</html>', A), null);
 });
 
+test('judge: an article NYT renamed is read through its redirect; another day is not it', () => {
+  const old = 'https://www.nytimes.com/2015/04/08/theater/review-hand-of-god.html';
+  const at = (own) => `<link data-rh="true" rel="canonical" href="https://www.nytimes.com${own}"/>` + page('x', '', box(true));
+  assert.equal(judge(at('/2015/04/08/theater/review-hand-to-god.html'), old), 'pick');
+  assert.equal(judge(at('/2015/04/09/theater/review-other.html'), old), null);
+  assert.equal(judge(at('/'), old), null);
+});
+
 const articles = (n) => Array.from({ length: n }, (_, i) => ({ key: `/k${i}`, fetchUrl: `https://www.nytimes.com/2010/01/01/theater/a${i}.html` }));
 const run = async (todo, read) => {
   const seen = [];

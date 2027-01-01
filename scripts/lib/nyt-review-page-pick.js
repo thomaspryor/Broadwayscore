@@ -61,8 +61,15 @@ function looksLikeArticlePage(html, url) {
   if (!text.includes(HEADLINE_MARKER)) return false;
   if (!url) return true;
   try {
-    const slug = new URL(url).pathname.split('/').pop().replace(/\.html$/, '');
-    return !slug || text.includes(slug);
+    const { pathname } = new URL(url);
+    const slug = pathname.split('/').pop().replace(/\.html$/, '');
+    if (!slug || text.includes(slug)) return true;
+    // NYT renames articles and redirects the old link (Hand to God 2015), so the
+    // old name is nowhere on the page: accept its own address in the same day and section.
+    const folder = pathname.slice(0, pathname.lastIndexOf('/') + 1);
+    const tag = (/<link\b[^>]*\brel="canonical"[^>]*>/.exec(text) || [''])[0];
+    const own = (/\bhref="https?:\/\/[^/"]+(\/[^"?#]*)/.exec(tag) || [])[1] || '';
+    return /^\/\d{4}\/\d{2}\/\d{2}\/./.test(folder) && own.startsWith(folder);
   } catch {
     return true;
   }
