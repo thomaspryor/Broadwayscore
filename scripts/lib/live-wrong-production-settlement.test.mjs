@@ -1,0 +1,169 @@
+// BRO-10493: the model vote hid real reviews as "not a review" when all we had saved of the page was a login box, a
+// paywall teaser or a row of share buttons, and never looked again once the full text arrived. The rest of the settler
+// is pinned by tests/unit/settle-live-wrong-production.test.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
+const S = require('./live-wrong-production-settlement.js');
+const { explainExclusion } = require('./review-guards.js');
+const { proseLength, isThinCopy } = require('./thin-copy.js');
+const { mayShortCircuitCollected } = require('./url-corrected-refetch.js');
+const { buildDisputePrompt } = require('./coverage-hole-settlement.js');
+
+const NOW = Date.parse('2027-01-01T12:00:00Z');
+const show = { id: 'six-tour-2022', title: 'SIX', openingDate: '2022-03-29', status: 'open', category: 'tour', market: 'tour', venue: 'North American Tour' };
+const FP = '/tmp/thin-copy/six-tour-2022/channel3000--aaron-r-conklin.json';
+const LOGIN_BOX = 'Aaron R. Conklin Contributing Writer Follow Aaron R. Conklin Close Get email notifications on {{subject}} daily! Your notification has been saved. There was a problem saving your notification. {{description}} Email notifications are only sent once a day, and only if there are new matching items. Save Manage followed notifications Close Followed notifications Please log in to use this feature Log In Don\'t have an account? Sign Up Today';
+const SHARE_BUTTONS = 'Share this: Share on Facebook (Opens in new window) Facebook Share on Bluesky (Opens in new window) Bluesky Print (Opens in new window) Print Email a link to a friend (Opens in new window) Email Share on Reddit (Opens in new window) Reddit Share on X (Opens in new window) X '.repeat(4);
+const ARTICLE = 'The six queens tear through an hour and a quarter of pop with real wit, and the band never lets up for a second. '.repeat(30);
+const rec = (over = {}) => ({
+  showId: show.id, outletId: 'channel3000', outlet: 'Channel 3000', criticName: 'Aaron R. Conklin', publishDate: '2023-08-07',
+  url: 'https://www.channel3000.com/madison-magazine/six-was-a-girl-power-pop-concert-amped-to-10/article_0565a304.html',
+  fullText: LOGIN_BOX, contentTier: 'truncated',
+  contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false, articleType: 'other', confidence: 'low', firstCheck: { modelConfidence: 'high' } },
+  ...over,
+});
+const say = (...verdicts) => verdicts.map((verdict, i) => ({ model: ['claude', 'openai', 'gemini'][i], verdict }));
+const NO = say('not_review', 'not_review', 'not_review');
+const YES = say('review', 'review', 'review');
+/** Settle with the given answers, one list per question asked. */
+async function settle(d, ...rounds) {
+  const prompts = [];
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, articleDoubt: true, now: NOW, prompt: () => 'first question',
+    castVote: async (p) => { prompts.push(p); return rounds[prompts.length - 1]; },
+  });
+  return { ...r, asked: prompts.length, prompts };
+}
+const hiddenRec = async (over) => {
+  const d = (await settle(rec({ fullText: ARTICLE, ...over }), NO)).next;
+  assert.equal(d.isNonReview, true);
+  return d;
+};
+
+test('share buttons, a login box and a player are not prose', () => {
+  assert.ok(SHARE_BUTTONS.length > 1000 && proseLength(SHARE_BUTTONS) < 20, String(proseLength(SHARE_BUTTONS)));
+  assert.ok(proseLength(LOGIN_BOX) < 80);
+  assert.equal(isThinCopy({ fullText: ARTICLE }), false);
+  assert.equal(proseLength(ARTICLE), ARTICLE.trim().length, 'an article loses nothing');
+  assert.equal(isThinCopy({ fullText: '' }), false, 'no text at all is another rule\'s question');
+});
+
+test('a share-button-only copy is not hidden by a unanimous "not a review" vote: it stays up and is fetched again', async () => {
+  for (const fullText of [SHARE_BUTTONS, LOGIN_BOX]) {
+    const d = rec({ fullText });
+    const plan = S.planRow(d, { tally: S.tallyVotes(NO), articleDoubt: true, now: NOW });
+    assert.equal(plan.edits, undefined, 'the vote alone hides nothing');
+    for (const kind of [YES, say('not_review', 'review', 'not_review')]) {
+      const r = await settle(d, NO, kind);
+      assert.equal(r.action, 'thin-copy-kept');
+      assert.notEqual(r.next.isNonReview, true);
+      assert.notEqual(r.next.wrongProduction, true);
+      assert.equal(r.next.needsRefetch, true);
+      assert.equal(explainExclusion(r.next, show, FP), null);
+      assert.ok(S.liveSettlement(r.next, NOW), 'not asked again about this copy');
+    }
+  }
+});
+
+test('a doubt about the production does not hide a thin copy either', async () => {
+  const d = rec({ contentVerification: { isValid: false, wrongArticle: true, wrongProduction: true, confidence: 'low' } });
+  const r = await settle(d, NO, YES);
+  assert.equal(r.action, 'thin-copy-kept');
+  assert.notEqual(r.next.wrongProduction, true);
+});
+
+test('an event page stays hidden however short it is, and a full text needs no second question', async () => {
+  const event = await settle(rec({ url: 'https://laist.com/events/funny-girl', fullText: 'From April 2 through April 28. Ahmanson Theatre. $40 and up. More Info.' }), NO, NO);
+  assert.equal(event.action, 'flag-not-a-review');
+  assert.equal(event.next.isNonReview, true);
+  assert.equal(S.votedHidden(event.next), null, 'answered: not asked again');
+  const full = await settle(rec({ fullText: ARTICLE }), NO);
+  assert.equal(full.asked, 1);
+  assert.equal(full.action, 'flag-not-a-review');
+  const unanswered = await settle(rec(), NO, say(null, null, 'not_review'));
+  assert.equal(unanswered.action, 'failed');
+  assert.notEqual(unanswered.next.isNonReview, true);
+});
+
+test('a file the vote hid is judged again once its text changes, and a real review comes back', async () => {
+  const d = await hiddenRec();
+  assert.equal(S.votedHidden(d), null, 'same text: settled');
+  const refetched = { ...d, fullText: `${ARTICLE} And the encore brings the house down.` };
+  assert.ok(S.votedHidden(refetched));
+  const back = await settle(refetched, YES);
+  assert.equal(back.action, 'released (kept-live)');
+  assert.equal(back.next.isNonReview, false);
+  assert.equal(back.next.nonReviewManualClear, true);
+  assert.equal(explainExclusion(back.next, show, FP), null);
+  assert.equal(back.next.approvedFixes.filter((f) => f.field === 'isNonReview').pop().newValue, false, 'the write guard keeps the clear');
+  const still = await settle(refetched, NO);
+  assert.equal(still.action, 'kept-hidden');
+  assert.equal(still.next.isNonReview, true);
+  assert.equal(S.votedHidden(still.next), null);
+  // A vote that got no answer leaves it hidden and open.
+  const failed = await settle(refetched, say(null, null, null));
+  assert.equal(failed.next.isNonReview, true);
+  assert.ok(S.votedHidden(failed.next));
+  assert.equal(refetched.isNonReview, true, 'input not mutated');
+});
+
+test('a thin file hidden before the second question existed is asked it once', async () => {
+  const d = { ...(await hiddenRec()), fullText: LOGIN_BOX };
+  const old = S.applyPlan(rec(), { edits: { isNonReview: true, isNonReviewReason: d.isNonReviewReason }, stamp: { verdict: 'not_review', votes: { not_review: 3 }, by: S.SETTLER, boundTo: S.binding(rec()) } }, NOW - 864e5);
+  assert.ok(S.votedHidden(old));
+  const r = await settle(old, NO, YES);
+  assert.equal(r.action, 'released (thin-copy-kept)');
+  assert.equal(r.next.isNonReview, false);
+  assert.equal(r.next.nonReviewManualClear, undefined, 'its full text is still to be judged');
+  assert.equal((await settle(old, NO, NO)).action, 'kept-hidden');
+});
+
+test('a flag another writer or a person placed is never re-opened', async () => {
+  const d = { ...(await hiddenRec()), fullText: `${ARTICLE} More.` };
+  assert.equal(S.votedHidden({ ...d, isNonReviewReason: 'manual (not a review): a listing' }), null);
+  assert.equal(S.votedHidden({ ...d, _locked: true }), null);
+  assert.equal(S.votedHidden({ ...d, approvedFixes: [...d.approvedFixes, { fixId: 'bro-1', field: 'isNonReview', newValue: true, at: '2027-01-02' }] }), null);
+});
+
+test('the settler picks a re-opened file up, and the write guard keeps the release on disk', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thin-copy-'));
+  try {
+    const reviewDir = path.join(dir, 'review-texts');
+    fs.mkdirSync(path.join(reviewDir, show.id), { recursive: true });
+    const showsPath = path.join(dir, 'shows.json');
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [show] }));
+    const settled = await hiddenRec({ criticName: 'Settled' });
+    const open = { ...(await hiddenRec()), fullText: `${ARTICLE} And the encore brings the house down.` };
+    const file = path.join(reviewDir, show.id, 'channel3000--open.json');
+    fs.writeFileSync(path.join(reviewDir, show.id, 'channel3000--settled.json'), JSON.stringify(settled));
+    fs.writeFileSync(file, JSON.stringify(open));
+    const { rows } = require('../settle-live-wrong-production.js').collectRows({ reviewDir, showsPath, now: NOW });
+    assert.deepEqual(rows.map((r) => r.file), [`${show.id}/channel3000--open.json`]);
+    assert.equal(rows[0].articleDoubt, true);
+    const r = await settle(open, YES);
+    require('./review-write-guard.js').safeWriteReview(file, r.next);
+    const back = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(back.isNonReview, false);
+    assert.equal(back.nonReviewManualClear, true);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the collector fetches a thin copy the vote asked for, even one stored as complete', async () => {
+  const kept = (await settle(rec({ contentTier: 'complete' }), NO, YES)).next;
+  const flags = { isTruncated: false, hasGarbageText: false, datelessDateRetry: false, completeSkip: true, scoredSkip: true };
+  assert.equal(mayShortCircuitCollected(kept, flags), false);
+  assert.equal(mayShortCircuitCollected({ ...kept, needsRefetch: false }, flags), true, 'once');
+  assert.equal(mayShortCircuitCollected({ ...kept, _locked: true }, flags), true);
+});
+
+test('another city on a North American tour is this production', () => {
+  assert.match(buildDisputePrompt(show, rec()), /Every city this tour plays is THIS production/);
+  assert.match(buildDisputePrompt({ ...show, category: 'regional', venue: 'Goodman Theatre' }, rec()), /another city, year, tour/);
+});

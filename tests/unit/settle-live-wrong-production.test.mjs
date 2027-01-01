@@ -376,7 +376,7 @@ test('every reason the rebuild gives for shipping a doubted review is either han
 // BRO-10410: The Lives of Others (Little London Whispers). The stored text is a paywalled plot teaser, the headline prints
 // "****", and three models called the teaser "not a review", which took a reader-submitted review down.
 test('a rating the page prints shields a paywalled teaser from a "not a review" vote', () => {
-  const d = { ...base(), url: 'https://littlelondonwhispers.substack.com/p/the-lives-of-others', outletId: 'littlelondonwhispers', fullText: 'It started life as a movie. To read the full review, subscribe.',
+  const d = { ...base(), url: 'https://littlelondonwhispers.substack.com/p/the-lives-of-others', outletId: 'littlelondonwhispers', fullText: 'It started life as a movie. To read the full review, subscribe. '.repeat(20),
     contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false, articleType: 'preview', confidence: 'low' } };
   const act = (extra) => S.planRow({ ...d, ...extra }, { tally: unanimous('not_review'), articleDoubt: true, doubted: false, now: NOW }).action;
   assert.equal(act({}), 'flag-not-a-review', 'no rating: the vote stands');

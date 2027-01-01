@@ -13,6 +13,9 @@
  * Before the vote, up to --first-check live reviews no model has ever checked get their first content check, newest
  * text first (BRO-10082, scripts/lib/first-content-check.js); --first-check=0 turns that off.
  *
+ * A file this vote hid as "not a review" comes back as a row once its text changes, or when the copy it judged was too
+ * thin to judge (BRO-10493): released, kept hidden, or kept up and marked for a refetch.
+ *
  * Scope: every show, newest opening first (BRO-10082; it was the last 90 days, which left 1,168 doubted reviews on
  * older shows live with no vote). --recent-days=N narrows it. Dry run by default (the model is still asked; nothing is
  * written). Prints file names, actions and vote counts only, never review
@@ -116,7 +119,9 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       const venueOnly = !showScoped && !S.rowInScope(show, effective, { recentDays, all, now });
       if (venueOnly && !weVenue) continue;
       const borrowed = candidate && !venueOnly ? candidate : null;
-      const d = borrowed ? effective : raw;
+      // BRO-10493: a file this vote hid, whose question is open again, is read as if the flag were off.
+      const hidden = venueOnly ? null : S.votedHidden(raw);
+      const d = hidden ? hidden.record : borrowed ? effective : raw;
       let venueMismatch = false;
       try { venueMismatch = !!(d.url && isVenueMismatch(d.url, show.venue, show.category || 'broadway').isMismatch); } catch { venueMismatch = false; }
       // BRO-10082: the content check can name another theatre and still approve the review (Jack Studio's Carol on the
@@ -131,16 +136,16 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       let otherRun = null;
       try { otherRun = venueOnly || Number.isFinite(toDateMs(d.publishDate)) ? null : S.undatedOtherRun(d, show, otherRuns, now); } catch { otherRun = null; }
       venueMismatch = venueMismatch || venueInText || !!urlPlace || !!otherRun;
-      const articleDoubt = F.isArticleDoubt(d);
+      const articleDoubt = !!hidden || F.isArticleDoubt(d);
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
       if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
       let live = false;
       try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
-      const { why } = S.queueDecision(d, show, { live, borrowed: !!borrowed, venueMismatch, articleDoubt, now });
+      const { why } = S.queueDecision(d, show, { live, borrowed: !!borrowed, venueMismatch, articleDoubt, reask: !!hidden, now });
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: !!urlPlace || S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(otherRun ? { otherRun } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: !!urlPlace || !!hidden || S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(otherRun ? { otherRun } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.

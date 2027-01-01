@@ -74,6 +74,12 @@ function isUrlCorrectedRefetch(data, opts) {
   return !!staleCorrectedBody(data, opts);
 }
 
+/** Did the live-review vote ask for a fetch of a copy it found too thin to judge (live-wrong-production-settlement.js)? */
+function awaitsFullCopy(data) {
+  const s = data && data.liveWrongProductionSettlement;
+  return !!s && s.verdict === 'thin-copy' && data.needsRefetch === true && !isProtectedFile(data);
+}
+
 /**
  * True when the "complete text" or "scored + reasonable text" short-circuit may
  * skip this review. Never true for a URL-corrected refetch.
@@ -90,6 +96,8 @@ function mayShortCircuitCollected(data, { isTruncated, hasGarbageText, datelessD
       ? (completeSkip || scoredSkip)
       : false;
   }
+  // BRO-10493: the model vote found this copy too thin to judge and asked for one fresh fetch (it clears the mark).
+  if (awaitsFullCopy(data)) return false;
   if (completeSkip && !isTruncated && !hasGarbageText && !datelessDateRetry) return true;
   // BRO-10005: a score can come from an excerpt while fullText holds a wall.
   // Honour the caller's garbage detection just as the complete-text branch does;
@@ -113,6 +121,7 @@ function bypassesFetchFailureGate(data) {
 
 module.exports = {
   isUrlCorrectedRefetch,
+  awaitsFullCopy,
   isRefetchSatisfied,
   staleCorrectedBody,
   mayShortCircuitCollected,
