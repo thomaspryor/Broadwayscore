@@ -752,6 +752,25 @@
     "queuedAt": "2027-01-01T19:21:59.956Z"
   },
   {
+    "conditionKey": "cron-cancelled:rebuild-reviews.yml",
+    "title": "rebuild-reviews.yml: 4 of its 14 scheduled runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 4 of 14 scheduled runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "4 / 14"
+      }
+    ],
+    "queuedAt": "2027-01-01T20:09:50.452Z"
+  },
+  {
     "conditionKey": "live-data-test:tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete",
     "title": "Live-data test failing: each whole row is stored complete (tests/unit/short-archive-rows-dn-times-ew.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each whole row is stored complete\" in tests/unit/short-archive-rows-dn-times-ew.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'a-streetcar-named-desire-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'after-miss-julie-2009/ew--jeff-labrecque.json',\n+   'bridge-and-tunnel-2006/ew--melissa-rose-bernardo.json',\n+   'everyday-rapture-2010/nydailynews--joe-dziemianowicz.json',\n+   'fool-for-love-2015/nydailynews--joe-dziemianowicz.json',\n+   'hamlet-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'heisenberg-2016/nydailynews--joe-dziemianowicz.json',\n+   'in-the-body-of-the-world-off-broadway-2018/nydailynews--joe-dziemianowicz.json',\n+   'king-charles-iii-2015/nydailynews--joe-dziemianowicz.json',\n+   'king-liz-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'lazarus-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'les-liaisons-dangereuses-2008/ew--lisa-schwarzbaum.json',\n+   'living-on-love-2015/nydailynews--joe-dziemianowicz.json',\n+   'macbeth-2013/ew--melissa-rose-bernardo.json',\n+   'man-from-nebraska-off-broadway-2017/nydailynews--joe-dziemianowicz.json',\n+   'mary-shelleys-frankenstein-off-broadway-2017/nydailynews--joe-dziemianowicz.json',\n+   'nice-fish-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'significant-other-2017/nydailynews--joe-dziemianowicz.json',\n+   'sylvia-2015/nydailynews--joe-dziemianowicz.json',\n+   'the-big-knife-2013/nydailynews--joe-dziemianowicz.json',\n+   'the-effect-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'the-encounter",
