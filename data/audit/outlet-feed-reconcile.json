@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:28:55.849Z",
+  "generatedAt": "2027-01-01T16:34:29.326Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -43,9 +43,13 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 946,
+  "itemsScanned": 925,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
