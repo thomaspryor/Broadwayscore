@@ -224,7 +224,12 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
         allowed: false,
         verdict: cmdReason ? viaCmd.verdict : (definite ? 'pr-evidence-not-on-main' : 'pr-evidence-unverified'),
         cmd: viaCmd.cmd || null,
-        reason: cmdReason ||
+        // BRO-10469: the command's failure must not hide that the PR claim was rejected too. A verified
+        // PR-EVIDENCE line closes a card whose own check only counts quiet days; workers citing a sibling
+        // card's commit saw just the red check and parked four finished fixes as unclosable.
+        reason: (cmdReason && `${cmdReason}\n\nThe PR-EVIDENCE line on this card was NOT accepted either: ` +
+          `${verification ? verification.reason : 'verifier returned nothing'}. An accepted PR-EVIDENCE line closes the card ` +
+          'without that command passing: cite the landed commit on origin/main whose message names this issue.') ||
           (`PR-EVIDENCE was not confirmed on origin/main: ${verification ? verification.reason : 'verifier returned nothing'}. ` +
           'Post a new comment citing the commit that is actually on origin/main, exactly like this: ' +
           'PR-EVIDENCE: merged deployed checked (https://github.com/<owner>/<repo>/commit/<sha>) ' +
