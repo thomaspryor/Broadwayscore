@@ -342,7 +342,7 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (strong ? have.filter((p) => !p.near).length >= maxStrong : have.filter((p) => p.tier > 1 && !p.near).length >= maxTargeted) { overCap++; if (t.graph) graphCut++; continue; }
     picked.set(t.file, t);
   }
-  const e2e = universe.e2eSet ? selectFastTests({ changed, universe: { nodeSet: universe.e2eSet, tsxSet: new Set(), libFiles: [] }, readText, invariants: [], maxTargeted, maxStrong, slow, skip, maxChanged, graph, maxGraphDist, maxGraphNear }).files.map((f) => ({ ...f, gate: 'unit-tests-e2e' })) : [];
+  const e2e = universe.e2eSet ? selectFastTests({ changed, universe: { nodeSet: universe.e2eSet, tsxSet: new Set(), libFiles: [] }, readText, invariants: [], maxTargeted, maxStrong, slow, skip, maxChanged, graph, maxGraphDist, maxGraphNear, allDirect }).files.map((f) => ({ ...f, gate: 'unit-tests-e2e' })) : [];
   return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })).concat(e2e), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
 }
 
@@ -629,7 +629,7 @@ async function main(argv = process.argv.slice(2)) {
   const o = parseArgs(argv);
   if (o.error) { console.error(`land-fast-tests: ${o.error}`); return 2; }
   if (o.cmd === 'select') {
-    const sel = selectForTree(ROOT, o.base, o.tip, { profile: o.profile, extra: o.extra });
+    const sel = selectForTree(ROOT, o.base, o.tip, { profile: o.profile, extra: o.extra, allDirect: o.allDirect });
     if (!sel) { console.error(`land-fast-tests: git diff ${o.base}...${o.tip} failed`); return 3; }
     const gates = o.scopeDir ? writeScopeDir(o.scopeDir, sel.files) : [...new Set(sel.files.map((f) => f.gate))];
     if (o.json) console.log(JSON.stringify({ gates, ...sel }, null, 2));

@@ -25,13 +25,13 @@ test('a slow-listed direct importer is still run in the fallback', () => {
   } finally { graphMod.reachedFrom = real; }
 });
 
-const fallback = (newFailures) => {
+const fallback = (newFailures, again = { status: 3, stdout: '{"newFailures":[]}' }) => {
   const seen = { lines: [], args: [] };
   let runs = 0;
   const spawn = (cmd, args) => {
     if (args[0] !== 'scripts/lib/land-fast-tests.js') return { status: 0, stdout: '' };
     seen.args = args;
-    return ++runs === 1 ? { status: 1, stdout: JSON.stringify({ newFailures }) } : { status: 3, stdout: '{"newFailures":[]}' };
+    return ++runs === 1 ? { status: 1, stdout: JSON.stringify({ newFailures }) } : again;
   };
   seen.code = runMutexFallback({ root: '.', base: 'B', head: 'H', env: {}, budgetMs: 200_000, spawn, exists: () => true, lock: () => () => {}, log: (m) => seen.lines.push(m) });
   return seen;
@@ -46,4 +46,11 @@ test('a repo audit that cannot be repeated still blocks', () => {
 test('another test that cannot be repeated stays uncounted', () => {
   const r = fallback([{ gate: 'unit-tests-node', file: 'tests/unit/slow-under-load.test.mjs', name: 'x' }]);
   assert.equal(r.code, 4);
+});
+
+test('a repo audit whose gate timed out on the repeat still blocks', () => {
+  const other = [{ gate: 'scripts-lib-tests', file: 'scripts/lib/other.test.mjs', name: 'y' }];
+  const r = fallback([{ gate: 'unit-tests-node', file: 'scripts/audit-x.test.mjs', name: 'n' }],
+    { status: 1, stdout: JSON.stringify({ newFailures: other, reason: 'unit-tests-node timed out' }) });
+  assert.equal(r.code, 1);
 });

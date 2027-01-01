@@ -69,7 +69,11 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
       // Outside the mutex the machine is loaded, so a failure must repeat to count.
       const again = tests();
       if (again.status === 0) { red = []; log('land-local-check: fallback test failures did not repeat (load flake)'); }
-      else if (again.status === 1) { const second = new Set(names(again)); red = red.filter((n) => second.has(n)); }
+      else if (again.status === 1) {
+        // A gate that did not finish the repeat says nothing about its repo audits.
+        const second = new Set(names(again));
+        red = red.filter((n) => second.has(n) || (again.out?.reason && REPO_AUDIT.test(n)));
+      }
       else {
         // BRO-10395: a repo audit reads committed files, so load does not explain it. It stays blocking.
         const unrepeated = red.filter((n) => !REPO_AUDIT.test(n));
