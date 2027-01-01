@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T11:41:45.389Z",
+  "generatedAt": "2027-01-01T11:57:06.370Z",
   "windowDays": 1095,
-  "targets": 7,
-  "auditedThisRun": 7,
-  "carriedForward": 3584,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3589,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -14,7 +14,7 @@
     "totalRecoverable": 44,
     "totalRecovered": 287,
     "humanExcluded": 69,
-    "automatedExcluded": 922,
+    "automatedExcluded": 921,
     "automatedExcludedListed": 727,
     "priorProductionCitations": 10811
   },
@@ -565800,12 +565800,91 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The King’s Ransom\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The King’s Ransom\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The King’s Ransom\" review donmar",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The King’s Ransom\" Dunster review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 4,
+          "no-review-evidence": 1,
+          "census-junk-host": 1,
+          "aggregator-internal-nav": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -565936,7 +566015,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-31T15:50:14.690Z"
+      "computedAt": "2027-01-01T11:57:06.370Z"
     },
     {
       "showId": "the-kings-speech-uk-tour-regional-2026",
@@ -636081,13 +636160,12 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
         "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
         "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
         "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
-        "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482",
         "https://playstosee.com/reviews/tinderella/",
         "https://www.britishtheatreguide.info/tinderella-cin-above-the-stag-12348",
+        "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482",
         "https://www.londontheatredirect.com/pantomime/tinderella-tickets"
       ],
       "dirFiles": 9,
@@ -636109,39 +636187,6 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
-        {
-          "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
-          "host": "loureviews.blog",
-          "knownOutletId": "loureviews",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "loureviews--louise-penn.json",
-              "flag": "clean",
-              "urlInDir": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482",
           "host": "britishtheatreguide.info",
@@ -636217,7 +636262,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -636247,78 +636293,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Tinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tinderella\" review riverside",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tinderella Riverside Studios review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tinderella Riverside Studios review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tinderella Riverside Studios review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 2,
-        "byReason": {
-          "show-hub": 1,
-          "non-review-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
@@ -636416,17 +636396,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
-            "host": "loureviews.blog",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-31T15:50:14.690Z"
+      "computedAt": "2027-01-01T11:57:06.370Z"
     },
     {
       "showId": "tiny-beautiful-things-off-broadway-2016",
@@ -685306,20 +685280,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T11:41:45.389Z",
+    "at": "2027-01-01T11:57:06.370Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-silence-and-the-noise-off-west-end-2026"
+      "the-kings-ransom-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "yellow-face-2024"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-silence-and-the-noise-off-west-end-2026",
-      "computedAt": "2026-12-18T11:24:03.405Z",
-      "ageHours": 336.2
+      "showId": "tinderella-off-west-end-2026",
+      "computedAt": "2026-12-31T15:50:14.690Z",
+      "ageHours": 20.1
     },
     "oldestDueRowAfterRun": null
   }

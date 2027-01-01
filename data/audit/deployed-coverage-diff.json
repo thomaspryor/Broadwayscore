@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:43:31.407Z",
+  "generatedAt": "2027-01-01T11:58:39.150Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,40 +7,45 @@
   "clean": 320,
   "defective": 2,
   "byType": {
-    "score-drift": 2
+    "missing-from-prod": 2
   },
   "shows": [
     {
-      "showId": "matthew-bournes-cinderella-off-west-end-2026",
-      "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-08",
+      "showId": "anything-goes-regional-2026",
+      "title": "Anything Goes",
+      "openingDate": "2026-11-19",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 81.37 vs local 81.24 (Δ0.13)"
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: adventuresintheatreland, theatre-vibe"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 32,
-      "deployedCount": 33,
-      "firstDefectAt": "2027-01-01T11:43:24.117Z"
+      "missingFromProd": [
+        "adventuresintheatreland",
+        "theatre-vibe"
+      ],
+      "localCount": 16,
+      "deployedCount": 14,
+      "firstDefectAt": "2027-01-01T11:58:30.958Z"
     },
     {
-      "showId": "flying-monkeys-regional-2026",
-      "title": "Flying Monkeys",
-      "openingDate": "2026-12-08",
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 77.77 vs local 77.87 (Δ0.1)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 13,
-      "deployedCount": 14,
-      "firstDefectAt": "2027-01-01T10:39:16.499Z"
+      "missingFromProd": [
+        "theatreandtonic"
+      ],
+      "localCount": 11,
+      "deployedCount": 10,
+      "firstDefectAt": "2027-01-01T11:58:30.958Z"
     }
   ],
   "persistentDefective": 0,
