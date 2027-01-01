@@ -285,5 +285,36 @@
       }
     ],
     "queuedAt": "2027-01-01T15:13:15.598Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10500-signin-renewals",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10500-signin-renewals",
+    "description": "land.yml did not land land/bro-10500-signin-renewals: the unit-tests-node gate went red at bc164d93fd. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53160999301",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10500-signin-renewals"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "bc164d93fd8bc70e95f9ab071aa874dcc9b780b0"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53160999301"
+      }
+    ],
+    "queuedAt": "2027-01-01T16:07:13.315Z"
   }
 ]
