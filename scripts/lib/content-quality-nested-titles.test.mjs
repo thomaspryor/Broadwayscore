@@ -4,27 +4,17 @@
  * real reviews over the multi-show limit and had them refused as garbage.
  * Run: node --test scripts/lib/content-quality-nested-titles.test.mjs
  */
-import { test, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const TITLES = ['Crowds Shun', 'Miss Saigon', 'Saigon', 'Midnight at the Never Get', 'Midnight', 'A View from the Bridge',
   'The Bridge', 'Love Me', 'Love', 'Mary Jane', 'Mary', "All the World's a Stage", 'All the World', 'The Boy from Oz', 'The Boy', 'Hamlet', 'Oh, Mary!', 'Hamilton',
   'Stranger Things: The First Shadow', 'The First', 'A 24 Hr Day', '24 Hr'];
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10459-'));
-const previous = process.env.SHOWS_JSON_PATH;
-process.env.SHOWS_JSON_PATH = path.join(dir, 'shows.json');
-fs.writeFileSync(process.env.SHOWS_JSON_PATH, JSON.stringify({
-  shows: TITLES.map((title) => ({ id: `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-2020`, title })),
-}));
-after(() => {
-  if (previous === undefined) delete process.env.SHOWS_JSON_PATH; else process.env.SHOWS_JSON_PATH = previous;
-  fs.rmSync(dir, { recursive: true, force: true });
-});
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+// Before content-quality.js loads: the title catalogue is this fixture, never live data.
+process.on('exit', useShowsFixture(TITLES.map((title) => ({ id: `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-2020`, title }))));
 const { detectMultiShowContent, assessTextQuality } = require('./content-quality.js');
 const { longerTitleSpans, insideSpan } = require('./title-containment.js');
 
