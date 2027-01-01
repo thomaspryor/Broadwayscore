@@ -15,6 +15,14 @@ test('a show holding the daily review is still missing the Sunday one', () => {
   assert.equal(lib.missingShows([show()], [...reviews, { showId: 'x-2018', outletId: 'sunday-times' }]).length, 0);
 });
 
+test('the author is read from page data of every shape, and a broken block is skipped', () => {
+  const author = { '@type': 'Person', name: 'Christopher Hart' };
+  for (const data of [{ author }, [{ author: [author] }], { '@graph': [{ '@type': 'WebPage' }, { author }] }]) {
+    assert.equal(lib.pageAuthors(['{broken', JSON.stringify(data)]), 'Christopher Hart');
+  }
+  assert.equal(lib.pageAuthors(['{}']), '');
+});
+
 test('only the Sundays around the opening are read', () => {
   assert.deepEqual(lib.sundaysFor('2018-12-05'), ['2018-12-02', '2018-12-09', '2018-12-16', '2018-12-23', '2018-12-30', '2019-01-06']);
 });

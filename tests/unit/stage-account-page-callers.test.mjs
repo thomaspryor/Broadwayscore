@@ -120,7 +120,7 @@ const EXEMPT = new Set([
   'check-cookie-health.js', 'renew-cookies.js', 'lib/cookie-browser-probe.js', // detect the page themselves
   'export-cookies.js', 'lib/cookie-loader.js', 'lib/cookie-redirect-walk.js', 'lib/fetch-plain.js', // transport
   'newspapers-com-extract.js', 'wsj-crawl-theater-review-index.js', 'recover-wsj-browser.js', 'recover-wsj-subscriber.js',
-  'recover-nyt-browser.js', 'recover-newyorker-browser.js', 'recover-wapo-browser.js', 'recover-thetimes-browser.js', // other outlets
+  'recover-nyt-browser.js', 'recover-newyorker-browser.js', 'recover-wapo-browser.js', 'recover-thetimes-browser.js', 'sunday-times-backfill-fetch.js', // other outlets
   'visual-qa.mjs', 'visual-identical.mjs', 'visual-record.mjs', // our own site
 ]);
 

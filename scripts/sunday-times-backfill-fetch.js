@@ -84,12 +84,8 @@ async function main() {
         if (++short >= 8) { console.log('STOP: 8 unreadable articles in a row'); break; }
       } else {
         short = 0;
-        const byline = await page.$$eval('script[type="application/ld+json"]', (els) => {
-          for (const el of els) {
-            try { const j = JSON.parse(el.textContent); if (j.author) return [].concat(j.author).map((a) => a.name).filter(Boolean).join(', '); } catch { /* next */ }
-          }
-          return '';
-        });
+        const data = await page.$$eval('script[type="application/ld+json"]', (els) => els.map((el) => el.textContent));
+        const byline = lib.pageAuthors(data);
         articles[c.url] = { headline: c.headline, date: c.date, byline, text: r.text };
       }
     } catch (e) { console.log(`  fail: ${e.message.split('\n')[0]} ${c.url}`); }

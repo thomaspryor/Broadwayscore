@@ -297,8 +297,18 @@ function outcomeFor(show, hit, readSundays, unreadUrls) {
   return unreadUrls.some((u) => window.includes(u.date)) ? 'incomplete' : 'none';
 }
 
+/** The names a page's data gives as its author, from the text of its ld+json blocks. '' when it names nobody. */
+function pageAuthors(blocks) {
+  const { parseJsonLd } = require('./jsonld');
+  for (const node of (blocks || []).flatMap(parseJsonLd)) {
+    const names = [].concat(node.author || []).map((a) => (a && a.name) || '').filter(Boolean);
+    if (names.length) return names.join(', ');
+  }
+  return '';
+}
+
 module.exports = {
-  titleVariants, isMisfiledSunday, sectionFor, isReviewArticle,
+  pageAuthors, titleVariants, isMisfiledSunday, sectionFor, isReviewArticle,
   articleKey, titleMentions, matchArticle, pickArticle, leadingStars, outcomeFor,
   FIRST_YEAR, LAST_YEAR, norm, isLondonShow, coverageByYear, missingShows,
   sundaysFor, isCandidateLink, venueMentioned,
