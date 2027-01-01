@@ -35,15 +35,25 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # The job can run 30 min and ends by pushing a ledger commit: a depth-1
           # clone cannot rebase once main has moved on (BRO-2388).
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
       - name: Checkout core data

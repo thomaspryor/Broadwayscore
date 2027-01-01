@@ -67,9 +67,19 @@ jobs:
     runs-on: ubuntu-latest
     # BRO-4266: checkout-core-data alone can take 3-5 min. Loop mode (BRO-6628) needs the
     # window plus that setup; single passes are bounded by `timeout` in the Watch step.
-    timeout-minutes: 320
+    timeout-minutes: 335
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1000
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

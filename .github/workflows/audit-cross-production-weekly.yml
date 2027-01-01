@@ -27,10 +27,20 @@ jobs:
   audit:
     name: Run cross-production audit
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # setup alone takes about 4 min; 10 cut the audit off on every run (BRO-9840)
+    timeout-minutes: 35 # setup alone takes about 4 min; 10 cut the audit off on every run (BRO-9840)
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

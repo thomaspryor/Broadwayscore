@@ -53,9 +53,18 @@ jobs:
     # can't land, the safety net silently doesn't work either. 25min leaves
     # generous headroom over the 600s(10min) PUSH_DEADLINE_SEC override
     # below plus the audit script's own runtime.
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
