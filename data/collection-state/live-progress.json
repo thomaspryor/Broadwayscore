@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2027-01-01T13:51:32.462Z",
-  "processed": 52,
-  "failed": 63,
-  "successRate": "45.2%",
+  "updatedAt": "2027-01-01T14:08:50.543Z",
+  "processed": 120,
+  "failed": 131,
+  "successRate": "47.8%",
   "tierBreakdown": {
-    "playwright": 39,
-    "amp": 0,
+    "playwright": 98,
+    "amp": 2,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 9,
-    "archive": 7
+    "brightdata": 4,
+    "archiveToday": 17,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
       "t": "2027-01-01T13:08:26.536Z",
@@ -32,6 +32,58 @@
       "event": "bb-session",
       "session": "7428b5c2",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2027-01-01T13:39:31.984Z",
+      "event": "bb-session",
+      "session": "7e924387",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2027-01-01T13:47:27.395Z",
+      "event": "bb-session",
+      "session": "974f9162",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-01T13:47:27.509Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-01T13:48:28.714Z",
+      "event": "bb-session",
+      "session": "6979e9b7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-01T13:48:45.587Z",
+      "event": "bb-session",
+      "session": "4c4d5c03",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-01T13:49:22.672Z",
+      "event": "bb-session",
+      "session": "5d3de87b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-01T13:52:20.342Z",
+      "event": "bb-session",
+      "session": "cf21f60d",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-01T13:52:20.487Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-01T14:06:13.095Z",
+      "event": "bb-session",
+      "session": "d2232cf4",
+      "url": "https://www.uktw.co.uk/archive/London/The-Coronet/Play/De-Profundis/L1410119577/"
     }
   ]
 }
