@@ -9,14 +9,8 @@
       "searchedOn": "2027-01-01"
     },
     "six-the-musical-west-end-2021": {
-      "outcome": "found",
-      "searchedOn": "2027-01-01",
-      "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-pinter-five-pinter-six-harold-pinter-theatre-cbs5x8dv7",
-      "date": "2019-01-13",
-      "critic": "Christopher Hart",
-      "match": "headline",
-      "write": "new",
-      "heldOutRule": "wrongShow"
+      "outcome": "none",
+      "searchedOn": "2027-01-01"
     },
     "operation-mincemeat-west-end-2024": {
       "outcome": "none",
@@ -539,7 +533,7 @@
       "searchedOn": "2027-01-01"
     },
     "the-end-of-history-west-end-2019": {
-      "outcome": "found",
+      "outcome": "held-out",
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/article/theatre-review-europe-the-end-of-history-fvbjjdkt9",
       "date": "2019-07-07",
@@ -562,7 +556,7 @@
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-a-very-expensive-poison-hedda-tesman-lm6jb63dp",
       "date": "2019-09-15",
-      "critic": "The Sunday Times",
+      "critic": "Unknown",
       "match": "headline",
       "write": "new"
     },
@@ -598,7 +592,7 @@
       "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-reviews-carey-mulligan-girls-boys-angry-the-shadow-factory-dr-jekyll-mr-hyde-jdzxks2vc"
     },
     "network-west-end-2017": {
-      "outcome": "found",
+      "outcome": "held-out",
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/tv-radio/article/theatre-review-bryan-cranston-in-network-lyttelton-national-theatre-9fb8clzjc",
       "date": "2017-11-19",
@@ -612,7 +606,7 @@
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-reviews-girl-from-the-north-country-mosquitoes-much-ado-about-nothing-jrmlhjsh9",
       "date": "2017-07-30",
-      "critic": "Unknown",
+      "critic": "David Jays",
       "match": "headline",
       "write": "new"
     },
@@ -888,15 +882,20 @@
       "searchedOn": "2027-01-01"
     },
     "europe-off-west-end-2019": {
-      "outcome": "none",
-      "searchedOn": "2027-01-01"
+      "outcome": "found",
+      "searchedOn": "2027-01-01",
+      "url": "https://www.thetimes.com/culture/article/theatre-review-europe-the-end-of-history-fvbjjdkt9",
+      "date": "2019-07-07",
+      "critic": "Quentin Letts",
+      "match": "headline",
+      "write": "new"
     },
     "rust-off-west-end-2019": {
       "outcome": "found",
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-rust-noises-off-the-deep-blue-sea-the-secret-diary-of-adrian-mole-aged-13-the-musical-pd32sg96w",
       "date": "2019-07-07",
-      "critic": "Unknown",
+      "critic": "Thomas W Hodgkinson",
       "match": "headline",
       "write": "new"
     },
@@ -1113,8 +1112,7 @@
       "date": "2022-03-13",
       "critic": "Quentin Letts",
       "match": "body",
-      "write": "updated",
-      "heldOutRule": "bodylessAggregatorScoreUncorroborated"
+      "write": "new"
     },
     "the-animal-kingdom-off-west-end-2022": {
       "outcome": "none",
@@ -1278,11 +1276,11 @@
       "searchedOn": "2027-01-01"
     },
     "end-of-the-pier-off-west-end-2018": {
-      "outcome": "found",
+      "outcome": "held-out",
       "searchedOn": "2027-01-01",
       "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-end-of-the-pier-a-monster-calls-allelujah-fantasia-5lng52v37",
       "date": "2018-07-22",
-      "critic": "Maxie Szalwinska",
+      "critic": "Thomas W Hodgkinson",
       "match": "headline",
       "write": "updated",
       "heldOutRule": "wrongShow"
@@ -1306,7 +1304,7 @@
       "date": "2017-11-12",
       "critic": "Maxie Szalwinska",
       "match": "headline",
-      "write": "updated"
+      "write": "new"
     },
     "red-west-end-2018": {
       "outcome": "found",

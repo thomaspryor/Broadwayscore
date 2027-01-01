@@ -17,7 +17,19 @@ const DATA = path.join(__dirname, '..', 'data');
 const LEDGER = path.join(DATA, 'audit', 'sunday-times-backfill.json');
 const load = (f, k) => { const j = JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); return j[k] || j; };
 
-function moveMisfiled(showId, textsDir, sundayLinks, write, touched) {
+/** A moved round-up page keeps only this show's part; scores read off the whole page go with the rest. */
+function ownPart(d, show) {
+  if (!d.fullText) return {};
+  const sec = lib.sectionFor(show, { headline: '', text: d.fullText }, 'body');
+  if (!sec || !sec.cut) return {};
+  return {
+    fullText: sec.text, textWordCount: sec.text.split(/\s+/).length, originalScore: sec.stars || undefined,
+    assignedScore: undefined, llmScore: undefined, llmMetadata: undefined, ensembleData: undefined, allowCrossShowUrl: true,
+  };
+}
+
+function moveMisfiled(show, textsDir, sundayLinks, write, touched) {
+  const showId = show.id;
   const dir = path.join(textsDir, showId);
   if (!fs.existsSync(dir)) return null;
   for (const f of fs.readdirSync(dir).filter((n) => n.startsWith('times-uk--') && n.endsWith('.json'))) {
@@ -26,8 +38,9 @@ function moveMisfiled(showId, textsDir, sundayLinks, write, touched) {
     if (!lib.isMisfiledSunday(d, sundayLinks.get(lib.articleKey(d.url)))) continue;
     const to = f.replace(/^times-uk--/, 'sunday-times--');
     if (fs.existsSync(path.join(dir, to))) continue;
+    const moved = { ...d, outletId: 'sunday-times', outlet: 'The Sunday Times', ...ownPart(d, show) };
     if (write) {
-      fs.writeFileSync(path.join(dir, to), `${JSON.stringify({ ...d, outletId: 'sunday-times', outlet: 'The Sunday Times' }, null, 2)}\n`);
+      fs.writeFileSync(path.join(dir, to), `${JSON.stringify(moved, null, 2)}\n`);
       fs.unlinkSync(path.join(dir, f));
       touched.written.push(path.join(dir, to));
       touched.deleted.push(path.join(dir, f));
@@ -35,6 +48,16 @@ function moveMisfiled(showId, textsDir, sundayLinks, write, touched) {
     return { file: to, critic: d.criticName, url: d.url };
   }
   return null;
+}
+
+function dropStubs(dir, write) {
+  if (!fs.existsSync(dir)) return [];
+  const stubs = fs.readdirSync(dir).filter((n) => n.startsWith('sunday-times--') && n.endsWith('.json')).map((n) => path.join(dir, n)).filter((p) => {
+    const d = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore;
+  });
+  if (write) stubs.forEach((p) => fs.unlinkSync(p));
+  return stubs;
 }
 
 function main() {
@@ -67,14 +90,14 @@ function main() {
   const readSundays = new Set(Object.keys(index));
 
   const { createOrMergeReviewFile } = require('./lib/review-file-writer');
-  const { criticForInitials } = require('./lib/times-round-up');
+  const { criticForInitials, signOff } = require('./lib/times-round-up');
   const counts = {};
   const touched = { written: [], deleted: [] };
   const sundayLinks = new Map(Object.values(index).flat().map((l) => [lib.articleKey(l.url), l]));
   for (const show of missing) {
     if (['found', 'moved', 'none'].includes(ledger[show.id]?.outcome)) continue;
     // Already on file under the daily's name: move it rather than look for another.
-    const misfiled = moveMisfiled(show.id, textsDir, sundayLinks, write, touched);
+    const misfiled = moveMisfiled(show, textsDir, sundayLinks, write, touched);
     if (misfiled) {
       ledger[show.id] = { outcome: 'moved', searchedOn: new Date().toISOString().slice(0, 10), ...misfiled };
       counts.moved = (counts.moved || 0) + 1;
@@ -86,8 +109,11 @@ function main() {
     const entry = { outcome: lib.outcomeFor(show, hit, readSundays, unread), searchedOn: new Date().toISOString().slice(0, 10) };
     if (hit && hit.section) {
       const { text, stars, cut } = hit.section;
-      const signed = text.trim().match(/[.!?…’”"')]\s+([A-Z]{2,3})$/);
-      const critic = (signed && criticForInitials(signed[1], hit.byline)) || (!/,| and /.test(hit.byline || '') && hit.byline) || 'Unknown';
+      const signed = signOff(text.trim().split('\n').pop());
+      const byline = /,| and |times/i.test(hit.byline || '') ? '' : hit.byline;
+      const critic = (signed && (signed.name || criticForInitials(signed.initials, byline))) || byline || 'Unknown';
+      // A textless stub would absorb the merge and keep its own url and byline: replace it.
+      for (const f of dropStubs(path.join(textsDir, show.id), write)) touched.deleted.push(f);
       const res = createOrMergeReviewFile(show.id, {
         outlet: 'The Sunday Times', outletId: 'sunday-times', criticName: critic, url: hit.url, source: 'sunday-times-backfill',
         // One column URL is shared by the shows it reviews, each filing only its own part.
@@ -95,8 +121,9 @@ function main() {
       }, { dryRun: !write, reviewTextsDir: textsDir });
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
       if (write && res.filepath && res.action !== 'skipped') touched.written.push(res.filepath);
-      // A refused write is not a held review: leave it to be looked at again.
+      // A refused or suppressed write is not a held review: leave it to be looked at again.
       if (res.action === 'skipped') entry.outcome = 'refused';
+      else if (res.heldOutRule) entry.outcome = 'held-out';
       console.log(`RESULT ${show.id} | ${critic} | ${hit.date} | ${hit.how}${cut ? ' cut' : ''} ${stars || ''} ${text.length}c | ${res.action} ${res.reason || ''} ${res.heldOutRule || ''} | ${hit.headline}`);
     } else if (hit) {
       Object.assign(entry, { url: hit.url, date: hit.date });
