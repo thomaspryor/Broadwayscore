@@ -17,6 +17,26 @@ const DATA = path.join(__dirname, '..', 'data');
 const LEDGER = path.join(DATA, 'audit', 'sunday-times-backfill.json');
 const load = (f, k) => { const j = JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); return j[k] || j; };
 
+function moveMisfiled(showId, textsDir, sundayLinks, write, touched) {
+  const dir = path.join(textsDir, showId);
+  if (!fs.existsSync(dir)) return null;
+  for (const f of fs.readdirSync(dir).filter((n) => n.startsWith('times-uk--') && n.endsWith('.json'))) {
+    const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (d.wrongShow || d.wrongProduction || d.duplicateOf) continue;
+    if (!lib.isMisfiledSunday(d, sundayLinks.get(lib.articleKey(d.url)))) continue;
+    const to = f.replace(/^times-uk--/, 'sunday-times--');
+    if (fs.existsSync(path.join(dir, to))) continue;
+    if (write) {
+      fs.writeFileSync(path.join(dir, to), `${JSON.stringify({ ...d, outletId: 'sunday-times', outlet: 'The Sunday Times' }, null, 2)}\n`);
+      fs.unlinkSync(path.join(dir, f));
+      touched.written.push(path.join(dir, to));
+      touched.deleted.push(path.join(dir, f));
+    }
+    return { file: to, critic: d.criticName, url: d.url };
+  }
+  return null;
+}
+
 function main() {
   const shows = load('shows.json', 'shows');
   const reviews = load('reviews.json', 'reviews');
@@ -49,8 +69,18 @@ function main() {
   const { createOrMergeReviewFile } = require('./lib/review-file-writer');
   const { criticForInitials } = require('./lib/times-round-up');
   const counts = {};
+  const touched = { written: [], deleted: [] };
+  const sundayLinks = new Map(Object.values(index).flat().map((l) => [lib.articleKey(l.url), l]));
   for (const show of missing) {
-    if (['found', 'none'].includes(ledger[show.id]?.outcome)) continue;
+    if (['found', 'moved', 'none'].includes(ledger[show.id]?.outcome)) continue;
+    // Already on file under the daily's name: move it rather than look for another.
+    const misfiled = moveMisfiled(show.id, textsDir, sundayLinks, write, touched);
+    if (misfiled) {
+      ledger[show.id] = { outcome: 'moved', searchedOn: new Date().toISOString().slice(0, 10), ...misfiled };
+      counts.moved = (counts.moved || 0) + 1;
+      console.log(`RESULT ${show.id} | MOVED ${misfiled.file} | ${misfiled.critic} | ${misfiled.url}`);
+      continue;
+    }
     const held = reviews.filter((r) => r.showId === show.id && r.outletId === 'times-uk').map((r) => r.url);
     const hit = lib.pickArticle(show, articles, held);
     const entry = { outcome: lib.outcomeFor(show, hit, readSundays, unread), searchedOn: new Date().toISOString().slice(0, 10) };
@@ -64,6 +94,7 @@ function main() {
         fields: { fullText: text, publishDate: hit.date, ...(stars ? { originalScore: stars } : {}), ...(cut ? { allowCrossShowUrl: true } : {}) },
       }, { dryRun: !write, reviewTextsDir: textsDir });
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
+      if (write && res.filepath && res.action !== 'skipped') touched.written.push(res.filepath);
       // A refused write is not a held review: leave it to be looked at again.
       if (res.action === 'skipped') entry.outcome = 'refused';
       console.log(`RESULT ${show.id} | ${critic} | ${hit.date} | ${hit.how}${cut ? ' cut' : ''} ${stars || ''} ${text.length}c | ${res.action} ${res.reason || ''} ${res.heldOutRule || ''} | ${hit.headline}`);
@@ -75,6 +106,13 @@ function main() {
     ledger[show.id] = entry;
   }
   console.log(JSON.stringify(counts));
+  if (write && touched.written.length) {
+    // The recovery scripts' own commit-and-push: it throws unless the files reach the data repo.
+    const { checkpointReviewTexts } = require('./lib/review-texts-checkpoint');
+    const res = checkpointReviewTexts({ repoDir: textsDir, paths: touched.written, deleted: touched.deleted, message: 'data: file Sunday Times reviews found on The Times date index (BRO-10447)' });
+    console.log(`checkpoint: pushed=${res.pushed} landed=${res.landed.length} notLanded=${res.notLanded.length}`);
+    for (const n of res.notLanded) console.log(`  not landed: ${n.rel} (${n.why || ''})`);
+  }
   if (write) fs.writeFileSync(LEDGER, `${JSON.stringify({ shows: ledger }, null, 2)}\n`);
 }
 

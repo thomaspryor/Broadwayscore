@@ -62,3 +62,24 @@ test('a show is recorded as having none only when every Sunday and article was r
   assert.equal(lib.outcomeFor(show(), null, all, [{ date: '2018-12-09' }]), 'incomplete');
   assert.equal(lib.outcomeFor(show(), { section: null }, all, []), 'needs-split');
 });
+
+test('titles match as pages print them', () => {
+  assert.ok(lib.titleMentions('9 to 5 is broad fun', '9 to 5 The Musical'));
+  assert.ok(lib.titleMentions('Girls and Boys', 'Girls & Boys'));
+  assert.equal(lib.titleMentions('a red curtain', 'Red'), 0);
+});
+
+test('a Sunday review filed as the daily is moved; a weekday critic’s online copy is not', () => {
+  const link = { headline: 'Theatre review: Three Sisters; Sweat' };
+  assert.equal(lib.isMisfiledSunday({ url: 'u', criticName: 'Jane Edwardes' }, link), true);
+  assert.equal(lib.isMisfiledSunday({ url: 'u', criticName: 'Clive Davis' }, link), false);
+  assert.equal(lib.isMisfiledSunday({ url: 'u', criticName: 'Julia Llewellyn-Smith' }, { headline: 'A remarkable true story' }), false);
+  assert.equal(lib.isMisfiledSunday({ url: 'u', criticName: 'Jane Edwardes' }, undefined), false);
+});
+
+test('an item on the row’s own line, directly above the next row, keeps its review', () => {
+  const text = [`Uncle Vanya Hampstead Theatre ★★★★ ${body('Chekhov')}`, 'Noises Off Lyric ★★★★', body('Frayn')].join('\n');
+  const sec = lib.sectionFor(show(), { headline: 'Theatre reviews', text }, 'headline');
+  assert.match(sec.text, /Chekhov/);
+  assert.doesNotMatch(sec.text, /Frayn/);
+});

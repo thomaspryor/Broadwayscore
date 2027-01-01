@@ -49,6 +49,7 @@ async function main() {
     if (index[d] || Date.now() > deadline) continue;
     try {
       const res = await page.goto(`https://www.thetimes.com/html-sitemap/${d}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.waitForSelector('a[href*="/article/"]', { state: 'attached', timeout: 20000 }).catch(() => {});
       const links = await page.$$eval('a[href*="/article/"]', (a) => a.map((x) => ({ headline: x.innerText.trim(), url: x.href })));
       // An empty page is a failed read, not an empty Sunday: leave it unread.
       if (res && res.status() === 200 && links.length >= 20) index[d] = links.filter((l) => /theatre|review/i.test(`${l.headline} ${l.url}`));

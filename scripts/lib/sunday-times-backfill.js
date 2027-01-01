@@ -98,12 +98,25 @@ const articleKey = (url) => {
   return slug.split('-').pop().toLowerCase();
 };
 
-/** Case-sensitive title mention, so "Network" or "Six" as ordinary words do not count. */
-function titleMentions(text, title) {
-  const clean = (v) => foldDiacritics(String(v || '')).replace(/[‘’']/g, '').replace(/\s+/g, ' ');
-  const t = clean(title).replace(/[^A-Za-z0-9 ]+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  if (!t) return 0;
-  return (clean(text).match(new RegExp(`(?<![A-Za-z0-9])${t}(?![A-Za-z0-9])`, 'g')) || []).length;
+/** The title as a page may print it: "9 to 5 The Musical" is often just "9 to 5". */
+function titleVariants(title) {
+  const bare = String(title || '').replace(/\s*[:–—-]?\s*(?:the|a new) musical$/i, '').trim();
+  return [...new Set([title, bare].filter(Boolean))];
+}
+
+const namesTitle = (heading, title) => titleVariants(title).some((t) => norm(heading).includes(norm(t)));
+
+/**
+ * Title mentions. Case counts, so "Network" or "Six" as ordinary words do not;
+ * `loose` (the headline already names the show) ignores it.
+ */
+function titleMentions(text, title, loose = false) {
+  const clean = (v) => foldDiacritics(String(v || '')).replace(/[‘’'“”"]/g, '').replace(/&/g, 'and').replace(/\s+/g, ' ');
+  const body = clean(text);
+  return Math.max(0, ...titleVariants(title).map((v) => {
+    const t = clean(v).replace(/[^A-Za-z0-9 ]+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return t ? (body.match(new RegExp(`(?<![A-Za-z0-9])${t}(?![A-Za-z0-9])`, loose ? 'gi' : 'g')) || []).length : 0;
+  }));
 }
 
 // Sunday Times theatre writers. A feature or listing by anyone else is not a review.
@@ -129,7 +142,7 @@ function sectionStarts(paras, titles, from) {
   let next = from;
   return titles.map((t) => {
     for (let i = next; i < paras.length; i++) {
-      if (titleMentions(paras[i], t)) { next = i + 1; return i; }
+      if (titleMentions(paras[i], t, true)) { next = i + 1; return i; }
     }
     return -1;
   });
@@ -160,7 +173,7 @@ function sectionFor(show, article, how) {
   const rows = paras.map((p, i) => { const m = p.match(STAR_ROW_RE); return m && { i, head: m[1], stars: m[2], rest: m[3] }; }).filter(Boolean);
   // The Times rates out of five and often prints only the filled stars.
   const five = (r) => `${(r.stars.match(/★/g) || []).length}/5`;
-  const isOwn = (head) => norm(head).startsWith(norm(show.title).replace(/ $/, ''));
+  const isOwn = (head) => titleVariants(show.title).some((t) => norm(head).startsWith(norm(t)));
   if (rows.length) {
     const own = rows.filter((r) => isOwn(r.head));
     if (own.length === 1) {
@@ -174,7 +187,7 @@ function sectionFor(show, article, how) {
       while (at.has(last + 1) && !paras[last].match(STAR_ROW_RE)[3]) last += 1;
       const next = rows.find((x) => x.i > last);
       const end = next ? next.i : paras.length;
-      if (first === last && end > last + 1) return { text: upToSignOff(paras.slice(r.i, end)), stars: five(r), cut: true };
+      if (first === last && (r.rest || end > last + 1)) return { text: upToSignOff(paras.slice(r.i, end)), stars: five(r), cut: true };
       const block = rows.filter((x) => x.i >= first && x.i <= last);
       const k = block.indexOf(r);
       // Some pages print the heading block after the reviews instead.
@@ -191,7 +204,7 @@ function sectionFor(show, article, how) {
   }
   const items = headlineItems(article.headline);
   if (items.length) {
-    const k = items.findIndex((t) => norm(t).includes(norm(show.title)));
+    const k = items.findIndex((t) => namesTitle(t, show.title));
     if (k >= 0) {
       const starts = sectionStarts(paras, items.map((t, i) => (i === k ? show.title : t.split(/\s+(?:at|and)\s+|,/)[0])), 0);
       if (k === 0) starts[0] = 0;
@@ -213,14 +226,24 @@ function sectionFor(show, article, how) {
  */
 function matchArticle(show, article) {
   if (!isReviewArticle(article)) return null;
-  const named = norm(article.headline).includes(norm(show.title));
-  const inBody = titleMentions(article.text, show.title);
+  const named = namesTitle(article.headline, show.title);
+  const inBody = titleMentions(article.text, show.title, named);
   if (!inBody) return null;
-  const venue = venueMentioned(article.text, show.venue);
+  const venue = venueMentioned(`${article.headline}\n${article.text}`, show.venue);
   if (named && (venue || !isShortTitle(show.title))) return 'headline';
   // A column's headline need not name every show; one passing mention is not a review.
   if (venue && inBody >= 2) return 'body';
   return null;
+}
+
+// Daily critics whose Sunday-dated pieces are the online copy of a weekday review.
+const DAILY_CRITICS = /\b(davis)\b/i;
+
+/** A review held as the daily's that The Times' own index shows is a Sunday one. */
+function isMisfiledSunday(review, sundayLink) {
+  if (!sundayLink || !review.url) return false;
+  const byline = String(review.criticName || '');
+  return !DAILY_CRITICS.test(byline) && isReviewArticle({ headline: sundayLink.headline, byline });
 }
 
 /**
@@ -256,7 +279,7 @@ function outcomeFor(show, hit, readSundays, unreadUrls) {
 }
 
 module.exports = {
-  sectionFor, isReviewArticle,
+  titleVariants, isMisfiledSunday, sectionFor, isReviewArticle,
   articleKey, titleMentions, matchArticle, pickArticle, leadingStars, outcomeFor,
   FIRST_YEAR, LAST_YEAR, norm, isLondonShow, coverageByYear, missingShows,
   sundaysFor, isCandidateLink, venueMentioned,
