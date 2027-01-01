@@ -133,19 +133,6 @@ function _shingles(words, n) {
 // Longest stored body still treated as a teaser (a standfirst or meta description).
 const TEASER_MAX_WORDS = 60;
 
-// BRO-10453: captions, a byline and a copyright footer run past 60 words, so a page whose article the extractor could not
-// see was kept over every later full fetch (reader submission #1023: 121 words). When the scoring models already ruled
-// that body not_a_review it holds no review to lose, so the same-url rule reaches further. 273 stored files had this shape.
-const REJECTED_SHELL_MAX_WORDS = 200;
-
-function _teaserWordCap(existing) {
-  const rejectedShell = existing.rejectionReason === 'not_a_review'
-    && require('./stale-automated-text-verdict').isAutomatedRejecter(existing.rejectedBy)
-    && existing.isNotReview !== true && existing.isNonReview !== true
-    && !require('./contradicted-flag-basis').hasHumanAssertedFlag(existing);
-  return rejectedShell ? REJECTED_SHELL_MAX_WORDS : TEASER_MAX_WORDS;
-}
-
 /**
  * BRO-4431: true when `incomingText` is a longer copy of the SAME article as
  * the file's stored body, and that stored body is not a complete one. The
@@ -192,7 +179,7 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
   // the writer's tier check still requires the incoming body to classify
   // better than the stored one.
   if (opts.sameUrl === true && !splitParent && !multiShowWhole
-      && oldWords.length <= _teaserWordCap(existing) && newWords.length >= oldWords.length * 4) return true;
+      && oldWords.length <= TEASER_MAX_WORDS && newWords.length >= oldWords.length * 4) return true;
   // The stored stub's opening (a lede captured before a paywall/sign-up
   // wall) found in the incoming text is the same article.
   if (oldWords.length >= 15) {
@@ -252,4 +239,34 @@ function isRejectedBodyUpgrade(existing, incomingText) {
     && !require('./content-quality').isGarbageContent(next).isGarbage;
 }
 
-module.exports = { isRejectedBodyUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS };
+// BRO-10453: longest body still treated as a page shell, and how many times longer the article must be.
+const REJECTED_SHELL_MAX_WORDS = 200;
+const REJECTED_SHELL_MIN_GROWTH = 4;
+
+/**
+ * BRO-10453: true when the scoring models rejected a short stored body as not_a_review and `incomingText` is a clean body
+ * at least four times longer. Captions, a byline and a copyright footer run past TEASER_MAX_WORDS, so a page whose article
+ * the extractor could not see was kept over every later full fetch (reader submission #1023: 121 words). Such a body holds
+ * no review to lose. The caller must have proved both texts come from the same url and that the new one classifies
+ * complete; the scorer then judges the new body afresh. One-way: the replacement is itself too long to be a shell.
+ * @param {object} existing  record on disk
+ * @param {string} incomingText
+ * @returns {boolean}
+ */
+function isRejectedShellUpgrade(existing, incomingText) {
+  if (!existing || existing.rejectionReason !== 'not_a_review') return false;
+  if (existing._locked === true || existing.manualContentTier || existing.multiShowSplitParent === true) return false;
+  if (existing.isNotReview === true || existing.isNonReview === true) return false;
+  if (!require('./stale-automated-text-verdict').isAutomatedRejecter(existing.rejectedBy)) return false;
+  if (require('./contradicted-flag-basis').hasHumanAssertedFlag(existing)) return false;
+  const next = typeof incomingText === 'string' ? incomingText.trim() : '';
+  if (next.length < REJECTED_BODY_MIN_CHARS) return false;
+  const oldWords = _words(existing.fullText).length;
+  const newWords = _words(next).length;
+  if (!oldWords || oldWords > REJECTED_SHELL_MAX_WORDS) return false;
+  if (newWords <= REJECTED_SHELL_MAX_WORDS || newWords < oldWords * REJECTED_SHELL_MIN_GROWTH) return false;
+  return !require('./junk-body').junkBodyReason(next)
+    && !require('./content-quality').isGarbageContent(next).isGarbage;
+}
+
+module.exports = { isRejectedBodyUpgrade, isRejectedShellUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS };

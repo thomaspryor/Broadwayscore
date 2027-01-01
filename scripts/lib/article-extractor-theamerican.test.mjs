@@ -47,8 +47,22 @@ test('open layout: the marker is closed and the text is printed after it', () =>
   assert.doesNotMatch(text, /All contents|Inset/);
 });
 
-test('an embed with no text in the markup yields no body from this extractor', () => {
-  assert.equal(extractTheAmericanBody(page(`${EMBED}<!-- BODY TEXT -->`)), null);
+test('an embed page with no text in the markup is a failed extraction, never captions and a footer', () => {
+  assert.equal(extractArticleTextFromUrl(page(`${EMBED}<!-- BODY TEXT -->`), URL), null);
+});
+
+test('2022 layout without the End Image label still ends before the footer', () => {
+  const html = page(`<!-- BODY TEXT -->\n<p>${prose('Visible')}</p>`).replace(/<!--End Image[\s\S]*?-->/, '');
+  const text = extractArticleTextFromUrl(html, URL);
+  assert.match(text, /^Visible synthetic/);
+  assert.doesNotMatch(text, /MORE NEWS|All contents/);
+});
+
+test('captions are dropped however the class is written', () => {
+  for (const cls of ["class='footer'", 'class="footer caption"']) {
+    const html = page(`<!-- BODY TEXT -->\n<p>${prose('Visible')}</p><span ${cls}>Inset caption</span>`);
+    assert.doesNotMatch(extractArticleTextFromUrl(html, URL), /Inset caption/);
+  }
 });
 
 test('other hosts never read a body out of a comment', () => {
@@ -58,4 +72,11 @@ test('other hosts never read a body out of a comment', () => {
   }
 });
 
-test('the collector defers to this extractor', () => assert.equal(hasOutletExtractor(URL), true));
+test('the collector keeps this body even when the page header is long next to a short review', () => {
+  assert.equal(hasOutletExtractor(URL), true);
+  const { extractTextFromHtml } = require('../collect-review-texts.js');
+  const header = `<p>${'Header credit line naming many people, a venue and the dates of the run. '.repeat(8)}</p>`;
+  const text = extractTextFromHtml(page(`${header}${EMBED}<!-- BODY TEXT ${prose('Short')} -->`), URL);
+  assert.match(text, /^Short synthetic/);
+  assert.doesNotMatch(text, /Header credit/);
+});

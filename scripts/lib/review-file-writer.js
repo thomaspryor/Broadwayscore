@@ -40,7 +40,7 @@ const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-c
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
 const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy, isNonReviewPieceSlot } = require('./review-slot-guards');
-const { isSameArticleBodyUpgrade, isRejectedBodyUpgrade } = require('./stale-merge-check');
+const { isSameArticleBodyUpgrade, isRejectedBodyUpgrade, isRejectedShellUpgrade } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
 const { isUnresolvableRedirectUrl } = require('./unresolvable-url');
@@ -2327,6 +2327,8 @@ function _mergeIntoExisting(filepath, existing, ctx) {
   // BRO-7131: the same-url teaser rule skips the lede/shingle proof, so it only takes a COMPLETE incoming body (a
   // consent or paywall page at the same url must not beat a stored excerpt on length alone).
   const _sameUrl = () => !!(existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url));
+  // BRO-10453: decided before any branch below changes the body, so a shell of any size lapses its not_a_review verdict.
+  const _shellUpgrade = !!(input && input.replaceBadBody === true) && _sameUrl() && isRejectedShellUpgrade(existing, fields.fullText);
   const _teaserOnly = () => !isSameArticleBodyUpgrade(existing, fields.fullText);
   if (input && input.replaceBadBody === true && typeof fields.fullText === 'string'
       && ((isSameArticleBodyUpgrade(existing, fields.fullText, { sameUrl: _sameUrl() })
@@ -2337,9 +2339,8 @@ function _mergeIntoExisting(filepath, existing, ctx) {
     existing.fullText = fields.fullText;
     // BRO-10322: a garbage_text verdict judged the old body, and so did any score beside it. Without this,
     // clearFailureFlags below lifts the reason and the old score publishes against text nobody scored.
-    // BRO-10453: same for not_a_review on a page shell; the scorer judges the new body afresh.
     const verdicts = require('./stale-automated-text-verdict');
-    if (['garbage_text', 'not_a_review'].includes(existing.rejectionReason) && verdicts.isAutomatedRejecter(existing.rejectedBy)) {
+    if (_shellUpgrade || (existing.rejectionReason === 'garbage_text' && verdicts.isAutomatedRejecter(existing.rejectedBy))) {
       if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;
       verdicts.voidRejectionOnBodyReplacement(existing, undefined, 'longer-body-replacement');
     }
@@ -2360,7 +2361,7 @@ function _mergeIntoExisting(filepath, existing, ctx) {
         || (existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url)
           // BRO-10322: or a body the scoring models rejected as garbage, against a fuller copy of the article.
           && (require('./junk-body').isCleanReplacementForInvalidGarbage(existing, fields.fullText)
-            || isRejectedBodyUpgrade(existing, fields.fullText))
+            || isRejectedBodyUpgrade(existing, fields.fullText) || _shellUpgrade)
           && (classifyContentTier({ ...existing, fullText: fields.fullText, contentTier: undefined }) || {}).contentTier === 'complete'))) {
     console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore) || (existing.rejectionReason === 'garbage_text' ? 'rejected as garbage' : 'invalid garbage')}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
     // The old tier reason described the junk. Overwrite rather than delete it:

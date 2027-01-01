@@ -1010,14 +1010,15 @@ function extractToledoBladeBody(html) {
  * theamerican.co.uk (BRO-10453). Since spring 2026 a review page shows its text in a Calameo page-flip embed and keeps
  * the same article in the markup commented out, in one comment or several ("<!-- BODY TEXT <p>...</p>-->
  * <!--Inset Image ...--> <!-- <p>...</p>-->"). Every extractor drops comments, so only captions and the copyright footer
- * were saved and the scorer refused them as not_a_review. All layouts share one region, "BODY TEXT" to "End Image", so
- * read that region with its comments opened. The caption spans and the section labels are not prose.
+ * were saved and the scorer refused them as not_a_review. All layouts share one region, "BODY TEXT" to "End Image" (or
+ * the "MORE NEWS" link on 2022 pages without that label), so read it with its comments opened. The caption spans and the
+ * section labels are not prose.
  */
 function extractTheAmericanBody(html) {
-  const m = /<!--\s*BODY TEXT\b([\s\S]*?)<!--\s*End Image\b/i.exec(String(html || ''));
+  const m = /<!--\s*BODY TEXT\b([\s\S]*?)(?:<!--\s*End Image\b|<p\b[^>]*>\s*<a\b[^>]*news-index)/i.exec(String(html || ''));
   if (!m) return null;
   const opened = m[1]
-    .replace(/<span\b[^>]*class="footer"[^>]*>[\s\S]*?<\/span>/gi, ' ')
+    .replace(/<span\b[^>]*class=["'][^"']*\bfooter\b[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, ' ')
     .replace(/<!--\s*(?:Inset Image\b)?|-->/gi, ' ');
   const text = stripHtmlKeepParagraphs(opened);
   return text.length >= 300 ? text : null;
@@ -1572,10 +1573,12 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
     return adText && adText.length >= 300 ? adText : null;
   }
 
-  // theamerican.co.uk: see extractTheAmericanBody. A miss (a page without the marker) falls through to the generic pass.
+  // theamerican.co.uk: see extractTheAmericanBody. A page without the marker falls through to the generic pass, but
+  // an embed page whose markup holds no text is a failed extraction: the generic pass would save captions and a footer.
   if (/(?:^|\.)theamerican\.co\.uk$/.test(host)) {
     const taText = extractTheAmericanBody(html);
     if (taText) return taText;
+    if (/calameo\.com\/\?bkcode=/i.test(html)) return null;
   }
 
   // stagebuddy.com — review body lives in <div class="articleblock">, not any
@@ -2034,4 +2037,10 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };
+// Hosts where a body the outlet extractor FOUND always beats the collector's generic pass, whose extra text is captions and
+// the copyright footer (BRO-10453). Unlike an exclusive host, a miss still leaves the generic text.
+function outletBodyAlwaysWins(urlOrHost) {
+  return /(?:^|\.)theamerican\.co\.uk$/.test(effectiveHost(urlOrHost));
+}
+
+module.exports = { outletBodyAlwaysWins, extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };

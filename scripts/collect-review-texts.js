@@ -121,7 +121,7 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
 // BRO-912: shared byline-anchored extractor (article-extractor.js) — aliased
 // to avoid colliding with this file's own Playwright-DOM extractArticleText(page).
-const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags, stripImgTags, effectiveHost } = require('./lib/article-extractor');
+const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, outletBodyAlwaysWins, hasOutletExtractor, stripTags, stripImgTags, effectiveHost } = require('./lib/article-extractor');
 const { stripOutletTagFooter, OUTLET_HOSTS } = require('./lib/outlet-tag-footer');
 
 // Text cleaning (entity decoding, junk stripping)
@@ -4251,6 +4251,7 @@ function preferDedicatedText(generic, html, url) {
   // Exclusive host: the generic pass is the bug (it keeps the support banner), so a dedicated miss is a failed
   // extraction, never a banner-prefixed save.
   if (isExclusiveExtractorHost(url)) return dedicated || '';
+  if (dedicated && outletBodyAlwaysWins(url)) return dedicated;
   if (legacy) return dedicated && dedicated.length > base.length ? dedicated : base;
   return chooseOutletOrGeneric(dedicated, base).text;
 }
