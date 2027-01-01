@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-d",
   "planId": "99167ff2-4425-4ab3-9045-749b733dc416",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:27:32.629Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,131 @@
         "description": "anastasia-tour-2021/the-blade--unknown.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T02:02:54.195Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/billboard--bill-donahue.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/billboard--bill-donahue.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/hamilton--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.hamilton.ca/build-invest-grow/planning-development/growth-planning-grids/employment-land-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/hamilton--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/latimes--carlos-de-loera.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/latimes--carlos-de-loera.json wrongProductionReason: null -> \"Film or television review, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/munroreview--donald-munro.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/munroreview--donald-munro.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/oc-register--christopher-smith.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/oc-register--christopher-smith.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json wrongProduction: null -> true",
+      "reviewUrl": "https://thoughtsfromthemountaintop.com/2022/08/12/audiobook-review-alexander-hamilton-by-ron-chernow-the-founding-fathers-were-as-divided-as-we-are-now/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/wamc--joe-donahue.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/wamc--joe-donahue.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/artsatl--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/artsatl--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/daily-press--mal-vincent.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/daily-press--mal-vincent.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/the-blade--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2021/the-blade--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
