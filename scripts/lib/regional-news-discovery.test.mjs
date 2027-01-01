@@ -7,10 +7,15 @@ const require = createRequire(import.meta.url);
 const N = require('./regional-news-discovery.js');
 const LIB = { id: 'liberation-regional-2026', title: 'Liberation', market: 'regional', status: 'closed', venue: 'Berkeley Rep, Berkeley, CA', openingDate: '2026-10-28', closingDate: '2026-11-29' };
 const SYL = { id: 'sylvia-uk-tour', title: 'Sylvia', market: 'regional', status: 'closed', venue: 'Curve, Leicester (UK Tour)', openingDate: '2026-09-29', previewsStartDate: '2026-09-24', closingDate: '2026-11-15' };
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([LIB, SYL,
+  { id: 'vape-regional-2026', title: 'VAPE! The Grease Parody', category: 'regional', market: 'regional', venue: 'The Apollo Theater, Chicago, IL' },
+  { id: 'little-shop-regional-2026', title: 'Little Shop of Horrors', category: 'regional', market: 'regional', venue: 'Hope Mill Theatre, Manchester' },
+  { id: 'doubtfire-uk-tour', title: 'Mrs. Doubtfire', category: 'regional', market: 'regional', venue: 'Curve, Leicester (UK Tour)' },
+  { id: 'sylvia-west-end-2023', title: 'Sylvia', category: 'west-end', market: 'west-end', venue: 'Old Vic' }]));
 const NOW = new Date('2027-01-01T00:00:00Z');
 const row = (title, source, date) => ({ title: `${title} - ${source}`, sourceName: source, link: `https://news.google.com/rss/articles/${encodeURIComponent(title)}`, sourceUrl: '', pubDate: new Date(date) });
 const feed = (rows) => `<rss><channel>${rows.map((r) => `<item><title>${r.title.replace(/&/g, '&amp;')}</title><link>${r.link}</link><pubDate>${r.pubDate.toUTCString()}</pubDate><source url="https://x.test">${r.sourceName}</source></item>`).join('')}</channel></rss>`;
-const run = (show, rows, opts = {}) => N.discoverRegionalNews(show, { now: NOW, feedImpl: async () => feed(rows), decodeImpl: async (l) => `https://site.test/${l.split('/').pop()}`, ...opts });
+const run = (show, rows, opts = {}, budget) => N.discoverRegionalNews(show, { now: NOW, feedImpl: async () => feed(rows), decodeImpl: async (l) => `https://site.test/${l.split('/').pop()}`, ...opts }, budget);
 
 test('reviews are kept; photos, announcements, other shows and out-of-window items are not', async () => {
   const rows = [
@@ -88,4 +93,20 @@ test('one passing mention of the place far down an article about another staging
   assert.equal(N.proseNamesProduction(other, LIB), false);
   assert.equal(N.proseNamesProduction(`${other} At Berkeley Rep the cast is new.`, LIB), true);
   assert.equal(N.proseNamesProduction('Berkeley Rep opens its season with a winner.', LIB), true);
+});
+
+test('a run out of time stops reading headlines and says so, so the show is searched again', async () => {
+  const rows = ['A', 'B', 'C'].map((x) => row(`Review: ‘Liberation’ at Berkeley Rep ${x}`, x, '2026-10-30'));
+  let calls = 0;
+  const r = await run(LIB, rows, {}, { exceeded: () => ++calls > 1 });
+  assert.equal(r.items.length, 1);
+  assert.equal(r.stopped, true);
+  assert.equal((await run(LIB, rows)).stopped, false);
+});
+
+test('a UK tour whose title also played London keeps its stops, and not the London house', () => {
+  const london = { id: 'sylvia-west-end-2023', title: 'Sylvia', market: 'west-end', venue: 'Old Vic' };
+  const kept = (title) => N.reviewItems([row(title, 'One Plymouth', '2026-10-10')], SYL, NOW, [SYL, london]).length;
+  for (const t of ['Review: Sylvia at Theatre Royal Plymouth', 'Review: Sylvia, Liverpool Playhouse', 'Sylvia – Hull New Theatre ★★★★ review']) assert.equal(kept(t), 1, t);
+  assert.equal(kept('Review: Sylvia at the Old Vic'), 0);
 });

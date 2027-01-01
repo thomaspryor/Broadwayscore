@@ -157,6 +157,7 @@ async function processShow(show) {
   // where the paid search failed for every show still goes red.
   const serpFailed = serp === null || serp === undefined;
   let newsOk = null;
+  let unfinished = false;
   // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
   if (newsOn && show.market !== 'tour') {
     const news = await discoverRegionalNews(show, {
@@ -164,8 +165,9 @@ async function processShow(show) {
       skipUrl: (u) => existingUrls.has(normalizeUrl(u)) || isNonReviewUrl(u),
       isLocal: (u) => isLocalOutlet(show, u),
       fetchPageImpl: (u) => require('./lib/scraper').fetchPage(u, { directOnly: true }),
-    }).catch((e) => { console.log(`  ✗ Google News: ${e.message}`); return { ok: false, items: [], unproven: 0 }; });
+    }, budget).catch((e) => { console.log(`  ✗ Google News: ${e.message}`); return { ok: false, items: [], unproven: 0 }; });
     newsOk = news.ok;
+    unfinished = !!news.stopped;
     console.log(news.ok ? `  Google News: ${news.items.length} new review page(s), ${news.unproven} not shown to be this production` : '  ✗ Google News feed did not load');
     const fromNews = new Set(news.items.map((i) => normalizeUrl(i.url)));
     // News first: its headline is already checked, and the same page from the search would be refused for a URL with no title in it.
@@ -181,7 +183,7 @@ async function processShow(show) {
   }
   if (results.length === 0) {
     console.log('  (no SERP results)');
-    return { showId: show.id, query, newsOk, candidates: 0, ingested: [], newOutletCandidates: [] };
+    return { showId: show.id, query, newsOk, unfinished, candidates: 0, ingested: [], newOutletCandidates: [] };
   }
 
   const ingested = [];
@@ -190,7 +192,6 @@ async function processShow(show) {
   let skippedUnregistered = 0;
   let skippedNotReview = 0;
 
-  let unfinished = false;
   for (const r of results) {
     if (budget.exceeded()) { unfinished = true; console.log('  run budget used up; the rest of this show waits for the next run'); break; }
     const url = r.url;
