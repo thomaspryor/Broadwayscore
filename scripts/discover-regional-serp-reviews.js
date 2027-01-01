@@ -57,6 +57,7 @@ const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
 const { discoverRegionalNews } = require('./lib/regional-news-discovery');
+const { addHiddenResults } = require('./lib/regional-hidden-results');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // Hard cap on ingest subprocess wall time. A slow/paywalled fetch (WSJ took
@@ -151,13 +152,22 @@ async function processShow(show) {
 
   const dateRange = buildDiscoveryDateRange(show);
   const existingUrls = getExistingUrls(show.id);
-  const serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false });
-  let results = serp;
+  const hiddenRows = [];
+  let serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false, hiddenRows });
   // Null means every provider failed. News pages are still ingested, but the show is not marked as searched, and a run
   // where the paid search failed for every show still goes red.
   const serpFailed = serp === null || serp === undefined;
   let newsOk = null;
   let unfinished = false;
+  if (!serpFailed && show.market !== 'tour') {
+    const h = await addHiddenResults(show, serp, hiddenRows, {
+      search: (q) => serpQuery(q, { nbResults: 5, preferSpeed: false }),
+      isOutlet: (u) => !!resolveRegisteredOutlet(u), knownUrls: existingUrls, budget,
+    });
+    if (h.followed) console.log(`  hidden links: ${hiddenRows.length}, looked up ${h.followed}, found ${h.found}`);
+    serp = h.results;
+  }
+  let results = serp;
   // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
   if (newsOn && show.market !== 'tour') {
     const news = await discoverRegionalNews(show, {

@@ -313,7 +313,17 @@ if (!show) {
       } else {
         // BRO-6762: live fetch, then the newest existing archive.org copy, before giving up.
         const got = await require('./lib/fetch-archive-fallback').fetchWithArchiveFallback(
-          fetchUrl, { fetchPageFn: (u) => fetchPage(u, { source: 'process-review-submission' }) });
+          fetchUrl, { fetchPageFn: async (u) => {
+            const read = (x) => fetchPage(x, { source: 'process-review-submission' });
+            if (u !== fetchUrl) return read(u); // the archive copy
+            const got = await require('./lib/moved-link').fetchPageOrMoved(u, read);
+            if (got.url !== url) {
+              console.log(`↪ ${url} did not load; the site keeps it at ${got.url}`);
+              refuseUrlOrExit(got.url);
+              url = got.url;
+            }
+            return got.page;
+          } });
         html = got.html;
         if (got.via === 'archive') viaArchiveSnapshot = got.snapshot || 'archive';
         if (got.via === 'archive') console.log(`  → Live fetch failed; read the archive.org copy from ${got.snapshot}`);
