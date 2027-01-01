@@ -91,18 +91,37 @@ test('the runner never reads its own landings from the local log alone', () => {
   // The one other reader of a log by date is the 24 h count, behind the shallow check.
   const reads = RUNNER.split('\n').filter((l) => /\['log', 'origin\/main'/.test(l) && /--since|--author/.test(l));
   assert.equal(reads.length, 1, reads.join('\n'));
-  assert.ok(RUNNER.indexOf('LH.isShallow(historyIo.git)') > 0 && RUNNER.indexOf('LH.isShallow(historyIo.git)') < RUNNER.indexOf(reads[0]));
+  const counter = RUNNER.slice(0, RUNNER.indexOf(reads[0])).split(/\n(?:async )?function /).pop();
+  assert.match(counter, /LH\.isShallow\(historyIo\.git\)/);
   for (const fn of ['landedOnMain', 'reconcileLanded']) {
     const body = RUNNER.slice(RUNNER.indexOf(`function ${fn}(`)).split('\n}\n')[0];
     assert.match(body, /LH\.runnerCommitsSince\(/, fn);
   }
 });
 
-test('an earlier run\'s card with a data-fix plan is left to the lane with the full history', () => {
+test('an earlier run\'s card with a data-fix plan is left to the lane with the full history', async () => {
   // git names the wrong last commit for the plan file in a shallow clone, so "was it applied" cannot be told there.
-  const fn = RUNNER.slice(RUNNER.indexOf('async function deferPlanCard(')).split('\n}\n')[0];
-  assert.match(fn, /if \(!LH\.isShallow\(historyIo\.git\)\) return false;/);
-  assert.match(fn, /DEFER_HEADING\}/);
+  const DF = require('../../scripts/lib/codex-data-fixes.js');
+  const run = async ({ shallow = true, plans = 'data/pending-fixes/bro-10.json\n', lsFails = false, commentOk = true, note = '' } = {}) => {
+    const calls = []; const said = [];
+    const git = (a) => {
+      calls.push(a[0]);
+      if (a[0] === 'rev-parse') return `${shallow}\n`;
+      if (a[0] === 'ls-tree') { if (lsFails) throw new Error('bad object'); return plans; }
+      return '';
+    };
+    const r = await H.deferPlanCard('BRO-10', { git, log() {}, note, heading: '## H', cardPlanFiles: DF.cardPlanFiles, comment: async (b) => { said.push(b); return commentOk; } });
+    return { r, calls, said };
+  };
+  const ok = await run();
+  assert.equal(ok.r, 'deferred');
+  assert.ok(ok.said[0].startsWith('## H'));
+  assert.ok(ok.calls.indexOf('fetch') > 0 && ok.calls.indexOf('fetch') < ok.calls.indexOf('ls-tree'), 'a landing GitHub named may not be fetched yet');
+  assert.equal((await run({ shallow: false })).r, 'no');
+  assert.equal((await run({ plans: 'data/pending-fixes/bro-101.json\n' })).r, 'no');
+  assert.equal((await run({ note: '## H again' })).said.length, 0);
+  assert.equal((await run({ lsFails: true })).r, 'unknown');
+  assert.equal((await run({ commentOk: false })).r, 'unknown'); // without the note no lane would ever pick it up
   for (const name of ['reconcileLanded', 'recoverOrphans']) {
     const body = RUNNER.slice(RUNNER.indexOf(`async function ${name}(`)).split('\n}\n')[0];
     assert.ok(body.indexOf('deferPlanCard(') > 0 && body.indexOf('deferPlanCard(') < body.indexOf('settleLanded('), name);

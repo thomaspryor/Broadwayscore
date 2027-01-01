@@ -62,4 +62,27 @@ function awaitsReconcile(comments) {
   return { settle: false, note: null };
 }
 
-module.exports = { RUNNER_AUTHOR, RUNNER_EMAIL, isShallow, landedIds, landedAfter, runnerCommitsSince, awaitsReconcile };
+/**
+ * An earlier run's landed card with a data-fix plan, seen from a shallow clone. Whether the plan was applied is told by
+ * who last touched its file, and git answers that wrongly there, so the card is left, with a note, to the lane that has
+ * the full history. -> 'no' (settle it here), 'deferred', or 'unknown' (main or the card could not be used: leave it).
+ */
+async function deferPlanCard(id, { git, log, note, heading, cardPlanFiles, comment }) {
+  if (!isShallow(git)) return 'no';
+  let files;
+  try {
+    // GitHub may have named a landing this clone has not fetched yet.
+    git(['fetch', '-q', 'origin', 'main']);
+    files = cardPlanFiles(git(['ls-tree', '--name-only', 'origin/main', 'data/pending-fixes/']).split('\n').filter(Boolean), id);
+  } catch (e) { log(`${id}: could not list its data-fix plans (${String(e.message).split('\n')[0]}); left as it is`); return 'unknown'; }
+  if (!files.length) return 'no';
+  if (!String(note || '').startsWith(heading)
+    && !await comment(`${heading}\n\nThe change is on main. This runner's git history is too short to tell whether the plan was applied; the GHA Codex lane checks and closes the card.`)) {
+    log(`${id}: could not note that its data-fix plan is left to the GHA lane`);
+    return 'unknown';
+  }
+  log(`${id}: has a data-fix plan and this clone is shallow; left to the GHA lane`);
+  return 'deferred';
+}
+
+module.exports = { RUNNER_AUTHOR, RUNNER_EMAIL, isShallow, landedIds, landedAfter, runnerCommitsSince, awaitsReconcile, deferPlanCard };

@@ -1112,20 +1112,11 @@ async function claimedAt(id) {
   } catch { log(`${id}: could not read when it was claimed; left as it is for the next run`); return null; }
 }
 
-/**
- * An earlier run's card with a data-fix plan, read from a shallow clone: whether the plan was applied is told by who last
- * touched the file, which git answers wrongly there. The GHA lane has the whole history, so it is left to that lane
- * with the note its reconcile looks for. -> true when deferred.
- */
-async function deferPlanCard(id, note) {
-  if (!LH.isShallow(historyIo.git)) return false;
-  let files;
-  try { files = DF.cardPlanFiles(git(['ls-tree', '--name-only', 'origin/main', 'data/pending-fixes/'], ROOT).split('\n').filter(Boolean), id); } catch (e) { log(`${id}: could not list its data-fix plans (${String(e.message).split('\n')[0]}); left as it is`); return true; }
-  if (!files.length) return false;
-  log(`${id}: has a data-fix plan and this clone is shallow; left to the GHA lane`);
-  if (!String(note || '').startsWith(DEFER_HEADING)) await linearBrain(['update', id, '--comment', `${DEFER_HEADING}\n\nThe change is on main. This runner's git history is too short to tell whether the plan was applied; the GHA Codex lane checks and closes the card.`]);
-  return true;
-}
+/** An earlier run's landed card that only the lane with the full history may settle: 'no', 'deferred' or 'unknown' (leave it). */
+const deferPlanCard = (id, note) => LH.deferPlanCard(id, {
+  git: historyIo.git, log, note, heading: DEFER_HEADING, cardPlanFiles: DF.cardPlanFiles,
+  comment: async (body) => (await linearBrain(['update', id, '--comment', body])).code === 0,
+});
 
 /** The card's runner commit is on origin/main (a landing that outlived wait-for-land). */
 // ROOT, not WT: recoverOrphans runs before setupWorktree, and in a fresh container the runner
@@ -2201,7 +2192,7 @@ async function reconcileLanded(stats, { onlyDeferred = false } = {}) {
     // An earlier attempt's commit says nothing about the landing this note is about.
     const claimedMs = await claimedAt(id);
     if (!Number.isFinite(claimedMs) || !LH.landedAfter(landed, id, claimedMs)) continue;
-    if (await deferPlanCard(id, waits.note)) continue;
+    if (await deferPlanCard(id, waits.note) !== 'no') continue;
     const partial = await partialLanding(id, claimedMs);
     if (partial === null) continue;
     await settleLanded(id, stats, { partial, body: 'The runner\'s commit for this card is on main; an earlier run stopped waiting before the landing finished.' });
@@ -2233,9 +2224,11 @@ async function recoverOrphans(stats) {
     let handled = true;
     const startedAtMs = issue && issue.startedAt ? Date.parse(issue.startedAt) : NaN;
     if (action === 'done') {
+      const plan = await deferPlanCard(id);
+      if (plan === 'unknown') continue; // left named for the next run
       const partial = await partialLanding(id, startedAtMs);
       if (partial === null) continue;
-      handled = await deferPlanCard(id) || await settleLanded(id, stats, { partial, body: 'An earlier run stopped before closing this card; its commit is on main.' });
+      handled = plan === 'deferred' || await settleLanded(id, stats, { partial, body: 'An earlier run stopped before closing this card; its commit is on main.' });
     } else if (action === 'park') {
       const partial = await partialLanding(id, startedAtMs);
       handled = (await linearBrain(['update', id, '--comment', `## Codex runner: landing did not finish (an earlier run stopped)\n\nThe land ref \`${ref}\` is left for the cloud worker's resume step.${partial ? `\n\n${R.PARTIAL_MARKER}` : ''}`])).code === 0;
