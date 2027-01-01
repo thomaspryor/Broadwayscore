@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2027-01-01T14:08:50.543Z",
-  "processed": 120,
-  "failed": 131,
-  "successRate": "47.8%",
+  "updatedAt": "2027-01-01T14:23:48.136Z",
+  "processed": 143,
+  "failed": 158,
+  "successRate": "47.5%",
   "tierBreakdown": {
-    "playwright": 98,
+    "playwright": 110,
     "amp": 2,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 17,
-    "archive": 10
+    "brightdata": 7,
+    "archiveToday": 21,
+    "archive": 15
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 12,
   "recentActivity": [
     {
       "t": "2027-01-01T13:08:26.536Z",
@@ -84,6 +84,29 @@
       "event": "bb-session",
       "session": "d2232cf4",
       "url": "https://www.uktw.co.uk/archive/London/The-Coronet/Play/De-Profundis/L1410119577/"
+    },
+    {
+      "t": "2027-01-01T14:14:17.128Z",
+      "event": "bb-session",
+      "session": "c90b39dc",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2027-01-01T14:15:13.231Z",
+      "event": "bb-session",
+      "session": "429f2173",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2027-01-01T14:15:13.383Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T14:18:58.849Z",
+      "event": "bb-session",
+      "session": "4ecee907",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
