@@ -47,6 +47,8 @@ test('a review that quotes the play, a title or one colleague in passing is not 
   assert.equal(otherCriticsBlockStart(quoting, 'nytimes'), -1);
   const linked = `${filler('Green')} "A pie in the face," Ben Brantley, The New York Times, once wrote of it. ${MINE} ${filler('Green again')} ${STRIP} External links to full reviews`;
   assert.ok(stripOtherCriticsBlock(linked, 'nytg').includes(MINE), 'a links line at the foot does not turn an earlier mention into the strip');
+  const passing = `${filler('Green')} "A pie in the face," Ben Brantley, The New York Times. "She sings well," he adds. ${MINE} ${filler('Green again').repeat(3)} ${STRIP}`;
+  assert.ok(stripOtherCriticsBlock(passing, 'nytg').includes(MINE) && !stripOtherCriticsBlock(passing, 'nytg').includes('staler still'));
   const capsInside = `${filler('Green')} JOHN SIMON for BLOOMBERG and BEN BRANTLEY of THE NEW YORK TIMES disagreed. ${filler('Green again').repeat(3)}`;
   assert.equal(otherCriticsBlockStart(capsInside, 'nytg'), -1);
   const prose = `${filler('Green')} She sings well. What other critics said about act two is wrong. ${filler('Green again')}`;
@@ -62,6 +64,7 @@ test('a line from the strip is never this critic\'s quote: not stored, not picke
   assert.equal(C.isRefusedQuote(THEIRS, d), true);
   assert.equal(C.isRefusedQuote(MINE, d), false);
   assert.equal(hasUsableLlmQuote(d), false);
+  assert.equal(hasUsableLlmQuote({ ...d, llmPullQuote: MINE.replace('bruised tenderness that', 'bruised tenderness … that') }), true, 'the critic\'s own line with a repaired detail stays');
   assert.ok(!pullQuoteSourceText(d, SHOW.title).includes('ratio of sweet'));
   assert.ok(pullQuoteSourceText(d, SHOW.title).includes(MINE));
 });

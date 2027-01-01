@@ -197,7 +197,7 @@ async function settleRows(o) {
     save();
   }
   // Same for one that ran out of rounds or time.
-  for (const it of queue) if (it.refused && (!known(it.row) || borrowed.has(it.row))) it.row.pullQuote = null;
+  for (const it of queue) if (it.refused && (known(it.row) !== 'ok' || borrowed.has(it.row))) it.row.pullQuote = null;
   stat.replaced = stat.changed.filter((r) => r.pullQuote).length;
   stat.blank = stat.changed.length - stat.replaced;
   return stat;

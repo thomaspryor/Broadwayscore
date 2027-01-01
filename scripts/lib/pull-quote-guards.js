@@ -824,7 +824,8 @@ function pullQuoteSourceText(data, showTitle) {
 function quoteOutsideTargetSection(quote, data, showTitle) {
   if (!quote || !data || typeof data.fullText !== 'string') return false;
   const section = pullQuoteSourceText(data, showTitle);
-  if (section === data.fullText) return false;
+  // A line from the strip of other reviews is refused by isRefusedQuote; the strip alone is not a second show's section.
+  if (section === require('./other-critics-block').stripOtherCriticsBlock(data.fullText, data.outletId)) return false;
   const norm = (t) => foldDiacritics(String(t || '')).replace(/[‘’“”'"]/g, '').replace(/[\u2013\u2014]|--/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
   return !norm(section).includes(norm(quote));
 }

@@ -56,7 +56,11 @@ function otherCriticsBlockStart(text, outletId) {
   const all = [...text.matchAll(BYLINE)];
   const end = (m) => m.index + m[0].length;
   // In a strip a credit is followed at once by the next quotation (a star count may sit between), by the links, or by the end.
-  const credits = all.filter((m) => AFTER_CREDIT.test(text.slice(end(m), end(m) + 60)));
+  // Only the last unbroken run counts: a colleague quoted in the middle of the review is not where the strip starts.
+  const followed = all.filter((m) => AFTER_CREDIT.test(text.slice(end(m), end(m) + 60)));
+  let first = followed.length - 1;
+  while (first > 0 && followed[first].index - end(followed[first - 1]) <= MAX_CUTTING) first--;
+  const credits = followed.slice(Math.max(0, first));
   const rest = credits.length ? text.length - end(credits[credits.length - 1]) : 0;
   const single = STRIP_OUTLETS.has(outletId) && rest < 40;
   // A heading says where the strip starts; a quotation the critic made earlier must not pull that forward.
@@ -67,8 +71,8 @@ function otherCriticsBlockStart(text, outletId) {
   // They follow one another to the end of the page; two colleagues named in the middle of a review do not.
   const gaps = caps.map((m, i) => (i + 1 < caps.length ? caps[i + 1].index : text.length) - m.index);
   if (caps.length >= 2 && gaps.every((g) => g <= MAX_CUTTING)) starts.push(caps[0].index);
-  const from = Math.min(...starts.filter((i) => i >= 0));
-  return Number.isFinite(from) && from >= text.length * MIN_OWN_SHARE ? from : -1;
+  const from = Math.min(...starts.filter((i) => i >= text.length * MIN_OWN_SHARE));
+  return Number.isFinite(from) ? from : -1;
 }
 
 /** The page without the strip. */
