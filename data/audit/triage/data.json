@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2027-01-01T15:37:29.817Z",
+  "lastChecked": "2027-01-02T03:37:45.828Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Data: UK regional opening dates",
       "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review"
+      "message": "No UK regional opening date sits after its earliest review; 2 waiting for the daily automatic move: treasure-island-wolverhampton-grand-regional-2026, cinderella-citizens-regional-2026"
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 4 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows"
+      "message": "Unexplained: 4 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 15 with a blocked URL (0 published on the site), across 932 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (69889 checked)"
+      "message": "No published review score contradicts the critic's rating (71706 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "28 early publish date(s) awaiting recheck (limit 40); 303 already attempted and not yet confirmed"
+      "message": "49 early publish date(s) awaiting recheck, over the limit of 40 for less than 2 days; the daily recheck has not had two runs at them"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 11675 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 12059 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 385 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 386 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
