@@ -12,7 +12,8 @@
  */
 
 const { foldDiacritics } = require('./title-match');
-const { findDeadlineSeasonHeadings, isSummaryOnly, DEADLINE_SEASON_HOST, DEADLINE_SEASON_PATH } = require('./deadline-season-page');
+const { findDeadlineSeasonHeadings, isSummaryOnly, holdsTwoEntries, DEADLINE_SEASON_HOST, DEADLINE_SEASON_PATH } = require('./deadline-season-page');
+const { decodeStoredEntities } = require('./stored-entity-decode');
 
 const LABEL = '(?:Theat(?:er|re)|Off[- ]Off[- ]Broadway|Off[- ]Broadway|Broadway|Musical|Play|Opera|Dance|Cabaret|Concert|Film|Comedy)';
 // photographer runs straight into the label with no space: "(c) Rachel Louise BrownTheater: "
@@ -213,7 +214,7 @@ const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
   // BRO-10427: one critic's whole season on one page; entries carry no title, so they are matched by opening night and theater.
   { name: 'deadline-season', host: DEADLINE_SEASON_HOST, path: DEADLINE_SEASON_PATH, findHeadings: (t) => findDeadlineSeasonHeadings(t, allShows()), sectionByline: null,
-    exactShow: true, skipSection: isSummaryOnly },
+    exactShow: true, skipSection: isSummaryOnly, holdsTwo: holdsTwoEntries },
 ];
 
 function multiShowStrategyFor(url) {
@@ -320,6 +321,9 @@ function findHeadingsForUrl(url, text) {
  *   uniquely: store nothing rather than another show's text.
  */
 function isolateMultiShowSection(url, text, showTitle, aliases = [], { showId = null } = {}) {
+  // A fresh fetch still holds coded characters ("Opening night:&#xA0; April 21"), which are only decoded on save. A
+  // heading with one was missed, so its show was refused and its review ran on into the show before it (BRO-10429).
+  if (text && isMultiShowPostUrl(url)) text = decodeStoredEntities(text);
   // Critic columns (washingtonpost.com, BRO-6880) are NOT cut here: this gate
   // runs on every write, and title-based sectioning truncated single-show
   // reviews. They are isolated only after the verifier rejects the page as a
@@ -340,7 +344,7 @@ function isolateMultiShowSection(url, text, showTitle, aliases = [], { showId = 
     const heads = found;
     const at = heads.findIndex((h) => showId && h.showId === showId);
     const own = at < 0 ? '' : text.slice(heads[at].start, at + 1 < heads.length ? heads[at + 1].start : text.length).trim();
-    if (!own || (st.skipSection && st.skipSection(own))) return { action: 'refuse', text: null };
+    if (!own || (st.skipSection && st.skipSection(own)) || (st.holdsTwo && st.holdsTwo(own))) return { action: 'refuse', text: null };
     return { action: 'isolated', text: own, exactShow: true, publishDate: heads[at].date };
   }
   const sec = extractShowSection(text, showTitle, aliases, st.findHeadings, { bareOfPossessive: !!st.bareOfPossessive });

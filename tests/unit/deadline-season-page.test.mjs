@@ -96,3 +96,23 @@ test('only the season page is let through; other Deadline features stay blocked'
 test('an accent in a theater name does not stop the match', () => {
   assert.equal(venueMatches('Théâtre Molière Theatre Director: A Person', 'Moliere Theatre'), true);
 });
+
+test('a heading written with coded spaces is still found, and does not run into the show before it', () => {
+  const coded = PAGE.replace('Opening night: April 22Venue: James', 'Opening night:&#xA0; April 22 Venue: &#xA0;James');
+  const get = (showId) => isolateForIngest({ url: URL_, text: coded, showTitle: '', showId, criticName: 'G. Critic', ownerShowIds: () => [] });
+  assert.match(get('copper-hill-2024').text, /patches/);
+  assert.doesNotMatch(get('night-ferry-2024').text, /Copper|patches/);
+});
+
+test('an entry that still holds a second opening is refused, never stored with a neighbour on the end', () => {
+  const odd = PAGE.replace('Opening night: April 22Venue: James', 'Opening night: 22 April Venue: James');
+  const out = isolateForIngest({ url: URL_, text: odd, showTitle: '', showId: 'night-ferry-2024', criticName: 'G. Critic', ownerShowIds: () => [] });
+  assert.equal(out.refuse, true);
+});
+
+test('a verdict made on the whole page does not follow the entry cut from it', () => {
+  const stored = { url: URL_, fullText: PAGE, contentVerification: { wrongArticle: true, articleType: 'listicle' } };
+  const plan = planIsolation(stored, 'copper-hill-2024', '2027-01-01T00:00:00Z');
+  assert.equal(plan.data.contentVerification.wrongArticle, false);
+  assert.equal(plan.data.contentVerification.staleWholePostVerdict, true);
+});

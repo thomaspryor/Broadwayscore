@@ -1,0 +1,24 @@
+{
+  "issueNumber": "bro-10429-mother-play",
+  "planId": "37fecaa3-cab2-4f48-bc26-fc901e80cc04",
+  "status": "pending",
+  "createdAt": "2027-01-02T03:50:24.048Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Mother Play: Deadline review stored with the next show's review on its end; delete, then re-add from the page",
+    "steps": [
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "mother-play-2024/deadline--greg-evans.json"
+      }
+    ]
+  }
+}

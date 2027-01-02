@@ -118,7 +118,8 @@ function planIsolation(data, showId, at, { strict = false } = {}) {
     delete out.incompleteReason;
     delete out.incompleteDetail;
   }
-  if (clearedFlags.length && out.contentVerification) {
+  // An entry matched to its production by opening night and theater: any verdict on the page was about the page.
+  if ((clearedFlags.length || iso.exactShow) && out.contentVerification) {
     // The CV verdict object describes the whole post. Keep it (never delete
     // contentVerification) but neutralise its negative verdicts and mark it
     // stale so the next verification pass judges the section.

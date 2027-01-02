@@ -73,5 +73,7 @@ function findDeadlineSeasonHeadings(text, shows) {
 }
 
 const isSummaryOnly = (sectionText) => SUMMARY_RE.test(String(sectionText || ''));
+// A heading the reader missed leaves the next show's review on the end of this one.
+const holdsTwoEntries = (sectionText) => (String(sectionText || '').match(/Opening night:/gi) || []).length > 1;
 
-module.exports = { isDeadlineSeasonPage, findDeadlineSeasonHeadings, isSummaryOnly, venueMatches, DEADLINE_SEASON_HOST: HOST, DEADLINE_SEASON_PATH: PATH };
+module.exports = { isDeadlineSeasonPage, findDeadlineSeasonHeadings, isSummaryOnly, holdsTwoEntries, venueMatches, DEADLINE_SEASON_HOST: HOST, DEADLINE_SEASON_PATH: PATH };
