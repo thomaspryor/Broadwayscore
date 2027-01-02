@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10515-c-b",
   "planId": "2c812365-80c2-42ae-83f1-898ddcf9e2f4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T02:55:04.489Z",
   "afterPlan": "bro-10515-c",
   "submitter": {
@@ -463,5 +463,79 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T04:09:05.340Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pinocchio-watermill-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wind-in-the-willows-hull-truck-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sleeping-beauty-corn-exchange-newbury-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jack-and-the-beanstalk-mercury-colchester-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added snow-white-derby-arena-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added goldilocks-and-the-three-bears-new-victoria-woking-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bear-and-the-piano-rsc-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-childs-christmas-in-wales-ustinov-bath-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-lowry-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-social-hull-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added paranormal-activity-uk-tour-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
