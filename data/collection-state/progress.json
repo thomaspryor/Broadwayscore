@@ -8,11 +8,15 @@
     "the-wiz-2024/ew--lester-fabian-brathwaite.json",
     "water-for-elephants-2024/deadline--greg-evans.json",
     "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
-    "amazing-grace-2015/huffpost--steven-suskin.json"
+    "amazing-grace-2015/huffpost--steven-suskin.json",
+    "assassins-off-broadway-2021/nytimes--laura-collins-hughes.json",
+    "1984-2017/nytimes--ben-brantley.json",
+    "arlington-off-broadway-2017/nytimes--ben-brantley.json"
   ],
   "failed": [
     "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
-    "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json"
+    "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json",
+    "barnum-1980/nytimes--frank-rich.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -25,7 +29,11 @@
     "amp": [],
     "browserbase": [
       "data/review-texts/water-for-elephants-2024/deadline--greg-evans.json",
-      "water-for-elephants-2024/deadline--greg-evans.json"
+      "water-for-elephants-2024/deadline--greg-evans.json",
+      "data/review-texts/1984-2017/nytimes--ben-brantley.json",
+      "1984-2017/nytimes--ben-brantley.json",
+      "data/review-texts/arlington-off-broadway-2017/nytimes--ben-brantley.json",
+      "arlington-off-broadway-2017/nytimes--ben-brantley.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -37,17 +45,51 @@
     "archiveToday": [],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-      "the-wiz-2024/ew--lester-fabian-brathwaite.json"
+      "the-wiz-2024/ew--lester-fabian-brathwaite.json",
+      "assassins-off-broadway-2021/nytimes--laura-collins-hughes.json"
     ]
   },
   "startTime": "2027-01-02T07:12:48.897Z",
-  "lastProcessed": "amazing-grace-2015/huffpost--steven-suskin.json",
+  "lastProcessed": "barnum-1980/nytimes--frank-rich.json",
   "log": [
     {
       "t": "2027-01-02T07:34:22.024Z",
       "event": "bb-session",
       "session": "84df1a6d",
       "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/"
+    },
+    {
+      "t": "2027-01-02T09:48:23.373Z",
+      "event": "bb-session",
+      "session": "75cc7083",
+      "url": "https://www.nytimes.com/2017/06/22/theater/1984-review-broadway.html"
+    },
+    {
+      "t": "2027-01-02T09:48:24.364Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T09:49:05.078Z",
+      "event": "bb-session",
+      "session": "2bd96082",
+      "url": "https://www.nytimes.com/2017/05/10/theater/arlington-rooms-review-enda-walsh.htm"
+    },
+    {
+      "t": "2027-01-02T09:49:05.977Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T09:49:45.899Z",
+      "event": "bb-session",
+      "session": "5261d413",
+      "url": "https://www.nytimes.com/1980/05/01/archives/theater-barnum-a-circus-musical-ring"
+    },
+    {
+      "t": "2027-01-02T09:49:46.833Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
