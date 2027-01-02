@@ -46626,26 +46626,23 @@
       "resolvedAt": "2026-11-19T13:02:34.319Z"
     },
     "workflow-alert:bundle-size-red-on-main": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Bundle Size Check is red on main",
       "firstSeen": "2026-11-19T11:59:56.789Z",
-      "incidentOpenedAt": "2026-12-19T14:31:58.691Z",
-      "lastSeen": "2026-12-21T02:18:57.968Z",
-      "lastNotifiedAt": "2026-12-20T19:55:22.798Z",
+      "incidentOpenedAt": "2027-01-02T12:28:27.036Z",
+      "lastSeen": "2027-01-02T12:28:27.036Z",
+      "lastNotifiedAt": "2027-01-02T12:28:27.036Z",
       "lastSurfacedAt": null,
-      "notifyCount": 12,
+      "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-9628",
+      "linearIdentifier": "BRO-10574",
       "dispatch": {
-        "requestedAt": "2026-12-19T14:31:58.691Z",
+        "requestedAt": "2027-01-02T12:28:27.036Z",
         "mode": "dispatch-at-filing",
-        "runId": "50498355703",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50498355703"
-      },
-      "silentRefires": 7,
-      "resolvedAt": "2026-12-21T07:20:21.714Z",
-      "resolveReason": "clear in latest run"
+        "runId": "53295016283",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53295016283"
+      }
     },
     "opening-night-remediation-exhausted-empty-cast:the-snowman-off-west-end-2026": {
       "status": "resolved",
@@ -53781,13 +53778,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure] (london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2027-01-02T10:03:35.491Z",
-      "lastSeen": "2027-01-02T12:07:10.442Z",
+      "lastSeen": "2027-01-02T12:28:12.778Z",
       "lastNotifiedAt": "2027-01-02T10:03:35.491Z",
       "lastSurfacedAt": "2027-01-02T10:03:35.491Z",
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -70365,13 +70362,13 @@
       "title": "Test red on main: west-end roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
       "firstSeen": "2027-01-02T10:03:35.452Z",
       "incidentOpenedAt": "2027-01-02T10:03:35.452Z",
-      "lastSeen": "2027-01-02T12:07:10.415Z",
+      "lastSeen": "2027-01-02T12:28:12.750Z",
       "lastNotifiedAt": "2027-01-02T10:03:35.452Z",
       "lastSurfacedAt": "2027-01-02T10:03:35.452Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "review-gap:opening-window:cinderella-off-west-end-2026": {
       "status": "open",
@@ -70501,13 +70498,13 @@
       "title": "Test red on main: broadway roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
       "firstSeen": "2027-01-02T11:21:24.303Z",
       "incidentOpenedAt": "2027-01-02T11:21:24.303Z",
-      "lastSeen": "2027-01-02T12:07:10.382Z",
+      "lastSeen": "2027-01-02T12:28:12.718Z",
       "lastNotifiedAt": "2027-01-02T11:21:24.303Z",
       "lastSurfacedAt": "2027-01-02T11:21:24.303Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "same-outlet-twins:deathtrap-west-end-2010/timeout-london--adam-feldman.json|deathtrap-west-end-2010/timeout-london--caroline-mcginn.json": {
       "status": "open",

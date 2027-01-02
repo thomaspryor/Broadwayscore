@@ -169,7 +169,7 @@ test('the command files one card, and fails loudly when the Mail leads or the ro
   const args = ['--card', `--reports-dir=${dir}`, `--shows=${shows}`, `--now=${RUN.now}`, `--dispositions=${join(dir, 'none')}`];
   const file = (c) => { cards.push(c); return { action: 'created' }; };
   const none = async () => [];
-  const run = (a, readRows = none) => main(a, file, readRows);
+  const run = (a, readRows = none) => main(a, file, readRows, none);
   assert.equal(await run(args), 0);
   assert.equal(cards.length, 1);
   assert.equal(cards[0].title, CARD_TITLE);

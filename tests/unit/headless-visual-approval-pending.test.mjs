@@ -21,10 +21,10 @@ test('a waiting visual ask blocks headless dispatch', () => {
   assert.equal(hd.visualAskOpen(notes, []), true);
 });
 
-test('a later comment cannot clear a waiting visual ask', () => {
-  for (const c of ['not an owner decision, it is blocked on X', 'OWNER-CLEARED: fine to run']) {
-    assert.deepEqual(codes(classify(['Asked the owner to look at 5 screenshot(s).', c])), ['OWNER_DECISION_GATE'], c);
-  }
+test('a passing remark cannot clear a waiting visual ask; a session that opens with OWNER-CLEARED: can (BRO-10568)', () => {
+  const after = (c) => codes(classify(['Asked the owner to look at 5 screenshot(s).', c]));
+  for (const c of ['not an owner decision, it is blocked on X', 'OWNER-CLEARED: fine to run (BRO-6852 owner-hold sweep 2027-01-02).']) assert.deepEqual(after(c), ['OWNER_DECISION_GATE'], c);
+  assert.deepEqual(after('OWNER-CLEARED: fine to run'), []);
   assert.equal(hd.visualAskOpen(notes, ['x']), true);
 });
 

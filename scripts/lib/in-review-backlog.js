@@ -133,13 +133,16 @@ const OWNER_ONLY_LINE_RE = /^\s*(?:[-*>]\s+)?\**OWNER[- ]ONLY\**\s*:/im;
 function hasOwnerMarker(issue) {
   if (!issue) return false;
   const labels = (issue.labels && issue.labels.nodes) || [];
-  if (labels.some((l) => l && l.name === AWAITING_OWNER_LABEL)) return true;
+  const cleared = require('./visual-approval.js').visualAskClearing(issue.comments && issue.comments.nodes); // BRO-10568
+  if (!cleared && labels.some((l) => l && l.name === AWAITING_OWNER_LABEL)) return true;
   if (issue.ownerMarkerUnknown) return true;
   if (OWNER_TITLE_RE.test(issue.title || '')) return true;
   // Owner already answered (BRO-8241, 2026-12-08 digest: a card whose worker comment still held a
   // "DECISION NEEDED:" line stayed in the owner's Review queue 4 days after they chose Option A by email).
   // Comments are no longer a source of decisions once an answer is recorded; the description still is.
-  const text = `${issue.title || ''}\n${issue.description || ''}\n${commentsAfterLastAnswer(issue.commentText)}`;
+  // A cleared visual ask may leave its written block on the card (BRO-10568); any other question there still counts.
+  const description = cleared ? String(issue.description || '').replace(/^DECISION NEEDED: Does the change to [\s\S]*?^VISUAL-APPROVAL:.*$/m, '') : issue.description;
+  const text = `${issue.title || ''}\n${description || ''}\n${commentsAfterLastAnswer(issue.commentText)}`;
   // findDecisionQuestion also reads the heading form ("## DECISION NEEDED" + question on the next line, BRO-6443).
   return hasInlineDecision(text) || !!findDecisionQuestion(text) || OWNER_ONLY_LINE_RE.test(text);
 }

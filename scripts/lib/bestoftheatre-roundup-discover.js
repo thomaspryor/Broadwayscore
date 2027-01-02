@@ -90,7 +90,7 @@ let _londonTitles = null;
 function _londonTitleSlugs() {
   if (_londonTitles) return _londonTitles;
   try {
-    const shows = require('../../data/shows.json').shows || [];
+    const shows = require('./shows-json-path').readShowsList();
     _londonTitles = [...new Set(shows.filter((s) => ['west-end', 'off-west-end'].includes(s.category)).map((s) => _phrase(s.title)).filter(Boolean))];
   } catch { _londonTitles = []; }
   return _londonTitles;
@@ -156,6 +156,22 @@ function venueMatchesSlugTail(tailWords, show) {
   });
 }
 
+const COMMON_TITLE_WORDS = new Set(['the', 'and', 'musical', 'play', 'for', 'new', 'live', 'double', 'bill']);
+/**
+ * Round-ups whose address does not match the show but whose page might: 19 of 143 London round-ups on 2027-01-02 were
+ * never read for their own page ("sirocco-finborough-theatre" for Noël Coward's Sirocco, "girls-young-vic" for Girls at
+ * the Maria). Posted while the show ran, sharing the most title words, at most three; the page itself then decides.
+ */
+function nearEntries(show, entries) {
+  const words = [...new Set(_phrase(show.title).split('-').filter((w) => w.length > 2 && !COMMON_TITLE_WORDS.has(w)))];
+  const from = Date.parse(show.previewsStartDate || show.openingDate || '');
+  const to = show.closingDate ? Date.parse(show.closingDate) : Infinity;
+  if (!Number.isFinite(from)) return [];
+  return entries.map((e) => { const s = new Set(e.url.split('/').pop().split('-')); return { e, hits: words.filter((w) => s.has(w)).length, at: Date.parse(e.lastmod || '') }; })
+    .filter((x) => x.hits > 0 && x.at >= from && x.at <= to + 60 * 86400000)
+    .sort((a, b) => b.hits - a.hits).slice(0, 3).map((x) => x.e);
+}
+
 /**
  * @param {object} show shows.json record
  * @param {object} [opts] { fetchPage, log, stats }
@@ -178,7 +194,17 @@ async function discoverBestOfTheatreRoundup(show, opts = {}) {
   const venueWords = String(show.venue || '').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/)
     .filter((w) => w.length > 3 && !['theatre', 'theater', 'main', 'studio'].includes(w));
   const cands = roundupEntries(xml).filter((e) => slugMatchesShow(e.url, show));
-  if (!cands.length) return null;
+  if (!cands.length) {
+    const { parseLondonRoundup, cataloguedAs } = require('./owe-roundup-staging');
+    for (const e of nearEntries(show, roundupEntries(xml))) {
+      let page = null;
+      try { page = (await fetchPage(e.url, { renderJs: false }))?.content || null; }
+      catch (err) { stats.fetchErrors++; log(`    BoT page error: ${(err.message || '').slice(0, 60)}`); }
+      const r = page && parseLondonRoundup(page, e.url);
+      if (r && (cataloguedAs(r, [show]) || {}).sure) return { html: page, url: e.url, postDate: r.date };
+    }
+    return null;
+  }
   // Same title at two houses (Into the Woods): the venue named in the slug wins, then the newest post.
   const venueHit = (e) => venueWords.some((w) => e.url.toLowerCase().includes(w));
   cands.sort((a, b) => (venueHit(b) - venueHit(a)) || String(b.lastmod).localeCompare(String(a.lastmod)));

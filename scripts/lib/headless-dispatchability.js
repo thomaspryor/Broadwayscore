@@ -417,6 +417,7 @@ function commentClearsOwnerGate(comments, description = '') {
 // waiting for the lander) is the owner's, whatever a later comment says. Comments here
 // are plain bodies, so the latest-ask filter in classifyStatus is not applied; markers
 // from an earlier ask can only make the card look answered, never the reverse.
+// BRO-10568: one exception, a session's own OWNER-CLEARED: comment after the ask (state 'cleared').
 function visualAskOpen(notes, comments) {
   if (!parseVisualApproval(notes)) return false;
   // Bodies carry no timestamps, so apply classifyStatus's latest-ask cutoff by position (callers pass oldest first).
