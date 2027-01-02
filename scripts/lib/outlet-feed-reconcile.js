@@ -28,6 +28,7 @@ const { findMatchingShows } = require('./outlet-listing-helpers');
 const { normalizeTitle } = require('./title-match');
 const { normalizeUrl } = require('./url-utils');
 const { toDateMs } = require('./date-utils');
+const { showsForItem } = require('./side-feed-pool');
 const { isLondonMarket, isBroadwayCategory, isOffBroadwayCategory } = require('./venue-classification');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -151,9 +152,9 @@ function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, n
       const escaped = venue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return venue.length >= 5 && (` ${headline} `.includes(` at ${venue} `) || ` ${headline} `.includes(` at the ${venue} `) || new RegExp(`[,(:]\\s*(?:the\\s+)?${escaped}\\s+(?:review|reviews)\\b`, 'i').test(raw));
     }).map((s) => normalizeTitle(s.venue).replace(/^the /, '')));
-    const matched = findMatchingShows(item.headline, slugOf(item.url), activeShows, item.description || '', { nowMs, publishDate: item.publishDate });
+    const matched = findMatchingShows(item.headline, slugOf(item.url), showsForItem(activeShows, item), item.description || '', { nowMs, publishDate: item.publishDate });
     const matchedIds = new Set(matched.map((s) => s.id));
-    for (const show of targetShows) {
+    for (const show of showsForItem(targetShows, item)) {
       // London and Broadway share house names (Lyceum, Lyric). A matching
       // target venue is not evidence that this review belongs to another market.
       const targetVenue = normalizeTitle(String(show.venue || '')).replace(/^the /, '');

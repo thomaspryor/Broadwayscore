@@ -265,7 +265,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // Atwell Will Make You Swoon"); the word is in the URL slug (.../waiting-for-lefty-review-odets.html).
   // A headline-only filter dropped Waiting for Lefty and Ms. Blakk, found later by audit-aggregator-gap.
   // BRO-10444: NYT files opera reviews under /arts/music/, read from the Music feed. That feed is mostly concerts and
-  // albums, so its items can only be filed to opera productions (showTypes). noPaid: never spends the paid chain.
+  // albums, so its items can only be filed to an opera whose house the headline or address names (showTypes, side-feed-pool.js).
+  // noPaid: the feed read never spends the paid chain.
   nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', extraUrls: [{ url: 'https://rss.nytimes.com/services/xml/rss/nyt/Music.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/arts\/music\//, showTypes: ['opera'], noPaid: true }], urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i, unlabeledByCritic: true },
   // TheaterMania: /rss.xml → 302 → sitemap.rss (site-wide feed, no reviews).
   // Listing page at /news/?categories=reviews is SSR; plain fetch returns review anchors.

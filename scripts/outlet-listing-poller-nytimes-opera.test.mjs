@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const poller = require('./outlet-listing-poller.js');
 const { decideFiling } = require('./lib/outlet-item-filing');
+const { reconcileFeedItems } = require('./lib/outlet-feed-reconcile');
 const cfg = poller.OUTLET_STRATEGY_CONFIG.nytimes;
 const side = cfg.extraUrls[0];
 const NOW = Date.parse('2026-11-20T12:00:00Z');
@@ -49,6 +50,24 @@ test('concert reviews are not filed to a play or musical that shares their words
     ['Review: A Pianist Returns to Carnegie Hall', 'https://www.nytimes.com/2026/11/17/arts/music/piano-recital-review.html'],
   ];
   for (const [headline, url] of concerts) assert.deepEqual(await ids(musicItem(headline, url)), [], headline);
+});
+
+test('the same opera staged elsewhere, in concert or on disc is not filed to the Met', async () => {
+  const elsewhere = [
+    ['Review: At the Royal Opera, a Bleak ‘Tosca’', 'https://www.nytimes.com/2026/11/17/arts/music/tosca-review-london.html'],
+    ['Review: ‘Tosca’ at the Salzburg Festival', 'https://www.nytimes.com/2026/11/17/arts/music/tosca-salzburg-review.html'],
+    ['Review: The Philharmonic Plays ‘Tosca’ at Geffen Hall', 'https://www.nytimes.com/2026/11/17/arts/music/tosca-philharmonic-review.html'],
+    ['Review: A New Recording of ‘Tosca’', 'https://www.nytimes.com/2026/11/17/arts/music/tosca-recording-review.html'],
+  ];
+  for (const [headline, url] of elsewhere) assert.deepEqual(await ids(musicItem(headline, url)), [], headline);
+});
+
+test('feed reconcile applies the same rule: a concert review is not a gap on a musical, the opera review is a gap on its opera', () => {
+  const run = (item) => reconcileFeedItems({
+    activeShows: SHOWS, targetShows: SHOWS, items: [{ outletId: 'nytimes', ...item }], nowMs: NOW,
+  }).gaps.map((g) => g.showId);
+  assert.deepEqual(run(musicItem('Review: A ‘Carousel’ Waltz', 'https://www.nytimes.com/2026/11/17/arts/music/carousel-review.html')), []);
+  assert.deepEqual(run(musicItem(DROPPED[0][0], DROPPED[0][1])), ['jenufa-off-broadway-2026']);
 });
 
 test('the narrowing is what stops them: the same headline from the theater feed still matches the play', async () => {

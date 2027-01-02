@@ -3,6 +3,7 @@
  * (scripts/outlet-listing-poller.js), in one function so tests run the real rule (BRO-8125; CLAUDE.md rule 15).
  * No network and no files: the page check and the "already filed / rejected" lookups come in through ctx.
  */
+const { showsForItem } = require('./side-feed-pool');
 const ow = require('./outlet-opening-window');
 const censusListing = require('./outlet-listing-census');
 const { jsonLdReviewAuthor } = require('./outlet-census');
@@ -114,12 +115,11 @@ function htmlHasBylinedReview(html) {
  */
 async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
-  // BRO-10444: an item from a side feed that is mostly about something else (NYT's music feed) can only be about a
-  // production of these types. Every pool a match can come from is narrowed, so no page is read for any other show.
-  const ofType = (shows) => (item.showTypes ? shows.filter((s) => item.showTypes.includes(s.type)) : shows);
+  // BRO-10444: a side-feed item (NYT's music feed) has every pool a match can come from narrowed, so no page is read
+  // for any other show. See side-feed-pool.js.
   const { outletId, outletCfg = {}, win = false, activeShows: allActive = [], lateShows: allLate = [], feedPool: allFeed = [], censusShows: allCensus = [], liveShows: allLive = [], announcedShows: allAnnounced = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, isFiled = () => false, isHeld = () => false, holdItem = () => {}, confirm } = ctx;
-  const [activeShows, lateShows, feedPool, censusShows, liveShows, announcedShows] = [allActive, allLate, allFeed, allCensus, allLive, allAnnounced].map(ofType);
+  const [activeShows, lateShows, feedPool, censusShows, liveShows, announcedShows] = [allActive, allLate, allFeed, allCensus, allLive, allAnnounced].map((shows) => showsForItem(shows, item));
   if (isBookingPageUrl(url)) { // BRO-10446
     log(`  [booking-page] not filed: ${url}`);
     return { matchedShows: [], stubDate: publishDate };
