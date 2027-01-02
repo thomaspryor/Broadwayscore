@@ -295,3 +295,12 @@ test('the kept file never points back at its copy, through the real write guard 
     assert.deepEqual(B.retire(d, files[1][0], name, locked, 'Sara Holdren'), []);
   } finally { rmSync(join(dir, '..', '..'), { recursive: true, force: true, maxRetries: 5 }); }
 });
+
+test('a name held by a second file is tried again in the next run, a page that failed is not (Home, Vulture)', () => {
+  const at = '2027-01-01T20:14:52.144Z';
+  const now = Date.parse(at) + 3600e3;
+  const d = review({ outletId: 'vulture', criticName: 'Amelia Merrill', url: 'https://www.vulture.com/article/home.html' });
+  const stamped = (why) => B.apply(d, 'refused', at, why);
+  assert.equal(B.tooSoon(stamped('the page names Jackson McHenry: named-file-exists'), now), false);
+  assert.equal(B.tooSoon(stamped('the page names Ltr: implausible-name'), now), true);
+});

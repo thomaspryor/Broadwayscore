@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-9183-h",
+  "planId": "fcc283a4-44bc-4896-80d8-4f3b8998ef30",
+  "status": "pending",
+  "createdAt": "2027-01-02T00:19:39.382Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Sunday Times' shortened copy of the Times Jane Eyre review (2017) is hidden: one review was counted twice",
+    "steps": [
+      "jane-eyre-west-end-2017/sunday-times--thomas-w-hodgkinson.json: duplicateOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-west-end-2017/sunday-times--thomas-w-hodgkinson.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "times-uk--thomas-w-hodgkinson.json",
+        "description": "jane-eyre-west-end-2017/sunday-times--thomas-w-hodgkinson.json: duplicateOf"
+      }
+    ]
+  }
+}

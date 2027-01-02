@@ -50,8 +50,10 @@ function namesOnPage(read, dataAuthors, team = []) {
   return { names, only: seen ? null : read.criticName || (data.length === 1 ? data[0] : null) };
 }
 
-/** Tried within the last 20 h: the next run must be another day's page, not the same failure again. */
+/** Tried within the last 20 h: the next run must be another day's page, not the same failure again. A page that was read but
+ *  whose name a second file held is no failure of the page: takeName may settle it in the next run (Home, 2024, Vulture). */
 function tooSoon(d, nowMs) {
+  if (d && d[STAMP] && /: named-file-exists$/.test(d[STAMP].why || '')) return false;
   const at = d && d[STAMP] ? Date.parse(d[STAMP].at) : NaN;
   return Number.isFinite(at) && sameSubject(d) && nowMs - at < RETRY_MS;
 }
