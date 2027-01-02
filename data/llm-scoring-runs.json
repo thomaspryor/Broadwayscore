@@ -12329,5 +12329,57 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T12:30:30.021Z",
+    "completedAt": "2027-01-02T12:30:36.707Z",
+    "totalReviews": 13,
+    "processed": 1,
+    "firstScored": 1,
+    "skipped": 12,
+    "errors": 375,
+    "tokensUsed": {
+      "input": 44228,
+      "output": 1363,
+      "cacheRead": 26649,
+      "cacheWrite": 3807,
+      "total": 113295
+    },
+    "costUsd": 0.08005074999999999,
+    "runId": "53294018565",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "christmas-carol-shakespeare-north-regional-2026",
+        "outletId": "number9reviews",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/christmas-carol-shakespeare-north-regional-2026/number9reviews--unknown.json'"
+      },
+      {
+        "showId": "a-strange-loop-off-west-end-2023",
+        "outletId": "times-uk",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T12:35:33.871Z",
+    "completedAt": "2027-01-02T12:35:33.873Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53294018565",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
   }
 ]
