@@ -10017,12 +10017,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 16 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-02T03:41:09.766Z",
+      "lastSeen": "2027-01-02T07:25:01.154Z",
       "lastNotifiedAt": "2027-01-02T03:41:09.766Z",
       "lastSurfacedAt": "2027-01-02T03:41:09.766Z",
       "notifyCount": 89,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18873,12 +18874,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-02T03:53:54.030Z",
+      "lastSeen": "2027-01-02T07:44:42.155Z",
       "lastNotifiedAt": "2027-01-02T03:53:54.030Z",
       "lastSurfacedAt": "2027-01-02T03:53:54.030Z",
       "notifyCount": 35,
       "cardId": null,
-      "linearIdentifier": "BRO-10125"
+      "linearIdentifier": "BRO-10125",
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40536,7 +40538,7 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
@@ -40547,7 +40549,9 @@
       "notifyCount": 52,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2027-01-02T07:25:44.345Z",
+      "resolveReason": "no unexplained same-critic outlet pairs"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -69389,12 +69393,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-02T03:53:54.177Z",
+      "lastSeen": "2027-01-02T07:44:42.207Z",
       "lastNotifiedAt": "2027-01-02T03:53:54.177Z",
       "lastSurfacedAt": "2027-01-02T03:53:54.177Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
@@ -70162,7 +70167,7 @@
       "resolvedAt": "2027-01-02T00:41:45.911Z"
     },
     "land-preexisting:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for t#d4ba967fda": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: broadway edition renders Out of Town section for the week a regional show is first reviewed [testCodeFailure] (out-of-town-openings.test.mjs)",
       "firstSeen": "2027-01-01T23:56:14.832Z",
@@ -70173,7 +70178,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 25,
+      "resolvedAt": "2027-01-02T07:28:06.470Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
       "status": "resolved",
@@ -70240,7 +70247,7 @@
       "resolvedAt": "2027-01-02T03:25:33.044Z"
     },
     "land:land/bro-10380-att": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10380-att",
       "firstSeen": "2027-01-02T03:41:42.994Z",
@@ -70250,10 +70257,12 @@
       "lastSurfacedAt": "2027-01-02T03:41:42.994Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T07:28:48.743Z",
+      "resolveReason": "superseded: land/bro-10380-att-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10525-west-end-best-of": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10525-west-end-best-of",
       "firstSeen": "2027-01-02T03:46:06.431Z",
@@ -70263,7 +70272,9 @@
       "lastSurfacedAt": "2027-01-02T03:46:06.431Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T07:28:48.936Z",
+      "resolveReason": "superseded: land/bro-10525-west-end-best-of-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10399-wording": {
       "status": "resolved",
@@ -70309,7 +70320,7 @@
       "resolvedAt": "2027-01-02T05:57:53.264Z"
     },
     "land-preexisting:tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: possessives that are part of the title stay whole [testCodeFailure] (gap-audit-title-variants.test.mjs)",
       "firstSeen": "2027-01-02T04:50:02.798Z",
@@ -70320,7 +70331,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 10,
+      "resolvedAt": "2027-01-02T07:28:07.517Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "feedback-outcomes:2027-01-02T04:24:24.000Z": {
       "status": "open",
