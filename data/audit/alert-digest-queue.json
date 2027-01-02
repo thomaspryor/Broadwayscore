@@ -1113,25 +1113,11 @@
     "queuedAt": "2027-01-01T22:58:33.633Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 29 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +23 more). Checked 2027-01-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-02T00:06:14.228Z"
-  },
-  {
     "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
-    "title": "Data audit failing: Audit review contamination — escalated after 23 notifications",
-    "description": "Filed BRO-9677 for owner triage after 23 repeats with no tracker.\n\nThe \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "title": "Data audit failing: Audit review contamination — already tracked at BRO-9677",
+    "description": "This condition already has an open tracker (BRO-9677); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53211214169",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53213070160",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -1148,10 +1134,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53211214169)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53213070160)"
       }
     ],
-    "queuedAt": "2027-01-01T23:58:54.635Z"
+    "queuedAt": "2027-01-02T00:44:14.573Z"
   },
   {
     "conditionKey": "land-preexisting:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for t#d4ba967fda",
