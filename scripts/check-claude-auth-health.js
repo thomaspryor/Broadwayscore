@@ -27,7 +27,7 @@
  */
 'use strict';
 
-require('./lib/mac-only-check').exitOffMac(module);
+require('./lib/mac-only-check').exitOffMac(module, { ownHelp: true });
 require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 
 const path = require('path');

@@ -2,14 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { exitOffMac } = require('./mac-only-check.js');
 
 // Every check-*.js a launchd job runs that can alert the owner.
 const PLISTS = path.join(ROOT, 'scripts', 'launchd');
@@ -23,23 +21,53 @@ test('every launchd health check that can alert the owner refuses to run off the
   assert.ok(found.includes('scripts/check-hook-liveness.js'), `the scan finds the known case (found ${found.join(', ')})`);
   for (const f of found) {
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
-    const guard = src.indexOf("require('./lib/mac-only-check').exitOffMac(module)");
+    const guard = src.indexOf("require('./lib/mac-only-check').exitOffMac(module");
     assert.ok(guard > 0, `${f} runs on the Mac only: call exitOffMac(module) first, or it queues false alarms from cloud sessions`);
     const firstLoad = src.indexOf("require('./lib/load-env");
     assert.ok(firstLoad < 0 || guard < firstLoad, `${f}: exitOffMac must come before load-env and any check`);
   }
 });
 
-test('run directly off the Mac: exit 3, says nothing was checked', { skip: process.platform === 'darwin' }, () => {
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check-hook-liveness.js')], { encoding: 'utf8', timeout: 30000 });
-  assert.equal(r.status, 3);
-  assert.match(r.stderr, /not a Mac, nothing checked and no alert sent/);
-  assert.doesNotMatch(r.stdout, /FAIL/);
+// A temp HOME and the kill switches keep a broken guard from paging anyone: the script then exits some other code.
+const SAFE_ENV = { ...process.env, HOME: fs.mkdtempSync(path.join(os.tmpdir(), 'mac-only-')), DISPATCH_WATCHDOG_DISABLED: '1', BSC_JOB_MEMORY_CAP_OFF: '1' };
+const run = (...args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 30000, env: SAFE_ENV });
+
+test('run directly off the Mac: every one exits 3 and says nothing was checked', { skip: process.platform === 'darwin' }, () => {
+  const guarded = launchdChecks.filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('exitOffMac(module'));
+  assert.ok(guarded.length >= 6, `found ${guarded.length}`);
+  for (const args of [...guarded.map((f) => [f]), ['scripts/dispatch-watchdog.js', '--health']]) {
+    const r = run(...args);
+    assert.equal(r.status, 3, `${args.join(' ')}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stderr, /not a Mac, nothing checked and no alert sent/);
+  }
 });
 
-test('does nothing when required by another file', () => {
-  const calls = [];
-  const opts = { exit: (c) => calls.push(c), log: () => {} };
-  assert.equal(exitOffMac({ filename: '/x/check.js' }, { ...opts, platform: 'linux' }), false, 'not the main script');
-  assert.deepEqual(calls, []);
+test('--help still prints usage off the Mac for the scripts that have their own help', () => {
+  for (const f of ['scripts/check-claude-auth-health.js', 'scripts/check-cmux-reachability.js']) {
+    const r = run(f, '--help');
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.stdout.trim(), `${f} prints usage`);
+  }
+});
+
+test('the watchdog health mode is guarded before its first check', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'dispatch-watchdog.js'), 'utf8');
+  const branch = src.slice(src.indexOf("if (argv.includes('--health')) {"));
+  assert.ok(branch.indexOf('exitOffMac(module)') > 0 && branch.indexOf('exitOffMac(module)') < branch.indexOf('checkMemoryCapLiveness('));
+});
+
+test('as the main script: the check carries on on the Mac and stops elsewhere; required files are never stopped', () => {
+  const probe = (platform, opts, argv, mod = 'module') => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-only-'));
+    const file = path.join(dir, 'probe.js');
+    fs.writeFileSync(file, `require(${JSON.stringify(path.join(ROOT, 'scripts/lib/mac-only-check.js'))}).exitOffMac(${mod}, { platform: '${platform}', ...${JSON.stringify(opts)} }); console.log('ran');`);
+    const r = run(file, ...argv);
+    fs.rmSync(dir, { recursive: true });
+    return [r.status, r.stdout.trim()];
+  };
+  assert.deepEqual(probe('darwin', {}, []), [0, 'ran']);
+  assert.deepEqual(probe('linux', {}, []), [3, '']);
+  assert.deepEqual(probe('linux', {}, ['--help']), [3, ''], 'no help of its own: --help would run the real check');
+  assert.deepEqual(probe('linux', { ownHelp: true }, ['--help']), [0, 'ran']);
+  assert.deepEqual(probe('linux', {}, [], "{ filename: 'other.js' }"), [0, 'ran']);
 });

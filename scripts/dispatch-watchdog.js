@@ -1551,6 +1551,7 @@ async function main() {
   if (argv.includes('--sweep')) return sweepOnce({ dryRun: argv.includes('--dry-run') });
   if (argv.includes('--dashboard')) return dashboardLoop();
   if (argv.includes('--health')) {
+    require('./lib/mac-only-check').exitOffMac(module); // BRO-10581: no heartbeat off the Mac = false page
     try { checkMemoryCapLiveness(); } catch (e) { console.error(`[watchdog] memory-cap liveness check failed: ${e.message}`); }
     return health();
   }

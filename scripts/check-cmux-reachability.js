@@ -19,7 +19,7 @@
  */
 'use strict';
 
-require('./lib/mac-only-check').exitOffMac(module);
+require('./lib/mac-only-check').exitOffMac(module, { ownHelp: true });
 
 const fs = require('fs');
 const os = require('os');
