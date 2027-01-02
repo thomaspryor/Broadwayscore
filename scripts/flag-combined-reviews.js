@@ -41,9 +41,9 @@ function main() {
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
   // BRO-10468: first file recent multi-show articles under every show they review, so the flags below cover the new copies.
   try {
-    const { sweepRecentJointArticles } = require('./lib/recent-joint-sweep');
-    const swept = sweepRecentJointArticles({ reviewTextsDir: REVIEW_TEXTS_DIR, shows: loadShows(), dryRun: DRY_RUN, log: console.log });
-    console.log(`Recent multi-show articles: ${swept.checked} checked, ${swept.filed.length} ${DRY_RUN ? 'would be ' : ''}filed under another show they review`);
+    const { sweepRecentJointArticles, sliceForRun } = require('./lib/recent-joint-sweep');
+    const swept = sweepRecentJointArticles({ reviewTextsDir: REVIEW_TEXTS_DIR, shows: loadShows(), olderSlice: sliceForRun(Date.now()), dryRun: DRY_RUN, log: console.log });
+    console.log(`Multi-show articles (recent, and one slice of older ones): ${swept.checked} checked, ${swept.filed.length} ${DRY_RUN ? 'would be ' : ''}filed under another show they review`);
   } catch (e) { console.warn(`⚠ recent multi-show sweep failed: ${e.message}`); }
 
   const showDirs = fs.readdirSync(REVIEW_TEXTS_DIR, { withFileTypes: true })

@@ -13,7 +13,7 @@ process.on('exit', useShowsFixture([{ id: 'cake-heist-off-broadway-2026', title:
 const { findRunLineHeadings, runLineSpans } = require('./run-line-headings.js');
 const { planMultiShowFanout, applyMultiShowFanoutToFile } = require('./multi-show-review-fanout.js');
 const { jointArticleShows } = require('./joint-article-copies.js');
-const { sweepRecentJointArticles } = require('./recent-joint-sweep.js');
+const { sweepRecentJointArticles, sliceOf, sliceForRun, OLDER_SLICES } = require('./recent-joint-sweep.js');
 const { countRoundupShows, decideFiling } = require('./outlet-item-filing.js');
 const { isFeedStale, sitemapYearsDone } = require('./outlet-listing-helpers.js');
 
@@ -110,6 +110,18 @@ test('the sweep finds a recent article filed under one show only, and finds noth
   assert.ok(!fs.existsSync(path.join(dir, MOLE.id)), 'a dry run writes nothing');
   assert.equal(sweepRecentJointArticles(opts).filed.length, 1);
   assert.equal(sweepRecentJointArticles(opts).filed.length, 0);
+});
+
+test('an article past the recent window is filed when its slice comes round, and a year of runs at one fixed hour meets every slice', (t) => {
+  const dir = corpus(t, [jointRecord()]);
+  const opts = { reviewTextsDir: dir, shows: SHOWS, nowMs: Date.parse('2028-12-28'), log: () => {} };
+  const mine = sliceOf(CAKE.id);
+  assert.equal(sweepRecentJointArticles(opts).filed.length, 0, 'the recent pass alone does not reach it');
+  assert.equal(sweepRecentJointArticles({ ...opts, olderSlice: (mine + 1) % OLDER_SLICES }).checked, 0);
+  assert.deepEqual(sweepRecentJointArticles({ ...opts, olderSlice: mine }).filed.map((f) => f.to), [MOLE.id]);
+  assert.equal(sweepRecentJointArticles({ ...opts, olderSlice: mine }).filed.length, 0);
+  const met = new Set(Array.from({ length: OLDER_SLICES }, (_, d) => sliceForRun(Date.parse('2027-01-02T04:30Z') + d * 86400000)));
+  assert.equal(met.size, OLDER_SLICES);
 });
 
 test('a run that stopped half-way is finished by the next sweep', (t) => {
