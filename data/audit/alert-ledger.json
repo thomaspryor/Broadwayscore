@@ -70161,13 +70161,13 @@
       "title": "Test red on main: broadway edition renders Out of Town section for the week a regional show is first reviewed [testCodeFailure] (out-of-town-openings.test.mjs)",
       "firstSeen": "2027-01-01T23:56:14.832Z",
       "incidentOpenedAt": "2027-01-01T23:56:14.832Z",
-      "lastSeen": "2027-01-02T04:39:52.418Z",
+      "lastSeen": "2027-01-02T04:47:50.734Z",
       "lastNotifiedAt": "2027-01-01T23:56:14.832Z",
       "lastSurfacedAt": "2027-01-01T23:56:14.832Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 18
     },
     "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
       "status": "open",
@@ -70280,6 +70280,19 @@
       "lastSeen": "2027-01-02T04:38:23.505Z",
       "lastNotifiedAt": "2027-01-02T04:38:23.505Z",
       "lastSurfacedAt": "2027-01-02T04:38:23.505Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole [testCodeFailure]": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: possessives that are part of the title stay whole [testCodeFailure] (gap-audit-title-variants.test.mjs)",
+      "firstSeen": "2027-01-02T04:47:50.684Z",
+      "incidentOpenedAt": "2027-01-02T04:47:50.684Z",
+      "lastSeen": "2027-01-02T04:47:50.684Z",
+      "lastNotifiedAt": "2027-01-02T04:47:50.684Z",
+      "lastSurfacedAt": "2027-01-02T04:47:50.684Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
