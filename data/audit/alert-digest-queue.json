@@ -172,5 +172,36 @@
       }
     ],
     "queuedAt": "2027-01-02T10:03:35.492Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10517-shallow-refresh",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10517-shallow-refresh",
+    "description": "land.yml did not land land/bro-10517-shallow-refresh: the unit-tests-node gate went red at f859368b13. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53282526364",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10517-shallow-refresh"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f859368b13af45b4ece13e39b4e16201899ec571"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53282526364"
+      }
+    ],
+    "queuedAt": "2027-01-02T10:30:46.166Z"
   }
 ]
