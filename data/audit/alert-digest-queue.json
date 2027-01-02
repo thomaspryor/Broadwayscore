@@ -259,5 +259,33 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-02T10:59:07.992Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date [testCodeFailure]",
+    "title": "Test red on main: broadway roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
+    "description": "scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10517-shallow-refresh. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53285444998",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53285444998"
+      }
+    ],
+    "queuedAt": "2027-01-02T11:21:24.304Z"
   }
 ]
