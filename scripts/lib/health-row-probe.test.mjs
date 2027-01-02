@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 // every other checkMain() call here passes --live and never touches it.
 const SNAPSHOT_FIXTURE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'health-row-probe-test-'));
 process.env.HEALTH_SNAPSHOT_OVERRIDE = path.join(SNAPSHOT_FIXTURE_DIR, 'health-digest-snapshot.json');
-process.on('exit', () => { try { fs.rmSync(SNAPSHOT_FIXTURE_DIR, { recursive: true, force: true }); } catch (_) { /* best-effort */ } });
+process.on('exit', () => { try { fs.rmSync(SNAPSHOT_FIXTURE_DIR, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); } catch (_) { /* best-effort */ } });
 
 const { probeHealthRowLive } = require('./health-row-probe.js');
 const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
@@ -425,7 +425,7 @@ test('BRO-9199: live digest probe distinguishes failed, landed and unavailable l
     assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'absent');
     fs.writeFileSync(path.join(audit, 'reconcile-report.jsonl'), '{bad json');
     assert.equal((await probeHealthRowLive(UNLANDED_DIGEST_NAME, opts)).verdict, 'absent');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('BRO-9199: Mac-local row names require live evidence', () => {
