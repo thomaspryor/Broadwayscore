@@ -10,6 +10,7 @@
  */
 const crypto = require('crypto');
 const { confirmVerdict } = require('./live-art-audit');
+const { foldDiacritics } = require('./title-match');
 const { GEMINI_FLASH, GEMINI_PRO } = require('./models');
 
 const CLOSED_SHARE_WEEKS = 13;
@@ -32,7 +33,7 @@ function closedIdsForWeek(shows, { nowMs = Date.now(), weeks = CLOSED_SHARE_WEEK
 }
 
 const names = (list, n) => (Array.isArray(list) ? list : []).map((c) => (typeof c === 'string' ? c : c && c.name)).filter(Boolean).slice(0, n).join(', ');
-const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const titleKey = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Other runs of the same title, as "Venue 1998-11" lines for the prompt. */
 function otherRuns(show, shows) {
