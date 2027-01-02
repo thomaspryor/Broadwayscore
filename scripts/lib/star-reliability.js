@@ -254,6 +254,25 @@ function printedLetterGrades(data) {
 /** Ratings read off the outlet's own page by two agreeing models, or by a person. */
 const PAGE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified']);
 
+const gradesInLetters = (outletId) => LETTER_GRADE_OUTLETS.has(outletId) || require('./score-parsers').LETTER_GRADE_OUTLETS.has(outletId);
+
+/**
+ * PURE. Does the quote use this letter as praise instead of a mark? "A+ Revival" (a HuffPost headline) and 'solid "A" for
+ * effort' (NY1 on The Prom) were both stored as the critic's grade (BRO-10441). A mark stands alone, ends its phrase or
+ * carries a label ("Grade: B+", "my A- review"); praise runs straight on into the next word.
+ */
+function gradeIsPraise(evidence, grade) {
+  const e = String(evidence || '').replace(/[\u2013\u2014\u2212]/g, '-');
+  if (/\b(?:grade|rating|score|review|verdict)\b/i.test(e)) return false;
+  const letter = normGrade(grade).replace('+', '\\+');
+  return new RegExp(`(?:^|[^A-Za-z])${letter}(?![+\\-])["'\u201d\u2019]*[ \\t]+[A-Za-z]`).test(e);
+}
+
+/** Was this stored letter read off the page (by the models or a person), as a mark? */
+const gradeReadOffPage = (data, grade) => PAGE_READ_SOURCES.has(data.originalScoreSource)
+  && !(data.originalScoreSource === 'page-rating-vote' && !gradesInLetters(data.outletId)
+    && gradeIsPraise(data.pageRatingCheck && data.pageRatingCheck.evidence, grade));
+
 /**
  * PURE. The stored letter grade the critic never gave, or null: the outlet doesn't grade in letters, the text doesn't
  * print this one, and nobody read it off the page (BRO-10359: Time Out "D+", New York Theatre Guide "D" and 78 more,
@@ -264,8 +283,8 @@ function falseLetterGrade(data) {
   if (!data) return null;
   // The rating in use: a star in originalScore stands, whatever letter an older field still holds.
   const letter = data.originalScore == null || data.originalScore === '' ? data.originalRating : data.originalScore;
-  if (typeof letter !== 'string' || !/^[A-DF][+\-\u2013\u2014\u2212]?$/.test(letter.trim()) || PAGE_READ_SOURCES.has(data.originalScoreSource)) return null;
-  if (LETTER_GRADE_OUTLETS.has(data.outletId) || require('./score-parsers').LETTER_GRADE_OUTLETS.has(data.outletId)) return null;
+  if (typeof letter !== 'string' || !/^[A-DF][+\-\u2013\u2014\u2212]?$/.test(letter.trim()) || gradeReadOffPage(data, letter)) return null;
+  if (gradesInLetters(data.outletId)) return null;
   return printedLetterGrades(data).includes(normGrade(letter)) ? null : letter;
 }
 
@@ -308,9 +327,7 @@ function letterGradeCredible(data, grade) {
   const g = normGrade(grade);
   if (printed.includes(g)) return true;
   if (printed.length) return false;
-  return PAGE_READ_SOURCES.has(data.originalScoreSource)
-    || LETTER_GRADE_OUTLETS.has(data.outletId)
-    || require('./score-parsers').LETTER_GRADE_OUTLETS.has(data.outletId);
+  return gradeReadOffPage(data, g) || gradesInLetters(data.outletId);
 }
 
 function detectBandFromReviewFile(data) {
@@ -474,6 +491,7 @@ function shouldUseAnchoredMode({ category, envFlag }) {
 }
 
 module.exports = {
+  gradeIsPraise,
   LOW_RELIABILITY_EXTRACTION,
   ANCHORED_MARKETS,
   GENERIC_PATTERN_STAR_SOURCES,

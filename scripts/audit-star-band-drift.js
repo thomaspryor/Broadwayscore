@@ -33,7 +33,8 @@ const { humanScoreOutsideStarBand } = require('./lib/human-score-star-guard');
 const { shouldUseAnchoredMode, adjudicationStandsAgainstRating } = require('./lib/star-reliability');
 const { publishedScoreViolation } = require('./lib/published-score-star-band');
 const { canonicalizeUrlForDedup } = require('./lib/review-guards');
-const { splitByRebuild, publishedCarriesRating, rowKey } = require('./lib/star-band-drift-alert');
+const { splitByRebuild, publishedCarriesRating, nextRebuildSettles, rowKey } = require('./lib/star-band-drift-alert');
+const { getBestScore } = require('./lib/rebuild-helpers');
 const { publishedJoinMode, isOwnPublishedRow } = require('./lib/published-join-eligibility');
 
 const ROOT = path.join(__dirname, '..');
@@ -96,7 +97,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
     // A file already flagged needsRescore is being repaired by the drain; it is reported, not failed.
     const bad = v && !standingDispute;
     if (!bad || d.needsRescore === true) cleanKeys.add(rowKey({ file: rel }));
-    if (bad) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail, ...(v.kind === 'star-band' && publishedCarriesRating(d, pub.originalRating) ? { rebuildHadRating: true } : {}) });
+    if (bad) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail, ...(v.kind === 'star-band' && publishedCarriesRating(d, pub.originalRating) && !nextRebuildSettles(d, TOL, getBestScore) ? { rebuildHadRating: true } : {}) });
   }
   if (!shouldUseAnchoredMode({ category, envFlag: false })) continue;
   out.scanned++;

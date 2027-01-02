@@ -73,6 +73,7 @@ const WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 
 function evidenceShows(rating, evidence) {
   const e = String(evidence || '').normalize('NFKC');
   if (typeof rating === 'string') {
+    if (require('./star-reliability').gradeIsPraise(e, rating)) return false; // "A+ Revival" praises the show, it marks nothing
     const g = rating.replace(/[+-]/g, (c) => (c === '+' ? '\\+' : '[-–−]'));
     // A lone letter proves nothing ("a brilliant evening"); a bare grade must be the whole quote or follow a label.
     return new RegExp(`(?:^|[^A-Za-z])${g}(?![A-Za-z+–−-]${rating === 'A' ? '|\\s+[a-z]' : ''})`).test(e);

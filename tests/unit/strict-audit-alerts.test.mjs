@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 const { buildAuditAlert, routeAuditDecisions, clampCardValue } = require('../../scripts/lib/audit-alert.js');
-const { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
+const { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, nextRebuildSettles, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
 const { decideSyndicatedPairAlert, PAIR_ALERT_KEY } = require('../../scripts/audit-syndicated-critic-pairs.js');
 const { decideDefaultCriticAlert, DIVERSITY_ALERT_KEY } = require('../../scripts/lib/default-critic-diversity.js');
 const { findStrictAdvisoryWithoutAlert } = require('../../scripts/lib/audit-workflow-hygiene-rules.js');
@@ -334,6 +334,15 @@ test('BRO-8245: a wrong score cannot restart its clock, and proof the rebuild ha
   assert.equal(publishedCarriesRating({}, null), false, 'two missing ratings are not a match');
   // a rebuild skips a show the opening-night lane holds
   assert.equal(splitByRebuild([drift], { ...ctx, previous: { seen }, unscannedShows: ['show'] }).awaiting.length, 1);
+});
+
+test('BRO-10065: a rule newer than the last rebuild waits for it; a score today\'s code would still publish wrong does not', () => {
+  const grade = { originalScore: 'C+', originalScoreSource: 'page-rating-vote', outletId: 'bobs-theater-blog', fullText: 'A full review.' };
+  assert.equal(nextRebuildSettles(grade, 2, () => ({ score: 64 })), true, 'in band 59-64 on the next rebuild');
+  assert.equal(nextRebuildSettles(grade, 2, () => ({ score: 67 })), false, 'still outside: the published score is a real defect');
+  assert.equal(nextRebuildSettles(grade, 2, () => null), false, 'unknown is reported');
+  const src = fs.readFileSync(new URL('../../scripts/audit-star-band-drift.js', import.meta.url), 'utf8');
+  assert.match(src, /publishedCarriesRating\(d, pub\.originalRating\) && !nextRebuildSettles\(d, TOL, getBestScore\) \? \{ rebuildHadRating: true \}/, 'the audit asks before calling it proof');
 });
 
 // The audit's real runs of 2026-12-30/31 (data/audit/star-band-drift.json history). `scan`: the newest rebuild pushed to

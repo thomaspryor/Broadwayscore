@@ -233,6 +233,24 @@ describe('needsLateStarReanchor agrees with the scorer (no paid re-score loop)',
     }
   });
 
+  test('BRO-10441: a letter that only praises the show is not a grade, in the stored file or in a new page read', () => {
+    const { falseLetterGrade, gradeIsPraise } = require('../../scripts/lib/star-reliability.js');
+    const { evidenceShows } = require('../../scripts/lib/page-rating-vote.js');
+    const read = (grade, evidence, outletId = 'huffpost') => letter({ outletId, originalScore: grade, originalScoreSource: 'page-rating-vote', pageRatingCheck: { evidence }, fullText: 'A long review of the show.' });
+    for (const [grade, evidence] of [['A+', 'A+ Revival'], ['A', 'solid "A" for effort'], ['A', 'solid \u201cA\u201d for effort']]) {
+      assert.equal(needsLateStarReanchor(read(grade, evidence)), null, evidence);
+      assert.equal(falseLetterGrade(read(grade, evidence)), grade, evidence);
+      assert.equal(evidenceShows(grade, evidence), false, evidence);
+    }
+    // Every other shape the page reader has stored stays a grade.
+    for (const [grade, evidence] of [['B', 'B'], ['B+', 'Grade: B+'], ['A+', "Critic's Score: A+"], ['A-', 'A Beautiful Noise: The Neil Diamond Musical gets an A-.'],
+      ['B+', 'Call it a solid B+.'], ['B', 'merits a bright, shiny, bedazzling \u201cB.\u201d'], ['A-', 'my A\u2013 review at EW.com'], ['C', 'Kid Victory\nC'], ['B-', 'Sweet Charity *** (3 asterisks)  B-'], ['C-', 'GRADE: C-']]) {
+      assert.equal(gradeIsPraise(evidence, grade), false, evidence);
+      assert.equal(falseLetterGrade(read(grade, evidence)), null, evidence);
+    }
+    assert.equal(falseLetterGrade({ ...read('A+', 'A+ Revival'), originalScoreSource: 'manual-verified' }), null, 'a person read it');
+  });
+
   test('every flagged record is one the scorer would anchor', () => {
     const scores = ['A', 'C-', 'B+', '4/5 stars', '1/5', '80%'];
     const sources = ['letter-grade', 'page-rating-vote', 'llm-gemini', 'timeout-svg-stars', 'wp-api-title', 'numeric-stars', undefined];

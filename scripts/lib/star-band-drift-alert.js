@@ -18,6 +18,7 @@
  */
 const crypto = require('crypto');
 const { buildAuditAlert } = require('./audit-alert');
+const { publishedScoreViolation } = require('./published-score-star-band');
 
 const NO_JOIN_KEY = 'star-band-drift:no-join';
 const OUT_OF_BAND_KEY = 'star-band-drift:published-out-of-band';
@@ -31,6 +32,16 @@ function publishedCarriesRating(data, publishedRating) {
   const norm = (v) => String(v === null || v === undefined ? '' : v).toLowerCase().replace(/\bstars?\b/g, '').replace(/\s+/g, '');
   const pub = norm(publishedRating);
   return !!pub && [data.originalScore, data.originalRating, data.starRating].some((v) => norm(v) === pub);
+}
+
+/**
+ * PURE. Would a rebuild run with today's code publish this file inside its band? Then the published score is older than a
+ * rule, and the same clock applies as for a rating newer than the rebuild (BRO-10065, Jan 2 2027: page-read letter grades
+ * became binding 27 minutes after the last rebuild and 14 rows were filed as wrong scores). Anything else stays proof.
+ */
+function nextRebuildSettles(data, tol, getBestScore) {
+  const next = getBestScore(data);
+  return !!next && typeof next.score === 'number' && !publishedScoreViolation(data, next.score, { tol, unanimousTol: Infinity });
 }
 
 // reviewTextsScannedAt is stamped after the rebuild's own checkout, so a scan just after a row's first sighting may
@@ -110,4 +121,4 @@ function decideStarBandAlerts(out) {
   ];
 }
 
-module.exports = { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, rowKey, SCAN_MARGIN_MS, REBUILD_STALLED_MS, NO_JOIN_KEY, OUT_OF_BAND_KEY };
+module.exports = { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, nextRebuildSettles, rowKey, SCAN_MARGIN_MS, REBUILD_STALLED_MS, NO_JOIN_KEY, OUT_OF_BAND_KEY };
