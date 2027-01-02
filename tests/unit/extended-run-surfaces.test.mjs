@@ -62,3 +62,8 @@ test('weekly roundup closing sections and writer facts use the final-date rule',
     assert.ok(body.includes('hasFinalClosingDate('), `${name} must not call an extension a final performance`);
   }
 });
+
+test('BRO-10460: the welcome poster label wraps, so the extension date is never cut off', () => {
+  assert.match(welcomeClosesLabel('2027-02-28', 2), /^Extended through Feb 28 \(2nd ext\.\)$/);
+  assert.doesNotMatch(read('src/components/onboarding/WelcomeSheet.tsx'), /truncate">\{closes\}/);
+});

@@ -12,7 +12,7 @@
  * a fast path that saves the claim call on later page loads.
  */
 
-import { formatClosingLabel, getClosingExtensionCount } from '@/lib/closing-label';
+import { formatClosingLabelCompact, getClosingExtensionCount } from '@/lib/closing-label';
 import { productionTitleKey } from '../../scripts/lib/production-title-key';
 
 /** Only accounts this young get the welcome; older ones (e.g. made on iOS) never do. */
@@ -269,7 +269,7 @@ export function welcomeClosesLabel(closingDate: string | null | undefined, closi
   const d = new Date(`${closingDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return null;
   const short = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  return formatClosingLabel({ closingDate, closingExtensionCount }, short);
+  return formatClosingLabelCompact({ closingDate, closingExtensionCount }, short);
 }
 
 // ─── Tapping a poster ───────────────────────────────────────────────────

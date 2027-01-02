@@ -722,7 +722,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                           </span>
                         </button>
                         <p className="mt-1 text-xs text-gray-400 truncate">{show.title}</p>
-                        {closes && <p className="text-xs text-score-tepid truncate">{closes}</p>}
+                        {closes && <p className="text-xs text-score-tepid">{closes}</p>}
                       </li>
                     );
                   })}
