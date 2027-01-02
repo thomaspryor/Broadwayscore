@@ -171,6 +171,14 @@ test('a title other houses stage too: a page that opens at another house is refu
     assert.equal(hold({ ...held, fullText: `This review is from 2019. ${body}` }), null);
   });
 
+  test('a streamed showing or a return run is never put to the vote', () => {
+    assert.equal(hold({ ...held, fullText: `Now streaming online. ${body}` }), null);
+    assert.equal(hold({ ...held, url: 'https://x.test/review-kims-streaming-online' }), null);
+    assert.equal(hold({ ...held, fullText: `It now returns in a bigger space. ${body}` }), null);
+    assert.equal(hold({ ...held, fullText: `It returns to Merrimack Repertory Theatre this fall. ${body}` }), null);
+    assert.equal(hold({ ...held, fullText: `A star returns to the West End in this stream-of-consciousness play. ${body}` }), 'dateGuard');
+  });
+
   test('a later return or a link live on another run is that run\'s review', () => {
     const later = { ...show, id: 'kims-2026', openingDate: '2025-11-01', previewsStartDate: '2025-11-01', closingDate: '2025-11-30' };
     assert.equal(settler.belongsElsewhere(held, show, [show, later], new Map()), true);

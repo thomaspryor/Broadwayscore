@@ -106,6 +106,21 @@ function namesOwnHouse(d, show) {
   return namesPlace(String((d && d.fullText) || '').slice(0, HEAD_CHARS), show, { houseOnly: true });
 }
 
+// Two things the vote let through by hand check (2027-01-02), so neither is its call: a filmed or streamed showing
+// (Bloody Difficult Women, an NT Live Seagull) and a later return run (Elephant at the Bush a year on).
+const SCREENED_RE = /\b(?:streaming|streamed|live[- ]?stream(?:ed|ing)?|nt live|watch online|broadcast team|filmed (?:at|production|performance))\b/i;
+const RETURN_RUN_RE = /\b(?:now returns|(?:initial|first|original) run (?:at|in)|originally (?:performed|staged|seen)\b[^.]{0,80}\blast year)/i;
+
+/** Does the top of the page (or its link) say it watched a screen, or a run that came back to this house? */
+function screenedOrReturnRun(d, show) {
+  const head = String((d && d.fullText) || '').slice(0, HEAD_CHARS);
+  if (/[-/](?:streaming|online|nt-live)\b/i.test(String((d && d.url) || '')) || SCREENED_RE.test(head) || RETURN_RUN_RE.test(head)) return true;
+  // "returns to <this theatre>" only: an actor returning to the West End says nothing about the run.
+  const { housePhrases } = require('./regional-news-discovery');
+  const words = normName(head);
+  return housePhrases(show && show.venue).some((p) => new RegExp(` return(?:s|ing) to (?:the )?${p} `).test(words));
+}
+
 /** What still hides the record once a vote has lifted everything it may lift (settleRecord's chain); null = nothing. */
 function ruleLeftAfterRelease(d, show, filePath) {
   const { releaseEdits, applyPlan } = require('./held-out-settlement');
@@ -128,7 +143,7 @@ function ruleLeftAfterRelease(d, show, filePath) {
  * so is the data check's 180-day backstop, which a release would turn red.
  */
 function dateGuardCandidate(d, show, filePath) {
-  if (!isDateGuardHold(d) || !namesOwnHouse(d, show)) return false;
+  if (!isDateGuardHold(d) || !namesOwnHouse(d, show) || screenedOrReturnRun(d, show)) return false;
   const cleared = { ...d, wrongProduction: false, wrongProductionManualClear: true };
   if (require('./date-plausibility').evaluateDatePlausibility({ review: cleared, show }).implausible) return false;
   if (require('./prior-run-republish-guard').detectPriorRunRepublish({ text: d.fullText, show }).flag) return false;
@@ -161,4 +176,4 @@ function ownRunHold(d, show, rule, filePath) {
   return namesOwnRun(d, show) ? kind : null;
 }
 
-module.exports = { isDateGuardHold, namesOwnHouse, dateGuardCandidate, marketGateHolds, explainWithMarketGate, explainForVote, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };
+module.exports = { screenedOrReturnRun, isDateGuardHold, namesOwnHouse, dateGuardCandidate, marketGateHolds, explainWithMarketGate, explainForVote, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };
