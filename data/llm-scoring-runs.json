@@ -13034,5 +13034,46 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T13:24:20.118Z",
+    "completedAt": "2027-01-02T13:24:46.017Z",
+    "totalReviews": 6,
+    "processed": 5,
+    "firstScored": 5,
+    "skipped": 1,
+    "errors": 199,
+    "tokensUsed": {
+      "input": 27443,
+      "output": 1629,
+      "cacheRead": 19035,
+      "cacheWrite": 0,
+      "total": 71667
+    },
+    "costUsd": 0.0502433,
+    "runId": "53296373935",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T13:29:42.950Z",
+    "completedAt": "2027-01-02T13:29:42.952Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53296373935",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
   }
 ]
