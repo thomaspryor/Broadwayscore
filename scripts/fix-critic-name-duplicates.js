@@ -20,6 +20,7 @@ const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
+const { dropInventedForMerge } = require('./lib/legacy-web-search');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
@@ -69,8 +70,10 @@ for (const [canonical, variants] of Object.entries(CRITIC_VARIANTS)) {
   }
 }
 
-function mergeReviewData(canonicalData, variantData) {
+function mergeReviewData(canonicalData, rawVariant) {
   const merged = { ...canonicalData };
+  const variantData = { ...rawVariant };
+  [merged, variantData].forEach(dropInventedForMerge); // no made-up quote of the old web-search step (BRO-10533)
 
   // Prefer fullText from whichever has it (or longer one)
   if (!merged.fullText && variantData.fullText) {

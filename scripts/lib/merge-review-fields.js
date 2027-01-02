@@ -39,6 +39,8 @@
 const { wrongShowCleared, isFullTextWrongAuthorActive } = require('./review-guards');
 const { absorbMergedDuplicates } = require('./merged-duplicate-urls');
 const { canonicalReviewUrl } = require('./review-url-clusters');
+const { EXCERPT_FIELDS } = require('./excerpt-fields');
+const { isWebSearchRow, dropInventedForMerge } = require('./legacy-web-search');
 
 // Field families that never transfer between review files.
 const NEVER_TRANSFER_PATTERN = new RegExp(
@@ -116,6 +118,25 @@ const STALE_TEXT_VERDICT_FIELDS = [
   'rescoreBlockedTextLength', 'needsFullText', 'needsRefetch',
   'hallucinationRefusal',
 ];
+
+// The source as this target may take it: nothing made up (dropInventedForMerge). Without the block describing fullText when that was the made-up part, and
+// without the 'web-search' tag when the target names its own source: the tag would put the target's own quotes in doubt.
+function cleanedSource(source, target) {
+  if (!isWebSearchRow(source)) return source;
+  const copy = { ...source };
+  dropInventedForMerge(copy);
+  if (!copy.fullText && (source.fullText || source.inventedTextRemoved)) {
+    for (const k of FETCHED_TEXT_STATE_FIELDS) delete copy[k];
+  }
+  if (!isWebSearchRow(target) && target && (target.source || (target.sources || []).length)) {
+    delete copy.inventedTextRemoved;
+    if (copy.source === 'web-search') delete copy.source;
+    const rest = [].concat(copy.sources || []).filter((x) => x !== 'web-search');
+    if (rest.length) copy.sources = rest;
+    else delete copy.sources;
+  }
+  return copy;
+}
 const MIN_ADOPTED_TEXT_CHARS = 200;
 const UNUSABLE_TEXT_TIERS = new Set(['invalid', 'stub']);
 
@@ -241,8 +262,11 @@ function mergeUniqueReviewFields(target, source) {
   if (targetHoldsOtherArticle(target, source)) {
     return { action: 'skip-other-article-target', changed: false };
   }
-  let changed = adoptNewerFetchedText(target, source);
-  for (const [key, val] of Object.entries(source || {})) {
+  const clean = cleanedSource(source, target);
+  // First, so a made-up sentence on the target cannot keep out the real quote of a source the caller then deletes.
+  let changed = dropInventedForMerge(target);
+  if (adoptNewerFetchedText(target, clean)) changed = true;
+  for (const [key, val] of Object.entries(clean || {})) {
     if (!isTransferableField(key)) continue;
     if (val != null && target[key] == null) {
       target[key] = val;
@@ -255,7 +279,32 @@ function mergeUniqueReviewFields(target, source) {
   return { action: 'merged', changed };
 }
 
+/** The weekly duplicate cleanup's merge (cleanup-dedup-comprehensive.js): a fixed list of fields, filled where target has none. */
+function mergeReviewData(target, rawSource) {
+  const source = cleanedSource(rawSource, target);
+  dropInventedForMerge(target);
+  // A longer same-url body moves with its tier/verdict block and only when it
+  // is usable and no older (BRO-4447); fullText alone left the stale tier.
+  if (!adoptNewerFetchedText(target, source) && source.fullText && !target.fullText) target.fullText = source.fullText;
+  if (source.llmScore != null && target.llmScore == null) {
+    target.llmScore = source.llmScore;
+    if (source.llmMetadata) target.llmMetadata = source.llmMetadata; // when and from what it was read
+  }
+  if (source.llmConfidence && !target.llmConfidence) target.llmConfidence = source.llmConfidence;
+  if (source.scoreSource && !target.scoreSource) target.scoreSource = source.scoreSource;
+  if (source.assignedScore != null && target.assignedScore == null) target.assignedScore = source.assignedScore;
+  if (source.url && !target.url) target.url = source.url;
+  for (const f of [...EXCERPT_FIELDS, 'playbillExcerpt']) {
+    if (source[f] && !target[f]) target[f] = source[f];
+  }
+  for (const f of ['bwwThumb','dtliThumb','showScoreThumb','publishDate','originalRating']) {
+    if (source[f] && !target[f]) target[f] = source[f];
+  }
+  return target;
+}
+
 module.exports = {
+  mergeReviewData,
   mergeUniqueReviewFields,
   targetHoldsOtherArticle,
   adoptNewerFetchedText,

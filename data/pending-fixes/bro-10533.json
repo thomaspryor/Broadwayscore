@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10533",
+  "planId": "285bb3fa-2c5a-460d-920e-567726c6081c",
+  "status": "pending",
+  "createdAt": "2027-01-02T04:32:44.432Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove made-up quotes copied between files, and file two Washington Post columns under both shows they review (part 1 of 4)",
+    "steps": [
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page.",
+      "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-beautiful-noise-the-neil-diamond-musical-2022/variety--ad-amorosi.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "025661fa76112fc636114b2618b4cb13ac86b43d35dcc150b740cef7ffc68b2b",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-dolls-house-2023/talkinbroadway--howard-miller.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "28afd3bc6dff6cb6d7d1a60880d795c9a516e3f76b2813c7c99618bb0f25516f",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "all-the-way-2014/ap--unknown.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "ee0f9adf51ce871ef391977e56d98d55cd4515350783be7ad3a7ef344e0ef573",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/thewrap--robert-hofler.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "f2e19f5b58e283332d2c9fdf1d7e68a66c105c75765ce662012973a26592c7f4",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/thewrap--robert-hofler.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "f2e19f5b58e283332d2c9fdf1d7e68a66c105c75765ce662012973a26592c7f4",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-2015/deadline--jeremy-gerard.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "be658bf23f01aaeda08912a0c7325f14cfbc00f9aa425faa4e03b5993e227ba8",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-2015/ew--melissa-rose-bernardo.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "2fb9cf5c963f221a8ec09dd223e80f7471f1d84dbc22c5b33898af16037d1312",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-2015/timeout--david-cote.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "772543149019ffc04a4176fdcc5385fc7eaf1c1a02041f807fa72b96e4933d96",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-2017/variety--frank-rizzo.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "953b816b791356eac86343d7c5475b91e5eaabae9e60639a13fe862733b447e4",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bob-fosses-dancin-2023/vulture--jackson-mchenry.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "a1dcc0920f5be25c9a2f5a9a2ce03cce02b3dae1338f97d9063264defc7d44cb",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "born-yesterday-2011/hollywood-reporter--unknown.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "0949206bba5d5c70158b3282b5e06f7756012bc84c3de927870d235b6c2095d1",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bronx-bombers-2014/nytimes--charles-isherwood.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "41d1fc7c8f80ed92a677bd5514ab0fa797ad050d9e8faa74a60ce638c3363aac",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-2014/guardian--emma-brockes.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "49c5ddb838099040c086104091cbac22db8e9caf02bab4e8ea2367d116629749",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-2014/guardian--emma-brockes.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "49c5ddb838099040c086104091cbac22db8e9caf02bab4e8ea2367d116629749",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-2017/deadline--jeremy-gerard.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "56d13b588a4170590a679a51f97d29cda2d31b578ac979f3e8708ea418133b73",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-2022/nytimes--jesse-green.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "24f4624b5699e06aa16417e905958c84b6aa74b4a6b0760eb746143aa2811dd3",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "doubt-2024/variety--aramide-tinubu.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "e913a506dc9e5da21d9c92c1e463bb50427198564559acf3a30e4dcccf27569b",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "godspell-2011/nytimes--charles-isherwood.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "ff8a3941abbe59db5109fdbdaf6033b601276649be194e9d41f98003c7c9661a",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gypsy-2024/deadline--greg-evans.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "ee3c2acb2ac94b81087011198edb8759b9b654adabbb9b9c4faab82485fbbd33",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gypsy-2024/deadline--greg-evans.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "ee3c2acb2ac94b81087011198edb8759b9b654adabbb9b9c4faab82485fbbd33",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-2019/talkinbroadway--howard-miller.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "0fff09da27aa9ca97ba2a15a82640cd2ad00328be909ca8747f6b6f10c673a64",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-2015/thewrap--robert-hofler.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "486de25dc9956238451a4b05cc9d50d0b29c383918ba36274deb97eb9928f6c1",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "harmony-2023/theatrely--joey-sims.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "5b82ff45f953a5812405d373dca20605420134e691d3d53b5e5ce923fb216a0c",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "here-lies-love-2023/variety--naveen-kumar.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "a1e6b0c7436bc424670a33f70bb2a38c1d515bb2e7cbf209946ace245dda50dd",
+        "newValue": null,
+        "description": "BRO-10533: quote made up by the deleted web-search step, copied here from another file of the same outlet; it is not on the critic's page."
+      }
+    ]
+  }
+}

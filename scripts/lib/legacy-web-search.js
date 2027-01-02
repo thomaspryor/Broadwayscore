@@ -197,4 +197,19 @@ function isInventedTextScore(data) {
   return !(Number.isFinite(fetchedAt) && Number.isFinite(scoredAt) && fetchedAt <= scoredAt);
 }
 
-module.exports = { isWebSearchRow, inventedTextFields, removeInventedText, withoutInventedText, isInventedTextScore, INVENTED_TEXT_FIX_AT, isLegacyWebSearchOnly, findWebSearchSourceWrites, isUserVerifiedFabrication, legacyWebSearchFlagPatch, FLAG_REASON_PREFIX };
+const SCORE_READ_FIELDS = ['llmScore', 'llmConfidence', 'llmMetadata', 'ensembleData', 'assignedScore', 'scoreSource'];
+
+/**
+ * Ready a record for a merge, in place: no made-up sentence, and no score read from one. Both sides need it. A source
+ * because the target need not carry the 'web-search' tag, so once copied there nothing could tell (63 files on Jan 2
+ * 2027, the last of them from the weekly duplicate cleanup, BRO-10533); a target because what it holds keeps out the
+ * source's real quote and score, and the caller then deletes the source. Returns whether anything went.
+ */
+function dropInventedForMerge(data) {
+  const score = isInventedTextScore(data);
+  const text = removeInventedText(data);
+  if (score) for (const k of SCORE_READ_FIELDS) delete data[k];
+  return score || text;
+}
+
+module.exports = { dropInventedForMerge, isWebSearchRow, inventedTextFields, removeInventedText, withoutInventedText, isInventedTextScore, INVENTED_TEXT_FIX_AT, isLegacyWebSearchOnly, findWebSearchSourceWrites, isUserVerifiedFabrication, legacyWebSearchFlagPatch, FLAG_REASON_PREFIX };

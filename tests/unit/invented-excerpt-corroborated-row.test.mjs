@@ -122,3 +122,40 @@ test('a page known to be another article is no evidence against a listed quote',
   assert.deepEqual(inventedTextFields(d), []);
   assert.deepEqual(inventedTextFields({ ...d, wrongShow: false }), ['dtliExcerpt']);
 });
+
+test('a merge into another file of the review takes neither the sentence nor the score read from it', () => {
+  const { mergeReviewData, mergeUniqueReviewFields } = require('../../scripts/lib/merge-review-fields');
+  for (const merge of [mergeReviewData, mergeUniqueReviewFields]) {
+    const target = { outletId: 'washpost', criticName: 'B', source: 'dtli', sources: ['dtli'] };
+    merge(target, row({ bwwExcerpt: REAL, fullText: FAKE, contentTier: 'excerpt', textWordCount: 20, assignedScore: 87 }));
+    assert.equal(target.bwwExcerpt, REAL);
+    for (const k of ['dtliExcerpt', 'showScoreExcerpt', 'fullText', 'llmScore', 'assignedScore', 'inventedTextRemoved', 'contentTier', 'textWordCount']) assert.ok(target[k] == null, `${merge.name}: ${k}`);
+    const fromPage = { outletId: 'washpost', criticName: 'B' };
+    merge(fromPage, { source: 'dtli', sources: ['dtli'], dtliExcerpt: REAL, fullText: PAGE, llmScore: { score: 70 }, assignedScore: 70 });
+    assert.equal(fromPage.dtliExcerpt, REAL);
+    assert.equal(fromPage.assignedScore, 70);
+    const fakeTarget = row({});
+    merge(fakeTarget, { source: 'dtli', sources: ['dtli'], dtliExcerpt: REAL, llmScore: { score: 41 }, llmMetadata: { scoredAt: '2027-01-03T00:00:00Z' }, assignedScore: 41 });
+    assert.equal(isInventedTextScore(fakeTarget), false, `${merge.name}: the real score keeps its date`);
+    assert.equal(fakeTarget.assignedScore, 41, `${merge.name}: the score read from it kept out the real one`);
+    assert.equal(fakeTarget.dtliExcerpt, REAL, `${merge.name}: the sentence on the target kept out the real quote`);
+    assert.equal(fakeTarget.showScoreExcerpt, null);
+  }
+});
+
+test('a merge does not pass the web-search tag, or a cleaned row\'s empty text state, to a file with its own source', () => {
+  const { mergeUniqueReviewFields } = require('../../scripts/lib/merge-review-fields');
+  const target = { source: 'bww-reviews', dtliExcerpt: REAL, llmScore: { score: 70 }, assignedScore: 70 };
+  mergeUniqueReviewFields(target, { ...withoutInventedText(row({ fullText: FAKE, sources: ['web-search'] })), contentTier: 'excerpt' });
+  assert.deepEqual(inventedTextFields(target), []);
+  assert.equal(target.sources, undefined);
+  assert.equal(target.contentTier, undefined);
+  const bare = {};
+  mergeUniqueReviewFields(bare, row({}));
+  assert.equal(bare.source, 'web-search', 'a file with no source of its own keeps the warning');
+  for (const mixed of [{}, { source: 'web-search' }]) {
+    mergeUniqueReviewFields(mixed, row({ sources: ['web-search', 'bww-reviews'], dtliExcerpt: REAL }));
+    assert.equal(mixed.dtliExcerpt, REAL);
+    assert.deepEqual(inventedTextFields(mixed), [], 'and the note of what went, so its real line is not judged again');
+  }
+});
