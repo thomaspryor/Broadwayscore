@@ -44,6 +44,8 @@ export interface WantRow {
   category: string;
   /** "Mar 3 to 15, 2027 · Boston Opera House" or a local venue. */
   note: string | null;
+  /** First known stop anywhere on the tour, for distinguishing upcoming tours. */
+  tourStart?: string;
 }
 
 export const SEEN_MIN = 8; // two full rows of four
@@ -81,6 +83,7 @@ export interface CityListsInput {
 }
 
 const yearOf = (d: string) => d.slice(0, 4);
+const tourStart = (t: TourIn) => t.stops.reduce((first, s) => s.start < first ? s.start : first, t.stops[0].start);
 
 export function cityLists(i: CityListsInput): { seen: HitRow[]; want: WantRow[]; stops: number } {
   const here = (t: TourIn) => t.stops.filter(s => s.city === i.cityName);
@@ -145,7 +148,7 @@ export function cityLists(i: CityListsInput): { seen: HitRow[]; want: WantRow[];
     const a = i.art(t.title);
     if (!a || i.badPoster(a.poster)) continue;
     wantTours.push({
-      showId: t.id, title: t.title, poster: a.poster, score: t.score, category: 'tour', start: ahead.start,
+      showId: t.id, title: t.title, poster: a.poster, score: t.score, category: 'tour', start: ahead.start, tourStart: tourStart(t),
       note: [stopDates(ahead.start, ahead.end), ahead.venue].filter(Boolean).join(' · '),
     });
   }
@@ -161,7 +164,7 @@ export function cityLists(i: CityListsInput): { seen: HitRow[]; want: WantRow[];
   // road now, labelled as such. Longer lists are trimmed to full rows by the app.
   if (want.length < WANT_MIN) {
     const road = [...i.tours]
-      .filter(t => t.stops.some(s => s.end >= i.today) && !wantIds.has(t.id))
+      .filter(t => t.stops.some(s => s.start <= i.today) && t.stops.some(s => s.end >= i.today) && !wantIds.has(t.id))
       .map(t => ({ t, a: i.art(t.title) }))
       .filter(x => x.a && !i.badPoster(x.a.poster))
       .sort((x, y) => y.a!.days - x.a!.days || x.t.title.localeCompare(y.t.title));
@@ -170,7 +173,7 @@ export function cityLists(i: CityListsInput): { seen: HitRow[]; want: WantRow[];
       if (want.length >= WANT_MIN) break;
       if (titlesIn.has(t.title.toLowerCase())) continue;
       titlesIn.add(t.title.toLowerCase());
-      want.push({ showId: t.id, title: t.title, poster: a!.poster, score: t.score, category: 'tour', note: `On tour, not booked in ${i.cityName.replace(/,.*$/, '')} yet` });
+      want.push({ showId: t.id, title: t.title, poster: a!.poster, score: t.score, category: 'tour', tourStart: tourStart(t), note: `On tour, not booked in ${i.cityName.replace(/,.*$/, '')} yet` });
     }
   }
   return { seen, want, stops };
