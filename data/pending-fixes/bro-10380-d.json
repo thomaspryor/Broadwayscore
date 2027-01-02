@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10380-d",
   "planId": "e6f905d2-005e-48fd-8cae-7dbed0e3d3be",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T02:41:14.725Z",
   "afterPlan": "bro-10380-c",
   "submitter": {
@@ -231,5 +231,129 @@
         "description": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json: expectedCritic"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T05:55:41.269Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sofa-king-queer-regional-2024/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sofa-king-queer-regional-2024/around-the-town-chicago--frank-meccia.json extractedByline: \"Jacob Davis\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sofa-king-queer-regional-2024/around-the-town-chicago--frank-meccia.json expectedCritic: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "somewhere-over-the-border-regional-2022/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "somewhere-over-the-border-regional-2022/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "somewhere-over-the-border-regional-2022/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "seven-days-at-sea-regional-2022/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "seven-days-at-sea-regional-2022/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "seven-days-at-sea-regional-2022/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2022/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2022/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2022/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-flying-lovers-of-vitebsk-regional-2024/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-flying-lovers-of-vitebsk-regional-2024/around-the-town-chicago--frank-meccia.json extractedByline: \"Jacob Davis\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-flying-lovers-of-vitebsk-regional-2024/around-the-town-chicago--frank-meccia.json expectedCritic: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birthday-party-regional-2023/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birthday-party-regional-2023/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-birthday-party-regional-2023/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
