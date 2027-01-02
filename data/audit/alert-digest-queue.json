@@ -43,5 +43,61 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-02T09:46:11.360Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date [testCodeFailure]",
+    "title": "Test red on main: west-end roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
+    "description": "scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-10472. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53278058714",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53278058714"
+      }
+    ],
+    "queuedAt": "2027-01-02T10:03:35.453Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
+    "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure] (london-venue-source-coverage.test.mjs)",
+    "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-10472. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53278058714",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53278058714"
+      }
+    ],
+    "queuedAt": "2027-01-02T10:03:35.492Z"
   }
 ]
