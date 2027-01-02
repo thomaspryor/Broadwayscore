@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T23:27:09.917Z",
+  "generatedAt": "2027-01-02T00:44:55.291Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -62,11 +62,11 @@
     },
     {
       "outletId": "times-square-chronicles",
-      "error": "All scraping methods failed"
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
       "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "error": "All scraping methods failed"
     },
     {
       "outletId": "everything-theatre",
@@ -78,10 +78,10 @@
     },
     {
       "outletId": "openingnight",
-      "error": "All scraping methods failed"
+      "error": "fetchPage returned an unexpected page for https://openingnight.online/wp-json/wp/v2/posts?categories=28,31,590,609&per_p"
     }
   ],
-  "itemsScanned": 809,
+  "itemsScanned": 800,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
