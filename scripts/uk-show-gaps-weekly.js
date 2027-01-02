@@ -3,7 +3,7 @@
 // venue-write-guard-ok: writes only the report named by --out; never shows.json
 /**
  * uk-show-gaps-weekly.js (BRO-10515): the weekly check for shows at ONE theatre outside London, and first stops of
- * tours, that several outlets reviewed and we have no page for.
+ * tours, that several outlets reviewed and we have no page for (two listed outlets are enough to look, three reviews to add).
  *
  * Runs right after uk-tour-gaps-weekly.js in the `census` job of .github/workflows/audit-census-recall.yml, over the
  * review listings that job has just read (data/audit/outlet-census/london) plus, with --leads, the Mail+ reviews
@@ -27,6 +27,8 @@ const ROOT = path.join(__dirname, '..');
 const DAY = 86400000;
 const FRESH_DAYS = 2;
 const HUB = 'thereviewshub';
+// Two of our listings is enough to look: of 47 such shows on 2027-01-02, a search found a third reviewer for 38.
+const MIN_LISTED = 2;
 const MIN_FRESH = 8; // of the 14 outlets the workflow refreshes
 const CARD_TITLE = 'UK shows outside London that several outlets reviewed and we do not list';
 const BLIND_TITLE = 'The weekly check for UK shows at one theatre could not read its listings';
@@ -73,13 +75,14 @@ function buildPlan({ rows, listings, incomplete = [], leads = [] }, shows, { now
   const tours = missingTours(rows, shows).filter((t) => t.last >= from);
   const onTour = (g) => tours.some((t) => t.key === g.key && t.houses.some((h) => townIn(norm(h)) === g.town));
   const decided = (g) => { const d = dispositions[keyOf(g)]; return !!d && (!d.decidedAt || g.first <= d.decidedAt); };
-  const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows).filter((g) => g.last >= since && !onTour(g) && !decided(g));
+  const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows, { minOutlets: MIN_LISTED }).filter((g) => g.last >= since && !onTour(g) && !decided(g));
   return { ok: true, problems, week: isoWeek(now), shows: all.slice(0, maxNew), capped: all.slice(maxNew).map(keyOf) };
 }
 
 function cardNotes(plan) {
   const lines = [
-    `Weekly list (${plan.week}): ${plan.shows.length} show(s) outside London that three or more outlets reviewed and data/shows.json has no page for.`, '',
+    `Weekly list (${plan.week}): ${plan.shows.length} show(s) outside London that two or more of our listed outlets reviewed and data/shows.json has no page for.`, '',
+    'We list only about 16 outlets, so for a show with two, search the web for more reviews first (title, theatre, "review"). A page needs three for a score; with fewer than three after searching, give it a disposition instead.', '',
     'For each: (1) open the links and confirm they review the same production; (2) read the run dates on the theatre\'s own site; (3) add it with an add-show approved-fix plan (data/pending-fixes/bro-10515.json is the model: id `<title>-<house>-regional-<year>`, or `<title>-uk-tour-regional-<year>` with tags `regional`, `uk-tour` and the tour\'s officialUrl when it goes on to other theatres); (4) send the links through ingest-urls.yml, one per outlet, and confirm the page shows a score. "theatre not in our table" means data/uk-regional-venues.json, data/venue-metros.json and scripts/lib/venue-addresses.js need the house first, or the page lands on the wrong shelf. If the page exists already, or this is opera, dance or a one-off, add {"shows": {"<key>": {"decision": "...", "reason": "...", "decidedAt": "YYYY-MM-DD"}}} to data/audit/uk-tour-dispositions.json so it is not listed again.', '',
   ];
   plan.shows.forEach((g, i) => {

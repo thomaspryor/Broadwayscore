@@ -38,7 +38,8 @@ const NOT_A_REVIEW = /\b(announc\w*|preview|cast (?:photos|revealed|confirmed)|f
 
 const clean = (h) => norm(String(h || '').replace(/&#8217;|’|‘|'/g, '').replace(/&#8211;|–|—/g, ' - ').replace(/&#0?38;|&amp;|&/g, ' and '))
   .replace(/^(?:theatre )?review /, '').trim();
-const bare = (t) => t.replace(/^(?:the|a|an|disneys|roald dahls|agatha christies|national theatres|mischief theatres) /, '')
+// Every prefix goes, not only the first: "agatha christies the mirror crackd" and "the mirror crackd" are one show.
+const bare = (t) => t.replace(/^(?:(?:the|a|an|disneys|roald dahls|agatha christies|national theatres|mischief theatres) )+/, '')
   .replace(/ (?:the musical|a new musical|the play|on stage|uk tour|on tour|tour)$/, '').trim();
 
 /** "Title – House, Town" -> { title, house }, or null. */
@@ -98,10 +99,13 @@ function findTours(rows, { minOutlets = MIN_OUTLETS } = {}) {
 }
 
 const AFTER_TITLE = /^(?:$|(?:the |a |a new )?musical\b|on stage\b|review\b|at\b|on\b|with\b|starring\b|uk\b|tour\b|(?:the |new |old |royal |grand |his |her |kings |queens )*(?:\w+ ){0,3}(?:theatre|theatr|theat|playhouse|play|hippodrome|hippodr|hippo|hipp|opera|empire|empi|palace|lowry|curve|mayflower|alexandra|arts|centre|rep|everyman|festival|alhambra|lyceum|lyceu|coliseum|barbican|hall|house|millenniu|clwyd|marlowe|orchard|birmingham|bath|buildin)\b)/;
+// A headline read from a web address has no "&": "Owain & Henry" comes back as "owain henry" (BRO-10515).
+const noAnd = (t) => t.replace(/ and (?=\S)/g, ' ');
 function sameTitle(row, key) {
-  if (row.key === key) return true;
-  if (!row.key.startsWith(`${key} `)) return false;
-  return AFTER_TITLE.test(row.key.slice(key.length + 1));
+  const [a, b] = [noAnd(row.key), noAnd(key)];
+  if (a === b) return true;
+  if (!a.startsWith(`${b} `)) return false;
+  return AFTER_TITLE.test(a.slice(b.length + 1));
 }
 
 const UK = new Set(['regional', 'west-end', 'off-west-end']);
@@ -226,4 +230,4 @@ function tourReviewsOnLondonPages(reviews, shows, rows = []) {
   return out;
 }
 
-module.exports = { tourReviewsOnLondonPages, hubHeadline, findTours, catalogueMatch, missingTours, MIN_OUTLETS, _clean: clean, _bare: bare };
+module.exports = { tourReviewsOnLondonPages, hubHeadline, findTours, catalogueMatch, missingTours, MIN_OUTLETS, _clean: clean, _bare: bare, _noAnd: noAnd };

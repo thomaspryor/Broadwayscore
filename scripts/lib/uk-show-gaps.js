@@ -12,7 +12,7 @@
  * Pure functions, no network. Input rows: { o: outletId, d: YYYY-MM-DD, h: headline, u: url }.
  */
 const { norm, TABLE } = require('./venue-metro');
-const { hubHeadline, _clean: clean, _bare: bare } = require('./uk-tour-gaps');
+const { hubHeadline, _clean: clean, _bare: bare, _noAnd: noAnd } = require('./uk-tour-gaps');
 const { ukVenueEntry } = require('./uk-regional-guardian');
 
 const DAY = 86400000;
@@ -130,14 +130,18 @@ function findProductions(rows, { london = new Set() } = {}) {
 }
 
 // "dr seuss how the grinch" ~ "dr seusss how the grinch", "mr popper s penguins" ~ "mr poppers penguins".
-const fold = (k) => k.replace(/^(?:disney|dr seuss|agatha christie|roald dahl|charles dickens|matthew bourne) ?s* /, '').replace(/ s /g, 's ');
+const fold = (k) => noAnd(k).replace(/^(?:disney|dr seuss|agatha christie|roald dahl|charles dickens|matthew bourne) ?s* /, '').replace(/ s /g, 's ');
 function sameKey(x, y) {
   const a = fold(x);
   const b = fold(y);
   return a === b || a.replace(/ /g, '') === b.replace(/ /g, '') || (Math.min(a.length, b.length) >= 6 && (a.startsWith(`${b} `) || b.startsWith(`${a} `)));
 }
 // A sentence headline ("dazzles in A Little Night Music, Sondheim's waltz") names the show anywhere; a short or one-word title only counts at the start.
-const startsText = (text, key) => (key.split(' ').length >= 3 ? holds(text, key) : text.split(' | ').some((t) => bare(t) === key || bare(t).startsWith(`${key} `)));
+const startsText = (text, key) => {
+  const k = noAnd(key);
+  const parts = text.split(' | ').map(noAnd);
+  return key.split(' ').length >= 3 ? parts.some((t) => holds(t, k)) : parts.some((t) => bare(t) === k || bare(t).startsWith(`${k} `));
+};
 
 const UK = new Set(['regional', 'west-end', 'off-west-end']);
 const US_STATE = /, [A-Z]{2}\s*(?:\(|$)/;

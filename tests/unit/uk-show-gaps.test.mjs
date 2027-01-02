@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { missingShows, findProductions } = require('../../scripts/lib/uk-show-gaps.js');
+const { findTours } = require('../../scripts/lib/uk-tour-gaps.js');
 const { buildPlan, cardNotes, main, CARD_TITLE } = require('../../scripts/uk-show-gaps-weekly.js');
 const { unlistedShows } = require('../../scripts/discover-mailplus-reviews.js');
 const { extractGuardianReview, parseGuardianReviewsRss, guardianReadable, guardianReaderBlind, isCandidateStillMissing, buildShowTitleIndex } = require('../../scripts/lib/reverse-discovery.js');
@@ -62,7 +63,7 @@ test('a London house named like a town, a casting item and a Fringe venue are no
   assert.deepEqual(listed(three('Matilda review at Cambridge Theatre')), []);
   assert.deepEqual(listed(three('Linus Karp review at Underbelly, Edinburgh')), []);
   const real = [row('whatsonstage', '2026-12-10', 'Some New Play review at Salford Lowry', 'a'), row('thestage', '2026-12-10', 'Some New Play review at Salford Lowry', 'b')];
-  assert.deepEqual(listed([...real, row('thereviewshub', '2026-12-10', 'Some New Play confirms casting – The Lowry, Salford', 'c')]), []);
+  assert.deepEqual(listed([real[0], row('thereviewshub', '2026-12-10', 'Some New Play confirms casting – The Lowry, Salford', 'c')]), []);
   assert.equal(listed([...real, row('thereviewshub', '2026-12-10', 'Some New Play – The Lowry, Salford', 'c')]).length, 1);
 });
 
@@ -106,8 +107,33 @@ test('a Daily Mail review of a show we do not list is the third outlet', () => {
   ]);
   assert.equal(leads.length, 1);
   const two = NIGHT_MUSIC.slice(0, 2);
-  assert.equal(buildPlan({ rows: two, listings }, [{ ...PAGE, title: 'Other' }], RUN).shows.length, 0);
   assert.deepEqual(buildPlan({ rows: two, listings, leads }, [{ ...PAGE, title: 'Other' }], RUN).shows[0].outlets.sort(), ['daily-mail', 'thereviewshub', 'whatsonstage']);
+});
+
+test('two listed outlets are a lead to search on, one is not', () => {
+  const plan = buildPlan({ rows: NIGHT_MUSIC.slice(0, 2), listings }, [{ ...PAGE, title: 'Other' }], RUN);
+  assert.equal(plan.shows.length, 1);
+  assert.match(cardNotes(plan), /search the web for more reviews first/);
+  assert.equal(buildPlan({ rows: NIGHT_MUSIC.slice(0, 1), listings }, [{ ...PAGE, title: 'Other' }], RUN).shows.length, 0);
+});
+
+test('one show written two ways is one show: "&" lost in an address, an author in front', () => {
+  const owain = [
+    row('whatsonstage', '2026-11-18', 'Owain & Henry review – Michael Sheen leads the charge in a monumental production'),
+    row('telegraph', '2026-11-19', 'owain and henry wales millennium centre'),
+    row('thestage', '2026-11-19', 'owain henry review wales millennium centre cardiff'),
+  ];
+  const [o] = missingShows(owain, []);
+  assert.deepEqual([o?.town, o?.outlets.length], ['cardiff', 3]);
+  const mirror = [
+    row('thereviewshub', '2026-09-13', 'Agatha Christie’s The Mirror Crack’d – Mill at Sonning'),
+    row('thestage', '2026-09-13', 'the mirror crackd review mill at sonning miss marple liza goddard'),
+    row('west-end-best-friend', '2026-09-14', 'Review: THE MIRROR CRACK’D, The Mill at Sonning'),
+  ];
+  assert.deepEqual(missingShows(mirror, []).map((g) => g.outlets.length), [3]);
+  const tour = ['Norwich Theatre Royal', 'Lowry, Salford', 'Leeds Playhouse'].map((h, i) => row('thereviewshub', `2026-10-0${i + 1}`, `Owain & Henry – ${h}`, `hub${i}`));
+  const [t] = findTours([...tour, row('thestage', '2026-10-03', 'owain henry review leeds playhouse')], { minOutlets: 2 });
+  assert.deepEqual(t?.outlets.sort(), ['thereviewshub', 'thestage']);
 });
 
 test('the command files one card, and fails loudly when the Mail leads are missing', (t) => {
