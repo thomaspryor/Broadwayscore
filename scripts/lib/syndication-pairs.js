@@ -516,6 +516,16 @@ function isThinCompletePrimary(primaryData, sec) {
   return pl > 0 && pl < THIN_PRIMARY_MIN_SECONDARY_CHARS && sl >= THIN_PRIMARY_MIN_SECONDARY_CHARS && pl < sl * THIN_PRIMARY_RATIO;
 }
 
+/**
+ * BRO-10476: a copy named only by its outlet's defaultCritic is invisible to the
+ * fuller-secondary lookup (it finds files by critic slug), so a stub or teaser at
+ * the paper must not displace its full text.
+ */
+function outranksPrimary(primaryData, copy) {
+  if (!copy || copy.contentTier !== 'complete') return false;
+  return STUB_PRIMARY_TIERS.has(primaryData.contentTier) || isThinCompletePrimary(primaryData, copy);
+}
+
 function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNames, forScoring = false, show, readSecondary } = {}) {
   if (!primaryData || primaryData.manualContentTier) return null;
   const stubPrimary = STUB_PRIMARY_TIERS.has(primaryData.contentTier);
@@ -555,7 +565,7 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
 }
 
 module.exports = {
-  criticFileSlug, REVIEW_FILE_SUFFIX_RE, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile, isThinCompletePrimary,
+  outranksPrimary, criticFileSlug, REVIEW_FILE_SUFFIX_RE, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile, isThinCompletePrimary,
   isSelfSyndicationPointer, isSyndicatedDuplicateActive,
   KNOWN_SYNDICATION_PAIRS, MARKET_PRIMACY_OVERRIDES, marketPrimacyOverride, PUBLISHING_GROUPS, SYNDICATION_PORTAL_OUTLETS, BYLINELESS_PORTAL_OUTLETS, isBylinelessPortalOutlet, portalRank, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, sameCriticOutletsFrom, getSyndicationPrimariesInDir, getSyndicationConfig, isSecondaryOutlet,
   getSyndicationPrimaries, isCrossOutletSyndicationPair, isRenameCollisionPair,
