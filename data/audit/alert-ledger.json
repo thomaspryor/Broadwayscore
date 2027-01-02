@@ -26429,7 +26429,7 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
@@ -26440,7 +26440,9 @@
       "lastSurfacedAt": "2027-01-02T01:17:14.801Z",
       "notifyCount": 21,
       "cardId": null,
-      "linearIdentifier": "BRO-9676"
+      "linearIdentifier": "BRO-9676",
+      "resolvedAt": "2027-01-02T02:49:30.538Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -65999,13 +66001,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T01:17:16.711Z",
+      "lastSeen": "2027-01-02T02:49:30.497Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70151,13 +70153,13 @@
       "firstSeen": "2027-01-02T00:31:52.926Z",
       "incidentOpenedAt": "2027-01-02T00:31:52.926Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T01:17:14.772Z",
+      "lastSeen": "2027-01-02T02:49:30.454Z",
       "lastNotifiedAt": "2027-01-02T00:31:52.926Z",
       "lastSurfacedAt": "2027-01-02T00:31:52.926Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-10086-mydmd98q": {
       "status": "resolved",
