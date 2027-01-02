@@ -15,7 +15,7 @@ const PACING_ALLOWANCE_MS = 60000;
 const WAYBACK_BUDGET_MS = PREFIX_QUERIES_PER_REVIEW * PREFIX_QUERY_MS + PACING_ALLOWANCE_MS;
 const EXACT_LOOKUPS_PER_REVIEW = 6;
 const EXACT_QUERY_MS = 20000; // an exact url= lookup answers in 0.4-2s (live 2026-12-06)
-const LANE_QUERIES_PER_REVIEW = 6; // prefix queries one review may queue for the slow lane
+const LANE_QUERIES_PER_REVIEW = 6; // NEW prefix queries one review may queue for the slow lane per pass (the rest wait for its next pass)
 
 function isPrefixQuery(q) { return AC.isArchiveIndexUrl(q) && /[?&]matchType=prefix(?:&|$)/.test(String(q)); }
 function queryTarget(q) { try { return new URL(q).searchParams.get('url') || ''; } catch { return ''; } }
@@ -343,14 +343,16 @@ function listQueue({ dir = laneDir() } = {}) {
 
 /**
  * Plan one review's Wayback lookups (pure apart from the cache/queue reads it is handed).
- * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[], notApplicable: string[], scanInfeasible: string[]}}
- *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix;
+ * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], overCap: string[], parked: string[], refused: string[], notApplicable: string[], scanInfeasible: string[]}}
+ *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet (at most
+ *   maxPending); overCap = the unanswered rest, asked on a later pass once these are answered (BRO-8827: capping the LIST
+ *   instead asked the same first 6 forever, and 265 reviews stayed open with nothing queued); refused = hosts that 403 prefix;
  *   scanInfeasible = parked scans that 504'd on their last HEAVY_SCAN_TRIES tries while a sibling query of this review
  *   answered (BRO-8741, wayback-scan-infeasible.js): typed as searched-but-infeasible, never parked-open.
  */
 const SIBLING_WINDOW_MS = 24 * 3600000; // BRO-8741: a sibling answer counts only if it is this fresh relative to the failure
-function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
-  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [], notApplicable: [], scanInfeasible: [] };
+function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead, maxPending = LANE_QUERIES_PER_REVIEW }) {
+  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], overCap: [], parked: [], refused: [], notApplicable: [], scanInfeasible: [] };
   const heavyParked = new Map(); // parked query -> its trailing 504 run
   const heavyTs = new Map(); // parked query -> when the lane gave up on it
   const okTs = []; // timestamps of the answered sibling queries
@@ -362,7 +364,8 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
     if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     if (c && c.status === 'ok') { out.cached.push(String(c.body || '')); okTs.push(c.ts || 0); }
     else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) { out.parked.push(q); heavyParked.set(q, c.heavy504 || 0); heavyTs.set(q, c.ts || 0); } // the lane gave up on it for now: open, not re-queued
-    else out.pending.push(q);
+    else if (out.pending.length < maxPending) out.pending.push(q);
+    else out.overCap.push(q);
   }
   // BRO-8741: siblings answered = another prefix query of THIS review has a cached answer (the archive answered us).
   const SI = require('./wayback-scan-infeasible');

@@ -510,12 +510,12 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const y = Number(w ? w.anchor.slice(0, 4) : (String(review.showId).match(/(\d{4})$/) || [])[1]);
       const main = w ? waybackQueries({ profile, title, window: w }) : [];
       const ts = ctx.titleDirs && ctx.titleDirs.length && y ? titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }) : [];
-      const prefixQs = [...main, ...ts].slice(0, WQ.LANE_QUERIES_PER_REVIEW).map((q) => WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {}));
-      const overCap = main.length + ts.length - prefixQs.length;
+      const prefixQs = [...main, ...ts].map((q) => WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {}));
       const hostSet = new Set([...(ctx.hosts || []), ...profile.hosts].map((h) => String(h).replace(/^www\./, '').toLowerCase()));
       const lane = deps.waybackLane || WQ;
       const refused = new Set([...(deps.prefixRefusedHosts || PREFIX_REFUSED_RUN), ...lane.refusedHosts()]);
       const plan = WQ.planReview({ prefixQueries: prefixQs, priorCandidates: ctx.priorCandidates, hosts: hostSet, refused, cacheRead: (q) => lane.readPrefixCache(q) });
+      const overCap = plan.overCap.length;
       if (!prefixQs.length && !plan.exact.length) { res.tried.push(w ? 'no title token to search' : 'no date to anchor the search'); return res; }
       for (const body of plan.cached) res.candidates.push(...parseCdxCandidates(body, title));
       if (plan.cached.length) res.tried.push(`${plan.cached.length} prefix result(s) from the lane cache`);
@@ -546,14 +546,14 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
-      if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
+      if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap: asked on a later pass`); }
       // BRO-8741: scans too heavy to ever answer (504 on every try while a sibling query answered): typed and listed,
       // never pending and never a silent "no candidates" (gap-strategies writes WAYBACK_CDX 'scan_infeasible').
       const infeasible = plan.scanInfeasible || [];
       if (infeasible.length) { res.scanInfeasible = infeasible.map((q) => WQ.queryTarget(q)); res.tried.push(`${infeasible.length} prefix scan(s) scan_infeasible (HTTP 504 on every try while sibling queries answered): ${res.scanInfeasible.join(', ')}`); }
       // BRO-9097: what the open Wayback work is. Only an all-queued pass (the lane will ask every query) may count as
       // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / over-cap / refused queries are never asked.
-      if (res.pending || infeasible.length) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap), ...(infeasible.length ? { scanInfeasible: infeasible.length, scanInfeasibleTargets: res.scanInfeasible } : {}) };
+      if (res.pending || infeasible.length) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap, ...(infeasible.length ? { scanInfeasible: infeasible.length, scanInfeasibleTargets: res.scanInfeasible } : {}) };
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'COMMON_CRAWL') {
