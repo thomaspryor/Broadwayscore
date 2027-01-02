@@ -1,0 +1,26 @@
+{
+  "issueNumber": "bro-10538",
+  "planId": "c65f8fe2-10a1-4e7d-8e62-63e4d7cce28a",
+  "status": "pending",
+  "createdAt": "2027-01-02T14:15:48.005Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move the Edinburgh Choir of Man tour review from the London page to the tour page",
+    "steps": [
+      "Reviewed 2026-12-03 in Edinburgh on the tour, before the Marble Arch run opened on 2026-12-16: belongs on the tour page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-choir-of-man-marble-arch-off-west-end-2026/thereviewshub--adrian-ross.json",
+        "destPath": "the-choir-of-man-uk-tour-regional-2026/thereviewshub--adrian-ross.json",
+        "description": "Reviewed 2026-12-03 in Edinburgh on the tour, before the Marble Arch run opened on 2026-12-16: belongs on the tour page"
+      }
+    ]
+  }
+}
