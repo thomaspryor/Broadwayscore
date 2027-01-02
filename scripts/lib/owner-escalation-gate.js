@@ -52,6 +52,9 @@ const CLAUDE_REASONS = [
   // every single review. So, we get every single review." A site talking to us (a letter, a complaint) is still his call.
   ['site-blocks-robots', new RegExp(`^(?![\\s\\S]*${SITE_CONTACT})[\\s\\S]*(?:${READING}[\\s\\S]*${ROBOT_BLOCK}|${ROBOT_BLOCK}[\\s\\S]*${READING})`, 'i'),
     'a review site blocking automated readers is never a reason to stop reading it (owner rule, 2027-01-01: we get every single review). Keep reading it, and find another way in if the current one is refused'],
+  // "Which credit is supported by the original review?" passed four times because "credit" read as money (BRO-10570).
+  ['critic-byline', /\bwhich (?:critic'?s? |reviewer'?s? )?(?:credit|byline|critic) is (?:supported|correct|right|the real one)\b|\b(?:who|which critic) wrote (?:this|the|that) (?:\w+ )?review\b/i,
+    'a byline is a fact on the page. Read both saved texts and links, and keep the name that is printed there'],
   ['spam-read', /\bspam[- ]held\b|\bheld back as possible spam\b/i,
     'reading a held batch is a chore. A session with the private data repo reads it as data'],
 ];

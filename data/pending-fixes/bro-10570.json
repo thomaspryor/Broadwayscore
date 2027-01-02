@@ -1,0 +1,84 @@
+{
+  "issueNumber": "bro-10570",
+  "planId": "f2437b7e-8222-46ad-adc6-5670fbba5cba",
+  "status": "pending",
+  "createdAt": "2027-01-02T12:48:01.622Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two Time Out London reviews stored twice: one copy each, with the critic and date the printed archive gives and the web link and stars kept (BRO-10570, BRO-10572)",
+    "steps": [
+      "BRO-10570: Theatre Record, 16 Sep 2010, prints this review under Caroline McGinn; the web page shows no name",
+      "date the paper printed the review (Theatre Record)",
+      "same article from the printed archive; the web copy keeps the link and the stars",
+      "file name follows the corrected critic",
+      "BRO-10572: Theatre Record, 15 Sep 2014, prints this review under Laura Barnett; the web page shows no name",
+      "date the paper printed the review (Theatre Record)",
+      "same article from the printed archive; the web copy keeps the link and the stars",
+      "file name follows the corrected critic"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "deathtrap-west-end-2010/timeout-london--adam-feldman.json",
+        "field": "criticName",
+        "oldValue": "Adam Feldman",
+        "newValue": "Caroline McGinn",
+        "description": "BRO-10570: Theatre Record, 16 Sep 2010, prints this review under Caroline McGinn; the web page shows no name"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deathtrap-west-end-2010/timeout-london--adam-feldman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-09-16",
+        "description": "date the paper printed the review (Theatre Record)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "deathtrap-west-end-2010/timeout-london--caroline-mcginn.json",
+        "description": "same article from the printed archive; the web copy keeps the link and the stars"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "deathtrap-west-end-2010/timeout-london--adam-feldman.json",
+        "destPath": "deathtrap-west-end-2010/timeout-london--caroline-mcginn.json",
+        "description": "file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-west-end-2021/timeout-london--anya-ryan.json",
+        "field": "criticName",
+        "oldValue": "Anna Ryan",
+        "newValue": "Laura Barnett",
+        "description": "BRO-10572: Theatre Record, 15 Sep 2014, prints this review under Laura Barnett; the web page shows no name"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-west-end-2021/timeout-london--anya-ryan.json",
+        "field": "publishDate",
+        "oldValue": "2025-05-13",
+        "newValue": "2014-09-15",
+        "description": "date the paper printed the review (Theatre Record)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-play-that-goes-wrong-west-end-2021/timeout-london--laura-barnett.json",
+        "description": "same article from the printed archive; the web copy keeps the link and the stars"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-play-that-goes-wrong-west-end-2021/timeout-london--anya-ryan.json",
+        "destPath": "the-play-that-goes-wrong-west-end-2021/timeout-london--laura-barnett.json",
+        "description": "file name follows the corrected critic"
+      }
+    ]
+  }
+}

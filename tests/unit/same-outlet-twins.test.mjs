@@ -22,6 +22,12 @@ async function scanSameOutletTwins(options) {
   return result;
 }
 
+// BRO-10570: a byline is a fact on the page. An unresolved pair is worker work, never a question for the owner.
+function assertWorkerAlert(alert) {
+  assert.doesNotMatch(JSON.stringify(alert), /DECISION NEEDED|owner-judgment/);
+  assert.match(alert.hint, /Do not ask the owner/);
+}
+
 const story = (tag = 'scene') => Array.from({ length: 240 }, (_, i) => `${tag}${i} gives the actors another choice`).join(' ');
 const quote = 'This production gives the actors room to make every choice matter.';
 const file = (criticName, fullText = story(), extra = {}) => ({
@@ -53,6 +59,33 @@ test('a blank name loses to a real one; placeholder names are also blank', () =>
     const a = file(name), b = file('Ann Able');
     assert.deepEqual(pair(a, b), { copy: a.file, keep: b.file, reason: 'blank-byline' });
   }
+});
+
+test('BRO-10571: a signature right after the shared passage counts in the middle of a newsletter', () => {
+  const a = file('Ann Able');
+  const issue = (name, tail = '') => `${story('other')}. Another item.—Cam Cole (Hall)\n${story()}, and it holds.—${name} (Signature Center)\n${story('later')}${tail}`;
+  const ann = file('Ann Able', `${story()}, and it holds.`);
+  assert.deepEqual(pair(ann, file('Ben Baker', issue('Ann Able'))), { copy: 'ben-baker.json', keep: 'ann-able.json', reason: 'printed-byline' });
+  // His signature on another item of the same issue says nothing about this one.
+  assert.equal(pair(ann, file('Ben Baker', issue('Cam Cole', '. Not shared with the other copy at all, this one.—Ben Baker (Hall)'))).copy, null);
+  assert.equal(pair(a, file('Ben Baker', `${story()} praised by Ann Able in the lobby. ${story('later')}`)).copy, null);
+});
+
+test('BRO-10570/10572: a printed archive name alone never hides the copy that has the link and the stars', () => {
+  const printed = file('Ann Able', story(), { source: 'theatre-record', url: null }), web = file('Ben Baker', story(), { originalScore: '4/5' });
+  assert.equal(pair(printed, web).copy, null);
+});
+
+test('BRO-10573: two reviews that only share the site sidebar are not one article', () => {
+  const sidebar = Array.from({ length: 2600 }, (_, i) => `side${i}`).join(' ');
+  const a = file('Ann Able', `${story('one')} ${sidebar}`), b = file('Ben Baker', `${story('two')} ${sidebar}`);
+  assert.deepEqual(findSameOutletTwins([a, b]), []);
+  assert.equal(settleSameOutletTwin(a, b).reason, 'distinct-texts');
+  const copy = file('Ben Baker', `${story('one')} ${sidebar}`);
+  assert.equal(findSameOutletTwins([a, copy]).length, 1, 'a real copy is still found');
+  const head = (tag) => Array.from({ length: 200 }, (_, i) => `${tag}${i}`).join(' ');
+  assert.equal(findSameOutletTwins([file('Ann Able', `${head('menu')} ${story()}`), file('Ben Baker', `${head('nav')} ${story()}`)]).length, 1,
+    'different page headers over one review are still a copy');
 });
 
 test('no evidence reports the pair without hiding anything', () => {
@@ -224,7 +257,7 @@ test('unresolved pairs route one stable owner-alert-router card naming both file
     assert.deepEqual(f.writes, []);
     assert.equal(f.alerts.length, 1);
     assert.equal(f.alerts[0].disposition, 'auto');
-    assert.equal(f.alerts[0].verify.line, 'VERIFY: owner-judgment');
+    assertWorkerAlert(f.alerts[0]);
     assert.match(f.alerts[0].description, /Ann Able[\s\S]*Ben Baker/);
     const key = f.alerts[0].conditionKey;
     await scanSameOutletTwins({ ...f.options, rows: [row(b), row(a)] });
@@ -397,7 +430,7 @@ test('RULE21: unresolved inherited pairs route once, remain open and retry faile
   await routeSameOutletTwinReport(options);
   assert.equal(f.alerts.length, 1);
   assert.equal(f.alerts[0].conditionKey, conditionKey);
-  assert.equal(f.alerts[0].verify.line, 'VERIFY: owner-judgment');
+  assertWorkerAlert(f.alerts[0]);
   assert.deepEqual(f.resolved, []);
 });
 

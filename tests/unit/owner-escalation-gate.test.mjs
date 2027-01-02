@@ -445,3 +445,15 @@ test('armed: a refused DECISION NEEDED clears only itself; real close reasons wi
     comments: { nodes: [{ body: 'OWNER-CLEARED: not an owner call', createdAt: '2026-12-02T00:00:00Z' }] } };
   assert.equal(notify.ownerDecisionClosedReason(issue, notify.findOwnerDecisions([issue])[0], { env: {}, secret: 'x' }), 'owner-cleared');
 });
+
+test('BRO-10570: a critic credit is a byline, not money', () => {
+  const text = 'DECISION NEEDED: Which credit is supported by the original review?\n\na.json: Ann Able\nb.json: Ben Baker\n\nEvidence: text. Check the byline on each review page before changing either record.';
+  const r = gate.gateText(text, { env: {}, log: () => {} });
+  assert.deepEqual([r.refuse, r.verdict.code], [true, 'critic-byline']);
+  for (const q of ['Should we show which critic wrote each review on the show page?', 'Which byline do you want on your blog post?',
+    'Which credit do you want for the photo in the app store listing?', 'Which name is correct for the new newsletter: A or B?']) {
+    assert.equal(gate.checkOwnerAsk({ question: q }, { env: {} }).owner, true, q);
+  }
+  assert.equal(gate.moneyVerdict('Buy $40 of credits?'), 'money');
+  assert.equal(gate.moneyVerdict('Buy more credits for the new tool?'), 'money');
+});

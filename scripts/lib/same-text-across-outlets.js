@@ -182,6 +182,23 @@ function rowsAsFiledNow(files, rows) {
 const criticOf = (f) => !isPlaceholderCritic(f.data.criticName)
   ? f.data.criticName : (f.row && f.row.criticName) || f.data.criticName;
 
+// A page's sidebar and footer can be five times longer than its review, so two different reviews on one site read as one
+// article (the-price-2017: 2,649 identical closing words after two separate reviews of about 600). Comparing what is left
+// after the shared ending settles it. A real copy may also differ at the top (menus, captions), so both sides need more
+// words of their own than a page header has; anything shorter keeps the full comparison.
+const OWN_TEXT_MIN = 300;
+function twinOverlap(textA, textB) {
+  const whole = runOverlap(sixWordRuns(textA), sixWordRuns(textB));
+  if (whole === null || whole < OTHER_MIN) return whole;
+  const a = normalizeWords(textA).split(' '), b = normalizeWords(textB).split(' ');
+  let tail = 0;
+  while (tail < a.length && tail < b.length && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  if (Math.min(a.length, b.length) - tail < OWN_TEXT_MIN) return whole;
+  const own = (words) => sixWordRuns(words.slice(0, words.length - tail).join(' '));
+  const left = runOverlap(own(a), own(b));
+  return left !== null && left < SAME_CRITIC_MIN ? left : whole;
+}
+
 /** BRO-10455: compare published rows, including inherited ones, without choosing a name by score or file order. */
 function findSameOutletTwins(files) {
   const pairs = [];
@@ -196,7 +213,8 @@ function findSameOutletTwins(files) {
       if (!a.outletId || a.outletId !== b.outletId || a.file === b.file) continue;
       if (a.row && b.row && a.row.showId !== b.row.showId) continue;
       if (normalizeWords(criticOf(a)) === normalizeWords(criticOf(b))) continue;
-      const overlap = runOverlap(runsOf(a), runsOf(b));
+      let overlap = runOverlap(runsOf(a), runsOf(b));
+      if (overlap !== null && overlap >= OTHER_MIN) overlap = twinOverlap(a.data.fullText, b.data.fullText);
       const quote = (f) => normalizeWords(f.row ? f.row.pullQuote : f.data.pullQuote);
       const q = quote(a);
       const sameQuote = q.length >= 40 && q.split(' ').length >= 6 && q === quote(b);
@@ -218,9 +236,25 @@ function printedTwinBylines(text, candidates) {
   return names;
 }
 
+/**
+ * A newsletter signs each item where it ends ("...prop you up.—Dan Stahl (Signature Center"), so the signature sits in the
+ * middle of the page. It counts only when the words just before it are also in the other copy: that item is this review.
+ */
+function signedPassageBylines(text, otherText, candidates) {
+  const other = ` ${normalizeWords(otherText)} `;
+  const body = String(text || '');
+  return candidates.filter((name) => name && !isPlaceholderCritic(name)).filter((name) => {
+    const at = new RegExp(String.raw`[.!?]["”’)]*\s*[–—]\s*${name.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(String.raw`\s+`)}(?![\p{L}'’-])`, 'giu');
+    return [...body.matchAll(at)].some((m) => {
+      const before = normalizeWords(body.slice(Math.max(0, m.index - 200), m.index + 1)).split(' ').slice(-8);
+      return before.length === 8 && other.includes(` ${before.join(' ')} `);
+    });
+  });
+}
+
 /** Evidence hierarchy: printed byline, fetched page author, then a blank credit. Conflicts never hide either row. */
 function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true,
-  overlap = runOverlap(sixWordRuns(a.data.fullText), sixWordRuns(b.data.fullText)) } = {}) {
+  overlap = twinOverlap(a.data.fullText, b.data.fullText) } = {}) {
   // A copied pull quote can identify a pair to check, but a byline on one distinct
   // article says nothing about the other. Missing/short text remains quote-only.
   if (overlap !== null && overlap < OTHER_MIN) return { copy: null, keep: null, reason: 'distinct-texts' };
@@ -232,7 +266,9 @@ function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true,
     const keep = matches[0];
     return { copy: (keep === a ? b : a).file, keep: keep.file, reason };
   };
-  const printed = decision([a, b].flatMap((f) => printedTwinBylines(f.data.fullText, [criticOf(a), criticOf(b)])), 'printed-byline');
+  const names = [criticOf(a), criticOf(b)];
+  const printed = decision([[a, b], [b, a]].flatMap(([f, other]) => [...printedTwinBylines(f.data.fullText, names),
+    ...signedPassageBylines(f.data.fullText, other.data.fullText, names)]), 'printed-byline');
   if (printed) return printed;
   const page = decision(pageAuthors, 'page-author');
   if (page) return page;

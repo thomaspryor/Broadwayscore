@@ -107,10 +107,10 @@ async function routeSameOutletTwinReport({ report, currentRunId, currentRunAttem
   }
   for (const [conditionKey, p] of unresolved) {
     const result = await routeAlert({ conditionKey, title: `Check two credits for one ${p.outletId} review of ${p.showId}`,
-      // person-hold-ok: BRO-10455 explicitly requires the owner's attribution decision when neither text nor page supplies evidence; never guess a critic.
-      description: `DECISION NEEDED: Which credit is supported by the original review?\n\n${p.a}: ${p.critics[0]}\n${p.b}: ${p.critics[1]}\n\nEvidence: ${p.signal}; ${p.reason}. Both rows remain visible. Check the byline on each review page before changing either record.`,
+      // BRO-10570: this used to ask the owner. A byline is a fact on the page, so a worker reads both pages and settles it.
+      description: `One ${p.outletId} review of ${p.showId} is on the site under two critics.\n\n${p.a}: ${p.critics[0]}\n${p.b}: ${p.critics[1]}\n\nEvidence so far: ${p.signal}; ${p.reason}. Both rows remain visible.`,
       disposition: 'auto', severity: 'warning', category: 'Data Quality',
-      verify: { line: 'VERIFY: owner-judgment', note: 'Confirm the original byline for this pair; never choose by score, file length or alphabetical order.' } });
+      hint: 'Read both saved texts and both links. Printed signature or byline first, then the printed archive (source theatre-record prints the critic), then the page author; never choose by score, file length or alphabetical order. Fix it through a pending-fix plan and keep the copy that has the link and the star rating: when that copy has the wrong name, correct its critic and delete the other. If these are two different reviews, or the scan missed evidence that is there, fix same-text-across-outlets.js with this pair as its test. Do not ask the owner.' });
     if (!result || result.dispatchOk === false || result.delivered === false) throw new Error(`Twin alert delivery failed: ${conditionKey}`);
   }
   for (const [key, condition] of Object.entries(loadLedger().conditions || {})) {
