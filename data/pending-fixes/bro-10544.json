@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-10544",
+  "planId": "481247d3-a8be-4e4d-9040-546ea673da4a",
+  "status": "pending",
+  "createdAt": "2027-01-02T04:52:40.754Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Re-tier eight Bristol24/7 reviews hidden by a new advert; correct the link on the Observer's Cabaret review (it pointed at the critic's 2023 Romeo and Juliet column), which also drops that show's excerpt and refetches the text from the right page.",
+    "steps": [
+      "Re-tier eight full Bristol24/7 reviews marked invalid by the site's new mid-article adverts; all eight checked locally to flip to a usable tier, no other review in the corpus changes.",
+      "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Re-tier eight full Bristol24/7 reviews marked invalid by the site's new mid-article adverts; all eight checked locally to flip to a usable tier, no other review in the corpus changes.",
+        "script": "reclassify-invalid-reviews.js",
+        "args": "--file=application-39-uk-tour-regional-2026/bristol247--vihan.json,donald-ustinov-bath-regional-2026/bristol247--gill-kirk.json,grace-pervades-royal-bath-regional-2025/bristol247--gill-kirk.json,macbeth-tobacco-factory-regional-2026/bristol247--tom-henry.json,single-white-female-uk-tour-regional-2026/bristol247--gill-kirk.json,the-beautiful-future-is-coming-bristol-old-vic-regional-2025/bristol247--tom-dewey.json,treasure-island-bristol-old-vic-regional-2025/bristol247--martin-booth.json,wonder-boy-uk-tour-regional-2024/bristol247--samuel-fletcher.json --apply"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
+        "field": "url",
+        "oldValue": "https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic",
+        "newValue": "https://www.theguardian.com/stage/2021/dec/19/cabaret-playhouse-review-eddie-redmayne-jessie-buckley-best-of-enemies-young-vic-james-graham-trouble-in-mind-national-theatre",
+        "description": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json: url"
+      }
+    ]
+  }
+}

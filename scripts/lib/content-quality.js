@@ -339,6 +339,12 @@ const MID_TEXT_CHROME_BLOCKS = [
   // tiered full 4-7K reviews `invalid` and tripped the outlet invalid-content health row.
   { name: 'bristol247-member-appeal', maxGap: 300,
     start: 'Independent journalism is needed now', end: 'Community\\s+member\\s+Find\\s+out\\s+more' },
+  // BRO-10544: since December 2026 the same slot holds two other adverts, a gift-membership line and a
+  // business-network one ("Become a Member Today"). Eight full reviews from Jan 1-2 2027 read as a paywall.
+  { name: 'bristol247-gift-membership', maxGap: 400,
+    start: 'Gift\\s+a\\s+Bristol24/7\\s+membership', end: 'independent\\s+journalism\\s+in\\s+Bristol\\.\\s+Find\\s+out\\s+more' },
+  { name: 'bristol247-business-network', maxGap: 900,
+    start: "Join\\s+Bristol24/7['’]s\\s+influential\\s+Better\\s+Business\\s+Network", end: 'Join\\s+Better\\s+Business\\b' },
   // The newsletter block is the shared National World template (BRO-6824 follow-up, 11-03):
   // the same widget with a different newsletter name ships on Portsmouth News ("daily"),
   // The Scotsman ("Arts and Culture"), Yorkshire Post, Derbyshire Times and WarwickshireWorld

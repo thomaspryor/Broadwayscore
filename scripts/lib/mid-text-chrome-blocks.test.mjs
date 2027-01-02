@@ -175,3 +175,23 @@ test('Bristol24/7 footer (Become a member of Bristol24/7 ... newsletters) after 
   assert.ok(!/Become a member/i.test(stripMidTextChromeBlocks(t)));
   assert.equal(isGarbageContent(`Review ${foot}`).isGarbage, true);
 });
+
+// BRO-10544: Bristol24/7's December 2026 adverts (gift membership, then the business network's "Become a Member
+// Today") marked 8 full reviews `invalid`, so none of them counted on their show pages.
+const B247_GIFT = 'Gift a Bristol24/7 membership this festive season With freebies across Bristol, magazine delivery and free tickets to Bristol24/7 events. As a Community Interest Company (CIC) 100% of our profits are reinvested into our independent journalism in Bristol. Find out more';
+const B247_BUSINESS = "Join Bristol24/7's influential Better Business Network Connect and collaborate with local businesses Raise your profile across Bristol Make a positive impact on the city Free perks for all your staff Become a Member Today Be part of something bigger Grow your business. Build connections. Make Bristol better. Join Bristol24/7’s Better Business network and become part of a community of ambitious businesses working together to make a difference. Meet Bristol’s business leaders and decision-makers Get your business noticed through Bristol24/7 Build valuable partnerships and new opportunities Help shape a better future for Bristol Join Better Business";
+
+test('Bristol24/7 gift and business-network adverts mid-article are not a paywall', () => {
+  for (const advert of [`${B247_GIFT} ${B247_BUSINESS}`, B247_BUSINESS]) {
+    const t = `Review: Treasure Island ${PROSE} ${advert} Jayde Adams is impressive. ${PROSE}`;
+    const out = stripMidTextChromeBlocks(t);
+    assert.ok(!/Become a Member|Gift a Bristol|Better Business/.test(out), out.slice(0, 200));
+    assert.match(out, /Jayde Adams is impressive/);
+    assert.equal(classifyContentTier({ fullText: t, url: 'https://www.bristol247.com/a' }).contentTier, 'complete');
+  }
+});
+
+test('a Bristol24/7 teaser that stops at the advert keeps it, so it is still seen as cut short', () => {
+  const t = `Review: Treasure Island ${PROSE} ${B247_BUSINESS}`;
+  assert.equal(stripMidTextChromeBlocks(t), t);
+});

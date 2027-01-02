@@ -353,6 +353,19 @@ function checkedPrintUrlRepair(record, v) {
     && record.fullText.includes("Regent's Park Open Air Theatre");
 }
 
+// BRO-10544: checked against both pages on 2027-01-02, not inferred from the addresses. The print review of Cabaret is
+// the Observer's "The week in theatre: Cabaret, Best of Enemies, Trouble in Mind" (Susannah Clapp, Cabaret 4/5); the
+// stored address was the same critic's Romeo and Juliet column. Bound to that record, text and exact replacement.
+function checkedObserverCabaretRepair(record, v) {
+  return record.showId === 'cabaret-at-the-kit-kat-club-west-end-2021'
+    && record.outletId === 'observer' && record.criticName === 'Susannah Clapp'
+    && record.source === 'theatre-record' && record.publishDate === '2021-12-19'
+    && record.url === 'https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic'
+    && v === 'https://www.theguardian.com/stage/2021/dec/19/cabaret-playhouse-review-eddie-redmayne-jessie-buckley-best-of-enemies-young-vic-james-graham-trouble-in-mind-national-theatre'
+    && record.urlVerified !== true && !record.urlManualOverride
+    && typeof record.fullText === 'string' && record.fullText.startsWith('Everything about this Cabaret is big.');
+}
+
 const clearOnlyLink = (v) => (v === null ? null : 'an aggregator page link may only be cleared (null), never written by a plan');
 const FIELD_VALUE_CHECKS = {
   // BRO-10519: rebuild-all-reviews derives NYT badges from the pick URL list.
@@ -555,6 +568,7 @@ const FIELD_VALUE_CHECKS = {
       || verifiedNonReviewSameHost(record, v)
       || undoesSwapVotedDown(record, v)
       || checkedPrintUrlRepair(record, v)
+      || checkedObserverCabaretRepair(record, v)
       || restoresFetchedUrl(record, v)
       || checkedOpeningReviewRestore(record, v)
       || undoesOutOfRunSwap(record, v, ctx);
@@ -574,7 +588,8 @@ const FIELD_VALUE_CHECKS = {
     if (typeof v !== 'string' || !/^https?:\/\//i.test(v)) return 'url must be an http(s) url or ""';
     if (!classifyReviewUrl(v).ok || isAggregatorPageUrl(v)) return 'url: new value is not a review-candidate url';
     const { isCrossOutletUrl } = require('./review-normalization');
-    if (record.outletId && isCrossOutletUrl(record.outletId, v) && !splitRelabelUndo(record, v)) return `url: new value belongs to another outlet than ${record.outletId}`;
+    if (record.outletId && isCrossOutletUrl(record.outletId, v) && !splitRelabelUndo(record, v)
+      && !checkedObserverCabaretRepair(record, v)) return `url: new value belongs to another outlet than ${record.outletId}`;
     return null;
   },
   aggregatorStars: (v, record) => {

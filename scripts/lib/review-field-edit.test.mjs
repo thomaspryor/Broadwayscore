@@ -1357,3 +1357,18 @@ test('BRO-10380: a disproved wrong-byline mismatch can be cleared, never set', (
   assert.equal(edit({ criticName: 'A' }, 'misattributedFullText', null, true).ok, false);
   assert.equal(edit({ ...flagged, fullTextWrongAuthor: true }, 'misattributedFullText', true, false).ok, false);
 });
+
+// BRO-10544: the Observer's Cabaret review (printed 2021-12-19) linked to the critic's 2023 Romeo and Juliet column.
+test('url: the one checked Observer Cabaret address repair, and nothing near it', () => {
+  const wrong = 'https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic';
+  const good = 'https://www.theguardian.com/stage/2021/dec/19/cabaret-playhouse-review-eddie-redmayne-jessie-buckley-best-of-enemies-young-vic-james-graham-trouble-in-mind-national-theatre';
+  const rec = { showId: 'cabaret-at-the-kit-kat-club-west-end-2021', outletId: 'observer', criticName: 'Susannah Clapp', source: 'theatre-record', publishDate: '2021-12-19', url: wrong, fullText: 'Everything about this Cabaret is big. The original vision' };
+  const edit = (over, newValue = good) => applyReviewFieldEdit({ ...rec, ...over }, { field: 'url', oldValue: wrong, newValue }, stamp);
+  const ok = edit({});
+  assert.equal(ok.ok, true, ok.reason);
+  assert.equal(ok.record.url, good);
+  for (const over of [{ showId: 'cabaret-2024' }, { criticName: 'Kate Kellaway' }, { urlVerified: true }, { fullText: 'Another review' }, { publishDate: null }]) {
+    assert.equal(edit(over).ok, false, JSON.stringify(over));
+  }
+  assert.equal(edit({}, `${good}-2`).ok, false);
+});
