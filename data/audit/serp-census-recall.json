@@ -1,176 +1,780 @@
 {
-  "generatedAt": "2026-12-28T21:45:01.965Z",
+  "generatedAt": "2027-01-02T01:24:13.654Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
     "undatedCandidates": 5,
-    "truthUrls": 12,
-    "scopedUrls": 3,
-    "naiveUrls": 5,
-    "onDiskUrls": 9,
-    "newFromNaive": 3,
+    "truthUrls": 18,
+    "scopedUrls": 11,
+    "naiveUrls": 13,
+    "onDiskUrls": 12,
+    "newFromNaive": 2,
     "perArm": {
       "naive-p0": {
-        "found": 5,
+        "found": 7,
         "queries": 5,
         "failed": 0,
-        "recall": 0.417
+        "recall": 0.389
       },
       "naive-p1": {
-        "found": 0,
+        "found": 6,
         "queries": 5,
         "failed": 0,
-        "recall": 0
+        "recall": 0.333
       },
       "onDisk": {
-        "found": 9,
+        "found": 12,
         "queries": 5,
         "failed": 0,
-        "recall": 0.75
+        "recall": 0.667
       },
       "scoped-q0": {
-        "found": 3,
+        "found": 7,
         "queries": 5,
         "failed": 0,
-        "recall": 0.25
+        "recall": 0.389
       },
       "scoped-q1": {
-        "found": 3,
-        "queries": 4,
+        "found": 6,
+        "queries": 5,
         "failed": 0,
-        "recall": 0.25
+        "recall": 0.333
       }
     },
     "perFamily": {
       "naive": {
-        "found": 5,
+        "found": 13,
         "arms": 2,
         "failed": 0,
-        "recall": 0.417
+        "recall": 0.722
       },
       "onDisk": {
-        "found": 9,
+        "found": 12,
         "arms": 1,
         "failed": 0,
-        "recall": 0.75
+        "recall": 0.667
       },
       "scoped": {
-        "found": 3,
+        "found": 11,
         "arms": 2,
         "failed": 0,
-        "recall": 0.25
+        "recall": 0.611
       }
     },
     "byCategory": {
       "off-broadway": {
         "shows": 2,
-        "truthUrls": 6,
+        "truthUrls": 5,
         "families": {
           "naive": {
-            "found": 2,
+            "found": 1,
             "arms": 2,
             "failed": 0,
-            "recall": 0.333
+            "recall": 0.2
           },
           "onDisk": {
-            "found": 6,
+            "found": 4,
             "arms": 1,
             "failed": 0,
-            "recall": 1
+            "recall": 0.8
           },
           "scoped": {
             "found": 1,
             "arms": 2,
             "failed": 0,
-            "recall": 0.167
+            "recall": 0.2
           }
         }
       },
       "off-west-end": {
         "shows": 2,
-        "truthUrls": 5,
+        "truthUrls": 7,
         "families": {
           "naive": {
-            "found": 3,
+            "found": 6,
             "arms": 2,
             "failed": 0,
-            "recall": 0.6
+            "recall": 0.857
           },
           "onDisk": {
-            "found": 2,
+            "found": 5,
             "arms": 1,
             "failed": 0,
-            "recall": 0.4
+            "recall": 0.714
           },
           "scoped": {
-            "found": 2,
+            "found": 6,
             "arms": 2,
             "failed": 0,
-            "recall": 0.4
+            "recall": 0.857
           }
         }
       },
       "regional": {
         "shows": 1,
-        "truthUrls": 1,
+        "truthUrls": 6,
         "families": {
           "naive": {
-            "found": 0,
+            "found": 6,
             "arms": 2,
-            "failed": 0,
-            "recall": 0
-          },
-          "onDisk": {
-            "found": 1,
-            "arms": 1,
             "failed": 0,
             "recall": 1
           },
+          "onDisk": {
+            "found": 3,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.5
+          },
           "scoped": {
-            "found": 0,
+            "found": 4,
             "arms": 2,
             "failed": 0,
-            "recall": 0
+            "recall": 0.667
           }
         }
       }
     },
-    "scopedRecall": 0.25,
-    "naiveRecall": 0.417
+    "scopedRecall": 0.611,
+    "naiveRecall": 0.722
   },
   "shows": [
+    {
+      "showId": "la-fanciulla-del-west-off-broadway-2026",
+      "title": "La Fanciulla del West",
+      "market": "off-broadway",
+      "openingDate": "2026-12-31",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "us",
+      "naiveQuery": "La Fanciulla del West Metropolitan Opera House review",
+      "counts": {
+        "truth": 4,
+        "scoped": 1,
+        "naive": 1,
+        "onDisk": 3,
+        "offShowOnDisk": 0
+      },
+      "recall": {
+        "scoped": 0.25,
+        "naive": 0.25,
+        "onDisk": 0.75,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
+        "https://bachtrack.com/review-fanciulla-del-west-jones-mikneviciute-baek-maltman-metropolitan-opera-new-york-december-2026",
+        "https://www.thetimes.com/culture/classical-opera/article/la-fanciulla-del-west-review-puccinis-cowboy-caper-needs-tighter-reins-kf3x80lsc"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 1,
+          "urls": [
+            "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-opera-review.html"
+          ],
+          "hidden": [
+            {
+              "title": "La Fanciulla del West at The Metropolitan Opera: Puccini Western to ...",
+              "displayed_link": "https://www.facebook.com › brenda.zlamany › posts › ending-2026-on-a-high-n..."
+            },
+            {
+              "title": "Metropolitan Opera la fanciulla del west first look 2026 - Facebook",
+              "displayed_link": "https://www.facebook.com › Playbill › posts › the-metropolitan-operas-new-prod..."
+            },
+            {
+              "title": "The Metropolitan Opera: La Fanciulla Del West 26 January 6pm ...",
+              "displayed_link": "https://www.facebook.com › Watermark.Ivybridge › posts › the-metropolitan-ope..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"La Fanciulla del West\" review metropolitan",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › experience-one-of-operas-most-s..."
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › ... › Opera House › The Metropolitan Opera › Videos"
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › experience-one-of-operas-most-s..."
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › experience-one-of-operas-most-s..."
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › experience-one-of-operas-most-s..."
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › ... › Opera House › The Metropolitan Opera › Videos"
+            },
+            {
+              "title": "La Fanciulla de West is one of the most beautiful operas ever written ...",
+              "displayed_link": "https://www.facebook.com › ... › We are with you Placido!!! | Facebook"
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › ... › Opera House › The Metropolitan Opera › Videos"
+            },
+            {
+              "title": "Experience one of opera's most sweeping scores in the Met's new ...",
+              "displayed_link": "https://www.facebook.com › ... › Opera House › The Metropolitan Opera › Videos"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p0",
+          "query": "La Fanciulla del West Metropolitan Opera House review",
+          "page": 0,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
+          ],
+          "hidden": [
+            {
+              "title": "La Fanciulla del West opera review - Facebook",
+              "displayed_link": "https://www.facebook.com › Facebook Groups › High Notes | Facebook"
+            },
+            {
+              "title": "Revisiting Puccini La Fanciulla del West Met On Demand Oct 27, 2018",
+              "displayed_link": "https://classicalmusicguide.com › ... › Classical Music Chatterbox"
+            },
+            {
+              "title": "Am I the only one surprised by how underrated La Fanciulla del ...",
+              "displayed_link": "https://www.reddit.com › opera › comments › am_i_the_only_one_surprised_by_..."
+            },
+            {
+              "title": "La Fanciulla del West Rehearsals: Met Opera's New Production for ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › time-to-saddle-up-rehearsals-are-..."
+            },
+            {
+              "title": "Stream: La Fanciulla del West - Edinburgh Music Review",
+              "displayed_link": "https://www.edinburghmusicreview.com › reviews"
+            },
+            {
+              "title": "12/06/2010 - The Metropolitan Opera La fanciulla del West",
+              "displayed_link": "https://www.concertonet.com › scripts › review › ID_review=7160"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 3
+        },
+        {
+          "arm": "naive-p1",
+          "query": "La Fanciulla del West Metropolitan Opera House review",
+          "page": 1,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Eyvazov's heroic performance highlights Met's “La fanciulla del West”",
+              "displayed_link": "https://newyorkclassicalreview.com › 2018/10 › eyvazovs-heroic-performance-hi..."
+            },
+            {
+              "title": "La Fanciulla del West Reviews & Met Live in HD | Opera Scorecard",
+              "displayed_link": "https://broadwayscorecard.com › Opera"
+            },
+            {
+              "title": "GP at the Met: La Fanciulla del West | About the Opera - PBS",
+              "displayed_link": "https://www.pbs.org › wnet › gperf › gp-at-the-met-la-fanciulla-del-west-about-th..."
+            },
+            {
+              "title": "La Fanciulla del West Opens at the Met Opera Dec 31: New Puccini ...",
+              "displayed_link": "https://www.facebook.com › MetOpera › posts › yearning-for-true-love-tonight-d..."
+            },
+            {
+              "title": "Central City Opera 2024 Review: La Fanciulla del West - OperaWire",
+              "displayed_link": "https://operawire.com › News"
+            },
+            {
+              "title": "La Fanciulla del West at the Metropolitan Opera House Ticket",
+              "displayed_link": "https://www.tripadvisor.ie › ... › New York City › Things to do in New York City"
+            },
+            {
+              "title": "SeokJong Baek and Vida Miknevičiūtė in Act I - YouTube",
+              "displayed_link": "https://www.youtube.com › watch"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 3
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "https://bachtrack.com/review-fanciulla-del-west-jones-mikneviciute-baek-maltman-metropolitan-opera-new-york-december-2026",
+            "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
+            "https://www.thetimes.com/culture/classical-opera/article/la-fanciulla-del-west-review-puccinis-cowboy-caper-needs-tighter-reins-kf3x80lsc"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+      "title": "The Nutcracker Suite: Dorrance Dance",
+      "market": "off-broadway",
+      "openingDate": "2026-12-23",
+      "sampleState": "measured",
+      "sampleReason": "opened 9d ago",
+      "geo": "us",
+      "naiveQuery": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+      "counts": {
+        "truth": 1,
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 1,
+        "offShowOnDisk": 0
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "I have to be honest when it comes to The Nutcracker Suite - Instagram",
+              "displayed_link": "https://www.instagram.com › ..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p0",
+          "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+          "page": 0,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Dorrance Dance The Nutcracker Suite at NYU Skirball Dec 23-27",
+              "displayed_link": "https://www.facebook.com › ... › Dorrance Dance › Videos"
+            },
+            {
+              "title": "The Nutcracker Suite — Dorrance Dance - Theatr App",
+              "displayed_link": "https://www.theatr-app.com › Dance"
+            },
+            {
+              "title": "The Nutcracker Suite: Dorrance Dance - Off-Broadway Scorecard",
+              "displayed_link": "https://broadwayscorecard.com › show › the-nutcracker-suite-dorrance-dance-off-..."
+            },
+            {
+              "title": "The Nutcracker Suite: Dorrance Dance tickets",
+              "displayed_link": "https://www.newyorktheatreguide.com › show › 48629-the-nutcracker-suite--dorr..."
+            },
+            {
+              "title": "The Nutcracker Suite: Dorrance Dance | NYU BOX OFFICE",
+              "displayed_link": "https://tickets.nyu.edu › overview › thenutcrackersuite"
+            },
+            {
+              "title": "Dorrance Dance: The Nutcracker Suite Review - TheaterScene.net",
+              "displayed_link": "https://www.theaterscene.net › Dance"
+            },
+            {
+              "title": "Dorrance Dance's Nutcracker Suite a toe-tapping treat at the Joyce",
+              "displayed_link": "https://bachtrack.com › review-dorrance-nutcracker-suite-joyce-theater-new-york-..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 2
+        },
+        {
+          "arm": "naive-p1",
+          "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+          "page": 1,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Places to eat near NYU Skirball Center : r/AskNYC - Reddit",
+              "displayed_link": "https://www.reddit.com › AskNYC › comments › places_to_eat_near_nyu_skirbal..."
+            },
+            {
+              "title": "Outsiders, Outcasts, Rebels and Weirdos (Punk Culture 1976",
+              "displayed_link": "https://thelosangelesbeat.com › 2026/06 › outsiders-outcasts-rebels-and-weirdos-p..."
+            },
+            {
+              "title": "Basic science under threat: Lessons from the Skirball Institute",
+              "displayed_link": "https://pubmed.ncbi.nlm.nih.gov › ..."
+            },
+            {
+              "title": "Review: The 4th Witch at NYU Skirball Center - Exeunt Magazine NYC",
+              "displayed_link": "https://exeuntnyc.com › Reviews"
+            },
+            {
+              "title": "Skirball Museum of Biblical Archaeology In Jerusalem",
+              "displayed_link": "https://huc.edu › Public Programs & Events › Museums"
+            },
+            {
+              "title": "After giving a talk at NYU's Skirball Center today I visited ... - Facebook",
+              "displayed_link": "https://www.facebook.com › FrJamesMartin › posts › after-giving-a-talk-at-nyus-s..."
+            },
+            {
+              "title": "The William N. Skirball Writers' Center",
+              "displayed_link": "https://cuyahogalibrary.org › services › makerspaces › the-william-n-skirball-writ..."
+            },
+            {
+              "title": "Welcome to Noah's Ark at the Skirball™ - YouTube",
+              "displayed_link": "https://www.youtube.com › watch"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 1,
+          "accepted": 1,
+          "urls": [
+            "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
+      "title": "Scrooge: Cirque Extravaganza",
+      "market": "off-west-end",
+      "openingDate": "2026-12-23",
+      "sampleState": "measured",
+      "sampleReason": "opened 9d ago",
+      "geo": "gb",
+      "naiveQuery": "Scrooge: Cirque Extravaganza Excel London review",
+      "counts": {
+        "truth": 5,
+        "scoped": 4,
+        "naive": 4,
+        "onDisk": 3,
+        "offShowOnDisk": 2
+      },
+      "recall": {
+        "scoped": 0.8,
+        "naive": 0.8,
+        "onDisk": 0.6,
+        "censusPlusDisk": 0.8
+      },
+      "newFromNaive": [
+        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza"
+      ],
+      "missedByCensus": [
+        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Scrooge: Cirque Extravaganza\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 3,
+          "urls": [
+            "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
+            "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+            "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+            "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229"
+          ],
+          "hidden": [
+            {
+              "title": "Review of Scrooge Cirque Extravaganza at Excel London - Facebook",
+              "displayed_link": "https://www.facebook.com › wizardwalkofyork › posts › theres-only-the-killarne..."
+            },
+            {
+              "title": "Review: SCROOGE! CIRQUE EXTRAVAGANZA, ExCel London",
+              "displayed_link": "https://www.broadwayworld.com › westend"
+            },
+            {
+              "title": "Scrooge: A Cirque Extravaganza - London Theatreland",
+              "displayed_link": "https://www.london-theatreland.co.uk › shows › excel-london › scrooge-a-cirque-..."
+            },
+            {
+              "title": "Scrooge: Cirque Extravaganza London - Off-West End Scorecard",
+              "displayed_link": "https://broadwayscorecard.com › Home › Plays"
+            },
+            {
+              "title": "Looking for something different this Christmas? Scrooge: A ...",
+              "displayed_link": "https://www.facebook.com › ... › ExCeL London › Videos"
+            },
+            {
+              "title": "What a night! Scrooge: Cirque Extravaganza was absolutely ...",
+              "displayed_link": "https://www.instagram.com › reel › DhhrRcbRotT"
+            },
+            {
+              "title": "Scrooge: Cirque Extravaganza - Now Closed | ExCeL London",
+              "displayed_link": "https://www.westend.com › Shows › Family"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 1,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Scrooge: Cirque Extravaganza\" review excel",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229"
+          ],
+          "hidden": [
+            {
+              "title": "Looking for something different this Christmas? Scrooge: A ...",
+              "displayed_link": "https://www.facebook.com › ... › ExCeL London › Videos"
+            },
+            {
+              "title": "Scrooge Cirque Extravaganza London Review - TikTok",
+              "displayed_link": "https://www.tiktok.com › Discover"
+            },
+            {
+              "title": "Scrooge Cirque at Excel Centre review - Facebook",
+              "displayed_link": "https://www.facebook.com › bobbyseagull › posts › imagine-the-classic-scrooge-s..."
+            },
+            {
+              "title": "What a night! Scrooge: Cirque Extravaganza was absolutely ...",
+              "displayed_link": "https://www.instagram.com › reel › DhhrRcbRotT"
+            },
+            {
+              "title": "Review: SCROOGE! CIRQUE EXTRAVAGANZA, ExCel London",
+              "displayed_link": "https://www.threads.com › @broadwayworlduk"
+            },
+            {
+              "title": "Scrooge: Cirque Extravaganza Charles Dickens' timeless classic ...",
+              "displayed_link": "https://www.instagram.com › reel › DhfZXolRuV1"
+            },
+            {
+              "title": "Cirque Extravaganza at ExCeL London is a great option! One lucky ...",
+              "displayed_link": "https://www.instagram.com › reel › DhaXeTNgSU_"
+            },
+            {
+              "title": "S C R O O G E Cirque Extravaganza . Want to squeeze some final ...",
+              "displayed_link": "https://www.instagram.com › reel › DhdYVKnNLPf"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 2
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Scrooge: Cirque Extravaganza Excel London review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [
+            "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html"
+          ],
+          "hidden": [
+            {
+              "title": "Scrooge: Cirque Extravaganza - UK Theatre Reviews",
+              "displayed_link": "https://uktheatrereviews.com › Shows"
+            },
+            {
+              "title": "Scrooge - Cirque Extravaganza - Familytickets",
+              "displayed_link": "https://www.familytickets.com › Events"
+            },
+            {
+              "title": "Review of Scrooge Cirque Extravaganza at Excel London - Facebook",
+              "displayed_link": "https://www.facebook.com › wizardwalkofyork › posts › theres-only-the-killarne..."
+            },
+            {
+              "title": "Scrooge - Cirque Extravaganza reviews - London Theatre Direct",
+              "displayed_link": "https://uk.trustpilot.com › ... › Event ticket seller › London Theatre Direct Reviews"
+            },
+            {
+              "title": "London: Ticket to Scrooge! Cirque Extravaganza | GetYourGuide",
+              "displayed_link": "https://www.getyourguide.com › ... › Tours in London › ExCel London"
+            },
+            {
+              "title": "Scrooge: Cirque Extravaganza - Review - Beyond the Curtain",
+              "displayed_link": "https://www.beyondthecurtain.co.uk › 2026/12 › scrooge-cirque-extravaganza-re..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 1,
+          "hiddenUnknown": 3
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Scrooge: Cirque Extravaganza Excel London review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 10,
+          "accepted": 2,
+          "urls": [
+            "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+            "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
+            "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229"
+          ],
+          "hidden": [
+            {
+              "title": "Review: SCROOGE! CIRQUE EXTRAVAGANZA, ExCel London",
+              "displayed_link": "https://www.broadwayworld.com › westend"
+            },
+            {
+              "title": "Scrooge: Cirque Extravaganza tickets | London - TodayTix",
+              "displayed_link": "https://www.todaytix.com › London › Circus and Magic"
+            },
+            {
+              "title": "Review: Scrooge! Cirque Extravaganza (Blackpool Opera House)",
+              "displayed_link": "https://www.allthatdazzles.co.uk › post › review-scrooge-cirque-extravaganza-bla..."
+            },
+            {
+              "title": "Scrooge Cirque Extravaganza Reviews London | TikTok",
+              "displayed_link": "https://www.tiktok.com › Discover"
+            },
+            {
+              "title": "Review: SCROOGE! CIRQUE EXTRAVAGANZA, ExCel London",
+              "displayed_link": "https://www.threads.com › @broadwayworlduk"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 1,
+          "hiddenUnknown": 2
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
+            "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
+            "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
     {
       "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
       "title": "The Nutcracker And The Mouse King",
       "market": "off-west-end",
-      "openingDate": "2026-12-23",
+      "openingDate": "2026-12-22",
       "sampleState": "measured",
-      "sampleReason": "opened 5d ago",
+      "sampleReason": "opened 10d ago",
       "geo": "gb",
       "naiveQuery": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
       "counts": {
-        "truth": 4,
+        "truth": 2,
         "scoped": 2,
         "naive": 2,
         "onDisk": 2,
         "offShowOnDisk": 1
       },
       "recall": {
-        "scoped": 0.5,
-        "naive": 0.5,
-        "onDisk": 0.5,
-        "censusPlusDisk": 0.5
+        "scoped": 1,
+        "naive": 1,
+        "onDisk": 1,
+        "censusPlusDisk": 1
       },
-      "newFromNaive": [
-        "https://www.puppetcentre.org.uk/animations-online/reviews/nutcracker-and-mouse-king",
-        "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/11281941/The-Nutcracker-and-the-Mouse-King-review.html"
-      ],
-      "missedByCensus": [
-        "https://www.puppetcentre.org.uk/animations-online/reviews/nutcracker-and-mouse-king",
-        "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/11281941/The-Nutcracker-and-the-Mouse-King-review.html"
-      ],
+      "newFromNaive": [],
+      "missedByCensus": [],
       "supports": {
         "hasVenue": true,
         "hasPeople": false
@@ -182,27 +786,39 @@
           "page": 0,
           "geo": null,
           "raw": 10,
-          "accepted": 2,
+          "accepted": 1,
           "urls": [
             "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
             "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
           ],
           "hidden": [
             {
-              "title": "The Nutcracker and the Mouse King at Soho Theatre Walthamstow ...",
+              "title": "The Nutcracker and the Mouse King – Soho Theatre Walthamstow ...",
+              "displayed_link": "https://www.thereviewshub.com › Live Entertainment"
+            },
+            {
+              "title": "The kids have spoken, The Nutcracker & The Mouse King at Soho ...",
+              "displayed_link": "https://www.instagram.com › reel › DhSWdRgIcD8"
+            },
+            {
+              "title": "The nutcracker and the mouse king review walthamstow - Facebook",
+              "displayed_link": "https://www.facebook.com › EverythingTheatre › posts › review-the-nutcracker-a..."
+            },
+            {
+              "title": "The Nutcracker and the Mouse King - Theatre listing",
               "displayed_link": "https://www.britishtheatreguide.info › listings"
-            },
-            {
-              "title": "The Nutcracker and the Mouse King - Discover Waltham Forest",
-              "displayed_link": "https://www.discoverwalthamforest.co.uk › Event"
-            },
-            {
-              "title": "We kicked off our Christmas Eve with a little bit of magic ... - Instagram",
-              "displayed_link": "https://www.instagram.com › reel"
             },
             {
               "title": "The Reviews Hub - X",
               "displayed_link": "https://x.com › @TheReviewsHub"
+            },
+            {
+              "title": "The kids have spoken, The Nutcracker & The Mouse King at Soho ...",
+              "displayed_link": "https://www.facebook.com › sohotheatre › posts › the-kids-have-spoken-the-nutcr..."
+            },
+            {
+              "title": "Cash, card or cheese, please?  Things are about to ... - Instagram",
+              "displayed_link": "https://www.instagram.com › reel"
             },
             {
               "title": "Soho Theatre - Facebook",
@@ -211,21 +827,36 @@
           ],
           "ok": true,
           "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
+          "hiddenMatched": 1,
+          "hiddenUnknown": 1
         },
         {
           "arm": "scoped-q1",
           "query": "\"The Nutcracker And The Mouse King\" review soho",
           "page": 0,
           "geo": null,
-          "raw": 8,
-          "accepted": 2,
+          "raw": 9,
+          "accepted": 0,
           "urls": [
-            "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
             "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
           ],
           "hidden": [
+            {
+              "title": "The Nutcracker and the Mouse King – Soho Theatre Walthamstow ...",
+              "displayed_link": "https://www.thereviewshub.com › Live Entertainment"
+            },
+            {
+              "title": "No tutus. Just total mousey mayhem (and a live band) The ...",
+              "displayed_link": "https://www.facebook.com › ... › Performance Art Theatre › Soho Theatre › Videos"
+            },
+            {
+              "title": "No tutus. Just total mousey mayhem (and a live band ... - Facebook",
+              "displayed_link": "https://www.facebook.com › sohotheatre › posts › no-tutus-just-total-mousey-may..."
+            },
+            {
+              "title": "The Reviews Hub - X",
+              "displayed_link": "https://x.com › @TheReviewsHub"
+            },
             {
               "title": "No tutus. Just total mousey mayhem (and a live band ... - Facebook",
               "displayed_link": "https://www.facebook.com › sohotheatre › posts › no-tutus-just-total-mousey-may..."
@@ -241,7 +872,7 @@
           ],
           "ok": true,
           "error": null,
-          "hiddenMatched": 0,
+          "hiddenMatched": 1,
           "hiddenUnknown": 0
         },
         {
@@ -250,36 +881,40 @@
           "page": 0,
           "geo": "gb",
           "raw": 10,
-          "accepted": 2,
+          "accepted": 1,
           "urls": [
-            "https://www.puppetcentre.org.uk/animations-online/reviews/nutcracker-and-mouse-king",
-            "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/11281941/The-Nutcracker-and-the-Mouse-King-review.html"
+            "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+            "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/"
           ],
           "hidden": [
             {
-              "title": "Interview: A (Nut)cracking Christmas for a marvellous mousey musical!",
-              "displayed_link": "https://everything-theatre.co.uk › Interviews"
+              "title": "Review: The Nutcracker and the Mouse King, Soho Theatre",
+              "displayed_link": "https://everything-theatre.co.uk › Reviews"
             },
             {
-              "title": "London Theatre Reviews",
-              "displayed_link": "https://www.officialtheatre.com › reviews"
+              "title": "The Nutcracker and the Mouse King @sohotheatre \"A ... - Instagram",
+              "displayed_link": "https://www.instagram.com › ..."
             },
             {
-              "title": "Reviews - UK Theatre Network",
-              "displayed_link": "https://uktheatrenetwork.com › journal"
+              "title": "The Nutcracker And The Mouse King Tickets - Official London Theatre",
+              "displayed_link": "https://officiallondontheatre.com › All Shows"
             },
             {
-              "title": "2 - Musical Theatre Review",
-              "displayed_link": "https://musicaltheatrereview.com › page"
+              "title": "Little Bulb's Olivier-Nominated The Nutcracker and the Mouse King ...",
+              "displayed_link": "https://theatreweekly.com › little-bulbs-olivier-nominated-the-nutcracker-and-the-..."
             },
             {
-              "title": "comedy - Review Wizard",
-              "displayed_link": "https://reviewwizard.blog › tag › comedy"
+              "title": "The Nutcracker And The Mouse King London - Off-West End ...",
+              "displayed_link": "https://broadwayscorecard.com › Home › Plays"
+            },
+            {
+              "title": "The kids have spoken, The Nutcracker & The Mouse King at Soho ...",
+              "displayed_link": "https://www.facebook.com › ... › Performance Art Theatre › Soho Theatre › Videos"
             }
           ],
           "ok": true,
           "error": null,
-          "hiddenMatched": 0,
+          "hiddenMatched": 1,
           "hiddenUnknown": 0
         },
         {
@@ -292,38 +927,30 @@
           "urls": [],
           "hidden": [
             {
-              "title": "Chichester Festival Theatre: What's on, tickets and visiting",
-              "displayed_link": "https://www.cft.org.uk"
+              "title": "These pics might be a bit cheesy. Then again, they are a band of ...",
+              "displayed_link": "https://www.facebook.com › sohotheatre › posts › these-pics-might-be-a-bit-chees..."
             },
             {
-              "title": "The Minack Theatre",
-              "displayed_link": "https://minack.com"
+              "title": "Something smells a bit cheesy at Soho Theatre Walthamstow, as ...",
+              "displayed_link": "https://www.facebook.com › ... › Performance Art Theatre › Soho Theatre › Videos"
             },
             {
-              "title": "Marlowe Theatre: Homepage",
-              "displayed_link": "https://marlowetheatre.com"
+              "title": "Alice and I are heading into London for my first children's theatre ...",
+              "displayed_link": "https://www.instagram.com › DhPw_ofojDq"
             },
             {
-              "title": "The Unicorn Theatre",
-              "displayed_link": "https://www.unicorntheatre.com"
+              "title": "The kids have spoken, The Nutcracker & The Mouse King at Soho ...",
+              "displayed_link": "https://www.instagram.com › reel › DhSWdRgIcD8"
             },
             {
-              "title": "Upcoming Events at Emerson Colonial Theatre | Official Box Office",
-              "displayed_link": "https://us.atgtickets.com › Venues › Emerson Colonial Theatre"
-            },
-            {
-              "title": "Welcome to Shakespeare's Globe | London",
-              "displayed_link": "https://www.shakespearesglobe.com"
-            },
-            {
-              "title": "Upcoming Events at Kings Theatre | Official Box Office - ATG Tickets",
-              "displayed_link": "https://us.atgtickets.com › Venues › Kings Theatre"
+              "title": "The Nutcracker and the Mouse King review - The Guardian",
+              "displayed_link": "https://www.theguardian.com › stage › nov › the-nutcracker-and-the-mouse-king-..."
             }
           ],
           "ok": true,
           "error": null,
           "hiddenMatched": 0,
-          "hiddenUnknown": 0
+          "hiddenUnknown": 1
         },
         {
           "arm": "onDisk",
@@ -342,34 +969,33 @@
       ]
     },
     {
-      "showId": "tim-and-scrooge-off-broadway-2026",
-      "title": "Tim and Scrooge",
-      "market": "off-broadway",
+      "showId": "sleeping-beauty-birmingham-hippodrome-regional-2026",
+      "title": "Sleeping Beauty",
+      "market": "regional",
       "openingDate": "2026-12-21",
       "sampleState": "measured",
-      "sampleReason": "opened 7d ago",
+      "sampleReason": "opened 11d ago",
       "geo": "us",
-      "naiveQuery": "Tim and Scrooge 59E59 Theaters review",
+      "naiveQuery": "Sleeping Beauty Birmingham Hippodrome, Birmingham review",
       "counts": {
         "truth": 6,
-        "scoped": 1,
-        "naive": 2,
-        "onDisk": 6,
+        "scoped": 4,
+        "naive": 6,
+        "onDisk": 3,
         "offShowOnDisk": 1
       },
       "recall": {
-        "scoped": 0.167,
-        "naive": 0.333,
-        "onDisk": 1,
-        "censusPlusDisk": 1
+        "scoped": 0.667,
+        "naive": 1,
+        "onDisk": 0.5,
+        "censusPlusDisk": 0.833
       },
-      "newFromNaive": [],
+      "newFromNaive": [
+        "https://stylebham.com/review-matthew-bournes-sleeping-beauty"
+      ],
       "missedByCensus": [
-        "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
-        "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review",
-        "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
-        "https://stageandcinema.com/2026/12/20/tim-and-scrooge-musical-radio-play-review-59e59/",
-        "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/"
+        "https://www.britishtheatreguide.info/reviews/sleeping-beauty-birmingham-hipp-26339",
+        "https://stylebham.com/review-matthew-bournes-sleeping-beauty"
       ],
       "supports": {
         "hasVenue": true,
@@ -378,661 +1004,164 @@
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+          "query": "\"Sleeping Beauty\" Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 10,
-          "accepted": 1,
-          "urls": [
-            "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/"
-          ],
-          "hidden": [
-            {
-              "title": "Tim and Scrooge at 59E59 Theaters Off-Off-Broadway (Dec 16",
-              "displayed_link": "https://www.broadwayworld.com › off-off-broadway › regional › Tim-and-Scroo..."
-            },
-            {
-              "title": "\"Congrats to our Tim & Scrooge team! I don't seek out reviews, but ...",
-              "displayed_link": "https://www.instagram.com › DhQQwAPDeBm"
-            },
-            {
-              "title": "Cast Changes and Announcements - News From Broadway",
-              "displayed_link": "https://news.frombroadway.com › News From Broadway"
-            },
-            {
-              "title": "Tim and Scrooge Tickets | New York Theatre Guide",
-              "displayed_link": "https://www.newyorktheatreguide.com › Musicals"
-            }
-          ],
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [],
           "ok": true,
           "error": null,
           "hiddenMatched": 0,
-          "hiddenUnknown": 1
+          "hiddenUnknown": 0
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Tim and Scrooge\" review 59e59",
+          "query": "\"Sleeping Beauty\" review birmingham",
           "page": 0,
           "geo": null,
           "raw": 10,
-          "accepted": 1,
+          "accepted": 2,
           "urls": [
-            "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/"
+            "https://theatreandtonic.co.uk/blog/sleeping-beauty-birmingham-hippodrome-review",
+            "https://enjoy-things.com/sleeping-beauty-birmingham-hippodrome-review",
+            "https://www.westendbestfriend.co.uk/news/review-sleeping-beauty-birmingham-hippodrome",
+            "https://www.thereviewshub.com/sleeping-beauty-birmingham-hippodrome/"
           ],
           "hidden": [
             {
-              "title": "Tim and Scrooge - Off-Broadway Scorecard",
-              "displayed_link": "https://broadwayscorecard.com › Home › Musicals"
+              "title": "Sleeping Beauty review at Birmingham Hippodrome - Facebook",
+              "displayed_link": "https://www.facebook.com › northwestend › posts › review-sleeping-beauty-at-bir..."
             },
             {
-              "title": "Tim and Scrooge tickets | New York - TodayTix",
-              "displayed_link": "https://www.todaytix.com › New York › Musicals"
+              "title": "Birmingham 4   Sleeping Beauty REVIEW 2026/27 - YouTube",
+              "displayed_link": "https://www.youtube.com › watch"
             },
             {
-              "title": "Jack Quinn reviews Tim and Scrooge, an earnest musical that ...",
-              "displayed_link": "https://www.instagram.com › ..."
+              "title": "Sleeping Beauty – The Pantomime of Your Dreams, Birmingham ...",
+              "displayed_link": "https://www.reviewsgate.co.uk › all-reviews › sleeping-beauty-the-pantomime-of-..."
             },
             {
-              "title": "Nick Meglin Music: Neil Berg Director / Radio Adaptation - Facebook",
-              "displayed_link": "https://www.facebook.com › hidramas › posts › eva-heinemann-reviews-tim-and-..."
+              "title": "Review: SLEEPING BEAUTY, Birmingham Hippodrome",
+              "displayed_link": "https://www.westendbestfriend.co.uk › news › review-sleeping-beauty-birmingha..."
             },
             {
-              "title": "Review Roundup: HOSPITAL HOUR at The Culture Club",
-              "displayed_link": "https://news.frombroadway.com › News From Broadway › Reviews & Roundups"
+              "title": "Sleeping Beauty - Birmingham Hippodrome - The Reviews Hub",
+              "displayed_link": "https://www.thereviewshub.com › Region › Central"
+            },
+            {
+              "title": "Birmingham Hippodrome Panto: Sleeping Beauty Review & Tips",
+              "displayed_link": "https://www.tiktok.com › Rosie Travels (@arosieworldtravels) | TikTok"
             }
           ],
           "ok": true,
           "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 1
+          "hiddenMatched": 2,
+          "hiddenUnknown": 4
         },
         {
           "arm": "naive-p0",
-          "query": "Tim and Scrooge 59E59 Theaters review",
+          "query": "Sleeping Beauty Birmingham Hippodrome, Birmingham review",
           "page": 0,
           "geo": "us",
           "raw": 10,
-          "accepted": 1,
+          "accepted": 2,
           "urls": [
-            "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
-            "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review"
+            "https://www.britishtheatreguide.info/reviews/sleeping-beauty-birmingham-hipp-26339",
+            "https://enjoy-things.com/sleeping-beauty-birmingham-hippodrome-review",
+            "https://theatreandtonic.co.uk/blog/sleeping-beauty-birmingham-hippodrome-review"
           ],
           "hidden": [
             {
-              "title": "Tim and Scrooge Off-Broadway Musical: Tickets & Info",
-              "displayed_link": "https://www.broadwayworld.com › Shows"
+              "title": "Sleeping Beauty at Birmingham Hippodrome Review",
+              "displayed_link": "https://theatreandtonic.co.uk › blog › sleeping-beauty-birmingham-hippodrome-r..."
             },
             {
-              "title": "Nick Meglin Music: Neil Berg Director / Radio Adaptation - Facebook",
-              "displayed_link": "https://www.facebook.com › hidramas › posts › eva-heinemann-reviews-tim-and-..."
+              "title": "SLEEPING BEAUTY at the Birmingham Hippodrome - Best of Theatre",
+              "displayed_link": "https://www.bestoftheatre.co.uk › Best of Theatre News › London Theatre Reviews"
             },
             {
-              "title": "Review Roundup: TIM AND SCROOGE at 59E59 Theaters",
-              "displayed_link": "https://news.frombroadway.com › News From Broadway › Reviews & Roundups"
+              "title": "Sleeping Beauty – The Pantomime of Your Dreams, Birmingham ...",
+              "displayed_link": "https://www.reviewsgate.co.uk › all-reviews › sleeping-beauty-the-pantomime-of-..."
             },
             {
-              "title": "Tim and Scrooge - TDF",
-              "displayed_link": "https://www.tdf.org › On Stage › Show Finder"
+              "title": "REVIEW: Sleeping Beauty at the Hippodrome – festive escapism at ...",
+              "displayed_link": "https://www.facebook.com › ... › TV channel › Birmingham TV › Videos"
             },
             {
-              "title": "Tim and Scrooge Holiday Musical Radio Play Opening Night at ...",
-              "displayed_link": "https://www.facebook.com › neil.berg.7 › videos › opening-night-of-tim-and-scr..."
+              "title": "Sleeping Beauty at Birmingham Hippodrome - Facebook",
+              "displayed_link": "https://www.facebook.com › ... › MARK WHITNEY’S PANTOLAND | Facebook"
             },
             {
-              "title": "\"Tim and Scrooge\" at 59E59 Theaters - The 100 Word Review",
-              "displayed_link": "https://synthesizer-accordion-e2w3.squarespace.com › tim-and-scrooge-at-59e59-t..."
+              "title": "Birmingham Hippodrome Panto 2026: Sleeping Beauty | Rylan",
+              "displayed_link": "https://www.britishtheatre.com › London Theatre Tickets"
+            },
+            {
+              "title": "Sleeping Beauty pantomime at Birmingham Hippodrome – review",
+              "displayed_link": "https://www.whatsonstage.com › News › Reviews"
             }
           ],
           "ok": true,
           "error": null,
           "hiddenMatched": 1,
-          "hiddenUnknown": 1
+          "hiddenUnknown": 4
         },
         {
           "arm": "naive-p1",
-          "query": "Tim and Scrooge 59E59 Theaters review",
+          "query": "Sleeping Beauty Birmingham Hippodrome, Birmingham review",
           "page": 1,
           "geo": "us",
           "raw": 10,
-          "accepted": 0,
-          "urls": [],
+          "accepted": 3,
+          "urls": [
+            "https://www.thereviewshub.com/sleeping-beauty-birmingham-hippodrome/",
+            "https://www.westendbestfriend.co.uk/news/review-sleeping-beauty-birmingham-hippodrome",
+            "https://stylebham.com/review-matthew-bournes-sleeping-beauty"
+          ],
           "hidden": [
             {
-              "title": "Fox Theatre Atlanta | Broadway, Concerts, Private Events & History ...",
-              "displayed_link": "https://www.foxtheatre.org"
+              "title": "Sleeping Beauty Review - Fairy Powered Productions",
+              "displayed_link": "https://fairypoweredproductions.com › Home"
             },
             {
-              "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
-              "displayed_link": "https://www.youtube.com › watch"
+              "title": "The reviews are in for Sleeping Beauty Tickets are selling fast",
+              "displayed_link": "https://www.instagram.com › DhQeTtFDNDP"
             },
             {
-              "title": "San Diego Theatres | Official Website",
-              "displayed_link": "https://www.sandiegotheatres.org"
+              "title": "It was ok - Review of Birmingham Hippodrome, Birmingham, England",
+              "displayed_link": "https://www.tripadvisor.com › ... › Birmingham Hippodrome"
             },
             {
-              "title": "Playhouse Square",
-              "displayed_link": "https://www.playhousesquare.org"
+              "title": "Review: SLEEPING BEAUTY at Bristol Hippodrome",
+              "displayed_link": "https://stagetalkmagazine.com › ..."
             },
             {
-              "title": "Chanhassen Dinner Theatres: Homepage",
-              "displayed_link": "https://chanhassendt.com"
+              "title": "Review: Matthew Bourne's Sleeping Beauty, Birmingham Hippodrome",
+              "displayed_link": "https://warks.muddystilettos.co.uk › things-to-do › review-matthew-bournes-sleep..."
             },
             {
-              "title": "The Fabulous Fox Theatre",
-              "displayed_link": "https://www.fabulousfox.com"
-            },
-            {
-              "title": "Broadway Shows, Concerts, Events,… | The Orpheum Theatre Group",
-              "displayed_link": "https://www.orpheum-memphis.com"
+              "title": "The Sleeping Beauty at the Birmingham Hippodrome Review",
+              "displayed_link": "https://whatsgoodtodo.com › Entertainment"
             }
           ],
           "ok": true,
           "error": null,
           "hiddenMatched": 0,
-          "hiddenUnknown": 0
+          "hiddenUnknown": 5
         },
         {
           "arm": "onDisk",
           "query": null,
           "page": null,
-          "geo": null,
-          "raw": 6,
-          "accepted": 6,
-          "urls": [
-            "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
-            "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
-            "https://stageandcinema.com/2026/12/20/tim-and-scrooge-musical-radio-play-review-59e59/",
-            "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review",
-            "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
-            "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "odyssey-regional-2026",
-      "title": "Odyssey",
-      "market": "regional",
-      "openingDate": "2026-12-20",
-      "sampleState": "measured",
-      "sampleReason": "opened 8d ago",
-      "geo": "us",
-      "naiveQuery": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-      "counts": {
-        "truth": 1,
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 1,
-        "offShowOnDisk": 0
-      },
-      "recall": {
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
-      ],
-      "supports": {
-        "hasVenue": true,
-        "hasPeople": false
-      },
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Odyssey\" Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "Musical Theatre Review contributors pick their top shows of 2026",
-              "displayed_link": "https://musicaltheatrereview.com › musical-theatre-review-contributors-pick-their-..."
-            },
-            {
-              "title": "What Are the Reviews for Off-Broadway's Penelope, Starring Grace ...",
-              "displayed_link": "https://playbill.com › article › what-are-the-reviews-for-off-broadways-penelope-s..."
-            },
-            {
-              "title": "Penelope: An Epic New Musical - NYC - Show Score",
-              "displayed_link": "https://www.show-score.com › off-broadway-shows › penelope-an-epic-new-musi..."
-            },
-            {
-              "title": "Interview: Grace McLean on Giving Penelope a Midlife Odyssey",
-              "displayed_link": "https://www.theatermania.com › News › Interviews"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Odyssey\" review kreeger",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-          "page": 0,
-          "geo": "us",
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "Odyssey - Washington National Opera",
-              "displayed_link": "https://washnatopera.org › odyssey"
-            },
-            {
-              "title": "LIMITED RUN! Washington National Opera continues its journey of ...",
-              "displayed_link": "https://www.instagram.com › ..."
-            },
-            {
-              "title": "Odyssey Washington - Opera - Broadway Scorecard",
-              "displayed_link": "https://broadwayscorecard.com › Opera"
-            },
-            {
-              "title": "Arena Stage - All You SHOULD Know Before Going (2026 Reviews)",
-              "displayed_link": "https://www.tripadvisor.com › ... › Things to Do in Washington DC"
-            },
-            {
-              "title": "WNO's family-friendly 'Odyssey' at Arena is a total delight",
-              "displayed_link": "https://dctheaterarts.org › DC"
-            },
-            {
-              "title": "Experience THE ODYSSEY live at the Kreeger Theater",
-              "displayed_link": "https://dmv.kidsoutandabout.com › content › experience-odyssey-live-kreeger-the..."
-            },
-            {
-              "title": "The Odyssey opera at Arena Stage in Washington DC - Facebook",
-              "displayed_link": "https://www.facebook.com › KCOHOmusicians › posts › this-weekend-washingto..."
-            },
-            {
-              "title": "Washington National Opera: Odyssey – a family-friendly opera",
-              "displayed_link": "https://www.livemusicproject.org › events › washington-national-opera-odyssey-a..."
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-          "page": 1,
-          "geo": "us",
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "Theater of Witness | Creating Change. One Story at a Time.",
-              "displayed_link": "https://theaterofwitness.org"
-            },
-            {
-              "title": "Theatre Lab | Florida Atlantic University",
-              "displayed_link": "https://www.fau.edu › artsandletters › departments › theatrelab"
-            },
-            {
-              "title": "Lost Nation Theater: Welcome",
-              "displayed_link": "https://lostnationtheater.org"
-            },
-            {
-              "title": "Janet Jackson Drummer Hears Dream Theater For The First Time",
-              "displayed_link": "https://www.youtube.com › watch"
-            },
-            {
-              "title": "Fox Theatre Atlanta | Broadway, Concerts, Private Events & History ...",
-              "displayed_link": "https://www.foxtheatre.org"
-            },
-            {
-              "title": "Broadway Shows, Concerts, Events,… | The Orpheum Theatre Group",
-              "displayed_link": "https://www.orpheum-memphis.com"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 1,
-          "accepted": 1,
-          "urls": [
-            "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "west-end-does-christmas-2026-off-west-end-2026",
-      "title": "West End Does: Christmas 2026",
-      "market": "off-west-end",
-      "openingDate": "2026-12-20",
-      "sampleState": "measured",
-      "sampleReason": "opened 8d ago",
-      "geo": "gb",
-      "naiveQuery": "West End Does: Christmas 2026 St Marylebone Church review",
-      "counts": {
-        "truth": 1,
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 0,
-        "offShowOnDisk": 1
-      },
-      "recall": {
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 0,
-        "censusPlusDisk": 0
-      },
-      "newFromNaive": [
-        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
-      ],
-      "missedByCensus": [
-        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
-      ],
-      "supports": {
-        "hasVenue": true,
-        "hasPeople": false
-      },
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"West End Does: Christmas 2026\" West End review 2026",
-          "page": 0,
           "geo": null,
           "raw": 3,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"West End Does: Christmas 2026\" review marylebone",
-          "page": 0,
-          "geo": null,
-          "raw": 4,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "Handel's Messiah in London, Dec 19, 2026, 5 PM - Oazis",
-              "displayed_link": "https://oazis.app › Home › What's on › London"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p0",
-          "query": "West End Does: Christmas 2026 St Marylebone Church review",
-          "page": 0,
-          "geo": "gb",
-          "raw": 10,
-          "accepted": 1,
+          "accepted": 3,
           "urls": [
-            "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+            "https://www.britishtheatreguide.info/reviews/sleeping-beauty-birmingham-hipp-26339",
+            "https://enjoy-things.com/sleeping-beauty-birmingham-hippodrome-review",
+            "https://theatreandtonic.co.uk/blog/sleeping-beauty-birmingham-hippodrome-review"
           ],
-          "hidden": [
-            {
-              "title": "West End Does: Christmas - St Marylebone Church",
-              "displayed_link": "https://makeitmarylebone.co.uk › Events"
-            },
-            {
-              "title": "West End Does (@westenddoes) - Facebook",
-              "displayed_link": "https://www.facebook.com › Pages › Interest"
-            },
-            {
-              "title": "West End Does: Christmas 2026 Tickets",
-              "displayed_link": "https://www.westendtheatre.com › Shows"
-            },
-            {
-              "title": "West End Does: Christmas 2026 - London - Ents24",
-              "displayed_link": "https://www.ents24.com › london-events › st-marylebone-parish-church › west-en..."
-            },
-            {
-              "title": "We are delighted to announce 'West End Does: Christmas' returns ...",
-              "displayed_link": "https://www.instagram.com › DdmHirWCA-3"
-            },
-            {
-              "title": "West End Does: Christmas Live in London | Halibuts",
-              "displayed_link": "https://halibuts.com › events › eventdetail › 161907-359690-west_end_does:_chri..."
-            },
-            {
-              "title": "West End Does: Christmas 2026 - Ticketline",
-              "displayed_link": "https://www.ticketline.co.uk › west-end-does:-christmas-2026-1-tickets › tour"
-            },
-            {
-              "title": "Festival of Lessons and Carols 2026 in London - Oazis",
-              "displayed_link": "https://oazis.app › Home › What's on › London"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p1",
-          "query": "West End Does: Christmas 2026 St Marylebone Church review",
-          "page": 1,
-          "geo": "gb",
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "[PDF] Annual Fraud Report 2026 - UK Finance",
-              "displayed_link": "https://www.ukfinance.org.uk › system › files › 2026-06 › UK+Finance+Fra..."
-            },
-            {
-              "title": "Small Business Equity Tracker 2026 | British Business Bank",
-              "displayed_link": "https://www.british-business-bank.co.uk › ... › Back to Research and Publications"
-            },
-            {
-              "title": "Race Highlights | 2026 Abu Dhabi Grand Prix - YouTube",
-              "displayed_link": "https://www.youtube.com › watch"
-            },
-            {
-              "title": "Student Generative Artificial Intelligence Survey 2026 - HEPI",
-              "displayed_link": "https://www.hepi.ac.uk › Reports"
-            },
-            {
-              "title": "2026 — Year in Search - YouTube",
-              "displayed_link": "https://www.youtube.com › watch"
-            },
-            {
-              "title": "Budget 2026 (HTML) - GOV.UK",
-              "displayed_link": "https://www.gov.uk › ... › Government spending › Budget 2026 document"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "that-math-show-return-off-broadway-2026",
-      "title": "That Math Show",
-      "market": "off-broadway",
-      "openingDate": "2026-12-19",
-      "sampleState": "measured",
-      "sampleReason": "opened 9d ago",
-      "geo": "us",
-      "naiveQuery": "That Math Show Theater 555 review",
-      "counts": {
-        "truth": 0,
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 0,
-        "offShowOnDisk": 0
-      },
-      "recall": {
-        "scoped": 1,
-        "naive": 1,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [],
-      "supports": {
-        "hasVenue": true,
-        "hasPeople": false
-      },
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"That Math Show\" Off-Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 6,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "That Math Show on Instagram: \"Audience testimonials are in, and ...",
-              "displayed_link": "https://www.instagram.com › reel › DhTUiTWTVad"
-            },
-            {
-              "title": "That Math Show",
-              "displayed_link": "https://www.thatmathshow.com"
-            },
-            {
-              "title": "Broadway shows for kids and families",
-              "displayed_link": "https://news.frombroadway.com › News From Broadway › Features"
-            },
-            {
-              "title": "This Week at TheaterScene.net: December 14–20, 2026",
-              "displayed_link": "https://www.theaterscene.net › Features"
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p0",
-          "query": "That Math Show Theater 555 review",
-          "page": 0,
-          "geo": "us",
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "That Math Show Tickets | New York Theatre Guide",
-              "displayed_link": "https://www.newyorktheatreguide.com › Immersive Experiences"
-            },
-            {
-              "title": "That Math Show - TDF",
-              "displayed_link": "https://www.tdf.org › On Stage › Show Finder"
-            },
-            {
-              "title": "That Math Show is Playing Off-Broadway This Summer",
-              "displayed_link": "https://maa.org › news › mathematics-on-a-new-stage-that-math-show-is-playing-..."
-            },
-            {
-              "title": "Theater 555",
-              "displayed_link": "https://theater555.venuetix.com"
-            },
-            {
-              "title": "That Math Show - Off-Broadway Scorecard",
-              "displayed_link": "https://broadwayscorecard.com › show › that-math-show-return-off-broadway-20..."
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "naive-p1",
-          "query": "That Math Show Theater 555 review",
-          "page": 1,
-          "geo": "us",
-          "raw": 10,
-          "accepted": 0,
-          "urls": [],
-          "hidden": [
-            {
-              "title": "iPhone Duo Review: First Generation Fun! - YouTube",
-              "displayed_link": "https://www.youtube.com › watch"
-            },
-            {
-              "title": "Articles, Reviews and Measurements of Audio Products",
-              "displayed_link": "https://www.audiosciencereview.com › forum › Audio+Reviews"
-            },
-            {
-              "title": "iPhone 18 Pro: A Photographer's Review - YouTube",
-              "displayed_link": "https://www.youtube.com › watch"
-            },
-            {
-              "title": "The Massachusetts Review - A quarterly of literature, the arts, and ...",
-              "displayed_link": "https://massreview.org"
-            },
-            {
-              "title": "Systematic Review and Meta-analysis of Selected Health Effects of ...",
-              "displayed_link": "https://www.healtheffects.org › publication › systematic-review-and-meta-analysis..."
-            }
-          ],
-          "ok": true,
-          "error": null,
-          "hiddenMatched": 0,
-          "hiddenUnknown": 0
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
           "ok": true,
           "error": null
         }
@@ -1043,47 +1172,47 @@
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-28",
-      "generatedAt": "2026-12-28T21:45:01.965Z",
+      "date": "2027-01-02",
+      "generatedAt": "2027-01-02T01:24:13.654Z",
       "method": 2,
       "naivePages": 2,
       "shows": 5,
-      "informativeShows": 4,
+      "informativeShows": 5,
       "excluded": {},
-      "truthUrls": 12,
-      "onDiskUrls": 9,
-      "newFromNaive": 3,
-      "offShowOnDisk": 3,
+      "truthUrls": 18,
+      "onDiskUrls": 12,
+      "newFromNaive": 2,
+      "offShowOnDisk": 4,
       "hiddenResults": {
-        "raw": 161,
-        "hidden": 89,
-        "matched": 1,
-        "unknown": 3
+        "raw": 167,
+        "hidden": 112,
+        "matched": 9,
+        "unknown": 31
       },
       "families": {
-        "naive": 0.417,
-        "onDisk": 0.75,
-        "scoped": 0.25
+        "naive": 0.722,
+        "onDisk": 0.667,
+        "scoped": 0.611
       },
       "arms": {
-        "naive-p0": 0.417,
-        "naive-p1": 0,
-        "onDisk": 0.75,
-        "scoped-q0": 0.25,
-        "scoped-q1": 0.25
+        "naive-p0": 0.389,
+        "naive-p1": 0.333,
+        "onDisk": 0.667,
+        "scoped-q0": 0.389,
+        "scoped-q1": 0.333
       },
-      "combinedRecall": 0.75,
+      "combinedRecall": 0.889,
       "familyYield": {
-        "naive": 1,
-        "onDisk": 1.8,
-        "scoped": 0.6
+        "naive": 2.6,
+        "onDisk": 2.4,
+        "scoped": 2.2
       },
       "armYield": {
-        "naive-p0": 1,
-        "naive-p1": 0,
-        "onDisk": 1.8,
-        "scoped-q0": 0.6,
-        "scoped-q1": 0.6
+        "naive-p0": 1.4,
+        "naive-p1": 1.2,
+        "onDisk": 2.4,
+        "scoped-q0": 1.4,
+        "scoped-q1": 1.2
       },
       "armsFailed": {
         "naive-p0": 0,
@@ -1097,7 +1226,7 @@
         "naive-p1": 5,
         "onDisk": 5,
         "scoped-q0": 5,
-        "scoped-q1": 4
+        "scoped-q1": 5
       },
       "slotSupport": {
         "scoped-q1": 5,
@@ -1107,38 +1236,38 @@
       "byCategory": {
         "off-broadway": {
           "shows": 2,
-          "truthUrls": 6,
+          "truthUrls": 5,
           "families": {
-            "naive": 0.333,
-            "onDisk": 1,
-            "scoped": 0.167
+            "naive": 0.2,
+            "onDisk": 0.8,
+            "scoped": 0.2
           }
         },
         "off-west-end": {
           "shows": 2,
-          "truthUrls": 5,
+          "truthUrls": 7,
           "families": {
-            "naive": 0.6,
-            "onDisk": 0.4,
-            "scoped": 0.4
+            "naive": 0.857,
+            "onDisk": 0.714,
+            "scoped": 0.857
           }
         },
         "regional": {
           "shows": 1,
-          "truthUrls": 1,
+          "truthUrls": 6,
           "families": {
-            "naive": 0,
-            "onDisk": 1,
-            "scoped": 0
+            "naive": 1,
+            "onDisk": 0.5,
+            "scoped": 0.667
           }
         }
       },
       "sampleIds": [
+        "la-fanciulla-del-west-off-broadway-2026",
+        "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+        "scrooge-cirque-extravaganza-off-west-end-2026",
         "the-nutcracker-and-the-mouse-king-off-west-end-2026",
-        "tim-and-scrooge-off-broadway-2026",
-        "odyssey-regional-2026",
-        "west-end-does-christmas-2026-off-west-end-2026",
-        "that-math-show-return-off-broadway-2026"
+        "sleeping-beauty-birmingham-hippodrome-regional-2026"
       ]
     },
     "judgement": {
@@ -1147,47 +1276,47 @@
       "regressions": [],
       "dips": [],
       "latest": {
-        "date": "2026-12-28",
-        "generatedAt": "2026-12-28T21:45:01.965Z",
+        "date": "2027-01-02",
+        "generatedAt": "2027-01-02T01:24:13.654Z",
         "method": 2,
         "naivePages": 2,
         "shows": 5,
-        "informativeShows": 4,
+        "informativeShows": 5,
         "excluded": {},
-        "truthUrls": 12,
-        "onDiskUrls": 9,
-        "newFromNaive": 3,
-        "offShowOnDisk": 3,
+        "truthUrls": 18,
+        "onDiskUrls": 12,
+        "newFromNaive": 2,
+        "offShowOnDisk": 4,
         "hiddenResults": {
-          "raw": 161,
-          "hidden": 89,
-          "matched": 1,
-          "unknown": 3
+          "raw": 167,
+          "hidden": 112,
+          "matched": 9,
+          "unknown": 31
         },
         "families": {
-          "naive": 0.417,
-          "onDisk": 0.75,
-          "scoped": 0.25
+          "naive": 0.722,
+          "onDisk": 0.667,
+          "scoped": 0.611
         },
         "arms": {
-          "naive-p0": 0.417,
-          "naive-p1": 0,
-          "onDisk": 0.75,
-          "scoped-q0": 0.25,
-          "scoped-q1": 0.25
+          "naive-p0": 0.389,
+          "naive-p1": 0.333,
+          "onDisk": 0.667,
+          "scoped-q0": 0.389,
+          "scoped-q1": 0.333
         },
-        "combinedRecall": 0.75,
+        "combinedRecall": 0.889,
         "familyYield": {
-          "naive": 1,
-          "onDisk": 1.8,
-          "scoped": 0.6
+          "naive": 2.6,
+          "onDisk": 2.4,
+          "scoped": 2.2
         },
         "armYield": {
-          "naive-p0": 1,
-          "naive-p1": 0,
-          "onDisk": 1.8,
-          "scoped-q0": 0.6,
-          "scoped-q1": 0.6
+          "naive-p0": 1.4,
+          "naive-p1": 1.2,
+          "onDisk": 2.4,
+          "scoped-q0": 1.4,
+          "scoped-q1": 1.2
         },
         "armsFailed": {
           "naive-p0": 0,
@@ -1201,7 +1330,7 @@
           "naive-p1": 5,
           "onDisk": 5,
           "scoped-q0": 5,
-          "scoped-q1": 4
+          "scoped-q1": 5
         },
         "slotSupport": {
           "scoped-q1": 5,
@@ -1211,38 +1340,38 @@
         "byCategory": {
           "off-broadway": {
             "shows": 2,
-            "truthUrls": 6,
+            "truthUrls": 5,
             "families": {
-              "naive": 0.333,
-              "onDisk": 1,
-              "scoped": 0.167
+              "naive": 0.2,
+              "onDisk": 0.8,
+              "scoped": 0.2
             }
           },
           "off-west-end": {
             "shows": 2,
-            "truthUrls": 5,
+            "truthUrls": 7,
             "families": {
-              "naive": 0.6,
-              "onDisk": 0.4,
-              "scoped": 0.4
+              "naive": 0.857,
+              "onDisk": 0.714,
+              "scoped": 0.857
             }
           },
           "regional": {
             "shows": 1,
-            "truthUrls": 1,
+            "truthUrls": 6,
             "families": {
-              "naive": 0,
-              "onDisk": 1,
-              "scoped": 0
+              "naive": 1,
+              "onDisk": 0.5,
+              "scoped": 0.667
             }
           }
         },
         "sampleIds": [
+          "la-fanciulla-del-west-off-broadway-2026",
+          "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+          "scrooge-cirque-extravaganza-off-west-end-2026",
           "the-nutcracker-and-the-mouse-king-off-west-end-2026",
-          "tim-and-scrooge-off-broadway-2026",
-          "odyssey-regional-2026",
-          "west-end-does-christmas-2026-off-west-end-2026",
-          "that-math-show-return-off-broadway-2026"
+          "sleeping-beauty-birmingham-hippodrome-regional-2026"
         ]
       },
       "comparedArms": 3,
