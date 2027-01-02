@@ -17,6 +17,10 @@ test('a good-day stuck panel does not raise its oldest card as a problem', () =>
   assert.equal(R.isGoodDayStuckClaim(claim, panel(5)), true);
 });
 
+test('a quote of the panel heading alone is dropped on a good day too', () => {
+  assert.equal(R.isGoodDayStuckClaim({ quote: 'Stuck: quiet for 7 days or open for 21, nothing scheduled' }, panel(5)), true);
+});
+
 test('a bad day, another quote, or another report is still judged', () => {
   assert.equal(R.isGoodDayStuckClaim(claim, panel(13)), false);
   assert.equal(R.isGoodDayStuckClaim({ quote: 'site: 2 issues' }, panel(5)), false);
