@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-10540c",
+  "planId": "6c30a276-3d21-4b62-8845-40c55f06e971",
+  "status": "pending",
+  "createdAt": "2027-01-02T07:01:29.457Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two Times opening reviews carried listing quotes from later productions: the 2012 Glengarry Glen Ross revival on the 1984 page and Charles Mee's Big Love (2015) on the 1991 Tracey Ullman play. Quotes cleared so the reviews are scored on their own text.",
+    "steps": [
+      "glengarry-glen-ross-1984/nytimes--unknown.json: dtliExcerpt",
+      "glengarry-glen-ross-1984/nytimes--unknown.json: showScoreExcerpt",
+      "the-big-love-1991/nytimes--unknown.json: dtliExcerpt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "glengarry-glen-ross-1984/nytimes--unknown.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "149e00f783eb749238815546d938767e8c0d72dc98b9c658cf5a64783f58fd74",
+        "newValue": null,
+        "description": "glengarry-glen-ross-1984/nytimes--unknown.json: dtliExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "glengarry-glen-ross-1984/nytimes--unknown.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "f8a66f3373fa9ddbe99847d411adf5529570553fbae9faa93a738f0a3f237383",
+        "newValue": null,
+        "description": "glengarry-glen-ross-1984/nytimes--unknown.json: showScoreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-big-love-1991/nytimes--unknown.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "2e0826951d88ed489e76920536be9fc8fa0de96812bfb89c5fa27f388af9881f",
+        "newValue": null,
+        "description": "the-big-love-1991/nytimes--unknown.json: dtliExcerpt"
+      }
+    ]
+  }
+}
