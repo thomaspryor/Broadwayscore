@@ -12,7 +12,7 @@
  * a fast path that saves the claim call on later page loads.
  */
 
-import { formatClosingLabel } from '@/lib/closing-label';
+import { formatClosingLabel, getClosingExtensionCount } from '@/lib/closing-label';
 import { productionTitleKey } from '../../scripts/lib/production-title-key';
 
 /** Only accounts this young get the welcome; older ones (e.g. made on iOS) never do. */
@@ -91,6 +91,7 @@ export interface WelcomeShowSource {
   category?: string;
   openingDate?: string | null;
   closingDate?: string | null;
+  closingExtensionCount?: number | null;
   images?: { poster?: string; thumbnail?: string };
   reviewCount: number;
   /** Critic Score as the show cards show it (criticScore.score); null/absent = none yet. */
@@ -208,8 +209,9 @@ export interface WelcomeWantShow {
   image: string;
   /** Critic Score, shown on the poster like every other poster shelf. */
   score: number;
-  /** Only when it closes within WELCOME_WANT_CLOSING_DAYS: "Closes Dec 14". */
+  /** Only when the closing or extension date is within WELCOME_WANT_CLOSING_DAYS. */
   closingDate: string | null;
+  closingExtensionCount: number;
 }
 
 export const WELCOME_WANT_COUNT = 12;
@@ -255,18 +257,19 @@ export function pickWantShows(
       image: (s.images?.poster || s.images?.thumbnail) as string,
       score: Math.round(s.score as number),
       closingDate: s.closingDate && s.closingDate <= closingBy ? s.closingDate : null,
+      closingExtensionCount: getClosingExtensionCount(s),
     });
   }
   return out;
 }
 
-/** "Closes Dec 14" under a poster that closes soon; null when there is no usable date. */
-export function welcomeClosesLabel(closingDate: string | null | undefined): string | null {
+/** Closing or extension label under a poster; null when there is no usable date. */
+export function welcomeClosesLabel(closingDate: string | null | undefined, closingExtensionCount?: number | null): string | null {
   if (!closingDate || !/^\d{4}-\d{2}-\d{2}$/.test(closingDate)) return null;
   const d = new Date(`${closingDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return null;
   const short = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  return formatClosingLabel({ closingDate }, short);
+  return formatClosingLabel({ closingDate, closingExtensionCount }, short);
 }
 
 // ─── Tapping a poster ───────────────────────────────────────────────────

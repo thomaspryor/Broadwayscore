@@ -20,6 +20,7 @@ export async function GET() {
     category: s.category,
     openingDate: s.openingDate,
     closingDate: s.closingDate,
+    closingExtensionCount: s.closingExtensionCount,
     images: s.images,
     reviewCount: s.criticScore?.reviewCount ?? 0,
     score: s.criticScore?.score ?? null,
