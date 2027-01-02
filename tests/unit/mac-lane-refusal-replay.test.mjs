@@ -172,6 +172,7 @@ test('a branch blocks its card only while its work is neither on main nor saved 
   const look = (id) => listWorkBranchStatuses(`linear:${id}`, { repoDir: dir })[0];
   try {
     git('init', '-q', '--bare', '-b', 'main', origin);
+    for (const [k, v] of [['gc.auto', '0'], ['gc.autoDetach', 'false'], ['maintenance.auto', 'false'], ['receive.autogc', 'false']]) git('-C', origin, 'config', k, v);
     git('init', '-q', '-b', 'main', dir);
     git('remote', 'add', 'origin', origin);
     commit('a.txt', 'one\n', 'base');
