@@ -198,6 +198,16 @@ test('BRO-8827: queries over the per-review cap are asked on later passes, so a 
   assert.ok(!third.pending && !third.error, `every query answered: ${JSON.stringify(third.tried)}`);
 });
 
+test('BRO-8827: every prefix too broad and no link to look up reads not applicable, never a "no candidates" answer', async () => {
+  freshLane();
+  const p = { hosts: ['variety.com'], prefixes: [], datePath: null };
+  const deps = { ...noPace, indexBreaker: {}, prefixRefusedHosts: new Set(), fetchText: async () => { throw new Error('asked'); } };
+  const ctx = mk({ profile: p, hosts: ['variety.com'], priorCandidates: [] });
+  const r = await UF.runMethod('WAYBACK_CDX', ctx, deps);
+  assert.ok(!r.error && !r.pending);
+  assert.equal(UF.methodNotApplicable('WAYBACK_CDX', r, ctx), true);
+});
+
 test('lane: one drainer at a time; refused hosts expire; a query failing every pass is parked (not re-queued) until its cooldown', async () => {
   const dir = freshLane();
   const q1 = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/a/2018/&matchType=prefix', { from: '2018', to: '2019' });

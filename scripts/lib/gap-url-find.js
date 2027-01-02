@@ -543,6 +543,8 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       }
       for (const q of plan.pending) lane.enqueuePrefix(q, { showId: review.showId, outletId: review.outletId });
       if (plan.notApplicable.length) res.tried.push(`${plan.notApplicable.length} prefix quer${plan.notApplicable.length === 1 ? 'y' : 'ies'} not applicable (host-wide or section-wide scan too broad to answer): exact lookups only`);
+      // BRO-8827: every query too broad and no link to look up = the index was never asked: not a "no candidates" answer.
+      if (plan.notApplicable.length === prefixQs.length && !plan.exact.length) res.tried.push('nothing narrow enough to ask the archive');
       if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
@@ -552,7 +554,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const infeasible = plan.scanInfeasible || [];
       if (infeasible.length) { res.scanInfeasible = infeasible.map((q) => WQ.queryTarget(q)); res.tried.push(`${infeasible.length} prefix scan(s) scan_infeasible (HTTP 504 on every try while sibling queries answered): ${res.scanInfeasible.join(', ')}`); }
       // BRO-9097: what the open Wayback work is. Only an all-queued pass (the lane will ask every query) may count as
-      // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / over-cap / refused queries are never asked.
+      // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / refused queries are not asked, over-cap ones only on a later pass.
       if (res.pending || infeasible.length) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap, ...(infeasible.length ? { scanInfeasible: infeasible.length, scanInfeasibleTargets: res.scanInfeasible } : {}) };
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
@@ -1231,7 +1233,7 @@ function methodNotApplicable(method, r, ctx) {
   const t = (r.tried || []).join(' | ');
   if (method === 'OUTLET_SITEMAP') return /no sitemap adapter/.test(t);
   if (method === 'SLUG_GUESS') return !(ctx.templates || []).length;
-  if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') return /no outlet host known|no date to anchor the search|no crawl covers/.test(t);
+  if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') return /no outlet host known|no date to anchor the search|no crawl covers|nothing narrow enough to ask/.test(t);
   return false;
 }
 

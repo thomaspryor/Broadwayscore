@@ -76,7 +76,7 @@ const OPTS = {
   outlets: list(arg('outlet')),
   classes: list(arg('class')),
   show: arg('show'),
-  reviews: list(arg('review')),
+  reviews: require('./lib/review-key-filter').parseReviewKeys(process.argv.slice(2)),
   only: arg('strategy'),
   recentOnly: flag('recent-only'),
   historicOnly: flag('historic-only'),
@@ -724,6 +724,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   // BRO-8690: optional shorter index budgets for a search the loop blocks on (off unless GAP_URL_FIND_INPLACE_*_BUDGET_MS is set).
   const ufInPlaceBudgets = UFP.inPlaceMethodBudgets();
   console.log(`  URL_FIND: ${ufPool.eligibleCount} planned searches, ${UFP.urlFindConcurrency()} at a time, up to ${ufLookahead} ahead of the loop; target ${PO.urlFindTargetPerRun()} a run`);
+  if (OPTS.reviews) { const un = require('./lib/review-key-filter').unplannedKeys(OPTS.reviews, todo); if (un.length) console.log(`  --review: ${un.length} of ${OPTS.reviews.size} not planned (not an open gap, or waiting on a cooldown): ${un.join(', ')}`); }
   console.log(`\n${todo.length} candidates with a strategy; running ${work.length}. ${runCeiling != null ? `Run ceiling ${ceiling}` : `Daily ceiling ${ceiling} (accepted today so far: ${L.acceptedToday(rows)})`}.`);
 
   const stats = { attempted: 0, accepted: 0, byStrategy: {} };

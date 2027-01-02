@@ -5,7 +5,7 @@
  * route and an error are NOT answers; a method that never ran (found by an earlier method, no outlet host) is not
  * in the denominator.
  */
-const ANSWERED = new Set(['found', 'found_unreadable', 'found_refused_live', 'no_candidates', 'candidates_refused', 'superseded_only', 'scan_infeasible']);
+const ANSWERED = new Set(['found', 'found_unreadable', 'found_refused_live', 'no_candidates', 'candidates_refused', 'more_candidates', 'scan_infeasible']);
 const NOT_RUN = new Set(['not_applicable']);
 
 /** @param {Array<{detail:{methods:object}}>} rows @returns {{applicable:number, answered:number, rate:number|null, byStatus:object}} */
