@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T02:08:52.763Z",
+  "generatedAt": "2027-01-02T14:18:12.026Z",
   "shows": {
     "parade-2023": {
       "capitalization": 7000000,
@@ -95,6 +95,122 @@
       "model": "gpt-6.2-sol",
       "researchTrigger": "manual",
       "sourceVerifyAttempts": 1
+    },
+    "blue-man-group-a-new-holiday-surprise": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Limited Broadway engagement still open as of January 2, 2027, with a scheduled closing of January 3, 2027. No verified capitalization, weekly running cost, or recoupment status was found. Box-office grosses and modeled break-even were not used to infer recoupment.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/blue-man-group-a-new-holiday-surprise-548150",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://broadwaydirect.com/blue-man-group-a-new-holiday-surprise-heres-what-we-know/",
+          "date": "2026-09-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.theamericanquorum.com/blue-man-group-seven-week-broadway-debut/",
+          "date": "2026-09-23"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1ywr4x4/christmas_grosses_analysis_week_ending_december_20/",
+          "date": "2026-12-29"
+        },
+        {
+          "type": "manual",
+          "url": "https://runrate.show/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.alchemyproductiongroup.com/",
+          "date": null
+        }
+      ],
+      "title": "Blue Man Group “A New Holiday Surprise”",
+      "slug": "blue-man-group-a-new-holiday-surprise",
+      "openingDate": "2026-11-17",
+      "status": "open",
+      "researchedAt": "2027-01-02T14:15:23.743Z",
+      "model": "gpt-6.2-sol",
+      "researchTrigger": "manual"
+    },
+    "inter-alia": {
+      "capitalization": 7000000,
+      "capitalizationSource": "SEC Form D (May 5, 2026): “Total Offering Amount $7,000,000.” https://www.sec.gov/Archives/edgar/data/2133084/000213308426000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The $7 million is the Form D equity offering amount, not a verified final budget or amount raised. No verified weekly running cost or recoupment announcement was found.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2133084/000213308426000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-05-05"
+        },
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2133084/000213308426000001/0002133084-26-000001-index.htm",
+          "date": "2026-05-05"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/equity-audition/INTER-ALIA-Inter-Alia-Broadway-LLC-2026-51773",
+          "date": "2026-07-30"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/inter-alia-546489",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://runrate.show/shows/8d957838-c066-4b95-a743-3053c5f01bdb",
+          "date": "2026-12-27"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1ywr4x4/christmas_grosses_analysis_week_ending_december_20/",
+          "date": "2026-12-29"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.p3.productions/shows/inter-alia/",
+          "date": null
+        }
+      ],
+      "title": "Inter Alia",
+      "slug": "inter-alia",
+      "openingDate": "2026-12-01",
+      "status": "open",
+      "researchedAt": "2027-01-02T14:18:12.026Z",
+      "model": "gpt-6.2-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2027-01-02T02:47:18.728Z"
