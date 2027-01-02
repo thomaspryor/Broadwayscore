@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10533-f",
   "planId": "619d081e-4455-46b2-b472-c1be2b407e49",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T08:19:51.981Z",
   "submitter": {
     "name": null,
@@ -95,5 +95,54 @@
         "description": "harmony-2023/hollywood-reporter--angie-han.json: showScoreExcerpt"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T08:46:21.878Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/chicagotribune--chris-jones.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/chicagotribune--chris-jones.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/washpost--peter-marks.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/washpost--peter-marks.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/theatermania--david-gordon.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/variety--trish-deitch.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/variety--trish-deitch.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/hollywood-reporter--angie-han.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harmony-2023/hollywood-reporter--angie-han.json showScoreExcerpt: [sha256 matched] -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
