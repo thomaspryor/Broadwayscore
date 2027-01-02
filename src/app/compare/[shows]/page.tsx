@@ -13,7 +13,7 @@ import { getAudienceBuzz } from '@/lib/data-audience';
 import { getAudienceGrade, getAudienceGradeClasses, hasEnoughAudienceReviews } from '@/lib/audience-grade-utils';
 import { getShowAwards } from '@/lib/data-awards';
 import { getShowGrosses } from '@/lib/data-grosses';
-import { getAllComparisonSlugs, parseComparisonSlug } from '@/config/comparisons';
+import { COMPARISON_PAIRS, getAllComparisonSlugs, parseComparisonSlug } from '@/config/comparisons';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
 import { isLondonMarket, getCurrencySymbol, getMarketLabel } from '@/lib/market-utils';
 import { rushOffer, lotterySentence, comparisonCopy, offerText, closingRowLabel, comparisonListLinks, isGenreTag } from '../../../../scripts/lib/comparison-ticket-facts';
@@ -23,6 +23,7 @@ import { sortTicketLinks } from '@/lib/ticket-utils';
 import Breadcrumb from '@/components/Breadcrumb';
 import { showFormatTitle } from '@/lib/show-format';
 import { getBrowseSlug } from '@/lib/browse-slugs';
+import { creditsForRoles, relatedComparisonPairs, writerCredits } from '../../../../scripts/lib/compare-credits';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { jsonLdHtml } from '@/lib/json-ld';
 
@@ -165,6 +166,12 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const marketB = getMarketLabel(showB.category, showB.venue);
   const copy = comparisonCopy(showA.title, showB.title, marketA, marketB);
   const listLinks = comparisonListLinks(marketA, marketB);
+  // Resolve before slicing so a pair with a missing show does not use up a slot.
+  const livePairs = COMPARISON_PAIRS.filter(([a, b]) => getShowBySlug(a) && getShowBySlug(b));
+  const relatedLinks = relatedComparisonPairs(livePairs, [showA.slug, showB.slug]).map(([a, b]) => ({
+    href: `/compare/${a}-vs-${b}`,
+    label: `${getShowBySlug(a)!.title} vs ${getShowBySlug(b)!.title}`,
+  }));
   const lotteryLine = lotterySentence(
     { title: showA.title, symbol: currencyA, price: openLotteryPrice(lotteryRushA) },
     { title: showB.title, symbol: currencyB, price: openLotteryPrice(lotteryRushB) });
@@ -198,11 +205,11 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
 
   // Creative team helpers
   const getCreative = (show: typeof showA, roles: string[]) =>
-    show.creativeTeam?.find(m => roles.includes(m.role));
+    creditsForRoles(show.creativeTeam, roles);
   const directorA = getCreative(showA, ['Director']);
   const directorB = getCreative(showB, ['Director']);
-  const bookA = getCreative(showA, ['Book', 'Playwright', 'Written By', 'Writer']);
-  const bookB = getCreative(showB, ['Book', 'Playwright', 'Written By', 'Writer']);
+  const bookA = writerCredits(showA.creativeTeam, showA.type);
+  const bookB = writerCredits(showB.creativeTeam, showB.type);
   const musicA = getCreative(showA, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
   const musicB = getCreative(showB, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
 
@@ -279,14 +286,27 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
 
   // Creative team link
   // Only Broadway credits have a /creative page; anyone else stays plain text, not a 404 link (BRO-9498).
-  function CreativeLink({ member }: { member: { name: string; role: string } | undefined }) {
-    if (!member) return <span className="text-fg-muted">–</span>;
+  function CreativeLink({ member }: { member: { name: string; role: string } }) {
     const href = getCreativeLink(member.name, member.role);
     if (!href) return <span className="text-gray-300">{member.name}</span>;
     return (
       <Link href={href} className="text-gray-300 hover:text-brand transition-colors border-b border-dashed border-white/20 hover:border-brand">
         {member.name}
       </Link>
+    );
+  }
+
+  function CreativeLinks({ members }: { members: { name: string; role: string }[] }) {
+    if (!members.length) return <span className="text-fg-muted">–</span>;
+    return (
+      <>
+        {members.map((member, i) => (
+          <span key={member.name}>
+            {i > 0 && <span className="text-gray-300">, </span>}
+            <CreativeLink member={member} />
+          </span>
+        ))}
+      </>
     );
   }
 
@@ -402,13 +422,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 label="Tonys"
                 valueA={awardsA?.tony ? (
                   <Link href={`/show/${showA.slug}#awards`} className="group">
-                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsA.tony.wins?.length ?? 0} wins</span>
+                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsA.tony.wins?.length ?? 0} {awardsA.tony.wins?.length === 1 ? 'win' : 'wins'}</span>
                     <span className="block text-[11px] text-fg-muted">{awardsA.tony.nominations ?? 0} {awardsA.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
                 valueB={awardsB?.tony ? (
                   <Link href={`/show/${showB.slug}#awards`} className="group">
-                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsB.tony.wins?.length ?? 0} wins</span>
+                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsB.tony.wins?.length ?? 0} {awardsB.tony.wins?.length === 1 ? 'win' : 'wins'}</span>
                     <span className="block text-[11px] text-fg-muted">{awardsB.tony.nominations ?? 0} {awardsB.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
@@ -568,28 +588,28 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           )}
 
           {/* ── CREATIVE TEAM ── */}
-          {(directorA || directorB || bookA || bookB || musicA || musicB) && (
+          {(directorA.length + directorB.length + bookA.length + bookB.length + musicA.length + musicB.length > 0) && (
             <>
               <SectionLabel>Creative Team</SectionLabel>
-              {(bookA || bookB) && (
+              {(bookA.length + bookB.length > 0) && (
                 <Row
-                  label={bookA?.role === 'Playwright' || bookB?.role === 'Playwright' ? 'Playwright' : 'Book'}
-                  valueA={<CreativeLink member={bookA} />}
-                  valueB={<CreativeLink member={bookB} />}
+                  label={creditsForRoles([...bookA, ...bookB], ['Playwright']).length ? 'Playwright' : 'Book'}
+                  valueA={<CreativeLinks members={bookA} />}
+                  valueB={<CreativeLinks members={bookB} />}
                 />
               )}
-              {(showA.type === 'musical' || showB.type === 'musical') && (musicA || musicB) && (
+              {(showA.type === 'musical' || showB.type === 'musical') && (musicA.length + musicB.length > 0) && (
                 <Row
                   label="Music"
-                  valueA={<CreativeLink member={musicA} />}
-                  valueB={<CreativeLink member={musicB} />}
+                  valueA={<CreativeLinks members={musicA} />}
+                  valueB={<CreativeLinks members={musicB} />}
                 />
               )}
-              {(directorA || directorB) && (
+              {(directorA.length + directorB.length > 0) && (
                 <Row
                   label="Director"
-                  valueA={<CreativeLink member={directorA} />}
-                  valueB={<CreativeLink member={directorB} />}
+                  valueA={<CreativeLinks members={directorA} />}
+                  valueB={<CreativeLinks members={directorB} />}
                 />
               )}
             </>
@@ -686,7 +706,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         <div className="mt-8 pt-6 border-t border-white/10">
           <h3 className="font-bold text-white text-base mb-3">More Comparisons</h3>
           <div className="flex flex-wrap gap-2">
-            {listLinks.map((link) => (
+            {[...relatedLinks, ...listLinks].map((link) => (
               <Link key={link.href} href={link.href} className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
                 {link.label}
               </Link>
