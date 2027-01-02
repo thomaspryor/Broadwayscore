@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="text-center mb-10">
         <h1 className="text-4xl sm:text-5xl font-extrabold text-white">Privacy Policy</h1>
-        <p className="text-gray-400 mt-3">Last updated: December 14, 2026</p>
+        <p className="text-gray-400 mt-3">Last updated: January 2, 2027</p>
       </div>
 
       <div className="card p-6 sm:p-8 space-y-6">
@@ -65,7 +65,10 @@ export default function PrivacyPage() {
               <h3 className={h3}>Ratings, reviews and history</h3>
               <p>
                 The ratings, written reviews and notes you add, photos you attach to a review in the app, and
-                the dates you saw each show. These are visible only to you.
+                the dates you saw each show. These are visible only to you unless you turn on a shared link to your
+                Seen list. Anyone with the link can then see the shows you&apos;ve seen, with your dates, star
+                ratings and the name you choose, without an account. Your written reviews, notes and photos are
+                not shown there. Turning the link off stops access to the page.
               </p>
             </div>
             <div>

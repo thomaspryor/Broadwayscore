@@ -28,6 +28,18 @@ test('every place that saves a rating says who can see it', () => {
   }
 });
 
+test('My Shows confirms after every kind of save, practice mode included', () => {
+  const src = readFileSync('src/app/my-shows/MyShowsClient.tsx', 'utf8');
+  const body = src.slice(src.indexOf('const handleInlineRatingSave'), src.indexOf('}, [isMockMode, user, ratingTarget, effectiveRemoveFromWatchlist'));
+  assert.equal(body.match(/\bconfirmSaved\(\);/g)?.length, 2);
+  assert.ok(body.lastIndexOf('confirmSaved();') > body.lastIndexOf('throw new Error'), 'confirm only after the write succeeded');
+});
+
+test('the privacy page admits ratings can be shared by link', () => {
+  const src = readFileSync('src/app/privacy/page.tsx', 'utf8').replace(/\s+/g, ' ');
+  assert.match(src, /These are visible only to you unless you turn on a shared link/);
+});
+
 test('the message never claims only the reader can see it: a diary can be shared by link', () => {
   const src = readFileSync('src/components/user/RatingSavedMessage.tsx', 'utf8');
   assert.match(src, /PRIVATE_UNLESS_SHARED = 'Private unless you share it'/);
