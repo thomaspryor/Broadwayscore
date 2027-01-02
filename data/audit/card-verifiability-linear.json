@@ -1,34 +1,10 @@
 {
-  "generatedAt": "2027-01-01T13:54:31.721Z",
-  "total": 168,
-  "armedCount": 166,
-  "refusedCount": 2,
-  "byKind": {
-    "no-section": 1,
-    "shape": 1
-  },
-  "refused": [
-    {
-      "id": "BRO-10486",
-      "name": "Explain the December Gemini (Google Cloud) cost increase",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10486/explain-the-december-gemini-google-cloud-cost-increase",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2027-01-01T12:54:41.888Z",
-      "notForWorkers": "a session is working on it"
-    },
-    {
-      "id": "BRO-10140",
-      "name": "Gmail reader on the Mac is signed out since the Dec 25 password reset (needs new app password)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10140/gmail-reader-on-the-mac-is-signed-out-since-the-dec-25-password-reset",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: ~/.claude/bin/gmail search inbox --days 1 --limit 1)",
-      "kind": "shape",
-      "createdAt": "2026-12-28T15:46:27.189Z",
-      "notForWorkers": "parked on something only a person can give"
-    }
-  ],
+  "generatedAt": "2027-01-02T12:50:40.387Z",
+  "total": 157,
+  "armedCount": 157,
+  "refusedCount": 0,
+  "byKind": {},
+  "refused": [],
   "standing": [
     "BRO-9243",
     "BRO-9098",
@@ -36,19 +12,289 @@
     "BRO-4745"
   ],
   "ownerJudgmentLimbo": {
-    "total": 103,
-    "checked": 103,
+    "total": 91,
+    "checked": 91,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-10492",
-      "name": "Spend-record step can push a branch's unlanded commits to main",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10492/spend-record-step-can-push-a-branchs-unlanded-commits-to-main",
-      "cmd": "node --test tests/unit/spend-ledger-push-main-only.test.mjs",
+      "id": "BRO-10567",
+      "name": "British Theatre reviews: read the star rating from the headline when the stars line is missing",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10567/british-theatre-reviews-read-the-star-rating-from-the-headline-when",
+      "cmd": "node --test tests/unit/british-theatre-headline-stars.test.mjs",
       "missingPaths": [
-        "tests/unit/spend-ledger-push-main-only.test.mjs"
+        "tests/unit/british-theatre-headline-stars.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10562",
+      "name": "Full rebuild's push merge drops good reviews a fast rebuild left out",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10562/full-rebuilds-push-merge-drops-good-reviews-a-fast-rebuild-left-out",
+      "cmd": "node --test tests/unit/push-merge-keeps-released-rows.test.mjs",
+      "missingPaths": [
+        "tests/unit/push-merge-keeps-released-rows.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10561",
+      "name": "A forced refetch wipes a page-rating-vote star rating the new page still prints",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10561/a-forced-refetch-wipes-a-page-rating-vote-star-rating-the-new-page",
+      "cmd": "node --test tests/unit/forced-refetch-page-rating.test.mjs",
+      "missingPaths": [
+        "tests/unit/forced-refetch-page-rating.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10558",
+      "name": "A reader's question got a thank-you-only draft, addressed by the wrong name",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10558/a-readers-question-got-a-thank-you-only-draft-addressed-by-the-wrong",
+      "cmd": "node --test scripts/lib/reader-question-sorter.test.mjs",
+      "missingPaths": [
+        "scripts/lib/reader-question-sorter.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10553",
+      "name": "Tony date labels: confirm June 13 on Predictions and Fantasy without reopening the ballot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10553/tony-date-labels-confirm-june-13-on-predictions-and-fantasy-without",
+      "cmd": "node --test tests/unit/tony-date-labels.test.mjs",
+      "missingPaths": [
+        "tests/unit/tony-date-labels.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10552",
+      "name": "land-local-check passed a change that land.yml refused: tests importing a changed src/lib module were not run",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10552/land-local-check-passed-a-change-that-landyml-refused-tests-importing",
+      "cmd": "node --test tests/unit/land-local-check-src-imports.test.mjs",
+      "missingPaths": [
+        "tests/unit/land-local-check-src-imports.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10551",
+      "name": "Around the Town Chicago: strip page navigation from review texts saved before the new rule",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10551/around-the-town-chicago-strip-page-navigation-from-review-texts-saved",
+      "cmd": "node --test tests/unit/around-the-town-stored-text.test.mjs",
+      "missingPaths": [
+        "tests/unit/around-the-town-stored-text.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10550",
+      "name": "La Fanciulla: NYT review (Joshua Barone, 2027-01-01) refused by flagged-filename-collision with the Dec 28 preview",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10550/la-fanciulla-nyt-review-joshua-barone-2027-01-01-refused-by-flagged",
+      "cmd": "node --test tests/unit/writer-preview-collision.test.mjs",
+      "missingPaths": [
+        "tests/unit/writer-preview-collision.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10548",
+      "name": "Old-review leftovers: Hedda Gabler 2012 link, a flagged Present Laughter 2010 wire review, one dead Mrs. Stern page",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10548/old-review-leftovers-hedda-gabler-2012-link-a-flagged-present-laughter",
+      "cmd": "node --test tests/unit/old-review-leftovers-10474.test.mjs",
+      "missingPaths": [
+        "tests/unit/old-review-leftovers-10474.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10547",
+      "name": "Sunday Times and sister Sunday papers: reviews still missing or unreadable after the backfill",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10547/sunday-times-and-sister-sunday-papers-reviews-still-missing-or",
+      "cmd": "node --test tests/unit/sunday-paper-shared-domain.test.mjs",
+      "missingPaths": [
+        "tests/unit/sunday-paper-shared-domain.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10546",
+      "name": "Five articles are counted twice under both The Times and The Sunday Times",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10546/five-articles-are-counted-twice-under-both-the-times-and-the-sunday",
+      "cmd": "node --test tests/unit/no-sister-outlet-duplicate-article.test.mjs",
+      "missingPaths": [
+        "tests/unit/no-sister-outlet-duplicate-article.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10542",
+      "name": "Clarify whether a personal review saved and whether it is public",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10542/clarify-whether-a-personal-review-saved-and-whether-it-is-public",
+      "cmd": "node --test tests/unit/review-persistence-ux.test.mjs",
+      "missingPaths": [
+        "tests/unit/review-persistence-ux.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10541",
+      "name": "Daily-digest cards built on Mac-only logs should be filed as Mac work",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10541/daily-digest-cards-built-on-mac-only-logs-should-be-filed-as-mac-work",
+      "cmd": "node --test tests/unit/digest-mac-only-rows.test.mjs",
+      "missingPaths": [
+        "tests/unit/digest-mac-only-rows.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10539",
+      "name": "Oh, Mary Talkin' Broadway review is filed under Matthew Murray but the text is by Howard Miller",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10539/oh-mary-talkin-broadway-review-is-filed-under-matthew-murray-but-the",
+      "cmd": "node --test tests/unit/tb-printed-byline.test.mjs",
+      "missingPaths": [
+        "tests/unit/tb-printed-byline.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10538",
+      "name": "UK tours reviewed on the road that we do not list",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10538/uk-tours-reviewed-on-the-road-that-we-do-not-list",
+      "cmd": "node --test tests/unit/uk-tour-audit.test.mjs",
+      "missingPaths": [
+        "tests/unit/uk-tour-audit.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10536",
+      "name": "Putting a hidden review back can carry another production's date and quote onto the page",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10536/putting-a-hidden-review-back-can-carry-another-productions-date-and",
+      "cmd": "node --test tests/unit/sibling-production-contamination.test.mjs",
+      "missingPaths": [
+        "tests/unit/sibling-production-contamination.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10535",
+      "name": "Rebuild 'sync drifted files' step makes newer upstream edits look like the rebuild's own, so the review push can revert them",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10535/rebuild-sync-drifted-files-step-makes-newer-upstream-edits-look-like",
+      "cmd": "node --test tests/unit/sync-drifted-review-texts.test.mjs",
+      "missingPaths": [
+        "tests/unit/sync-drifted-review-texts.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10531",
+      "name": "Land preflight: catch stale Codex skill copies before the push",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10531/land-preflight-catch-stale-codex-skill-copies-before-the-push",
+      "cmd": "node --test tests/unit/land-preflight-codex-sync.test.mjs",
+      "missingPaths": [
+        "tests/unit/land-preflight-codex-sync.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10529",
+      "name": "Reviews of a show's earlier run appear on no page (16 on 9 shows)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10529/reviews-of-a-shows-earlier-run-appear-on-no-page-16-on-9-shows",
+      "cmd": "node --test tests/unit/earlier-run-reviews-accounted.test.mjs",
+      "missingPaths": [
+        "tests/unit/earlier-run-reviews-accounted.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10528",
+      "name": "Two correct Show Score pages are still marked as another production's (a-woman-among-women, small)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10528/two-correct-show-score-pages-are-still-marked-as-another-productions-a",
+      "cmd": "node --test scripts/audience-buzz-show-score-markers.test.mjs",
+      "missingPaths": [
+        "scripts/audience-buzz-show-score-markers.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10524",
+      "name": "Board worker could not record a code review: the session privacy guard refused the command",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10524/board-worker-could-not-record-a-code-review-the-session-privacy-guard",
+      "cmd": "node --test tests/unit/review-record-no-identity-read.test.mjs",
+      "missingPaths": [
+        "tests/unit/review-record-no-identity-read.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10516",
+      "name": "Transfer grouping and year guard: last two title matchers that ignore accents or workKey",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10516/transfer-grouping-and-year-guard-last-two-title-matchers-that-ignore",
+      "cmd": "node --test tests/unit/production-title-key-cousins.test.mjs",
+      "missingPaths": [
+        "tests/unit/production-title-key-cousins.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10513",
+      "name": "Find the missing reviews of 1,766 regional shows that opened before Aug 15 2026",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10513/find-the-missing-reviews-of-1766-regional-shows-that-opened-before-aug",
+      "cmd": "test -f memory/regional-shows-before-aug15-2026-reviews.json",
+      "missingPaths": [
+        "memory/regional-shows-before-aug15-2026-reviews.json"
+      ]
+    },
+    {
+      "id": "BRO-10512",
+      "name": "About 30 more scanned Theatre Record files appear to hold a second critic's text",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10512/about-30-more-scanned-theatre-record-files-appear-to-hold-a-second",
+      "cmd": "node --test tests/unit/theatre-record-glued-cousins.test.mjs",
+      "missingPaths": [
+        "tests/unit/theatre-record-glued-cousins.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10507",
+      "name": "37 old Variety review links are dead or open the wrong page",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10507/37-old-variety-review-links-are-dead-or-open-the-wrong-page",
+      "cmd": "node --test tests/unit/variety-old-links.test.mjs",
+      "missingPaths": [
+        "tests/unit/variety-old-links.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10506",
+      "name": "App quiz: 'On tour now' can list tours that have not started yet",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10506/app-quiz-on-tour-now-can-list-tours-that-have-not-started-yet",
+      "cmd": "node --test tests/unit/on-tour-now-started.test.mjs",
+      "missingPaths": [
+        "tests/unit/on-tour-now-started.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10502",
+      "name": "Duplicate-review check misses pairs where one side keeps a leftover parked copy (13 live pairs)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10502/duplicate-review-check-misses-pairs-where-one-side-keeps-a-leftover",
+      "cmd": "node --test scripts/lib/cloned-excerpt-restored-body.test.mjs",
+      "missingPaths": [
+        "scripts/lib/cloned-excerpt-restored-body.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10501",
+      "name": "App ship gate: count a full simulator run plus a passing re-run of its failed tests",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10501/app-ship-gate-count-a-full-simulator-run-plus-a-passing-re-run-of-its",
+      "cmd": "node --test tests/unit/ship-gate-rerun.test.mjs",
+      "missingPaths": [
+        "tests/unit/ship-gate-rerun.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10499",
+      "name": "App: bookmark outline is hard to see on bright posters, and Middlemarch's poster has a cropped web banner",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10499/app-bookmark-outline-is-hard-to-see-on-bright-posters-and-middlemarchs",
+      "cmd": "node --test tests/unit/poster-bookmark-backdrop.test.mjs",
+      "missingPaths": [
+        "tests/unit/poster-bookmark-backdrop.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10495",
+      "name": "Landings refused on the deadline after long checks while main keeps moving (4 hour land)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10495/landings-refused-on-the-deadline-after-long-checks-while-main-keeps",
+      "cmd": "node --test tests/unit/land-deadline-after-mutex-wait.test.mjs",
+      "missingPaths": [
+        "tests/unit/land-deadline-after-mutex-wait.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10494",
+      "name": "12 retired shows still have held review files under _pending/ (35 files); move them to _retired/",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10494/12-retired-shows-still-have-held-review-files-under-pending-35-files",
+      "cmd": "node --test tests/unit/retired-pending-leftovers.test.mjs",
+      "missingPaths": [
+        "tests/unit/retired-pending-leftovers.test.mjs"
       ]
     },
     {
@@ -61,30 +307,12 @@
       ]
     },
     {
-      "id": "BRO-10487",
-      "name": "Explain the November to December OpenAI API cost increase",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10487/explain-the-november-to-december-openai-api-cost-increase",
-      "cmd": "test -f docs/memory/openai-november-december-cost-increase.md",
-      "missingPaths": [
-        "docs/memory/openai-november-december-cost-increase.md"
-      ]
-    },
-    {
       "id": "BRO-10485",
       "name": "Off-Broadway top fives for 2026: check the live pages and draft the Reddit post",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10485/off-broadway-top-fives-for-2026-check-the-live-pages-and-draft-the",
       "cmd": "test -f docs/memory/off-broadway-2026-reddit-post.md",
       "missingPaths": [
         "docs/memory/off-broadway-2026-reddit-post.md"
-      ]
-    },
-    {
-      "id": "BRO-10483",
-      "name": "Codex GHA runner: give each slot its own machine so the second card stops queuing 25 minutes for land checks",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10483/codex-gha-runner-give-each-slot-its-own-machine-so-the-second-card",
-      "cmd": "node --test tests/unit/codex-runner-slot-hosts.test.mjs",
-      "missingPaths": [
-        "tests/unit/codex-runner-slot-hosts.test.mjs"
       ]
     },
     {
@@ -97,75 +325,12 @@
       ]
     },
     {
-      "id": "BRO-10477",
-      "name": "Compare pages show only the first name per credit (Lion King book omits Irene Mecchi) and 'More Comparisons' lists no comparisons",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10477/compare-pages-show-only-the-first-name-per-credit-lion-king-book-omits",
-      "cmd": "node --test tests/unit/compare-credits.test.mjs",
-      "missingPaths": [
-        "tests/unit/compare-credits.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10476",
-      "name": "A critic's own site is counted beside the paper it reposts when the copy has no name",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10476/a-critics-own-site-is-counted-beside-the-paper-it-reposts-when-the",
-      "cmd": "node --test tests/unit/nameless-own-site-copy.test.mjs",
-      "missingPaths": [
-        "tests/unit/nameless-own-site-copy.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10473",
       "name": "Review quotes that say the opposite of the score, and wrong genre tags on old shows",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10473/review-quotes-that-say-the-opposite-of-the-score-and-wrong-genre-tags",
       "cmd": "node --test tests/unit/quote-direction-matches-verdict.test.mjs",
       "missingPaths": [
         "tests/unit/quote-direction-matches-verdict.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10472",
-      "name": "Stop filing a board card for the overdue-queue alert, and close BRO-5613",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10472/stop-filing-a-board-card-for-the-overdue-queue-alert-and-close-bro",
-      "cmd": "node --test tests/unit/priority-queue-alert-no-card.test.mjs",
-      "missingPaths": [
-        "tests/unit/priority-queue-alert-no-card.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10471",
-      "name": "Off-Broadway search: an unrelated on-site page stops the undated retry (Exeunt, Stage and Cinema)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10471/off-broadway-search-an-unrelated-on-site-page-stops-the-undated-retry",
-      "cmd": "node --test tests/unit/serp-unrelated-page-retry.test.mjs",
-      "missingPaths": [
-        "tests/unit/serp-unrelated-page-retry.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10470",
-      "name": "Sunday Times backfill: 16 reviews not yet live, and older round-up pages filed whole",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10470/sunday-times-backfill-16-reviews-not-yet-live-and-older-round-up-pages",
-      "cmd": "node --test tests/unit/sunday-times-backfill.test.mjs",
-      "missingPaths": [
-        "tests/unit/sunday-times-backfill.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10469",
-      "name": "Recurrence cards can be neither closed nor parked, so workers keep getting the same finished card back",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10469/recurrence-cards-can-be-neither-closed-nor-parked-so-workers-keep",
-      "cmd": "node --test tests/unit/recurrence-card-close-route.test.mjs",
-      "missingPaths": [
-        "tests/unit/recurrence-card-close-route.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10466",
-      "name": "Musicals labelled as plays: shows whose other productions are all musicals",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10466/musicals-labelled-as-plays-shows-whose-other-productions-are-all",
-      "cmd": "node --test tests/unit/sibling-type-mismatch.test.mjs",
-      "missingPaths": [
-        "tests/unit/sibling-type-mismatch.test.mjs"
       ]
     },
     {
@@ -178,120 +343,12 @@
       ]
     },
     {
-      "id": "BRO-10462",
-      "name": "Outlet census still reads theatrely's stale sitemap",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10462/outlet-census-still-reads-theatrelys-stale-sitemap",
-      "cmd": "node --test scripts/lib/outlet-census-theatrely-listing.test.mjs",
-      "missingPaths": [
-        "scripts/lib/outlet-census-theatrely-listing.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10460",
       "name": "App says 'Closes' for extended runs; website footer still says 2026",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10460/app-says-closes-for-extended-runs-website-footer-still-says-2026",
       "cmd": "node --test tests/unit/copyright-year.test.mjs",
       "missingPaths": [
         "tests/unit/copyright-year.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10459",
-      "name": "Real reviews are refused as garbage because one show mention is counted as two (\"Midnight at the Never Get\" also counts as \"Midnight\")",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10459/real-reviews-are-refused-as-garbage-because-one-show-mention-is",
-      "cmd": "node --test scripts/lib/content-quality-nested-titles.test.mjs",
-      "missingPaths": [
-        "scripts/lib/content-quality-nested-titles.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10455",
-      "name": "One outlet's review shown twice under two critics' names: catch it automatically",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10455/one-outlets-review-shown-twice-under-two-critics-names-catch-it",
-      "cmd": "node --test tests/unit/same-outlet-twins.test.mjs",
-      "missingPaths": [
-        "tests/unit/same-outlet-twins.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10452",
-      "name": "Landing refused when a font download is slow: step limit is shorter than the install's own retry",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10452/landing-refused-when-a-font-download-is-slow-step-limit-is-shorter",
-      "cmd": "node --test tests/unit/setup-playwright-step-limit.test.mjs",
-      "missingPaths": [
-        "tests/unit/setup-playwright-step-limit.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10447",
-      "name": "Find the old Sunday Times reviews we never collected (288 London shows, 2016 to 2023)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10447/find-the-old-sunday-times-reviews-we-never-collected-288-london-shows",
-      "cmd": "node --test tests/unit/sunday-times-backfill.test.mjs",
-      "missingPaths": [
-        "tests/unit/sunday-times-backfill.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10444",
-      "name": "NYT opera reviews (arts/music) are never read by the first pass",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10444/nyt-opera-reviews-artsmusic-are-never-read-by-the-first-pass",
-      "cmd": "node --test scripts/outlet-listing-poller-nytimes-opera.test.mjs",
-      "missingPaths": [
-        "scripts/outlet-listing-poller-nytimes-opera.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10440",
-      "name": "Go-live card shown with pictures only in the project chat makes Tom approve twice",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10440/go-live-card-shown-with-pictures-only-in-the-project-chat-makes-tom",
-      "cmd": "node --test tests/unit/go-live-card-without-thread-picture.test.mjs",
-      "missingPaths": [
-        "tests/unit/go-live-card-without-thread-picture.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10437",
-      "name": "Show lists and comparison pages say TBD for shows whose score is public",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10437/show-lists-and-comparison-pages-say-tbd-for-shows-whose-score-is",
-      "cmd": "node --test scripts/lib/show-tbd-gate.test.mjs",
-      "missingPaths": [
-        "scripts/lib/show-tbd-gate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10426",
-      "name": "land-local-check skips the fast source-scanning regression scripts, so land refuses what it called CLEAN",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10426/land-local-check-skips-the-fast-source-scanning-regression-scripts-so",
-      "cmd": "node --test tests/unit/land-local-check-source-scans.test.mjs",
-      "missingPaths": [
-        "tests/unit/land-local-check-source-scans.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10424",
-      "name": "Times review of a generic-titled show is refused when the venue appears only in the body",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10424/times-review-of-a-generic-titled-show-is-refused-when-the-venue",
-      "cmd": "node --test tests/unit/generic-title-body-venue.test.mjs",
-      "missingPaths": [
-        "tests/unit/generic-title-body-venue.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10423",
-      "name": "File the 5 older ReviewsGate reviews the first pass missed (past the 7-day lookback)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10423/file-the-5-older-reviewsgate-reviews-the-first-pass-missed-past-the-7",
-      "cmd": "node --test tests/unit/reviewsgate-backfill.test.mjs",
-      "missingPaths": [
-        "tests/unit/reviewsgate-backfill.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10421",
-      "name": "First pass: a flagged old review holding the slot still refuses the new one on other outlets (7 past misses)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10421/first-pass-a-flagged-old-review-holding-the-slot-still-refuses-the-new",
-      "cmd": "node --test scripts/lib/first-pass-collision-retry.test.mjs",
-      "missingPaths": [
-        "scripts/lib/first-pass-collision-retry.test.mjs"
       ]
     },
     {
@@ -304,210 +361,12 @@
       ]
     },
     {
-      "id": "BRO-10413",
-      "name": "land-local-check: per-file timeout can be fractional, so changed test files never run",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10413/land-local-check-per-file-timeout-can-be-fractional-so-changed-test",
-      "cmd": "node --test scripts/lib/land-local-check-fractional-timeout.test.mjs",
-      "missingPaths": [
-        "scripts/lib/land-local-check-fractional-timeout.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10406",
       "name": "Triage review files that share one text across different shows (site boilerplate saved as reviews)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10406/triage-review-files-that-share-one-text-across-different-shows-site",
       "cmd": "node --test tests/unit/cross-show-duplicate-bodies-triaged.test.mjs",
       "missingPaths": [
         "tests/unit/cross-show-duplicate-bodies-triaged.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10404",
-      "name": "Landing refused when the merged-tree re-check runs out of time (merged-tree-tests ETIMEDOUT)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10404/landing-refused-when-the-merged-tree-re-check-runs-out-of-time-merged",
-      "cmd": "node --test scripts/lib/merged-tree-timeout.test.mjs",
-      "missingPaths": [
-        "scripts/lib/merged-tree-timeout.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10403",
-      "name": "Scripts stop half-done with a green result when a server drops the connection: add response error listeners in ~121 files",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10403/scripts-stop-half-done-with-a-green-result-when-a-server-drops-the",
-      "cmd": "node --test scripts/lib/response-error-listener-scan.test.mjs",
-      "missingPaths": [
-        "scripts/lib/response-error-listener-scan.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10399",
-      "name": "Show pages: small wording faults seen on opera and comparison pages",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10399/show-pages-small-wording-faults-seen-on-opera-and-comparison-pages",
-      "cmd": "node --test tests/unit/reader-facing-tags-and-faq.test.mjs",
-      "missingPaths": [
-        "tests/unit/reader-facing-tags-and-faq.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10395",
-      "name": "land-local-check fallback misses tests land.yml then refuses on",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10395/land-local-check-fallback-misses-tests-landyml-then-refuses-on",
-      "cmd": "node --test scripts/lib/land-local-check-fallback-related.test.mjs",
-      "missingPaths": [
-        "scripts/lib/land-local-check-fallback-related.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10394",
-      "name": "Done cards with a RECHECK-AFTER date are never rechecked once the board archives them",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10394/done-cards-with-a-recheck-after-date-are-never-rechecked-once-the",
-      "cmd": "node --test tests/unit/recheck-archived-done.test.mjs",
-      "missingPaths": [
-        "tests/unit/recheck-archived-done.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10393",
-      "name": "Seagull/Woodstock review is stored a year early, and a real four-critic Times byline is read as a headline",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10393/seagullwoodstock-review-is-stored-a-year-early-and-a-real-four-critic",
-      "cmd": "node --test tests/unit/headline-critic-joint-byline.test.mjs",
-      "missingPaths": [
-        "tests/unit/headline-critic-joint-byline.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10391",
-      "name": "iOS app: show search prints 2015–2015 for single-year runs",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10391/ios-app-show-search-prints-2015-2015-for-single-year-runs",
-      "cmd": "node --test tests/unit/single-year-run-label.test.mjs",
-      "missingPaths": [
-        "tests/unit/single-year-run-label.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10389",
-      "name": "Show page: awards toggle says 'See all categories' while open, and a review's 'more' fade covers its date",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10389/show-page-awards-toggle-says-see-all-categories-while-open-and-a",
-      "cmd": "node --test tests/unit/awards-toggle-label.test.mjs",
-      "missingPaths": [
-        "tests/unit/awards-toggle-label.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10388",
-      "name": "Screenshot approval question cannot be sent from cloud: evidence push times out at 120s",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10388/screenshot-approval-question-cannot-be-sent-from-cloud-evidence-push",
-      "cmd": "node --test tests/unit/visual-approval-push-timeout.test.mjs",
-      "missingPaths": [
-        "tests/unit/visual-approval-push-timeout.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10382",
-      "name": "Sibling-run checks ignore a person's clear of a wrong-production or wrong-show flag",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10382/sibling-run-checks-ignore-a-persons-clear-of-a-wrong-production-or",
-      "cmd": "node --test tests/unit/sibling-cleared-flag.test.mjs",
-      "missingPaths": [
-        "tests/unit/sibling-cleared-flag.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10380",
-      "name": "Around the Town Chicago: clear false wrong-byline flags and fix sidebar critic names in stored reviews",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10380/around-the-town-chicago-clear-false-wrong-byline-flags-and-fix-sidebar",
-      "cmd": "node --test tests/unit/sidebar-byline-flag-repair.test.mjs",
-      "missingPaths": [
-        "tests/unit/sidebar-byline-flag-repair.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10373",
-      "name": "Ingest can file a Sunday Times round-up as a new Times review with the page byline as critic when the body is paywalled",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10373/ingest-can-file-a-sunday-times-round-up-as-a-new-times-review-with-the",
-      "cmd": "node --test tests/unit/ingest-same-url-no-duplicate.test.mjs",
-      "missingPaths": [
-        "tests/unit/ingest-same-url-no-duplicate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10372",
-      "name": "Round-up quotes from WET, theatre.reviews, The Stage, Stagedoor, LBO and Playbill Verdict are dropped when the review file already exists",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10372/round-up-quotes-from-wet-theatrereviews-the-stage-stagedoor-lbo-and",
-      "cmd": "node --test tests/unit/merge-reviews-roundup-quotes.test.mjs",
-      "missingPaths": [
-        "tests/unit/merge-reviews-roundup-quotes.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10371",
-      "name": "Old project threads never get new guard types: installed hook list is not refreshed",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10371/old-project-threads-never-get-new-guard-types-installed-hook-list-is",
-      "cmd": "node --test scripts/lib/thread-hook-refresh.test.mjs",
-      "missingPaths": [
-        "scripts/lib/thread-hook-refresh.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10370",
-      "name": "Review search loses most results: supplier hides links and answers 'nothing found' by mistake",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10370/review-search-loses-most-results-supplier-hides-links-and-answers",
-      "cmd": "node --test tests/unit/scrapingdog-recovery.test.mjs",
-      "missingPaths": [
-        "tests/unit/scrapingdog-recovery.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10366",
-      "name": "Landing refuses good work when a timing test is slow once: failing files are re-run on main only, never on the branch",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10366/landing-refuses-good-work-when-a-timing-test-is-slow-once-failing",
-      "cmd": "node --test scripts/lib/land-gate-branch-recheck.test.mjs",
-      "missingPaths": [
-        "scripts/lib/land-gate-branch-recheck.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10362",
-      "name": "Two scanned review files hold another critic's review, which hides the real one",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10362/two-scanned-review-files-hold-another-critics-review-which-hides-the",
-      "cmd": "node --test tests/unit/theatre-record-joined-bodies.test.mjs",
-      "missingPaths": [
-        "tests/unit/theatre-record-joined-bodies.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10352",
-      "name": "App: two more 'Playing now' headers can list shows that don't match them (diary Broadway/West End grid, touring-city local rows)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10352/app-two-more-playing-now-headers-can-list-shows-that-dont-match-them",
-      "cmd": "node --test tests/unit/diary-grid-matches-header.test.mjs",
-      "missingPaths": [
-        "tests/unit/diary-grid-matches-header.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10350",
-      "name": "Saved reviews moved to another run's address: find and restore the right page (The Tempest and A Number pattern)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10350/saved-reviews-moved-to-another-runs-address-find-and-restore-the-right",
-      "cmd": "node --test tests/unit/sibling-run-url-restore-sweep.test.mjs",
-      "missingPaths": [
-        "tests/unit/sibling-run-url-restore-sweep.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10342",
-      "name": "The Stage live reads keep the author bio, subscribe line and copyright in the review text",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10342/the-stage-live-reads-keep-the-author-bio-subscribe-line-and-copyright",
-      "cmd": "node --test tests/unit/stripStagePageTail.test.mjs",
-      "missingPaths": [
-        "tests/unit/stripStagePageTail.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10334",
-      "name": "test.yml is 503 KB and may be close to GitHub's workflow file limit: verify the limit, add a size guard, trim push paths",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10334/testyml-is-503-kb-and-may-be-close-to-githubs-workflow-file-limit",
-      "cmd": "node --test tests/unit/test-yml-size-guard.test.mjs",
-      "missingPaths": [
-        "tests/unit/test-yml-size-guard.test.mjs"
       ]
     },
     {
@@ -553,15 +412,6 @@
       "cmd": "node --test tests/unit/security-alerts-cleared.test.mjs",
       "missingPaths": [
         "tests/unit/security-alerts-cleared.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9794",
-      "name": "Tech Scorecard: finish the prompt-audit leftovers (4 small instruction fixes)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9794/tech-scorecard-finish-the-prompt-audit-leftovers-4-small-instruction",
-      "cmd": "node --test tests/unit/claude-sync-descriptions.test.mjs",
-      "missingPaths": [
-        "tests/unit/claude-sync-descriptions.test.mjs"
       ]
     },
     {
