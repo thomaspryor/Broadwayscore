@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T06:22:20.180Z",
+  "generatedAt": "2027-01-02T07:43:09.643Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,6 +13,10 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
       "outletId": "theupcoming",
       "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
     },
@@ -21,8 +25,16 @@
       "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
-      "outletId": "west-end-wilma",
-      "error": "HTTP 500 for https://westendwilma.com/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
       "outletId": "onin",
@@ -33,7 +45,7 @@
       "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1020,
+  "itemsScanned": 1017,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

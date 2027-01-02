@@ -1,16 +1,34 @@
 {
-  "generatedAt": "2027-01-02T06:22:04.728Z",
+  "generatedAt": "2027-01-02T07:42:52.699Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 365,
-  "clean": 347,
-  "defective": 18,
+  "clean": 343,
+  "defective": 22,
   "byType": {
-    "missing-from-prod": 17,
-    "score-drift": 10
+    "score-drift": 18,
+    "missing-from-prod": 12
   },
   "shows": [
+    {
+      "showId": "a-christmas-carol-social-hull-regional-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
+        }
+      ],
+      "missingFromProd": [
+        "thereviewshub"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
     {
       "showId": "a-christmas-carol-lowry-regional-2026",
       "title": "A Christmas Carol",
@@ -19,16 +37,19 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: allabouttheatreuk, theatreandtonic, theatrereviewsnorth"
+          "detail": "2 scored outlet(s) absent from the deployed payload: north-west-end, thereviewshub"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 82.67)"
         }
       ],
       "missingFromProd": [
-        "allabouttheatreuk",
-        "theatreandtonic",
-        "theatrereviewsnorth"
+        "north-west-end",
+        "thereviewshub"
       ],
-      "localCount": 3,
-      "deployedCount": 0,
+      "localCount": 6,
+      "deployedCount": 4,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
@@ -39,131 +60,39 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: newsbreak, stage-talk-magazine"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 90.94)"
+          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
         }
       ],
       "missingFromProd": [
-        "newsbreak",
-        "stage-talk-magazine"
+        "thereviewshub"
       ],
       "localCount": 4,
-      "deployedCount": 2,
+      "deployedCount": 4,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
-      "showId": "the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026",
-      "title": "The Further Adventures of Peter Pan: The Return of Captain Hook",
-      "openingDate": "2026-12-16",
+      "showId": "cinderella-lyceum-sheffield-regional-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-12-02",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: northernartsreview"
-        }
-      ],
-      "missingFromProd": [
-        "northernartsreview"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026",
-      "title": "The All New Adventures of Peter Pan",
-      "openingDate": "2026-12-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: thisisallthings, west-end-best-friend"
+          "detail": "3 scored outlet(s) absent from the deployed payload: fairypoweredproductions, harry-theatre-life, north-west-end"
         },
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 76.04)"
+          "detail": "deployed cs 86.02 vs local 85.84 (Δ0.18)"
         }
       ],
       "missingFromProd": [
-        "thisisallthings",
-        "west-end-best-friend"
-      ],
-      "localCount": 3,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026",
-      "title": "Snow White and the Seven Dwarfs",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: charles-hutchinson-press, fairypoweredproductions, northernartsreview"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 87.6)"
-        }
-      ],
-      "missingFromProd": [
-        "charles-hutchinson-press",
         "fairypoweredproductions",
-        "northernartsreview"
+        "harry-theatre-life",
+        "north-west-end"
       ],
-      "localCount": 5,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "the-wind-in-the-willows-hull-truck-regional-2026",
-      "title": "The Wind in the Willows",
-      "openingDate": "2026-12-02",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: on-magazine, yorkshire-post"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 79.04)"
-        }
-      ],
-      "missingFromProd": [
-        "on-magazine",
-        "yorkshire-post"
-      ],
-      "localCount": 3,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "sleeping-beauty-corn-exchange-newbury-regional-2026",
-      "title": "Sleeping Beauty",
-      "openingDate": "2026-12-02",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: a-youngish-perspective, west-end-best-friend"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 70.62)"
-        }
-      ],
-      "missingFromProd": [
-        "a-youngish-perspective",
-        "west-end-best-friend"
-      ],
-      "localCount": 4,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+      "localCount": 11,
+      "deployedCount": 8,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
     },
     {
       "showId": "pinocchio-watermill-regional-2026",
@@ -173,14 +102,18 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: stage-talk-magazine"
+          "detail": "1 scored outlet(s) absent from the deployed payload: thestage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 72.17)"
         }
       ],
       "missingFromProd": [
-        "stage-talk-magazine"
+        "thestage"
       ],
-      "localCount": 2,
-      "deployedCount": 1,
+      "localCount": 3,
+      "deployedCount": 2,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
@@ -191,15 +124,14 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: northernartsreview, theatrereviewsnorth"
+          "detail": "1 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk"
         }
       ],
       "missingFromProd": [
-        "northernartsreview",
-        "theatrereviewsnorth"
+        "all-that-dazzles-uk"
       ],
-      "localCount": 2,
-      "deployedCount": 0,
+      "localCount": 3,
+      "deployedCount": 2,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
@@ -210,143 +142,109 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
         }
       ],
       "missingFromProd": [
-        "broadwayworld"
+        "thereviewshub"
       ],
       "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026",
-      "title": "Jack and the Beanstalk",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: northernartsreview"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 93.51)"
-        }
-      ],
-      "missingFromProd": [
-        "northernartsreview"
-      ],
-      "localCount": 3,
       "deployedCount": 2,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
-      "showId": "jack-and-the-beanstalk-theatre-royal-windsor-regional-2026",
-      "title": "Jack and the Beanstalk",
-      "openingDate": "2026-11-27",
+      "showId": "sleeping-beauty-corn-exchange-newbury-regional-2026",
+      "title": "Sleeping Beauty",
+      "openingDate": "2026-11-28",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "4 scored outlet(s) absent from the deployed payload: fairypoweredproductions, the-spy-in-the-stalls, theatre-south-east, west-end-best-friend"
+          "detail": "2 scored outlet(s) absent from the deployed payload: broadwayworld, guardian"
         },
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 83.66)"
+          "detail": "deployed cs 70.62 vs local 74.17 (Δ3.55)"
         }
       ],
       "missingFromProd": [
-        "fairypoweredproductions",
-        "the-spy-in-the-stalls",
-        "theatre-south-east",
-        "west-end-best-friend"
+        "broadwayworld",
+        "guardian"
       ],
-      "localCount": 5,
-      "deployedCount": 1,
+      "localCount": 6,
+      "deployedCount": 4,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
-      "showId": "high-school-musical-off-west-end-2026",
-      "title": "High School Musical",
-      "openingDate": "2026-10-20",
+      "showId": "dr-seusss-how-the-grinch-stole-christmas-the-musical-leeds-playhouse-regional-2026",
+      "title": "Dr. Seuss's How the Grinch Stole Christmas! The Musical",
+      "openingDate": "2026-11-26",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: reviewsgate"
+          "detail": "2 scored outlet(s) absent from the deployed payload: jackstage, musical-theatre-review"
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 74.15 vs local 74.3 (Δ0.15)"
+          "detail": "deployed cs 78.78 vs local 80.51 (Δ1.73)"
         }
       ],
       "missingFromProd": [
-        "reviewsgate"
+        "jackstage",
+        "musical-theatre-review"
       ],
-      "localCount": 31,
-      "deployedCount": 30,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+      "localCount": 9,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
     },
     {
-      "showId": "the-hollow-uk-tour-regional-2026",
-      "title": "Agatha Christie's The Hollow",
-      "openingDate": "2026-10-15",
+      "showId": "a-christmas-carol-reading-rep-regional-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-26",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: fairypoweredproductions, ikonlondonmagazine, west-end-best-friend"
+          "detail": "1 scored outlet(s) absent from the deployed payload: markaspen"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.29 vs local 87.62 (Δ0.33)"
         }
       ],
       "missingFromProd": [
-        "fairypoweredproductions",
-        "ikonlondonmagazine",
-        "west-end-best-friend"
+        "markaspen"
       ],
-      "localCount": 3,
-      "deployedCount": 0,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
     },
     {
-      "showId": "by-royal-appointment-uk-tour-regional-2026",
-      "title": "By Royal Appointment",
-      "openingDate": "2026-09-21",
+      "showId": "peter-pan-birmingham-rep-regional-2026",
+      "title": "Peter Pan",
+      "openingDate": "2026-11-24",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: northernartsreview, west-end-best-friend, york-calling"
-        }
-      ],
-      "missingFromProd": [
-        "northernartsreview",
-        "west-end-best-friend",
-        "york-calling"
-      ],
-      "localCount": 4,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "blood-brothers-uk-tour-regional-2026",
-      "title": "Blood Brothers",
-      "openingDate": "2026-09-15",
-      "ok": false,
-      "defects": [
+          "detail": "5 scored outlet(s) absent from the deployed payload: jackstage, musical-theatre-review, the-recs, therealchrisparkle, times-uk"
+        },
         {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: thereviewshub, west-end-best-friend"
+          "type": "score-drift",
+          "detail": "deployed cs 74.91 vs local 74.01 (Δ0.9)"
         }
       ],
       "missingFromProd": [
-        "thereviewshub",
-        "west-end-best-friend"
+        "jackstage",
+        "musical-theatre-review",
+        "the-recs",
+        "therealchrisparkle",
+        "times-uk"
       ],
-      "localCount": 2,
-      "deployedCount": 0,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+      "localCount": 17,
+      "deployedCount": 12,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
     },
     {
       "showId": "paranormal-activity-uk-tour-regional-2026",
@@ -356,40 +254,182 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "6 scored outlet(s) absent from the deployed payload: a-youngish-perspective, charles-hutchinson-press, east-midlands-theatre, harry-theatre-life, lisa-in-the-theatre, west-end-best-friend"
+          "detail": "4 scored outlet(s) absent from the deployed payload: jackstage, londontheatre1, north-west-end, viewfromthegods"
         },
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 79.88)"
+          "detail": "deployed cs 79.88 vs local 80.42 (Δ0.54)"
         }
       ],
       "missingFromProd": [
-        "a-youngish-perspective",
-        "charles-hutchinson-press",
-        "east-midlands-theatre",
-        "harry-theatre-life",
-        "lisa-in-the-theatre",
-        "west-end-best-friend"
+        "jackstage",
+        "londontheatre1",
+        "north-west-end",
+        "viewfromthegods"
       ],
-      "localCount": 6,
-      "deployedCount": 0,
+      "localCount": 10,
+      "deployedCount": 6,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
     },
     {
-      "showId": "the-bear-and-the-piano-rsc-regional-2026",
-      "title": "The Bear and the Piano",
-      "openingDate": "2026-12-16",
+      "showId": "the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026",
+      "title": "The All New Adventures of Peter Pan",
+      "openingDate": "2026-12-10",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 96.3 vs local 93.45 (Δ2.85)"
+          "detail": "deployed cs 76.04 vs local 74.81 (Δ1.23)"
         }
       ],
       "missingFromProd": [],
       "localCount": 3,
       "deployedCount": 3,
       "firstDefectAt": "2027-01-02T06:22:02.329Z"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-theatre-royal-windsor-regional-2026",
+      "title": "Jack and the Beanstalk",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.5 vs local 84.79 (Δ1.29)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+    },
+    {
+      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+      "title": "Jesus Christ Superstar",
+      "openingDate": "2026-10-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 76.71 vs local 75.75 (Δ0.96)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 35,
+      "deployedCount": 36,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
+    {
+      "showId": "the-hollow-uk-tour-regional-2026",
+      "title": "Agatha Christie's The Hollow",
+      "openingDate": "2026-10-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 75.19 vs local 75.09 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+    },
+    {
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.81 vs local 84.93 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
+    {
+      "showId": "by-royal-appointment-uk-tour-regional-2026",
+      "title": "By Royal Appointment",
+      "openingDate": "2026-09-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.05 vs local 69.81 (Δ2.24)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+    },
+    {
+      "showId": "operation-mincemeat-uk-tour-regional-2026",
+      "title": "Operation Mincemeat",
+      "openingDate": "2026-02-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 88.12 vs local 88.19 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
+    {
+      "showId": "the-great-gatsby-2024",
+      "title": "The Great Gatsby",
+      "openingDate": "2024-04-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.77 vs local 56.28 (Δ0.49)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 33,
+      "deployedCount": 34,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
+    {
+      "showId": "cabaret-at-the-kit-kat-club-west-end-2021",
+      "title": "Cabaret at the Kit Kat Club",
+      "openingDate": "2021-12-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.24 vs local 86.67 (Δ0.43)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 28,
+      "deployedCount": 29,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
+    },
+    {
+      "showId": "chicago-1996",
+      "title": "Chicago",
+      "openingDate": "1996-11-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.8 vs local 86.09 (Δ0.71)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2027-01-02T07:42:49.231Z"
     }
   ],
   "persistentDefective": 0,
