@@ -51,9 +51,16 @@ permissions:
   actions: write
 
 jobs:
+  # BRO-10483: one machine per gha slot. Two slots on one 4-CPU runner queued on the land-check
+  # mutex (median 25 min a card). host 0 takes slot 3, host 1 takes slot 4; each has half the cards
+  # and half the Claude check budget, so a run spends what it did before.
   run:
     runs-on: ubuntu-24.04
     timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [0, 1]
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -206,6 +213,7 @@ jobs:
           IDS: ${{ inputs.ids }}
           EXTRA: ${{ inputs.extra }}
           LANE: ${{ inputs.lane || 'gha' }}
+          HOST: ${{ matrix.host }}
           # BRO-6236: pinned model (strongest first; the runner moves down the list if the ChatGPT
           # login refuses one) and the high vs xhigh effort A/B, arm chosen per card id so both arms
           # draw from the same cards. A/B ends 2026-10-29 (RECHECK-AFTER on BRO-6236); compare with
@@ -224,9 +232,13 @@ jobs:
             echo "::warning::CODEX_AUTH_KEY secret is not set, so the Codex runner is skipping (see BRO-4745)"
             exit 0
           fi
+          half=$(( (LIMIT + 1) / 2 ))
           if [ "$LANE" = gha ]; then
-            args=(--lane gha --slots 2 --limit "$LIMIT" --max-minutes 240 --hard-stop-minutes 290)
+            args=(--lane gha --slots 1 --slot-offset "$HOST" --limit "$half" --check-budget-usd 5 --max-minutes 240 --hard-stop-minutes 290)
+            # Same 2-minute stagger one launcher used, so the two hosts do not pick the same card.
+            if [ "$HOST" = 1 ]; then sleep 120; fi
           else
+            if [ "$HOST" != 0 ]; then echo "lane=legacy is one runner: host 1 has nothing to do"; exit 0; fi
             args=(--limit "$LIMIT" --max-minutes 210 --hard-stop-minutes 290)
           fi
           if [ -n "$IDS" ]; then args+=(--ids "$IDS"); fi
@@ -238,7 +250,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: codex-check-usage
+          name: codex-check-usage-${{ matrix.host }}
           path: ${{ runner.temp }}/codex-check-usage.jsonl
           retention-days: 3
           if-no-files-found: ignore
@@ -271,11 +283,16 @@ jobs:
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         continue-on-error: true
         with:
-          name: codex-check-usage
+          pattern: codex-check-usage-*
           path: ${{ runner.temp }}/usage
 
       - name: Merge into usage ledger
-        run: node scripts/codex/merge-check-usage.js "$RUNNER_TEMP/usage/codex-check-usage.jsonl"
+        # One merge for both hosts: the script skips a run id it has already recorded.
+        run: |
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/usage/*/codex-check-usage.jsonl)
+          if [ "${#files[@]}" -gt 0 ]; then awk 1 "${files[@]}" > "$RUNNER_TEMP/codex-check-usage.jsonl"; fi
+          node scripts/codex/merge-check-usage.js "$RUNNER_TEMP/codex-check-usage.jsonl"
 
       - name: Commit usage ledger
         if: always()

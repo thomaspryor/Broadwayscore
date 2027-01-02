@@ -1595,14 +1595,16 @@ function laneSlotList(lane) {
  * the cloud lane's slot 0 with one slot (the cloud lane is down to that slot too), so the two
  * never run Codex side by side on a login that may refresh.
  */
-function laneForLogin({ lane = 'cloud', slots, authText, nowMs, runMs, marginMs = 30 * 60_000 }) {
+function laneForLogin({ lane = 'cloud', slots, offset = 0, authText, nowMs, runMs, marginMs = 30 * 60_000 }) {
   const l = LANES[lane] || LANES.cloud;
   const want = Math.max(1, Math.min(Number(slots) || 1, l.max));
   if (l.base > 0) {
     // Expiry: the cloud lane also drops to slot 0 alone (slotsForLogin), so sharing slot 0 serializes them.
     const expiry = loginExpiryWhy({ authText, nowMs, runMs, marginMs });
+    // BRO-10483: with one machine per slot only offset 0 may fall back, so two jobs never both take slot 0.
+    if (expiry && offset > 0) return { lane, base: l.base + offset, slots: 0, why: `${expiry}; only one ${lane} job may run on this login` };
     if (expiry) return { lane: 'cloud', base: 0, slots: 1, why: `${expiry}; ${lane} lane falls back to slot 0` };
-    return { lane, base: l.base, slots: want, why: null };
+    return { lane, base: l.base + offset, slots: Math.max(0, Math.min(want, l.max - offset)), why: null };
   }
   const plan = slotsForLogin({ slots: want, authText, nowMs, runMs, marginMs });
   return { lane, base: l.base, ...plan };

@@ -9,7 +9,7 @@
  *   node scripts/codex/daily-runner.js [--limit 10] [--ids BRO-1,BRO-2]
  *        [--max-minutes 195] [--max-weekly-pct 85] [--no-land] [--dry-run]
  *        [--check-max-usd 4] [--check-budget-usd 10] [--card-max-minutes 120]
- *        [--hard-stop-minutes 232] [--slots 2] [--lane cloud|gha]
+ *        [--hard-stop-minutes 232] [--slots 2] [--lane cloud|gha] [--slot-offset 0]
  *   node scripts/codex/daily-runner.js --lock-status [--lane cloud|gha|all]   (exit 0 free, 3 a live run holds it, 4 unreadable)
  *   node scripts/codex/daily-runner.js --pr N [--head-sha SHA] [--no-land] [--retry]
  *        (BRO-5646, codex-pr-lander.yml: one Codex cloud PR through the same land checks,
@@ -179,6 +179,8 @@ const OPTS = {
   slots: Number(arg('slots', 1)) || 1,
   // --lane cloud|gha (BRO-5730): which slots a launch runs (R.LANES). The cloud routine is cloud, the GitHub runner gha.
   lane: String(arg('lane', 'cloud')),
+  // --slot-offset N (BRO-10483): this machine's first slot within the lane (one gha job per slot).
+  slotOffset: Number(arg('slot-offset', 0)) || 0,
   pickList: Number(arg('pick-list', 0)) || 0,
 };
 // A slot's hard stop counts from the launch, not from its own (staggered) start.
@@ -2065,7 +2067,7 @@ async function launchSlots() {
   try { authText = fs.readFileSync(path.join(CODEX_HOME, 'auth.json'), 'utf8'); } catch { /* slot 0 reports a missing login */ }
   const runMs = (Number.isFinite(HARD_END_MS) ? HARD_END_MS : RUN_STARTED_MS + OPTS.maxMinutes * 60_000) - Date.now();
   // The lane's slots (R.laneForLogin): a later lane falls back to slot 0 when the login may refresh.
-  const plan = restore.code === 0 ? R.laneForLogin({ lane: OPTS.lane, slots: OPTS.slots, authText, nowMs: Date.now(), runMs }) : { lane: 'cloud', base: 0, slots: 1, why: 'the Codex login did not restore' };
+  const plan = restore.code === 0 ? R.laneForLogin({ lane: OPTS.lane, slots: OPTS.slots, offset: OPTS.slotOffset, authText, nowMs: Date.now(), runMs }) : { lane: 'cloud', base: 0, slots: 1, why: 'the Codex login did not restore' };
   // A deliberate fallback (the login may refresh) only from a login that restored; the expiry it saw goes in the note.
   const fallback = restore.code === 0 && plan.lane !== OPTS.lane ? { CODEX_LANE_FALLBACK: plan.why || `${OPTS.lane} lane fell back to slot ${plan.base}`, CODEX_LANE_FALLBACK_EXPIRES: R.authAccessExpires(authText) } : {};
   authText = '';
