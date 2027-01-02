@@ -55,16 +55,18 @@ for (const [a, b] of [['rsc', 'stratford upon avon'], ['the other place', 'strat
   ['traverse theatre', 'edinburgh'], ['theatre by the lake', 'keswick'], ['shakespeare north', 'prescot'], ['minerva theatre', 'chichester'], ['wycombe swan', 'high wycombe'], ['home manchester', 'manchester']]) HOUSES.set(a, b);
 const PLACES = [...new Map([...HOUSES, ...TOWNS])].sort((a, b) => b[0].length - a[0].length);
 
-const LONDON = /\b(london|duke of york ?s|cambridge theatre|west end|southwark|walthamstow|stratford east|young vic|(?<!bristol )old vic|national theatre(?! wales| of scotland)|globe|barbican|donmar|hampstead|hammersmith|palladium|sadlers|soho theatre|kiln|almeida)\b/;
+const LONDON = /\b(london|leicester square|duke of york ?s|cambridge theatre|west end|southwark|walthamstow|stratford east|young vic|(?<!bristol )old vic|national theatre(?! wales| of scotland)|globe|barbican|donmar|hampstead|hammersmith|palladium|sadlers|soho theatre|kiln|almeida)\b/;
 // One night, one concert, or not theatre. Opera and dance have no regional page here.
-const NOT_A_SHOW = /\b(ballets?|opera (?:north|house|de)|(?:welsh national|scottish|glyndebourne|english touring|northern) (?:opera|ballet)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|circus|comedy (?:club|store)|stand ?up|film|festival(?! theatre)|fringe|assembly (?:rooms|roxy|george square|hall)|pleasance|underbelly|gilded balloon|summerhall|bbc|university|student|amateur|drama studio|dance|exhibition|podcast|round ?up|swan lake|nutcracker|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|turandot|gianni schicchi|peter grimes|madama butterfly)\b/;
+const NOT_A_SHOW = /\b(ballets?|royal opera house|opera (?:north|de)|(?:welsh national|scottish|glyndebourne|english touring|northern) (?:opera|ballet)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|circus|comedy (?:club|store)|stand ?up|film|festival(?! theatre)|fringe|assembly (?:rooms|roxy|george square|hall)|pleasance|underbelly|gilded balloon|summerhall|bbc|university|student|amateur|drama studio|dance|exhibition|podcast|round ?up|swan lake|nutcracker|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|turandot|gianni schicchi|peter grimes|madama butterfly)\b/;
 const NOT_A_REVIEW = /\b(announc\w*|confirms|casting|unveils|preview|cast (?:photos|revealed|confirmed)|first look|trailer|interview|competition|extends|tickets|begins performances|to star|to play|things to|guide to|best (?:shows|theatre|pantos?))\b/;
 // Time Out reviews London, and a ticket page is no review.
 const NOT_A_REVIEW_URL = /\/london\/|\/tickets\//;
 const isReviewRow = (r) => !!(r.u && r.d && r.h) && !NOT_A_REVIEW.test(clean(r.h)) && (r.o !== 'whatsonstage' || /review/i.test(r.h)) && !NOT_A_REVIEW_URL.test(r.u) && !NOT_A_SHOW.test(clean(r.h));
 
-/** London, one night, or not theatre. */
-const isOutOfScope = (text) => LONDON.test(norm(text)) || NOT_A_SHOW.test(norm(text));
+/** London (unless asked for it), one night, or not theatre. */
+const isOutOfScope = (text, { london = false } = {}) => (!london && LONDON.test(norm(text))) || NOT_A_SHOW.test(norm(text));
+
+const inLondon = (text) => LONDON.test(norm(text));
 
 const time = (d) => Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`);
 const holds = (text, words) => ` ${text} `.includes(` ${words} `);
@@ -210,4 +212,4 @@ function entryFor(g) {
   return null;
 }
 
-module.exports = { parseRow, findProductions, missingShows, listedAs, sameShow, townIn, sameHouse, isOutOfScope, clean, MIN_OUTLETS, WINDOW_DAYS };
+module.exports = { parseRow, findProductions, missingShows, listedAs, sameShow, sameKey, townIn, sameHouse, isOutOfScope, inLondon, clean, MIN_OUTLETS, WINDOW_DAYS };

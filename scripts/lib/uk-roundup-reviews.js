@@ -21,31 +21,56 @@ const unescape = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&#0?39;|
 
 const HOUSES_WITH_AT = /\s+at\s+(?:the\s+)?((?:mill at sonning|arts at marble arch|upstairs at the gatehouse)\b.*)$/i;
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-/** The closing date and ticket page a round-up ends on: "X is at the Y, Town, until 3 January 2027". */
-function runLine(html) {
-  const text = unescape(String(html).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' '));
-  const m = text.match(/\b(?:is|plays|is booking) at\b[^.]{0,120}?\buntil (\d{1,2}) ([A-Z][a-z]{2})[a-z]* (20\d\d)/);
-  return m && MONTHS[m[2].toLowerCase()] ? `${m[3]}-${String(MONTHS[m[2].toLowerCase()]).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+const pageText = (html) => unescape(String(html).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
+const MON = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
+const DAY_NAME = '(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day )?';
+const iso = (d, m, y) => `${y}-${String(MONTHS[m.toLowerCase()]).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+/** The article itself: the menus above it and the "latest" links below name other shows' tours and dates. */
+function articleText(html) {
+  const all = pageText(String(html).replace(/&#171;|&laquo;/g, '«'));
+  const first = all.search(/Reviewer:/);
+  return all.slice(Math.max(0, first > 0 ? all.lastIndexOf('Review Round', first) : 0)).split('«')[0].replace(/\s+/g, ' ');
+}
+/**
+ * The run a round-up states: { opens, closes }, null where unsaid. "X is at the Y, Town, until Sunday 3 January 2027" wins;
+ * "from 2 to 5 September 2026" is read only without one (beside one it is often the next stop) and only if it was on when posted.
+ */
+function runDates(text, posted) {
+  const ends = text.match(new RegExp(`\\b(?:is|ran|played|plays|runs|runs in|is booking|is running|is in) (?:at|in|the)\\b[^.]{0,120}?\\buntil ${DAY_NAME}(\\d{1,2}) ${MON} (20\\d\\d)`))
+    || text.match(new RegExp(`\\b(?:ran|played|plays|runs|is) [^.]{0,120}?\\buntil ${DAY_NAME}(\\d{1,2}) ${MON} (20\\d\\d)`));
+  if (ends) return { opens: null, closes: iso(ends[1], ends[2], ends[3]) };
+  for (const m of text.matchAll(new RegExp(`\\b(?:from|on) ${DAY_NAME}(\\d{1,2})(?: ${MON})?(?: 20\\d\\d)?(?: to | and |\\s?[-–]\\s?)${DAY_NAME}(\\d{1,2}) ${MON} (20\\d\\d)`, 'g'))) {
+    const closes = iso(m[3], m[4], m[5]);
+    let opens = iso(m[1], m[2] || m[4], m[5]);
+    if (opens > closes) opens = iso(m[1], m[2] || m[4], Number(m[5]) - 1);
+    if (opens <= posted && Date.parse(posted) - Date.parse(closes) < 30 * 86400000) return { opens, closes };
+  }
+  return { opens: null, closes: null };
 }
 
 const headlineOf = (html) => unescape((String(html || '').match(/<title>([\s\S]*?)<\/title>/i) || [])[1]).replace(/\s+-\s+Best of Theatre.*$/i, '');
 
-/** { title, house, town, date, closes, url, rows: [{o,u,d,h}] } for a round-up of a show outside London, else null. */
-function parseRoundup(html, url) {
+/** { title, house, tour } as the round-up's own headline states them, else null. */
+function roundupHeadline(html) {
   const t = headlineOf(html);
   const tour = t.match(/^Review Round[- ]?up:\s*(.+?)\s+on its\s+((?:UK|national|British)\b.*\btour)$/i);
   // "ANYTHING GOES at The Mill at Sonning": a house with "at" in its own name ends the title before it.
   const own = HOUSES_WITH_AT.exec(t);
   const m = tour || (own && t.slice(0, own.index).match(/^Review Round[- ]?up:\s*(.+)()$/i)) || t.match(/^Review Round[- ]?up:\s*(.+)\s+at\s+(?:the\s+)?(.+)$/i) || t.match(/^Review Round[- ]?up:\s*(.+?),\s*(.+)$/i);
-  if (!m) return null;
-  const title = m[1];
-  const house = m[2] || own[1];
+  return m ? { title: m[1], house: m[2] || own[1], tour: !!tour } : null;
+}
+
+/** { title, house, town, date, closes, url, rows: [{o,u,d,h}] } for a round-up of a show outside London, else null. */
+function parseRoundup(html, url) {
+  const head = roundupHeadline(html);
+  if (!head) return null;
+  const { title, house, tour } = head;
   const town = tour ? 'on tour' : townIn(norm(house.split(',').pop())) || townIn(norm(house)) || townIn(norm(house.replace(/[’']s\b/g, ''))); // "Liverpool’s Royal Court"
   if (!town || isOutOfScope(`${title} | ${house}`)) return null;
   const date = ((html.match(/property="article:published_time" content="([^"]+)"/i) || [])[1] || '').slice(0, 10);
   if (!date) return null;
   const h = `${title} review, ${house}`;
-  const closes = runLine(html);
+  const { closes } = runDates(articleText(html), date);
   const rows = extractBestOfTheatreRows(html).filter((r) => /^https?:/.test(r.url || ''))
     .map((r) => ({ o: normalizeOutlet(r.outlet), d: date, h, u: r.url, title, house, town, closes, roundup: url }));
   return { title, house, town, date, closes, url, rows };
@@ -101,6 +126,13 @@ async function roundupLinksFor(show, { fetchPage }, budget = null) {
     let html = null;
     try { html = ((await fetchPage(e.url)) || {}).content; } catch { /* the next daily run reads it again */ }
     const r = html && parseRoundup(html, e.url);
+    // A tour's London week has a round-up of its own (Barnum at New Wimbledon), which the reader above leaves alone.
+    if (html && !r && tour) {
+      const { parseLondonRoundup, cataloguedAs } = require('./owe-roundup-staging');
+      const l = parseLondonRoundup(html, e.url);
+      if (l && (cataloguedAs(l, [show]) || {}).sure) links.push(...l.rows.map((x) => ({ url: x.url, title: `${l.title} review, ${l.house}` })));
+      continue;
+    }
     if (!r || !(sameHouse(r.house, show.venue, r.town) || (tour && (r.town === 'on tour' || saysTour(html))))) continue;
     const g = { key: bare(clean(r.title)), town: r.town, first: r.date, last: r.date, reviews: r.rows };
     if (listedAs(g, [show])) links.push(...r.rows.map((x) => ({ url: x.u, title: x.h })));
@@ -108,4 +140,4 @@ async function roundupLinksFor(show, { fetchPage }, budget = null) {
   return links;
 }
 
-module.exports = { parseRoundup, readRoundups, roundupLinksFor };
+module.exports = { parseRoundup, readRoundups, roundupLinksFor, roundupHeadline, runDates, articleText, entries };

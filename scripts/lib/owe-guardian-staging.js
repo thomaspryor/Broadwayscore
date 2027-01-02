@@ -210,19 +210,19 @@ function guardianRunEndDate(pageText, publishedIso) {
 const PRUNE_KINDS = new Set(['skip-duplicate', 'skip-retired', 'skip-unconfirmed', 'skip-invalid-venue', 'skip-id-collision']);
 
 /**
- * Guardian URLs the promoter dropped from staging, from the promotion log's
+ * Guardian URLs (or another `source`'s) the promoter dropped from staging, from the promotion log's
  * lines (parsed objects or raw JSONL strings). Only lines the promoter marked
  * `pruned: true` count, so a hold never tombstones a row.
  */
-function guardianTombstones(logLines) {
+function guardianTombstones(logLines, source = 'guardian-review') {
   const out = new Set();
   for (const raw of logLines || []) {
     let e = raw;
     if (typeof raw === 'string') {
-      if (!raw.includes('guardian-review')) continue;
+      if (!raw.includes(source)) continue;
       try { e = JSON.parse(raw); } catch { continue; }
     }
-    if (e && e.source === 'guardian-review' && e.pruned === true && PRUNE_KINDS.has(e.kind) && typeof e.sourceUrl === 'string') out.add(e.sourceUrl);
+    if (e && e.source === source && e.pruned === true && PRUNE_KINDS.has(e.kind) && typeof e.sourceUrl === 'string') out.add(e.sourceUrl);
   }
   return out;
 }

@@ -14,6 +14,9 @@
  * It also reads the Best of Theatre round-ups (lib/uk-roundup-reviews.js): most pantomimes are in only one of the ~16
  * listings, so 36 shows with 5 to 13 reviews each were still missing on 2027-01-02. Off: UK_ROUNDUPS_DISABLED=1.
  *
+ * London (BRO-10559): promote-owe-venue-candidates.js adds a London show from the same round-ups each day. What it could
+ * not place (a theatre we do not know, a West End house, a tour stop) goes on a second card here.
+ *
  * FREE: local files, about 100 plain page reads, and the Linear card.
  */
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
@@ -23,6 +26,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 const { norm } = require('./lib/venue-metro');
 const { sameShow, missingShows, townIn } = require('./lib/uk-show-gaps');
 const { readRoundups } = require('./lib/uk-roundup-reviews');
+const { readLondonRoundups, stageRoundupCandidates } = require('./lib/owe-roundup-staging');
 const { missingTours } = require('./lib/uk-tour-gaps');
 const { loadListings } = require('./uk-tour-gaps-weekly');
 const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
@@ -35,6 +39,9 @@ const HUB = 'thereviewshub';
 const MIN_LISTED = 2;
 const MIN_FRESH = 8; // of the 14 outlets the workflow refreshes
 const CARD_TITLE = 'UK shows outside London that several outlets reviewed and we do not list';
+const LONDON_TITLE = 'London shows that have a review round-up and no page';
+// A round-up this recent still has daily runs ahead of it.
+const LONDON_GRACE_DAYS = 3;
 const BLIND_TITLE = 'The weekly check for UK shows at one theatre could not read its listings';
 const USAGE = 'Usage: node scripts/uk-show-gaps-weekly.js [--card] [--max-new=12] [--recent-days=60] [--leads=FILE] [--reports-dir=DIR] [--shows=FILE] [--dispositions=FILE] [--now=ISO] [--out=FILE]';
 
@@ -102,8 +109,38 @@ function cardNotes(plan) {
   return lines.join('\n');
 }
 
+const londonKey = (r) => `london|${r.url.split('/').filter(Boolean).pop()}`;
+
+/** London round-ups with three or more reviews and still no page: [{ roundup, reason }]. Ones with a disposition are left out. */
+function londonLeft(roundups, shows, reviews, { now, dispositions = {} }) {
+  const { rows, left } = stageRoundupCandidates(roundups, { shows, reviews });
+  const waiting = rows.map((w) => ({ roundup: roundups.find((r) => r.url === w.sourceUrl), reason: 'the daily step has not added it (it reads the last 30 days; what it held is in the newest Promote Off-West End Venue Candidates log)' }));
+  return [...left, ...waiting].filter((l) => !dispositions[londonKey(l.roundup)] && Date.parse(now) - Date.parse(l.roundup.date) > LONDON_GRACE_DAYS * DAY);
+}
+
+function londonNotes(list, week) {
+  return [`Weekly list (${week}): ${list.length} London show(s) with a Best of Theatre round-up of three or more reviews and no page.`, '',
+    'For each: read the round-up, check data/shows.json for the show under another title, then either add it (an add-show approved-fix plan, or its theatre in SMALL_HOUSES in scripts/lib/owe-roundup-staging.js so the daily step adds it) and send its links through ingest-urls.yml, or add {"shows": {"<key>": {"decision": "...", "reason": "...", "decidedAt": "YYYY-MM-DD"}}} to data/audit/uk-tour-dispositions.json.', '',
+    ...list.map(({ roundup: r, reason }, i) => `${i + 1}. ${r.title} at ${r.house} (key: ${londonKey(r)}; ${r.rows.length} reviews; ${r.date}${r.closes ? `, runs until ${r.closes}` : ''}): ${reason}\n   ${r.url}`),
+    '', 'Closes when every show above has a page or a disposition entry.'].join('\n');
+}
+
+// One read of each page serves both halves.
+const pages = new Map();
+const readPage = async (u) => { if (!pages.has(u)) pages.set(u, await require('./lib/scraper').fetchPage(u, { directOnly: true })); return pages.get(u); };
+
+/** London round-ups of the last recentDays, or null when they could not be read. */
+async function londonRows(o, fetchPage = readPage) {
+  if (process.env.UK_ROUNDUPS_DISABLED === '1') return [];
+  try {
+    const r = await readLondonRoundups({ fetchPage, since: new Date(Date.parse(o.now) - o.recentDays * DAY).toISOString().slice(0, 10) });
+    console.log(`Best of Theatre: ${r.roundups.length} London round-ups read, ${r.failed.length} failed`);
+    return !r.roundups.length || r.failed.length > r.roundups.length ? null : r.roundups;
+  } catch (e) { console.log(`Best of Theatre (London): ${e.message}`); return null; }
+}
+
 /** The round-ups of the last recentDays as finder rows, or null when they could not be read. */
-async function roundupRows(o, fetchPage = (u) => require('./lib/scraper').fetchPage(u, { directOnly: true })) {
+async function roundupRows(o, fetchPage = readPage) {
   if (process.env.UK_ROUNDUPS_DISABLED === '1') return [];
   try {
     const r = await readRoundups({ fetchPage, since: new Date(Date.parse(o.now) - o.recentDays * DAY).toISOString().slice(0, 10) });
@@ -114,22 +151,36 @@ async function roundupRows(o, fetchPage = (u) => require('./lib/scraper').fetchP
 }
 
 // hygiene-help-flag-ok: the fetch above only runs when main calls roundupRows, after its hasHelpFlag check
-async function main(argv, file = fileListCard, readRows = roundupRows) {
+async function main(argv, file = fileListCard, readRows = roundupRows, readLondon = londonRows) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   let o;
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
   const j = readJson(o.shows, []);
   const leads = o.leads ? readJson(o.leads, null) : [];
   const roundups = await readRows(o);
-  const plan = buildPlan({ ...loadListings(o.reportsDir), leads: [...(leads || []), ...(roundups || [])] }, Array.isArray(j) ? j : j.shows || [], { ...o, dispositions: (readJson(o.dispositions, {}) || {}).shows || {} });
+  const shows = Array.isArray(j) ? j : j.shows || [];
+  const dispositions = (readJson(o.dispositions, {}) || {}).shows || {};
+  const plan = buildPlan({ ...loadListings(o.reportsDir), leads: [...(leads || []), ...(roundups || [])] }, shows, { ...o, dispositions });
+  const london = await readLondon(o);
+  const rv = london && london.length ? readJson(path.join(path.dirname(o.shows), 'reviews.json'), []) : [];
+  const left = shows.length ? londonLeft(london || [], shows, Array.isArray(rv) ? rv : rv.reviews || [], { ...o, dispositions }) : [];
   const md = [`### UK shows outside London we do not list (${plan.week})`, `${plan.shows.length} listed, ${plan.capped.length} over the cap.`,
     ...plan.shows.map((g) => `- ${g.title || g.key}, ${g.town}: ${g.outlets.length} outlets (${g.first} to ${g.last})`)];
   if (!plan.ok) md.push('', `HEALTH: ${plan.problems.join('; ')}`);
   if (!leads) md.push('', 'HEALTH: the Mail+ leads were not written, so Daily Mail reviews were not counted');
   if (!roundups) md.push('', 'HEALTH: the Best of Theatre round-ups could not be read, so shows only they name are missing');
+  md.push('', `### London shows with a round-up and no page: ${left.length}`, ...left.map((l) => `- ${l.roundup.title}, ${l.roundup.house}: ${l.reason}`));
+  if (!london) md.push('', 'HEALTH: the London round-ups could not be read');
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
+  let londonFailed = false;
+  if (o.card && left.length) {
+    const r = file({ title: LONDON_TITLE, notes: londonNotes(left, isoWeek(o.now)), week: isoWeek(o.now) });
+    console.log(`card: ${JSON.stringify(r)}`);
+    londonFailed = /failed$/.test(r.action);
+    if (londonFailed) console.error(`::error::London show card step failed (${r.action})`);
+  }
   if (!plan.ok) {
     // The tour finder, one step earlier, already files a card when The Reviews Hub is the trouble.
     if (o.card && !plan.problems.some((p) => p.startsWith('The Reviews Hub'))) {
@@ -142,9 +193,9 @@ async function main(argv, file = fileListCard, readRows = roundupRows) {
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK show card step failed (${r.action})`); return 1; }
   }
-  return leads && roundups ? 0 : 1;
+  return leads && roundups && london && !londonFailed ? 0 : 1;
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(require('./lib/exit-flushed').exitFlushed, (e) => { console.error(e.stack || e.message); process.exitCode = 1; });
 
-module.exports = { main, parseArgs, buildPlan, cardNotes, roundupRows, CARD_TITLE };
+module.exports = { main, parseArgs, buildPlan, cardNotes, roundupRows, londonLeft, CARD_TITLE, LONDON_TITLE };

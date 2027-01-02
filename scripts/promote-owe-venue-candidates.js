@@ -125,6 +125,7 @@ const {
   sanitizeVenueForWrite,
   marketForCategory,
   normalizeVenueName,
+  venueSlug,
 } = require('./lib/venue-classification');
 const { matchesRetired, loadRetiredIds } = require('./lib/retired-show-ids');
 const { normalizeShowTitle, buildVenueVocabulary } = require('./lib/show-title-normalize');
@@ -172,8 +173,11 @@ const PROMOTION_LOG = path.join(__dirname, '..', 'data', 'audit', 'owe-promotion
 // OB script's last-promotion-ids.json: two crons writing one filename race,
 // and promote-owe-venue-candidates.yml's job-summary step reads THIS one.
 const LAST_PROMOTION_FILE = path.join(__dirname, '..', 'data', 'audit', 'owe-last-promotion-ids.json');
+const { SOURCE: ROUNDUP_SOURCE, readLondonRoundups, stageRoundupCandidates, cataloguedAs } = require('./lib/owe-roundup-staging');
 // BRO-5171: West End Guardian reviews reverse discovery found missing.
 const REVERSE_DISCOVERY_FILE = path.join(__dirname, '..', 'data', 'audit', 'reverse-discovery-candidates.json');
+// BRO-10559: days of Best of Theatre round-ups the daily run reads (a show gets its third review within a week or two).
+const ROUNDUP_DAYS = 30;
 // A Guardian row whose review page states no closing date is held this long
 // after the review (a fetch may have caught a truncated page), then dropped:
 // writing it would mark a closed visiting run 'open' indefinitely.
@@ -647,10 +651,12 @@ function decideOffWestEndVenuePromotion(candidate, ctx = {}) {
   if (isNonTheatreVenue(candidate.venue)) {
     return { confirmed: false, persistent: true, reason: `venue "${candidate.venue}" matches NON_THEATRE_VENUE_RE (stadium/arena/concert hall/cabaret room) — refused at ingest (docs/show-inclusion-policy.md)` };
   }
-  if (isLondonReceivingHouse(candidate.venue)) {
+  // A round-up row was already checked not to be a tour stop (a pantomime made for the house), and carries its reviews.
+  const ownShow = candidate.source === ROUNDUP_SOURCE && reviewEvidence(candidate).length > 0 && isLondonReceivingHouse(candidate.venue);
+  if (isLondonReceivingHouse(candidate.venue) && !ownShow) {
     return { confirmed: false, persistent: true, reason: `venue "${candidate.venue}" is a Greater London receiving house (UK tour stops) — refused at ingest (docs/show-inclusion-policy.md)` };
   }
-  if (gate({ name: candidate.title, venue: candidate.venue, description: candidate.description || '' }, { market: 'london' })) {
+  if (gate({ name: candidate.title, venue: ownShow ? '' : candidate.venue, description: candidate.description || '' }, { market: 'london' })) {
     return { confirmed: false, persistent: true, reason: `"${candidate.title}" @ ${candidate.venue} fails the London ingest gate (isNonTheaterContent: festival/panel/screening/one-off title or non-theatre venue)` };
   }
 
@@ -1095,7 +1101,7 @@ async function evaluateCandidates(candidates, ctx) {
     pruned.push({ candidate: c, kind, reason });
     // A Guardian row's prune line is its tombstone (lib/owe-guardian-staging.js
     // guardianTombstones): the next run never stages that review URL again.
-    const tomb = c.source === 'guardian-review' && c.sourceUrl ? { sourceUrl: c.sourceUrl, pruned: true } : {};
+    const tomb = ['guardian-review', ROUNDUP_SOURCE].includes(c.source) && c.sourceUrl ? { sourceUrl: c.sourceUrl, pruned: true } : {};
     logEntryFn({ kind, title: c.title, venue: c.venue, source: c.source, reason, ...tomb, ...extra });
   };
 
@@ -1117,6 +1123,10 @@ async function evaluateCandidates(candidates, ctx) {
       if (c.source === 'guardian-review') {
         const same = findCataloguedOweProduction(c, existingCandidates);
         existingMatch = same ? { match: same, reason: 'same-production' } : null;
+      } else if (c.source === ROUNDUP_SOURCE) {
+        // Tours were settled from the article when the row was staged; without it, a theatre's own pantomime reads as the tour.
+        const same = cataloguedAs({ title: c.title, house: c.venue, date: c.openingDate }, [...existingCandidates, ...allShows].filter(s => s.category !== 'regional'));
+        existingMatch = same && same.sure ? { match: same.show, reason: 'same-production' } : null;
       } else {
         existingMatch = findDuplicate(c, existingCandidates);
       }
@@ -1196,6 +1206,15 @@ async function evaluateCandidates(candidates, ctx) {
       if (!entry.venue) {
         prune(c, 'skip-invalid-venue', `venue "${c.venue}" failed sanitizeVenueForWrite (placeholder/neighbourhood blob)`);
         continue;
+      }
+
+      // BRO-10559 — these sources were deduped by production in step 1, so a taken id is another theatre's show of the
+      // same name (three Jack and the Beanstalks in one winter): name the theatre in the id rather than drop the show.
+      if (existingIds.has(entry.id) && (c.source === 'guardian-review' || c.source === ROUNDUP_SOURCE) && venueSlug(entry.venue)) {
+        entry.id = entry.id.replace(/-off-west-end-(\d{4})$/, `-${venueSlug(entry.venue)}-off-west-end-$1`);
+        entry.slug = entry.id.replace(/-\d{4}$/, '');
+        const retired = matchesRetired({ id: entry.id, title: entry.title, venue: entry.venue }, retiredEntries);
+        if (retired) { prune(c, 'skip-retired', `matches retired ${retired.id} by ${retired.matchedBy}`, { retiredId: retired.id }); continue; }
       }
 
       if (existingIds.has(entry.id)) {
@@ -1302,6 +1321,35 @@ function stageGuardianRows({ dryRun, log, stagingPath, stagedOverride, showsPath
   }
 }
 
+/**
+ * BRO-10559 — stage the London shows only Best of Theatre round-ups name (lib/owe-roundup-staging.js decides). Same
+ * contract as stageGuardianRows: returns the staging override, and a failed read skips this step only.
+ */
+async function stageRoundupRows({ dryRun, log, stagingPath, stagedOverride, showsPath, reviewsPath, promotionLogPath, readRoundups, timeBudget, now = new Date() }) {
+  if (!readRoundups || process.env.UK_ROUNDUPS_DISABLED === '1' || (timeBudget && timeBudget.exceeded())) return stagedOverride;
+  try {
+    const { roundups, failed } = await readRoundups({ budget: timeBudget, since: new Date(now.getTime() - ROUNDUP_DAYS * DAY_MS).toISOString().slice(0, 10) });
+    if (!roundups.length || failed.length > roundups.length) log(`::warning::Round-ups: ${roundups.length} London read, ${failed.length} failed`);
+    let logLines = [];
+    try { logLines = fs.readFileSync(promotionLogPath, 'utf8').split('\n'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    const reviews = JSON.parse(fs.readFileSync(reviewsPath, 'utf8'));
+    const current = stagedOverride || loadStaging(stagingPath);
+    const { rows, left } = stageRoundupCandidates(roundups, {
+      shows: JSON.parse(fs.readFileSync(showsPath, 'utf8')).shows || [], reviews: reviews.reviews || reviews,
+      tombstones: guardianTombstones(logLines, ROUNDUP_SOURCE), staged: current,
+    });
+    for (const l of left) log(`  Round-up: not staged "${l.roundup.title}" at ${l.roundup.house}: ${l.reason}`);
+    log(`Round-ups: ${roundups.length} London read, ${rows.length} ${dryRun ? 'would be ' : ''}staged${rows.length ? `: ${rows.map(r => `${r.title} @ ${r.venue}`).join('; ')}` : ''}`);
+    if (rows.length === 0) return stagedOverride;
+    if (dryRun) return mergeCandidates(current, rows);
+    writeStagingCandidates(rows, stagingPath);
+    return stagedOverride ? mergeCandidates(stagedOverride, rows) : null;
+  } catch (e) {
+    log(`::warning::Round-up staging skipped: ${e.message}`);
+    return stagedOverride;
+  }
+}
+
 async function main(argv = process.argv.slice(2), io = {}) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
   const dryRun = argv.includes('--dry-run');
@@ -1360,12 +1408,23 @@ async function main(argv = process.argv.slice(2), io = {}) {
     reverseDiscoveryPath: io.reverseDiscoveryPath !== undefined ? io.reverseDiscoveryPath : (stagingPath === STAGING_PATH ? REVERSE_DISCOVERY_FILE : null),
     promotionLogPath: io.promotionLogPath || PROMOTION_LOG,
   });
+  // BRO-10559 — then the London shows only review round-ups name. A run on scratch staging reads none unless given a reader.
+  const readLive = ({ since, budget }) => readLondonRoundups({ since, maxMs: 3 * 60 * 1000, fetchPage: (u) => require('./lib/scraper').fetchPage(u, { directOnly: true }) }, budget);
+  stagedOverride = await stageRoundupRows({
+    dryRun, log, stagingPath, stagedOverride, showsPath, timeBudget,
+    reviewsPath: io.reviewsPath || path.join(path.dirname(showsPath), 'reviews.json'),
+    promotionLogPath: io.promotionLogPath || PROMOTION_LOG,
+    readRoundups: io.readRoundups !== undefined ? io.readRoundups : (stagingPath === STAGING_PATH ? readLive : null),
+    ...(io.now ? { now: io.now() } : {}),
+  });
 
   // Reset up front so a crash mid-run can never leave a stale file claiming
   // a prior run's promotions happened again.
   if (!dryRun) writeLastPromotionFile([], [], lastPromotionFile);
 
-  const candidates = collectCandidates({ stagingPath, ...(stagedOverride ? { staged: stagedOverride } : {}) });
+  // The off switch also keeps rows staged earlier out of this run.
+  const candidates = collectCandidates({ stagingPath, ...(stagedOverride ? { staged: stagedOverride } : {}) })
+    .filter(c => c.source !== ROUNDUP_SOURCE || process.env.UK_ROUNDUPS_DISABLED !== '1');
   log(`Loaded ${candidates.length} staged Off-West End candidate(s) from ${path.relative(process.cwd(), stagingPath)}${stagedOverride ? ' (+ stage file)' : ''}.`);
   const result = { promoted: [], held: [], pruned: [], backfills: [], dryRun, suppressedWrites: showsGuard.suppressedWrites };
   if (candidates.length === 0) {
@@ -1564,6 +1623,7 @@ module.exports = {
   listingRunDates,
   evaluateCandidates,
   stageGuardianRows,
+  stageRoundupRows,
   main,
   MAX_PROMOTE_PER_RUN,
   DEFAULT_FETCH_LIMIT,
