@@ -48,4 +48,7 @@ function fixVarietyUrl(url) {
   return url;
 }
 
-module.exports = { fixVarietyUrl, WRONG_LINKS };
+/** For joining a review file to its reviews.json row: the url the rebuild publishes for it ('' for a dropped link). */
+const asPublished = (url) => fixVarietyUrl(url) || '';
+
+module.exports = { fixVarietyUrl, asPublished, WRONG_LINKS };

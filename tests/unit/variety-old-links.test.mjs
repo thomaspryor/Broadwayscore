@@ -37,6 +37,19 @@ test('wrong pages get the checked replacement or no link', () => {
   }
 });
 
+test('a gone marker on the old address does not hide the rewritten one', () => {
+  const url = 'https://variety.com/review/VE1117942352.html?categoryId=33';
+  assert.equal(publishedUrl({ url, urlDead: true, urlDeadUrl: url }), 'https://variety.com/review/VE1117942352');
+});
+
+test('the rebuild fold hands a wrong-link winner its duplicate\'s good link', () => {
+  const { inheritUrlFromDuplicateLosers } = require('../../scripts/lib/duplicate-fold-url.js');
+  const bad = 'https://variety.com/2011/legit/reviews/seminar-1117946828/';
+  const good = 'https://variety.com/2011/legit/reviews/seminar-2-1117946829/';
+  const files = { 'a.json': { url: bad, duplicateOf: 'w.json' }, 'b.json': { url: good, duplicateOf: 'w.json' } };
+  assert.equal(inheritUrlFromDuplicateLosers('w.json', { url: bad }, ['w.json', 'a.json', 'b.json'], (n) => files[n]), good);
+});
+
 test('a wrong own link gives way to a duplicate record\'s link', () => {
   const rec = { url: 'https://variety.com/2011/legit/reviews/seminar-1117946828/' };
   assert.equal(publishedUrl(rec, 'https://variety.com/2011/legit/reviews/seminar-2-1117946829/'),

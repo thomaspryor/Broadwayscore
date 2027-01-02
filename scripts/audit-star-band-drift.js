@@ -36,6 +36,7 @@ const { canonicalizeUrlForDedup } = require('./lib/review-guards');
 const { splitByRebuild, publishedCarriesRating, nextRebuildSettles, rowKey } = require('./lib/star-band-drift-alert');
 const { getBestScore } = require('./lib/rebuild-helpers');
 const { publishedJoinMode, isOwnPublishedRow } = require('./lib/published-join-eligibility');
+const { asPublished } = require('./lib/variety-old-links');
 
 const ROOT = path.join(__dirname, '..');
 const tolArg = process.argv.find(a => a.startsWith('--tol='));
@@ -67,7 +68,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   let d;
   try { d = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
   if (!d.url) continue;
-  const k = `${path.basename(path.dirname(f))}|${canonicalizeUrlForDedup(d.url)}`;
+  const k = `${path.basename(path.dirname(f))}|${canonicalizeUrlForDedup(asPublished(d.url))}`;
   if (!siblingsByKey.has(k)) siblingsByKey.set(k, []);
   siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreSource: d.originalScoreSource, originalScoreCleared: d.originalScoreCleared });
 }
@@ -84,7 +85,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   const rel = `${showId}/${path.basename(f)}`;
   // Published-score check first: it applies in every market, unlike the anchored-market inventory below.
   // Duplicates and different-byline twins of a URL are not the published record (BRO-5927, published-join-eligibility.js).
-  const key = d.url ? `${showId}|${canonicalizeUrlForDedup(d.url)}` : null;
+  const key = d.url ? `${showId}|${canonicalizeUrlForDedup(asPublished(d.url))}` : null;
   const joined = key ? published.get(key) : null;
   const mode = publishedJoinMode(d, joined, key ? siblingsByKey.get(key) : []);
   const pub = mode ? joined : null;

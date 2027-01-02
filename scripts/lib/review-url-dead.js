@@ -24,7 +24,7 @@ function urlDeadActive(rec) {
 
 /** True when the host took every such page down for good, so no probe or marker is needed (BRO-10115). */
 function isRetiredPageUrl(url) {
-  return isGoogleHostedWireArticle(url);
+  return isGoogleHostedWireArticle(url) || (!!url && fixVarietyUrl(url) === null); // or a known wrong page (BRO-10507)
 }
 
 /** The url the rebuild should publish for a record (null when withheld). */
@@ -32,7 +32,8 @@ function publishedUrl(rec, fallbackUrl) {
   // A retired or known-wrong own link gives way to a duplicate's live one; old shapes are rewritten (BRO-10507).
   const live = (u) => (u && !isRetiredPageUrl(u) ? fixVarietyUrl(u) : null);
   const url = live(rec && rec.url) || live(fallbackUrl);
-  if (rec && urlDeadActive(rec)) return null;
+  // A gone marker is about the stored address; a rewritten Variety address is a different one (BRO-10507).
+  if (rec && urlDeadActive(rec) && fixVarietyUrl(rec.url) === rec.url) return null;
   return url;
 }
 

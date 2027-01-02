@@ -37,6 +37,7 @@ const { matchesOutletCriticFile } = require('./lib/review-file-match');
 const { explainExclusion, explainShowLevelExclusion } = require('./lib/review-guards');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const audit = require('./lib/applied-fix-plan-rows');
+const { asPublished } = require('./lib/variety-old-links');
 
 const argv = process.argv.slice(2);
 const arg = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || null;
@@ -118,7 +119,7 @@ async function main() {
   // has a dedup survivor and a loser from the same outlet and critic, it would otherwise match the
   // survivor's row and hide a real miss (reviewer finding, BRO-6872).
   const findRow = (action, rec) => {
-    const u = audit.canonicalReviewUrl(rec.url);
+    const u = audit.canonicalReviewUrl(asPublished(rec.url)); // BRO-10507
     if (u) return byShowUrl.get(`${action.showId}\n${u}`) || null;
     const base = path.basename(action.file);
     return (byShow.get(action.showId) || []).find((r) =>
