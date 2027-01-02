@@ -185,7 +185,7 @@ function TonyAwardsPanel({
             aria-controls={listId}
           >
             <span className="text-sm font-medium text-gray-300">
-              See all categories ({totalCount})
+              {expanded ? 'Hide categories' : `See all categories (${totalCount})`}
             </span>
             <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
           </button>
@@ -288,7 +288,7 @@ function OlivierAwardsPanel({
             aria-controls={listId}
           >
             <span className="text-sm font-medium text-gray-300">
-              See all categories ({totalCount})
+              {expanded ? 'Hide categories' : `See all categories (${totalCount})`}
             </span>
             <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
           </button>

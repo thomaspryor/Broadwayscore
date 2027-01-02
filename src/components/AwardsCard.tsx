@@ -138,7 +138,7 @@ function TonyExpandableSection({
         className="w-full flex items-center justify-between text-left group"
       >
         <span className="text-sm font-medium text-gray-300">
-          See all categories ({totalCount})
+          {expanded ? 'Hide categories' : `See all categories (${totalCount})`}
         </span>
         <ChevronIcon expanded={expanded} className="text-fg-muted group-hover:text-gray-400" />
       </button>
