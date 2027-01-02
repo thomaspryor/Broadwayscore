@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10380-g",
   "planId": "573d623d-3cca-4e22-b793-e925daf75dea",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T06:53:34.618Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json: extractedByline"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T07:29:05.810Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json extractedByline: \"Frank Meccia\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
