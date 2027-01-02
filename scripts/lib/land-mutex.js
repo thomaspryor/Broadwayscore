@@ -41,7 +41,7 @@ const { parseMarkers } = require('./land-train');
 const QUEUE_PREFIX = 'refs/land-mutex/queue/';
 const LOCK_REF = 'refs/land-mutex/lock';
 const GRACE_MS = 60 * 1000;
-const STALE_AGE_MS = 150 * 60 * 1000; // > the longest life after enqueue: 75m wait + autonomous-merge's ~50m hold
+const STALE_AGE_MS = 180 * 60 * 1000; // > the longest life after enqueue: 75m wait + land.yml's 90m hold cap (BRO-10495)
 // A live verdict is trusted this long: ~12 API calls/hour per waiter, so 8
 // waiters stay well inside the shared 1000/hour GITHUB_TOKEN budget.
 const LIVENESS_TTL_MS = 5 * 60 * 1000;

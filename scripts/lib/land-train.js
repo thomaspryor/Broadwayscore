@@ -228,7 +228,7 @@ function trainsFromLandings(rows, since = '') {
 }
 
 // A rider's own run reads its marker within one queue poll; past the Land
-// job's whole life (125 min) a marker can only be a leak.
+// job's whole life (170 min) a marker can only be a leak.
 const MARKER_MAX_AGE_SEC = 6 * 3600;
 
 /**

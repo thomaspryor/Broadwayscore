@@ -25,8 +25,8 @@ const MAX_ATTEMPTS = 6;
 // land.yml's Land job timeout-minutes (pinned by land-mutex.test.mjs). GitHub
 // reports a job deadline as "cancelled"; a Land job that ran this close to it
 // most likely timed out (hung mutex, checkout or install), and replaying it
-// would burn up to MAX_ATTEMPTS more two-hour runs. Leave it to a person.
-const LAND_JOB_TIMEOUT_MINUTES = 125;
+// would burn up to MAX_ATTEMPTS more multi-hour runs. Leave it to a person.
+const LAND_JOB_TIMEOUT_MINUTES = 170;
 const TIMEOUT_SUSPECT_MINUTES = LAND_JOB_TIMEOUT_MINUTES - 5;
 
 function landRanToDeadline(land) {

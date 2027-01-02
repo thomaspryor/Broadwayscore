@@ -1454,7 +1454,7 @@ jobs:
     # then it fails open), so 15 + 75 + setup headroom. BRO-5282: +15 for a
     # merge train's combined re-check, which on a red train is followed by
     # the holder's own re-check (attempt 1 only).
-    timeout-minutes: 125
+    timeout-minutes: 170
     permissions:
       contents: write
       # actions: write — the admit step cancels THIS run to park it (BRO-5196).
@@ -1795,9 +1795,9 @@ jobs:
         # --riders-file / --train-landed-only: BRO-5282 merge train (see the
         #   step above). A run whose mutex wait ended on a train marker only
         #   confirms that marker and never lands without the lock.
-        # BRO-6276 deadman: the job dies at 125 min with the mutex held, and a
+        # BRO-6276 deadman: the job dies at 170 min with the mutex held, and a
         #   long queue wait eats into that. The backstop is what is left of a
-        #   110 min budget from the job's start (15 min for the ledger/release
+        #   155 min budget from the job's start (15 min for the ledger/release
         #   steps below); land.js stops starting retry attempts 50 min before
         #   it (LAND_DEADLINE_MIN, land-branch.js deadlineRefusal), so the
         #   timeout only fires on a real hang.
@@ -1809,14 +1809,16 @@ jobs:
           if [ "$TRAIN_LANDED" = "true" ]; then TRAIN_ARGS+=(--train-landed-only)
           elif [ -s /tmp/land-riders.json ]; then TRAIN_ARGS+=(--riders-file /tmp/land-riders.json); fi
           started="${LAND_JOB_STARTED_AT:-}"
-          case "$started" in ''|*[!0-9]*) echo "::warning::LAND_JOB_STARTED_AT missing, sizing the deadman from now (the 125 min job timeout still caps it)"; started=$(date +%s) ;; esac
-          backstop=$(( 110 - ($(date +%s) - started) / 60 ))
+          case "$started" in ''|*[!0-9]*) echo "::warning::LAND_JOB_STARTED_AT missing, sizing the deadman from now (the 170 min job timeout still caps it)"; started=$(date +%s) ;; esac
+          backstop=$(( 155 - ($(date +%s) - started) / 60 ))
           # BRO-9336: bound the hold itself. This step starts when the lock is taken, so its wall time IS the
-          # lock hold; the job-start budget above let a hang hold the whole queue for up to 110 min when the
-          # run had not queued first. One attempt is at most ~50 min (merged-tree 30 + build 20), so 75 leaves
-          # a 25 min window to start a retry after a normal rebase/push race. Repo variable LAND_HOLD_CAP_MIN overrides (0 = no cap).
-          cap="${LAND_HOLD_CAP_MIN:-75}"
-          case "$cap" in ''|*[!0-9]*) cap=75 ;; *) cap=$((10#$cap)) ;; esac
+          # lock hold; the job-start budget above would let a hang hold the whole queue for up to 155 min when the
+          # run had not queued first. One attempt is at most ~50 min (merged-tree 30 + build 20), so 90 leaves
+          # a 40 min window to start a retry after a normal rebase/push race. BRO-10495: queue time must not eat that
+          # window (a run that waited 50 min was refused its retry after a 37 min attempt), hence the 155 budget.
+          # Repo variable LAND_HOLD_CAP_MIN overrides (0 = no cap).
+          cap="${LAND_HOLD_CAP_MIN:-90}"
+          case "$cap" in ''|*[!0-9]*) cap=90 ;; *) cap=$((10#$cap)) ;; esac
           [ "$cap" -gt 0 ] && [ "$backstop" -gt "$cap" ] && backstop=$cap
           [ "$backstop" -lt 10 ] && backstop=10
           # Under 50 min of backstop left means no room for a retry: deadline 0

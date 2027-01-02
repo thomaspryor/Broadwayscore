@@ -86,7 +86,7 @@ const { collectBuildScriptDependencies } = require('./build-script-dependencies.
 
 const MAX_ATTEMPTS = 3;
 // BRO-6276 deadman: no retry attempt starts once this much wall time has gone. One attempt can take ~50 min
-// (merged-tree suite 30 + build 20), and the Land job dies at 125 min with the mutex held (run 40246798624 held it
+// (merged-tree suite 30 + build 20), and the Land job dies at 170 min with the mutex held (run 40246798624 held it
 // 588s on one attempt). Stopping at the attempt boundary hands the lock back cleanly with a result file.
 const DEFAULT_LAND_DEADLINE_MS = 55 * 60 * 1000;
 // Inert-churn re-rebases allowed per attempt before a full re-check is forced.

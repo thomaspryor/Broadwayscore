@@ -44,29 +44,32 @@ function runLand({ nodeExit, startedMinAgo = 0, startedAt, pushed = null, onMain
   }
 }
 
-test('a fresh job gets the capped hold (75 min, deadline 25); a hung land.js killed by timeout reports deadman and cleans up', () => {
+test('a fresh job gets the capped hold (90 min, deadline 40); a hung land.js killed by timeout reports deadman and cleans up', () => {
   const r = runLand({ nodeExit: 124 });
-  assert.match(r.calls, /node deadline=25 marker=\S+pushed-sha scripts\/land\.js --branch land\/x/);
-  assert.match(r.stdout, /deadman: 75 min backstop/);
+  assert.match(r.calls, /node deadline=40 marker=\S+pushed-sha scripts\/land\.js --branch land\/x/);
+  assert.match(r.stdout, /deadman: 90 min backstop/);
   assert.match(r.output, /landed=false/);
   assert.match(r.output, /failed_check=deadman/);
   assert.match(r.calls, /pkill -f scripts\/land\.js/);
 });
 
 test('a long queue wait shrinks the deadline (0 = no retry) and the backstop (never below 10)', () => {
-  assert.match(runLand({ nodeExit: 124, startedMinAgo: 20 }).calls, /deadline=25 /, 'cap 75 binds, job-start math gives 90');
-  assert.match(runLand({ nodeExit: 124, startedMinAgo: 60 }).calls, /deadline=0 /, 'under 50 min left: no retry at all');
-  const late = runLand({ nodeExit: 124, startedMinAgo: 105 });
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 20 }).calls, /deadline=40 /, 'cap 90 binds, job-start math gives 135');
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 60 }).calls, /deadline=40 /, 'BRO-10495: an hour in the queue still leaves the retry window');
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 83 }).calls, /deadline=22 /);
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 110 }).calls, /deadline=0 /, 'under 50 min left: no retry at all');
+  const late = runLand({ nodeExit: 124, startedMinAgo: 150 });
   assert.match(late.calls, /deadline=0 /);
   assert.match(late.stdout, /deadman: 10 min backstop/);
 });
 
-test('BRO-9336: the hold cap bounds the step even for a fresh job; LAND_HOLD_CAP_MIN=0 restores the old 110 backstop', () => {
-  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0 }).stdout, /deadman: 75 min backstop/);
-  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0, env: { LAND_HOLD_CAP_MIN: '0' } }).stdout, /deadman: 110 min backstop/);
-  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0, env: { LAND_HOLD_CAP_MIN: 'abc' } }).stdout, /deadman: 75 min backstop/, 'garbage falls back to 75');
+test('BRO-9336: the hold cap bounds the step even for a fresh job; LAND_HOLD_CAP_MIN=0 restores the uncapped 155 backstop', () => {
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0 }).stdout, /deadman: 90 min backstop/);
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0, env: { LAND_HOLD_CAP_MIN: '0' } }).stdout, /deadman: 155 min backstop/);
+  assert.match(runLand({ nodeExit: 124, startedMinAgo: 0, env: { LAND_HOLD_CAP_MIN: 'abc' } }).stdout, /deadman: 90 min backstop/, 'garbage falls back to 90');
   assert.match(runLand({ nodeExit: 124, startedMinAgo: 0, env: { LAND_HOLD_CAP_MIN: "08" } }).stdout, /deadman: 10 min backstop/, "leading zero is decimal, floor 10");
 });
+
 
 test('an ordinary crash without a result stays fatal, and nothing is killed', () => {
   const r = runLand({ nodeExit: 1 });
@@ -78,7 +81,7 @@ test('a missing or garbled job start warns and sizes from now instead of failing
   for (const startedAt of ['', 'soon']) {
     const r = runLand({ nodeExit: 0, startedAt });
     assert.match(r.stdout, /::warning::LAND_JOB_STARTED_AT missing/);
-    assert.match(r.calls, /node deadline=25 /);
+    assert.match(r.calls, /node deadline=40 /);
   }
 });
 

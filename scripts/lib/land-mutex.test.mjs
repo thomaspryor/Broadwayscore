@@ -442,6 +442,6 @@ test('a Land job that ran to its deadline is not auto-retried (GitHub reports a 
   const runOf = (o = {}) => ({ conclusion: 'cancelled', head_branch: 'land/x', head_sha: 'abc', run_attempt: 1, ...o });
   const checksOk = { name: 'Checks', conclusion: 'success' };
   const timed = (min) => ({ ...mutexCancelledLand(), started_at: '2026-10-26T03:00:00Z', completed_at: new Date(Date.parse('2026-10-26T03:00:00Z') + min * 60000).toISOString() });
-  assert.equal(decideLandRetry({ run: runOf(), jobs: [checksOk, timed(124)], branchExists: true, branchTip: 'abc' }).reason, 'land-timed-out');
+  assert.equal(decideLandRetry({ run: runOf(), jobs: [checksOk, timed(LAND_JOB_TIMEOUT_MINUTES - 1)], branchExists: true, branchTip: 'abc' }).reason, 'land-timed-out');
   assert.equal(decideLandRetry({ run: runOf(), jobs: [checksOk, timed(40)], branchExists: true, branchTip: 'abc' }).reason, 'land-cancelled-before-landing');
 });
