@@ -91,7 +91,7 @@ function readReviewFileState(showId, show, { dir = DEFAULT_DIR } = {}) {
   const showDir = path.join(dir, showId);
   let names;
   try { names = fs.readdirSync(showDir).filter((f) => f.endsWith('.json')); } catch (_) { return { available: false, files: [] }; }
-  const { explainExclusion } = require('./review-guards');
+  const { explainExclusion, publishedCriticName } = require('./review-guards');
   const synd = require('./syndication-pairs');
   const files = [];
   for (const f of names) {
@@ -101,7 +101,7 @@ function readReviewFileState(showId, show, { dir = DEFAULT_DIR } = {}) {
     try { reason = explainExclusion(d, show, path.join(showDir, f)); } catch (e) { reason = null; }
     let syndicatedUnder = null;
     if (reason && SYNDICATED_REASONS.has(reason)) {
-      const prims = synd.getSyndicationPrimariesInDir(d.criticName, outletIdOfFile(d), names, require('./review-normalization').normalizeOutlet, { show });
+      const prims = synd.getSyndicationPrimariesInDir(publishedCriticName(d, outletIdOfFile(d)), outletIdOfFile(d), names, require('./review-normalization').normalizeOutlet, { show });
       syndicatedUnder = prims.length ? prims[0] : null;
     }
     files.push({

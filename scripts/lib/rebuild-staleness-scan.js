@@ -70,8 +70,9 @@ function isScoreableFile(data, show, filePath) {
  * its secondary, as the rebuild's syndicationShieldDecision does.
  */
 function isUnflaggedSyndicationSecondary(data, currentFile, allFiles, showDir, show) {
-  const criticName = (data.criticName || '').toLowerCase().trim();
   const outletId = normalizeOutlet(data.outletId || data.outlet || '');
+  // BRO-10476: a nameless copy on a single-critic site is that critic, as in the rebuild.
+  const criticName = (require('./review-guards').publishedCriticName(data, outletId) || '').toLowerCase().trim();
   const primaries = getSyndicationPrimariesInDir(criticName, outletId, allFiles, normalizeOutlet, { show });
   if (!primaries.length) return false;
   return hasLiveSyndicationPrimary(showDir, primaries, criticName,

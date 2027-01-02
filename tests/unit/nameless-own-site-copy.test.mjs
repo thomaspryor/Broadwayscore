@@ -39,3 +39,18 @@ test('only a single-critic outlet lends its name', () => {
   assert.equal(publishedCritic('Unknown', { defaultCritic: 'A B', multiAuthor: true }), 'Unknown');
   assert.equal(publishedCritic('Jane Doe', { defaultCritic: 'Tim Teeman' }), 'Jane Doe');
 });
+
+test('the staleness scan and press-night status read a nameless copy the same way', (t) => {
+  const files = { 'dailybeast--tim-teeman.json': row('dailybeast', 'Tim Teeman'), 'timteeman--unknown.json': row('timteeman', null) };
+  const why = showDir(t, files);
+  assert.equal(why('timteeman--unknown.json'), 'knownSyndicationSecondary');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nameless-mirror-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, show.id));
+  for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, show.id, name), JSON.stringify(data));
+  const { isUnflaggedSyndicationSecondary } = require('../../scripts/lib/rebuild-staleness-scan');
+  assert.equal(isUnflaggedSyndicationSecondary(files['timteeman--unknown.json'], 'timteeman--unknown.json', Object.keys(files), path.join(dir, show.id), show), true);
+  const { readReviewFileState } = require('../../scripts/lib/press-night-review-state');
+  const state = readReviewFileState(show.id, show, { dir });
+  assert.ok(state.files.find((f) => f.file === 'timteeman--unknown.json').syndicatedUnder);
+});
