@@ -114,8 +114,12 @@ function htmlHasBylinedReview(html) {
  */
 async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
-  const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
+  // BRO-10444: an item from a side feed that is mostly about something else (NYT's music feed) can only be about a
+  // production of these types. Every pool a match can come from is narrowed, so no page is read for any other show.
+  const ofType = (shows) => (item.showTypes ? shows.filter((s) => item.showTypes.includes(s.type)) : shows);
+  const { outletId, outletCfg = {}, win = false, activeShows: allActive = [], lateShows: allLate = [], feedPool: allFeed = [], censusShows: allCensus = [], liveShows: allLive = [], announcedShows: allAnnounced = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, isFiled = () => false, isHeld = () => false, holdItem = () => {}, confirm } = ctx;
+  const [activeShows, lateShows, feedPool, censusShows, liveShows, announcedShows] = [allActive, allLate, allFeed, allCensus, allLive, allAnnounced].map(ofType);
   if (isBookingPageUrl(url)) { // BRO-10446
     log(`  [booking-page] not filed: ${url}`);
     return { matchedShows: [], stubDate: publishDate };

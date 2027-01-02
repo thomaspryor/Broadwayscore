@@ -264,7 +264,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8125: NYT review headlines rarely say "Review" ("In 'Much Ado,' Tom Hiddleston and Hayley
   // Atwell Will Make You Swoon"); the word is in the URL slug (.../waiting-for-lefty-review-odets.html).
   // A headline-only filter dropped Waiting for Lefty and Ms. Blakk, found later by audit-aggregator-gap.
-  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i, unlabeledByCritic: true },
+  // BRO-10444: NYT files opera reviews under /arts/music/, read from the Music feed. That feed is mostly concerts and
+  // albums, so its items can only be filed to opera productions (showTypes). noPaid: never spends the paid chain.
+  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', extraUrls: [{ url: 'https://rss.nytimes.com/services/xml/rss/nyt/Music.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/arts\/music\//, showTypes: ['opera'], noPaid: true }], urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i, unlabeledByCritic: true },
   // TheaterMania: /rss.xml → 302 → sitemap.rss (site-wide feed, no reviews).
   // Listing page at /news/?categories=reviews is SSR; plain fetch returns review anchors.
   // theatermania: WP_API_CONFIG below (BRO-6921). The /news/?categories=reviews
@@ -1223,7 +1225,7 @@ function extraFeedConfig(config, entry) {
   const cfg = { ...config };
   if ('urlFilter' in entry) cfg.urlFilter = entry.urlFilter;
   if ('reviewsOnly' in entry) cfg.reviewsOnly = entry.reviewsOnly;
-  return { url: entry.url, cfg, noPaid: !!entry.noPaid, starsOnly: !!entry.starsOnly };
+  return { url: entry.url, cfg, noPaid: !!entry.noPaid, starsOnly: !!entry.starsOnly, showTypes: entry.showTypes };
 }
 
 /** Every feed url an rss config reads: its url, then each extraUrls entry's url. */
@@ -1272,16 +1274,16 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   // An entry is a url (same filters as the primary) or { url, urlFilter, reviewsOnly } for a host laid out differently.
   const extraMatching = [];
   for (const entry of config.extraUrls || []) {
-    const { url: extra, cfg, noPaid, starsOnly } = extraFeedConfig(config, entry);
+    const { url: extra, cfg, noPaid, starsOnly, showTypes } = extraFeedConfig(config, entry);
     try {
       console.log(`  [rss] Fetching ${extra}`);
       // noPaid (BRO-8828): deep pages are best-effort, a dead one must not spend the paid-fetch budget.
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry: proxyRetry && !noPaid });
       const have = new Set(items.map(i => i.url));
-      const tag = (i) => (starsOnly ? { ...i, starsOnly: true } : cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
+      const tag = (i) => (starsOnly ? { ...i, starsOnly: true } : showTypes ? { ...i, showTypes } : cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
       items = items.concat(applyRssFilters(rssItemsInWindow(exml, cfg, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
       // A feed mostly about something else says nothing about the outlet's theatre feed being fresh. Its failure is still recorded below.
-      if (starsOnly) continue;
+      if (starsOnly || showTypes) continue;
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
