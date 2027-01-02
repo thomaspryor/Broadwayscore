@@ -181,6 +181,23 @@ test('the per-review caps reach runMethod: at most LANE_QUERIES_PER_REVIEW queue
   assert.ok(timeouts.length === 1 && timeouts[0] <= WQ.EXACT_QUERY_MS, `exact timeout ${timeouts}`);
 });
 
+test('BRO-8827: queries over the per-review cap are asked on later passes, so a review with many prefixes finishes', async () => {
+  const dir = freshLane();
+  const n = WQ.LANE_QUERIES_PER_REVIEW + 2;
+  const p = { hosts: ['variety.com'], prefixes: [...'abcdefghijklmnop'].slice(0, n).map((x) => `variety.com/2019/${x}`), datePath: null };
+  const deps = { ...noPace, indexBreaker: {}, prefixRefusedHosts: new Set(), fetchText: async () => '' };
+  const pass = () => UF.runMethod('WAYBACK_CDX', mk({ profile: p, hosts: ['variety.com'], priorCandidates: [] }), deps);
+  const drain = () => { for (const x of WQ.listQueue({ dir })) { for (const q of WQ.memberQueries(WQ.membersOf(x))) WQ.writePrefixCache(q, { status: 'ok', body: '' }, { dir }); fs.unlinkSync(x.queuePath); } };
+  const first = await pass();
+  assert.deepEqual(first.pendingParts, { queued: n - 2, parked: 0, refused: 0, overCap: 2 });
+  drain();
+  const second = await pass();
+  assert.deepEqual(second.pendingParts, { queued: 2, parked: 0, refused: 0, overCap: 0 }, 'the cap limits new work per pass; it never hides a query for good');
+  drain();
+  const third = await pass();
+  assert.ok(!third.pending && !third.error, `every query answered: ${JSON.stringify(third.tried)}`);
+});
+
 test('lane: one drainer at a time; refused hosts expire; a query failing every pass is parked (not re-queued) until its cooldown', async () => {
   const dir = freshLane();
   const q1 = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/a/2018/&matchType=prefix', { from: '2018', to: '2019' });
