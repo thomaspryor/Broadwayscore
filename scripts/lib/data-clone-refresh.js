@@ -20,6 +20,8 @@ const { runGitOrThrow } = require('./git-proc-guard.js');
 
 const FETCH_TIMEOUT_MS = 30000;
 const GIT_TIMEOUT_MS = 10000;
+// BRO-10517: how far a shallow clone is deepened, in turn, before HEAD is called diverged.
+const DEEPEN_STEPS = [50, 500, 5000];
 
 const memo = new Map(); // once per process per clone: recheck batches don't fetch per card
 
@@ -86,8 +88,20 @@ function refreshDataClone(repo, { dataRepo = null, memoize = true } = {}) {
   };
   let verdict;
   try {
-    const headInOrigin = isAncestor('HEAD', 'origin/main');
-    const originInHead = isAncestor('origin/main', 'HEAD');
+    let headInOrigin = isAncestor('HEAD', 'origin/main');
+    let originInHead = isAncestor('origin/main', 'HEAD');
+    // BRO-10517: a shallow clone can hold both tips with nothing joining them, which reads as "diverged" when every
+    // local commit is already on the remote. Fetch more history before judging. A commit that is really not upstream
+    // is never found, so it stays 'unsafe'; a failed deepen also leaves the verdict as it was.
+    if (!headInOrigin && !originInHead && git(clone, ['rev-parse', '--is-shallow-repository']) === 'true') {
+      for (const depth of DEEPEN_STEPS) {
+        try { git(clone, ['fetch', '--quiet', `--deepen=${depth}`, 'origin', 'main'], FETCH_TIMEOUT_MS); }
+        catch { break; }
+        headInOrigin = isAncestor('HEAD', 'origin/main');
+        originInHead = isAncestor('origin/main', 'HEAD');
+        if (headInOrigin || originInHead) break;
+      }
+    }
     const behind = !originInHead;
     let statusOut = git(clone, ['status', '--porcelain', '--untracked-files=no']);
     if (statusOut !== '' && behind) {

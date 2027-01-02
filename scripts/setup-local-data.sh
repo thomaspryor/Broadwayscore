@@ -151,7 +151,9 @@ if [ "$LINK_ONLY" = 1 ]; then
     if { [ "$LO_FETCHED" = 1 ] || [ "${LINK_ONLY_NO_FETCH:-0}" = 1 ]; } && [ -n "$LO_HEAD" ] && [ -n "$LO_REMOTE" ] && [ "$LO_HEAD" != "$LO_REMOTE" ] \
        && ! git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_REMOTE" "$LO_HEAD" 2>/dev/null; then
       LO_WHY="not fast-forwardable (local work, a diverged history, or a shallow boundary)"
-      git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_HEAD" "$LO_REMOTE" 2>/dev/null || LO_WHY="diverged from origin/main"
+      # BRO-10517: a shallow clone cannot prove divergence, so only a full one is called diverged.
+      [ "$(git -C "$CORE_DATA_DIR" rev-parse --is-shallow-repository 2>/dev/null)" = true ] \
+        || git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_HEAD" "$LO_REMOTE" 2>/dev/null || LO_WHY="diverged from origin/main"
       echo "STALE: core-data clone $CORE_DATA_DIR is at ${LO_HEAD:0:7} but origin/main is ${LO_REMOTE:0:7} ($LO_WHY); data below may not include landed fixes."
     fi
   fi
