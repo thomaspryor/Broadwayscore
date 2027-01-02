@@ -1,21 +1,24 @@
 {
-  "generatedAt": "2027-01-02T07:50:24.612Z",
+  "generatedAt": "2027-01-02T08:49:36.256Z",
   "shadow": true,
-  "checkoutSha": "9dd7a5310cd08d8996e89f8a11602d2f37b99e9e",
-  "totalCandidates": 165,
+  "checkoutSha": "0e04ceb8df747e7d3d5e49312ebe7fabef174ba4",
+  "totalCandidates": 163,
   "eligibleCandidates": 83,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 2,
+    "pass": 3,
     "fail": 0,
-    "unverifiable": 28,
+    "unverifiable": 27,
     "generic": 0,
-    "prepassed": 2
+    "prepassed": 3
   },
   "genericVerify": [],
   "prepassed": [
+    {
+      "id": "BRO-10560"
+    },
     {
       "id": "BRO-10545"
     },
@@ -24,6 +27,11 @@
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10560",
+      "verifyCmd": "node --test tests/unit/codex-runner-slot-hosts.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10545",
       "verifyCmd": "node --test tests/unit/nameless-own-site-copy.test.mjs",
@@ -117,9 +125,6 @@
     },
     {
       "id": "BRO-10495"
-    },
-    {
-      "id": "BRO-10492"
     }
   ],
   "landedButOpen": []
