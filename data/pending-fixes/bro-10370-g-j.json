@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-j",
   "planId": "7e7396e5-6145-444e-b941-ddb22be55406",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-i",
   "submitter": {
@@ -213,5 +213,126 @@
         "description": "the-authenticator-west-end-2026/south-london--leo-dunlop.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T01:16:15.563Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nice-fish-west-end-2016/sunday-express--michael-arditti.json rejectedAt: \"2026-12-05T13:55:10.607Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nice-fish-west-end-2016/sunday-express--michael-arditti.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nice-fish-west-end-2016/sunday-express--michael-arditti.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.express.co.uk/showbiz/tv-radio/739203/Theatre-review-This-House-Sheppey-Nice-Fish"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nice-fish-west-end-2016/sunday-express--michael-arditti.json rejectionReasoning: \"claude: This is a multi-show roundup review. The visible text covers 'This House' and mentions 'Sheppey' and 'Nice Fish' in the headline, but the actual review content shown is entirely about 'This House' — no evaluative content about 'Nice Fish at Harold Pinter Theatre' appears in the text provided.; openai: The supplied text reviews This House, not Nice Fish, the target show.; gemini: The review is about 'This House' at the Harold Pinter Theatre, not 'Nice Fish' which is the target show context.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nice-fish-west-end-2016/sunday-express--michael-arditti.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-the-remix-off-broadway-2016/deadline--jeremy-gerard.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-the-remix-off-broadway-2016/deadline--jeremy-gerard.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://deadline.com/2016/12/david-oyelowo-daniel-craig-othello-review-1201868903/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-west-end-2023/whatsonstage--theo-bosanquet.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-west-end-2023/whatsonstage--theo-bosanquet.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.whatsonstage.com/news/peter-pan-goes-wrong-review-mischief-fly-back-into-the-west-end-with-delightfully-disastrous-results_1553897/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json rejectedAt: \"2026-04-03T15:51:16.166Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.ft.com/content/1f7e5c43-de81-433a-a679-3257fb9a6943"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json rejectionReasoning: \"claude: This review is about a David Lan play starring Juliet Stevenson at the National Theatre, not about 'Stranger Things: The First Shadow' on Broadway; openai: The text provided is about a different show, specifically a second world war drama by David Lan at the National Theatre, not 'Stranger Things: The First Shadow'.; gemini: This review is for \\\"The Second World War Drama\\\" at the National Theatre, not \\\"Stranger Things: The First Shadow.\\\"\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stranger-things-the-first-shadow-west-end-2023/financialtimes--sarah-hemming.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.ft.com/content/1f7e5c43-de81-433a-a679-3257fb9a6943"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json rejectedAt: \"2026-04-05T08:10:01.105Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://southlondon.co.uk/area/southwark/review-the-authenticator-at-the-national-theatre/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json rejectionReasoning: \"claude: This review is about 'The Authenticator' at the National Theatre (Dorfman Theatre), not a Broadway show. The show being scored is also called 'The Authenticator' but this is clearly a different production at a London theatre.; openai: The review is about a play at the Dorfman Theatre, which is not a Broadway or West End production.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-authenticator-west-end-2026/south-london--leo-dunlop.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://southlondon.co.uk/area/southwark/review-the-authenticator-at-the-national-theatre/"
+    }
+  ],
+  "executedIn": "ci"
 }
