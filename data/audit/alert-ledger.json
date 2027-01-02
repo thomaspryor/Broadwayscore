@@ -65991,13 +65991,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T03:36:10.673Z",
+      "lastSeen": "2027-01-02T04:38:23.542Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70176,13 +70176,13 @@
       "firstSeen": "2027-01-02T00:31:52.926Z",
       "incidentOpenedAt": "2027-01-02T00:31:52.926Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T03:36:10.645Z",
+      "lastSeen": "2027-01-02T04:38:23.464Z",
       "lastNotifiedAt": "2027-01-02T00:31:52.926Z",
       "lastSurfacedAt": "2027-01-02T00:31:52.926Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/job/linear-BRO-10086-mydmd98q": {
       "status": "resolved",
@@ -70266,6 +70266,20 @@
       "lastSeen": "2027-01-02T04:05:45.631Z",
       "lastNotifiedAt": "2027-01-02T04:05:45.631Z",
       "lastSurfacedAt": "2027-01-02T04:05:45.631Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: possessives that are part of the title stay whole (tests/unit/gap-audit-title-variants.test.mjs)",
+      "firstSeen": "2027-01-02T04:38:23.505Z",
+      "incidentOpenedAt": "2027-01-02T04:38:23.505Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-02T04:38:23.505Z",
+      "lastNotifiedAt": "2027-01-02T04:38:23.505Z",
+      "lastSurfacedAt": "2027-01-02T04:38:23.505Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
