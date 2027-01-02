@@ -192,8 +192,9 @@ test('the worker runs gcArgs, records the result and files: a killed gc ends in 
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-health-'));
   try {
     const guard = fileURLToPath(new URL('../mac-resilience-guard.js', import.meta.url));
+    const file = path.join(home, 'results.json');
     const run = (arg, repos) => spawnSync(process.execPath, [guard, arg],
-      { env: { PATH: process.env.PATH, HOME: home, MAC_RESILIENCE_REPOS: repos }, encoding: 'utf8', timeout: 60000 });
+      { env: { PATH: process.env.PATH, HOME: home, MAC_RESILIENCE_GC_RECORDS: file, MAC_RESILIENCE_REPOS: repos }, encoding: 'utf8', timeout: 60000 });
     const repo = path.join(home, 'repo');
     assert.equal(spawnSync('git', ['init', '-q', repo]).status, 0);
     const bad = path.join(home, 'not-a-repo');
@@ -207,7 +208,6 @@ test('the worker runs gcArgs, records the result and files: a killed gc ends in 
     assert.match(health.stdout, /ok .*not-a-repo.*failures in a row 1 \(.*not a git repository/);
     assert.match(health.stdout, /ok .*\/repo: last success 20/);
     // The second failure is the one that files: stop before the network by marking it filed.
-    const file = path.join(home, 'Library', 'Application Support', 'broadwayscore', 'mac-resilience-gc-results.json');
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     saved[bad].filedAt = new Date().toISOString();
     fs.writeFileSync(file, JSON.stringify(saved));

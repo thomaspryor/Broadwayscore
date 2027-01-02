@@ -36,7 +36,10 @@ const STATE_DIR = path.join(HOME, 'Library', 'Application Support', 'broadwaysco
 const STATE_FILE = path.join(STATE_DIR, 'mac-resilience-state.json');
 const GC_LOCK = path.join(STATE_DIR, 'mac-resilience-gc.pid');
 // Written only by the gc worker (the tick owns STATE_FILE), keyed by repo path.
-const GC_RECORDS = path.join(STATE_DIR, 'mac-resilience-gc-results.json');
+// From the account's home, not $HOME: the Done gate runs --gc-health with an
+// empty HOME. MAC_RESILIENCE_GC_RECORDS overrides it, for tests.
+const GC_RECORDS = process.env.MAC_RESILIENCE_GC_RECORDS
+  || path.join(os.userInfo().homedir, 'Library', 'Application Support', 'broadwayscore', 'mac-resilience-gc-results.json');
 const OFF_SWITCH = path.join(HOME, '.claude', 'state', 'mac-resilience-off');
 // MAC_RESILIENCE_REPOS (colon-separated) overrides the list, for testing on a small repo.
 const REPOS = process.env.MAC_RESILIENCE_REPOS ? process.env.MAC_RESILIENCE_REPOS.split(':') : [
