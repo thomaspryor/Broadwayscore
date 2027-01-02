@@ -146,6 +146,7 @@ function stampRows(rows, ctx) {
 function planFilterReason(opts = {}) {
   if (opts.outlets) return 'outlets';
   if (opts.show) return 'show';
+  if (opts.reviews) return 'review';
   if (opts.classes) return 'classes';
   if (opts.recentOnly) return 'recent-only';
   if (opts.historicOnly) return 'historic-only';

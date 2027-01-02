@@ -20,7 +20,7 @@
  *   node scripts/gap-recovery-driver.js --reconcile [--dry-run]        # reopen 'recovered' rows whose recovered text is no longer on disk
  *   node scripts/gap-recovery-driver.js --retry-pending                 # push earlier checkpoints that could not be pushed, record their landings (BRO-7702)
  *
- * Options: --class=A,B  --show=ID  --strategy=X (only this strategy)  --recent-only  --historic-only
+ * Options: --class=A,B  --show=ID  --review=SHOW/FILE.json,... (only these reviews; to re-measure a run's own set)  --strategy=X (only this strategy)  --recent-only  --historic-only
  *          --verbose (dry run: one line per candidate)  --json=PATH (dry run: plan to a file outside the repo)
  *          --summary=PATH (run stats as JSON, read by scripts/gap-recovery-nightly.js)
  *          --fresh-first (BRO-8277: gaps with no try of any kind, ledger or pre-ledger, before every retry)
@@ -76,6 +76,7 @@ const OPTS = {
   outlets: list(arg('outlet')),
   classes: list(arg('class')),
   show: arg('show'),
+  reviews: list(arg('review')),
   only: arg('strategy'),
   recentOnly: flag('recent-only'),
   historicOnly: flag('historic-only'),
@@ -129,6 +130,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     if (OPTS.historicOnly && row.recency === 'recent') continue;
     const reviewKey = `${row.showId}/${row.file}`;
     if (!require('./lib/gap-url-find-sweep').inShard(reviewKey, OPTS.shard)) continue;
+    if (OPTS.reviews && !OPTS.reviews.has(reviewKey)) continue;
     const filePath = path.join(dir, row.showId, row.file);
     let review;
     try { review = readJson(filePath); } catch { continue; }
