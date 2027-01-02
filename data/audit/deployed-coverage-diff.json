@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2027-01-02T02:54:28.141Z",
+  "generatedAt": "2027-01-02T04:17:42.779Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 344,
-  "clean": 344,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 342,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "peter-pan-wycombe-swan-regional-2026",
+      "title": "Peter Pan",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.34 vs local 85.64 (Δ0.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2027-01-02T04:17:34.893Z"
+    },
+    {
+      "showId": "cabaret-at-the-kit-kat-club-west-end-2021",
+      "title": "Cabaret at the Kit Kat Club",
+      "openingDate": "2021-12-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.24 vs local 86.31 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2027-01-02T04:17:34.893Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
