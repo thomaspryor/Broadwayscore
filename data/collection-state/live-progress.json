@@ -1,134 +1,42 @@
 {
-  "updatedAt": "2027-01-02T05:49:00.527Z",
-  "processed": 332,
-  "failed": 248,
-  "successRate": "57.2%",
+  "updatedAt": "2027-01-02T05:54:37.127Z",
+  "processed": 26,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 221,
-    "amp": 2,
-    "browserbase": 3,
+    "playwright": 23,
+    "amp": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 24,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 21,
-    "archiveToday": 34,
-    "archive": 66
+    "brightdata": 0,
+    "archiveToday": 0,
+    "archive": 1
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2027-01-02T01:26:42.120Z",
+      "t": "2027-01-02T05:48:30.389Z",
       "event": "bb-session",
-      "session": "a5885d07",
-      "url": "https://www.nytimes.com/2026/11/14/theater/othello-actors-shakespeare-play.html"
+      "session": "118921da",
+      "url": "https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-e"
     },
     {
-      "t": "2027-01-02T01:26:42.232Z",
+      "t": "2027-01-02T05:48:31.366Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-02T05:52:38.334Z",
+      "event": "bb-session",
+      "session": "3a5b31a9",
+      "url": "https://www.nytimes.com/2026/10/30/theater/little-shop-of-horrors-texas-lawsuit-"
+    },
+    {
+      "t": "2027-01-02T05:52:39.203Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T01:35:48.520Z",
-      "event": "bb-session",
-      "session": "dba753a1",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2027-01-02T01:40:04.670Z",
-      "event": "bb-session",
-      "session": "09b4c225",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2027-01-02T01:40:04.796Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T01:50:18.871Z",
-      "event": "bb-session",
-      "session": "0b8f36d0",
-      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
-    },
-    {
-      "t": "2027-01-02T02:07:35.067Z",
-      "event": "bb-session",
-      "session": "f7b86846",
-      "url": "https://bachtrack.com/review-fanciulla-del-west-jones-mikneviciute-baek-maltman-"
-    },
-    {
-      "t": "2027-01-02T02:20:03.113Z",
-      "event": "bb-session",
-      "session": "88381203",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2027-01-02T02:20:39.454Z",
-      "event": "bb-session",
-      "session": "5d18b7f6",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2027-01-02T02:21:06.630Z",
-      "event": "bb-session",
-      "session": "76d2fd64",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2027-01-02T02:21:07.237Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2027-01-02T02:21:54.500Z",
-      "event": "bb-session",
-      "session": "3bc5f6db",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2027-01-02T02:24:52.585Z",
-      "event": "bb-session",
-      "session": "87b6a05e",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2027-01-02T02:24:53.209Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2027-01-02T02:25:10.003Z",
-      "event": "bb-session",
-      "session": "1793b4f1",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2027-01-02T02:25:10.547Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2027-01-02T02:40:22.978Z",
-      "event": "bb-session",
-      "session": "45283542",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2027-01-02T02:42:08.745Z",
-      "event": "bb-session",
-      "session": "745f35ad",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2027-01-02T02:42:09.451Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T02:58:52.234Z",
-      "event": "bb-session",
-      "session": "451c96d4",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
     }
   ]
 }
