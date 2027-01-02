@@ -79,6 +79,8 @@ test('a report settled with nothing changed is never answered with "I\'ve fixed 
   assert.equal(R.settledUnchanged({ entries: { a: e, b: { ...e, verdict: 'done' } } }, issue), false);
   assert.equal(R.settledUnchanged({ entries: { a: e, b: { ...e, verdict: 'nothing_asked' } } }, issue), true);
   assert.equal(R.settledUnchanged({ entries: { b: { ...e, verdict: 'nothing_asked' } } }, issue), true);
+  // Another message on the same report, not checked since this close.
+  assert.equal(R.settledUnchanged({ entries: { a: e, b: { ...e, round: 'earlier' } } }, issue), false);
   assert.equal(R.settledUnchanged({ entries: {} }, issue), false);
   assert.equal(R.settledUnchanged(null, issue), false);
 });

@@ -11,14 +11,14 @@
  */
 
 const HOUR = 3600000;
+const { foldDiacritics } = require('./title-match.js');
+
 // An open report older than this has stalled, whatever its labels say.
 const STALLED_HOURS = 12;
 const MAX_REOPENS = 2;
 const MAX_PUSHES = 2;
 const ESCALATE_OPEN_HOURS = 72;
 const MAX_STARTS_PER_DAY = 5;
-const { foldDiacritics } = require('./title-match.js');
-
 const HOLD_EMAIL_HOURS = 6;
 // On a report this check opened or reopened: its card may jump the queue however old the report is.
 const NOT_DONE_LABEL = 'reader-not-done';
@@ -249,9 +249,9 @@ function holdsEmail(state, issue, now = Date.now()) {
 
 /** The check settled this report with nothing changed on the site (taken back, or never ours): its reply must not say "fixed". */
 function settledUnchanged(state, issue) {
-  const mine = Object.values((state && state.entries) || {}).filter((e) => e.issue === issue.number && e.round === roundOf(issue));
+  const mine = Object.values((state && state.entries) || {}).filter((e) => e.issue === issue.number);
   // The message that took it back asks for nothing, whether it sits on this report or on its own (#1278).
-  return mine.length > 0 && mine.every((e) => e.settled && ['answered', 'nothing_asked'].includes(e.verdict));
+  return mine.length > 0 && mine.every((e) => e.settled && e.round === roundOf(issue) && ['answered', 'nothing_asked'].includes(e.verdict));
 }
 
 module.exports = { laterFrom, settledUnchanged, NOT_DONE_LABEL, HOUR, STALLED_HOURS, MAX_REOPENS, pageText, buildPrompt, parseAsks, overall, combine, needsTiebreak, buildTiebreakPrompt, pageExtras, decide, roundOf, isDue, byTurn, startedLastDay, holdsEmail, MAX_PUSHES, MAX_STARTS_PER_DAY, HOLD_EMAIL_HOURS };
