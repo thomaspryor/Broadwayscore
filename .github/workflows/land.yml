@@ -1451,7 +1451,9 @@ jobs:
     # unchecked against the moved main (BRO-4812). It can approach this
     # bound; re-measure from live runs before changing. BRO-5112: plus up to
     # 75 min waiting in the landing mutex queue (land-mutex DEADLINE_MINUTES,
-    # then it fails open), so 15 + 75 + setup headroom. BRO-5282: +15 for a
+    # then it fails open). BRO-10495: 155 min step budget (see the deadman
+    # below, lock hold capped at 90) plus 15 for the steps after it. BRO-5282:
+    # that budget also covers a
     # merge train's combined re-check, which on a red train is followed by
     # the holder's own re-check (attempt 1 only).
     timeout-minutes: 170

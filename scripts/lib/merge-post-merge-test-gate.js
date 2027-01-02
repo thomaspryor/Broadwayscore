@@ -145,7 +145,7 @@ const { nodeUnitTestsForTree, treeUsesCollector, NODE_MANIFEST_REL, isLiveWorldP
 // "A hang is worse than a failure" applies to this gate's two spawns. 8 min
 // per spawn (BRO-6184: a merged run was killed at 5 min / 648s on a loaded
 // runner before the baseline was consulted); the outer land cap (land-branch.js MERGED_TREE_TIMEOUT_MS) is 30 min, enough
-// for 3 spawns (merged + retry + baseline); the land.yml job budget is 125 min.
+// for 3 spawns (merged + retry + baseline); the land.yml job timeout is 170 min.
 // BRO-8027: this 8 min is now only defaultExec's fallback. computeTestGateTimeoutMs
 // gives every real spawn 12-14 min, and at the measured spawn time three spawns
 // no longer fit the 30 min outer cap (see TEST_GATE_CI_TIMEOUT_MS below).
