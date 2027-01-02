@@ -57,6 +57,18 @@ async function withStubbedCoreResults(results, fn) {
   }
 }
 
+// BRO-10402: everything under data/ that git does not track (review texts,
+// aggregator archive, core data copies). Listed before any mock is installed.
+const REPO_ROOT = path.join(__dirname, '..', '..');
+const untrackedData = require('node:child_process')
+  .execFileSync('git', ['ls-files', '--others', '--directory', '-z', 'data'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  .split('\0').filter(Boolean)
+  .map((entry) => path.join(REPO_ROOT, entry));
+const untrackedDirs = untrackedData.filter((p) => p.endsWith(path.sep));
+const untrackedFiles = new Set(untrackedData.filter((p) => !p.endsWith(path.sep)));
+const isUntrackedData = (file) => typeof file === 'string'
+  && (untrackedFiles.has(file) || untrackedDirs.some((dir) => file.startsWith(dir) || file + path.sep === dir));
+
 // BRO-4654: the two tests below run the REAL computeCoreHealthResults, whose
 // cron/secrets/push-verify/main-red-streak checks shell out to `gh api` ~30
 // times whenever GH_TOKEN is set. The land gauntlet runs unit tests twice per
@@ -88,13 +100,20 @@ async function withOfflineGh(fn) {
   const childProcess = require('node:child_process');
   const childMocks = ['execSync', 'execFileSync', 'spawnSync'].map((method) =>
     mock.method(childProcess, method, () => { throw new Error('Subprocess disabled in offline probe test'); }));
-  // Corpus audits can scan tens of thousands of private files. These tests
-  // exercise the probe's write protection, not corpus audit correctness.
+  // Auditing the local data (review texts, archives, core data) took this file
+  // past the land gate's per-test timeout in data-filled cloud checkouts
+  // (BRO-10402). These tests exercise the probe's write protection, not audit
+  // correctness, so untracked data reads as absent, the same as in a fresh worktree.
   const existsSync = fs.existsSync;
-  const corpusRoot = path.join(__dirname, '..', '..', 'data', 'review-texts');
-  const existsMock = mock.method(fs, 'existsSync', (file) => {
-    if (typeof file === 'string' && (file === corpusRoot || file.startsWith(corpusRoot + path.sep))) return false;
-    return existsSync(file);
+  const existsMock = mock.method(fs, 'existsSync', (file) => !isUntrackedData(file) && existsSync(file));
+  const readMocks = ['readFileSync', 'readdirSync', 'statSync'].map((method) => {
+    const real = fs[method];
+    return mock.method(fs, method, (file, ...rest) => {
+      if (isUntrackedData(file)) {
+        throw Object.assign(new Error(`ENOENT: hidden in offline probe test: ${file}`), { code: 'ENOENT' });
+      }
+      return real(file, ...rest);
+    });
   });
   // health-check.js destructures these at load, so load it fresh under the mocks.
   delete require.cache[HEALTH_CHECK_PATH];
@@ -105,6 +124,7 @@ async function withOfflineGh(fn) {
     return { result, shellCalls, fetchCalls, linearCalls };
   } finally {
     existsMock.mock.restore();
+    for (const readMock of readMocks) readMock.mock.restore();
     for (const childMock of childMocks) childMock.mock.restore();
     fetchMock.mock.restore();
     fetch.mock.restore();
