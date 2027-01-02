@@ -1,0 +1,312 @@
+{
+  "issueNumber": "bro-10559-b",
+  "planId": "2ad93f90-da9c-41dc-90b8-edf0de907277",
+  "status": "pending",
+  "createdAt": "2027-01-02T09:00:43.186Z",
+  "afterPlan": "bro-10559",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 35 London shows that review round-ups name and the site has no page for (BRO-10559) (part 2 of 2)",
+    "steps": [
+      "BRO-10559: add sleeping-beauty-off-west-end-2026",
+      "BRO-10559: add the-girl-from-wickton-off-west-end-2026",
+      "BRO-10559: add the-inquest-off-west-end-2026",
+      "BRO-10559: add the-seafarer-off-west-end-2026",
+      "BRO-10559: add treasure-island-off-west-end-2026",
+      "BRO-10559: add well-always-have-paris-off-west-end-2026",
+      "BRO-10559: add woodhill-off-west-end-2026",
+      "BRO-10559: add tom-at-the-farm-off-west-end-2026",
+      "BRO-10559: add still-life-west-end-2026",
+      "BRO-10559: add thick-and-tight-camp-as-christmas-off-west-end-2026"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add sleeping-beauty-off-west-end-2026",
+        "show": {
+          "id": "sleeping-beauty-off-west-end-2026",
+          "title": "Sleeping Beauty",
+          "slug": "sleeping-beauty-off-west-end",
+          "venue": "Churchill Theatre, Bromley",
+          "openingDate": "2026-12-10",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thetheatreflyer.co.uk/review-sleeping-beauty-at-churchill-theatre-bromley-december-2026",
+            "https://www.pinkprincetheatre.com/post/review-sleeping-beauty-churchill-theatre",
+            "https://www.harrytheatrelife.co.uk/post/review-sleeping-beauty-churchill-theatre-bromley",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sleeping-beauty-churchill-theatre-bromley"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add the-girl-from-wickton-off-west-end-2026",
+        "show": {
+          "id": "the-girl-from-wickton-off-west-end-2026",
+          "title": "The Girl from Wickton",
+          "slug": "the-girl-from-wickton-off-west-end",
+          "venue": "Lower Marsh Arts Club",
+          "openingDate": "2026-11-25",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://westendbestfriend.co.uk/news/review-the-girl-from-wickton-lower-marsh-arts-club",
+            "https://fairypoweredproductions.com/the-girl-from-wickton-review/",
+            "https://www.thereviewshub.com/the-girl-from-wickton-lower-marsh-arts-club-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-girl-from-wickton-lower-marsh-arts-club"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add the-inquest-off-west-end-2026",
+        "show": {
+          "id": "the-inquest-off-west-end-2026",
+          "title": "The Inquest",
+          "slug": "the-inquest-off-west-end",
+          "venue": "The Big House",
+          "openingDate": "2026-12-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.londontheatre1.com/reviews/the-inquest-the-big-house/",
+            "https://www.allthatdazzles.co.uk/post/review-the-inquest-the-big-house",
+            "https://saltertonartsreview.com/2026/12/the-inquest-the-big-house-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-inquest-the-big-house"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add the-seafarer-off-west-end-2026",
+        "show": {
+          "id": "the-seafarer-off-west-end-2026",
+          "title": "The Seafarer",
+          "slug": "the-seafarer-off-west-end",
+          "venue": "Greenwich Theatre",
+          "openingDate": "2026-10-16",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2026/10/review-the-seafarer-greenwich-theatre/",
+            "https://westendwilma.com/review-conor-mcphersons-the-seafarer-greenwich-theatre/",
+            "https://ratedreviewed.co.uk/2026/10/16/the-seafarer-greenwich-theatre-greenwich/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-seafarer-greenwich-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": true,
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add treasure-island-off-west-end-2026",
+        "show": {
+          "id": "treasure-island-off-west-end-2026",
+          "title": "Treasure Island",
+          "slug": "treasure-island-off-west-end",
+          "venue": "Tabard Theatre",
+          "openingDate": "2026-12-11",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-02",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.londonpubtheatres.com/review-treasure-island-at-the-tabard-theatre-until-2-january-2027",
+            "https://thespyinthestalls.com/2026/12/treasure-island-3/",
+            "https://www.thereviewshub.com/treasure-island-tabard-theatre-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-treasure-island-tabard-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add well-always-have-paris-off-west-end-2026",
+        "show": {
+          "id": "well-always-have-paris-off-west-end-2026",
+          "title": "We'll Always Have Paris",
+          "slug": "well-always-have-paris-off-west-end",
+          "venue": "White Bear Theatre",
+          "openingDate": "2026-09-18",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/review-we-ll-always-have-paris-white-bear-theatre",
+            "https://www.londontheatrereviews.co.uk/post.cfm?p=29096",
+            "https://ayoungishperspective.co.uk/2026/09/19/review-well-always-have-paris/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-well-always-have-paris-white-bear-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add woodhill-off-west-end-2026",
+        "show": {
+          "id": "woodhill-off-west-end-2026",
+          "title": "Woodhill",
+          "slug": "woodhill-off-west-end",
+          "venue": "Shoreditch Town Hall",
+          "openingDate": "2026-11-14",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://readaboutstuff.com/2026/11/17/review-woodhill-shoreditch-town-hall-london/",
+            "https://thelivereview.co.uk/woodhill-review-shoreditch-town-hall/",
+            "https://www.londontheatre1.com/reviews/woodhill-shoreditch-town-hall/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-woodhill-shoreditch-town-hall"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add tom-at-the-farm-off-west-end-2026",
+        "show": {
+          "id": "tom-at-the-farm-off-west-end-2026",
+          "title": "Tom at the Farm",
+          "slug": "tom-at-the-farm-off-west-end",
+          "venue": "Barbican Theatre",
+          "openingDate": "2026-10-13",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.theupcoming.co.uk/2026/10/15/tom-at-the-farm-at-barbican-theatre-theatre-review/",
+            "https://www.thereviewshub.com/tom-at-the-farm-barbican-theatre-london/",
+            "https://theatreandtonic.co.uk/blog/tom-at-the-farm-barbican-centre-london-review",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-tom-at-the-farm-barbican-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": true,
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add still-life-west-end-2026",
+        "show": {
+          "slug": "still-life-west-end",
+          "openingDateSource": "first-review-date",
+          "closingDateSource": "best-of-theatre-roundup",
+          "market": "west-end",
+          "type": "play",
+          "isRevival": true,
+          "discoverySource": "audit-review-evidence",
+          "provisional": true,
+          "discoveredAt": "2027-01-02T09:00:00.357Z",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-still-life-theatre-royal-drury-lane"
+          ],
+          "id": "still-life-west-end-2026",
+          "title": "Still Life",
+          "venue": "Theatre Royal Drury Lane",
+          "category": "west-end",
+          "openingDate": "2026-09-09",
+          "closingDate": "2026-09-12",
+          "status": "closed",
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add thick-and-tight-camp-as-christmas-off-west-end-2026",
+        "show": {
+          "slug": "thick-and-tight-camp-as-christmas-off-west-end",
+          "openingDateSource": "first-review-date",
+          "closingDateSource": "best-of-theatre-roundup",
+          "market": "west-end",
+          "type": "play",
+          "isRevival": false,
+          "discoverySource": "audit-review-evidence",
+          "provisional": true,
+          "discoveredAt": "2027-01-02T09:00:00.357Z",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-thick-tight-camp-as-christmas-purcell-room"
+          ],
+          "id": "thick-and-tight-camp-as-christmas-off-west-end-2026",
+          "title": "Thick & Tight: Camp as Christmas",
+          "venue": "Purcell Room - Southbank Centre",
+          "category": "off-west-end",
+          "openingDate": "2026-12-17",
+          "closingDate": "2027-01-03",
+          "status": "open"
+        }
+      }
+    ]
+  }
+}

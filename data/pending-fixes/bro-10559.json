@@ -1,0 +1,752 @@
+{
+  "issueNumber": "bro-10559",
+  "planId": "da22e7fc-1255-4b61-99f3-492230dd8da9",
+  "status": "pending",
+  "createdAt": "2027-01-02T09:00:43.186Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 35 London shows that review round-ups name and the site has no page for (BRO-10559) (part 1 of 2)",
+    "steps": [
+      "BRO-10559: add a-christmas-carol-off-west-end-2026",
+      "BRO-10559: add animal-farm-as-witnessed-by-moses-the-raven-off-west-end-2026",
+      "BRO-10559: add big-love-off-west-end-2026",
+      "BRO-10559: add casserole-off-west-end-2026",
+      "BRO-10559: add cinderella-off-west-end-2026",
+      "BRO-10559: add crime-and-punishment-off-west-end-2026",
+      "BRO-10559: add dolly-off-west-end-2026",
+      "BRO-10559: add flock-off-west-end-2026",
+      "BRO-10559: add ghosts-off-west-end-2026",
+      "BRO-10559: add ham-off-west-end-2026",
+      "BRO-10559: add jack-and-the-beanstalk-emerald-off-west-end-2026",
+      "BRO-10559: add jack-and-the-beanstalk-greenwich-off-west-end-2026",
+      "BRO-10559: add jack-and-the-beanstalk-richmond-off-west-end-2026",
+      "BRO-10559: add krapps-last-tape-off-west-end-2026",
+      "BRO-10559: add little-wimmin-off-west-end-2026",
+      "BRO-10559: add peter-pan-new-wimbledon-off-west-end-2026",
+      "BRO-10559: add pink-rabbit-off-west-end-2026",
+      "BRO-10559: add revolver-off-west-end-2026",
+      "BRO-10559: add robyn-hood-off-west-end-2026",
+      "BRO-10559: add room-13-off-west-end-2026",
+      "BRO-10559: add round-lights-off-west-end-2026",
+      "BRO-10559: add shakespeares-cousin-off-west-end-2026",
+      "BRO-10559: add sherlock-holmes-and-the-twelve-days-of-christmas-off-west-end-2026",
+      "BRO-10559: add side-by-side-by-sondheim-off-west-end-2026",
+      "BRO-10559: add skodespelet-the-play-off-west-end-2026"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add a-christmas-carol-off-west-end-2026",
+        "show": {
+          "id": "a-christmas-carol-off-west-end-2026",
+          "title": "A Christmas Carol",
+          "slug": "a-christmas-carol-off-west-end",
+          "venue": "Jack Studio Theatre",
+          "openingDate": "2026-12-12",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://theatreandtonic.co.uk/blog/a-christmas-carol-at-jack-studio-theatre-london-review",
+            "https://www.reviewsgate.co.uk/all-reviews/a-christmas-carol-by-charles-dickens-adapted-by-geoffrey-simon-brown-the-brockley-jack-studio-theatre-410-brockley-road-london-se4-until-30-december-2026-review-by-william-russell",
+            "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-a-christmas-carol-jack-studio-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add animal-farm-as-witnessed-by-moses-the-raven-off-west-end-2026",
+        "show": {
+          "id": "animal-farm-as-witnessed-by-moses-the-raven-off-west-end-2026",
+          "title": "Animal Farm: As Witnessed by Moses the Raven",
+          "slug": "animal-farm-as-witnessed-by-moses-the-raven-off-west-end",
+          "venue": "Barons Court Theatre",
+          "openingDate": "2026-10-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/animal-farm-as-witnessed-by-moses-the-raven-barons-court-theatre-london/",
+            "https://thespyinthestalls.com/2026/09/animal-farm-5/",
+            "https://saltertonartsreview.com/2026/10/animal-farm-barons-court-theatre-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-animal-farm-as-witnessed-by-moses-the-raven-barons-court-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add big-love-off-west-end-2026",
+        "show": {
+          "id": "big-love-off-west-end-2026",
+          "title": "Big Love",
+          "slug": "big-love-off-west-end",
+          "venue": "Lion and Unicorn Theatre",
+          "openingDate": "2026-11-01",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://theatreweekly.com/review-big-love-at-lion-unicorn-theatre/",
+            "https://everything-theatre.co.uk/2026/11/review-big-love-lion-and-unicorn-theatre/",
+            "https://www.londonpubtheatres.com/review-big-love-by-david-brady-at-the-lion-unicorn-theatre-27-october-7-november-2026",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-big-love-lion-and-unicorn-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add casserole-off-west-end-2026",
+        "show": {
+          "id": "casserole-off-west-end-2026",
+          "title": "Casserole",
+          "slug": "casserole-off-west-end",
+          "venue": "Playhouse East",
+          "openingDate": "2026-12-04",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.londontheatre1.com/reviews/casserole-playhouse-east/",
+            "https://www.pinkprincetheatre.com/post/review-casserole-playhouse-east",
+            "https://www.thereviewshub.com/casserole-playhouse-east-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-casserole-playhouse-east"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add cinderella-off-west-end-2026",
+        "show": {
+          "id": "cinderella-off-west-end-2026",
+          "title": "Cinderella",
+          "slug": "cinderella-off-west-end",
+          "venue": "Fairfield Halls, Croydon",
+          "openingDate": "2026-12-26",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thetheatreflyer.co.uk/review-cinderella-at-fairfield-halls-croydon-december-2026",
+            "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
+            "https://www.westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-cinderella-fairfield-halls-croydon"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add crime-and-punishment-off-west-end-2026",
+        "show": {
+          "id": "crime-and-punishment-off-west-end-2026",
+          "title": "Crime and Punishment",
+          "slug": "crime-and-punishment-off-west-end",
+          "venue": "Jack Studio Theatre",
+          "openingDate": "2026-09-18",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-09-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://susanelkin.co.uk/articles/crime-and-punishment-susan-elkin-reviews/",
+            "https://www.londonpubtheatres.com/review-crime-and-punishment-at-jack-studio-theatre-15-26-september-2026",
+            "https://ayoungishperspective.co.uk/2026/09/18/review-crime-and-punishment/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-crime-and-punishment-jack-studio-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add dolly-off-west-end-2026",
+        "show": {
+          "id": "dolly-off-west-end-2026",
+          "title": "Dolly",
+          "slug": "dolly-off-west-end",
+          "venue": "Omnibus Theatre",
+          "openingDate": "2026-10-23",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/dolly-omnibus-theatre-london/",
+            "https://revstanstheatreblog.co.uk/2026/10/23/review-dolly-omnibus-theatre/",
+            "https://therecs.co.uk/dolly-omnibus-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-dolly-omnibus-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add flock-off-west-end-2026",
+        "show": {
+          "id": "flock-off-west-end-2026",
+          "title": "Flock",
+          "slug": "flock-off-west-end",
+          "venue": "Jack Studio Theatre",
+          "openingDate": "2026-09-29",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2026/10/review-flock-jack-studio-theatre/",
+            "https://www.londontheatre1.com/reviews/flock-at-jack-studio-theatre/",
+            "https://reviewsgate.squarespace.com/all-reviews/flock-by-lin-coghlan-the-brockley-jack-studio-theatre-london-until-3-october-2026",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-flock-jack-studio-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add ghosts-off-west-end-2026",
+        "show": {
+          "id": "ghosts-off-west-end-2026",
+          "title": "Ghosts",
+          "slug": "ghosts-off-west-end",
+          "venue": "Jermyn Street Theatre",
+          "openingDate": "2026-10-15",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.westendbestfriend.co.uk/news/review-ghosts-jermyn-street-theatre",
+            "https://theartsdesk.com/theatre/ghosts-jermyn-street-theatre-review-richard-eyres-speedy-version-ibsens-family-drama-makes-gripping",
+            "https://www.thereviewshub.com/ghosts-jermyn-street-theatre-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-ghosts-jermyn-street-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": true,
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add ham-off-west-end-2026",
+        "show": {
+          "id": "ham-off-west-end-2026",
+          "title": "HAM",
+          "slug": "ham-off-west-end",
+          "venue": "Soho Theatre",
+          "openingDate": "2026-10-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-10-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/review-ham-soho-theatre",
+            "https://www.westendbestfriend.co.uk/news/review-ham-soho-theatre",
+            "https://theatreandtonic.co.uk/blog/ham-at-soho-theatre-london-review",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-ham-soho-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add jack-and-the-beanstalk-emerald-off-west-end-2026",
+        "show": {
+          "id": "jack-and-the-beanstalk-emerald-off-west-end-2026",
+          "title": "Jack and the Beanstalk",
+          "slug": "jack-and-the-beanstalk-emerald-off-west-end",
+          "venue": "Emerald Theatre",
+          "openingDate": "2026-12-16",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://thespyinthestalls.com/2026/12/jack-the-beanstalk/",
+            "https://westendwilma.com/review-tuckshops-all-drag-panto-jack-and-the-beanstalk/",
+            "https://northwestend.com/jack-and-the-beanstalk-emerald-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-emerald-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add jack-and-the-beanstalk-greenwich-off-west-end-2026",
+        "show": {
+          "id": "jack-and-the-beanstalk-greenwich-off-west-end-2026",
+          "title": "Jack and the Beanstalk",
+          "slug": "jack-and-the-beanstalk-greenwich-off-west-end",
+          "venue": "Greenwich Theatre",
+          "openingDate": "2026-12-05",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
+            "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-greenwich-theatre-review",
+            "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-greenwich-theatre",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-greenwich-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add jack-and-the-beanstalk-richmond-off-west-end-2026",
+        "show": {
+          "id": "jack-and-the-beanstalk-richmond-off-west-end-2026",
+          "title": "Jack and the Beanstalk",
+          "slug": "jack-and-the-beanstalk-richmond-off-west-end",
+          "venue": "Richmond Theatre",
+          "openingDate": "2026-12-10",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-richmond-theatre-review",
+            "https://www.ikonlondonmagazine.com/jack-and-the-beanstalk-review-richmond-theatre/",
+            "https://loureviews.blog/2026/12/10/panto-review-jack-and-the-beanstalk-at-richmond-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-richmond-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add krapps-last-tape-off-west-end-2026",
+        "show": {
+          "id": "krapps-last-tape-off-west-end-2026",
+          "title": "Krapp's Last Tape",
+          "slug": "krapps-last-tape-off-west-end",
+          "venue": "The Cockpit",
+          "openingDate": "2026-09-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-09-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/krapps-last-tape-the-cockpit-london/",
+            "https://everything-theatre.co.uk/2026/09/review-krapps-last-tape-the-cockpit/",
+            "https://www.westendbestfriend.co.uk/news/review-krapps-last-tape-cockpit-theatre",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-krapps-last-tape-the-cockpit"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": true,
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add little-wimmin-off-west-end-2026",
+        "show": {
+          "id": "little-wimmin-off-west-end-2026",
+          "title": "Little Wimmin",
+          "slug": "little-wimmin-off-west-end",
+          "venue": "Soho Theatre Walthamstow",
+          "openingDate": "2026-12-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://thespyinthestalls.com/2026/12/little-wimmin/",
+            "https://theatreweekly.com/review-little-wimmin-at-soho-theatre-walthamstow/",
+            "https://everything-theatre.co.uk/2026/12/review-figs-in-wigs-little-wimmin-soho-theatre-walthamstow/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-little-wimmin-soho-theatre-walthamstow"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add peter-pan-new-wimbledon-off-west-end-2026",
+        "show": {
+          "id": "peter-pan-new-wimbledon-off-west-end-2026",
+          "title": "Peter Pan",
+          "slug": "peter-pan-new-wimbledon-off-west-end",
+          "venue": "New Wimbledon Theatre",
+          "openingDate": "2026-12-09",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/panto-review-peter-pan-new-wimbledon-theatre",
+            "https://www.londontheatre1.com/reviews/peter-pan-2026-new-wimbledon-theatre/",
+            "https://northwestend.com/peter-pan-new-wimbledon-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-peter-pan-new-wimbledon-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add pink-rabbit-off-west-end-2026",
+        "show": {
+          "id": "pink-rabbit-off-west-end-2026",
+          "title": "Pink Rabbit",
+          "slug": "pink-rabbit-off-west-end",
+          "venue": "Soho Theatre",
+          "openingDate": "2026-11-27",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://ayoungishperspective.co.uk/2026/11/27/review-pink-rabbit-2/",
+            "https://www.ikonlondonmagazine.com/pink-rabbit-review-farah-ashraf-soho-theatre/",
+            "https://www.londonpubtheatres.com/review-pink-rabbit-by-farah-ashraf-at-soho-theatre-24-november-12-december-2026",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-pink-rabbit-soho-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add revolver-off-west-end-2026",
+        "show": {
+          "id": "revolver-off-west-end-2026",
+          "title": "Revolver",
+          "slug": "revolver-off-west-end",
+          "venue": "Soho Theatre",
+          "openingDate": "2026-11-26",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-12-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://thespyinthestalls.com/2026/11/revolver/",
+            "https://www.allthatdazzles.co.uk/post/review-revolver-soho-theatre",
+            "https://everything-theatre.co.uk/2026/11/review-revolver-soho-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-revolver-soho-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add robyn-hood-off-west-end-2026",
+        "show": {
+          "id": "robyn-hood-off-west-end-2026",
+          "title": "Robyn Hood",
+          "slug": "robyn-hood-off-west-end",
+          "venue": "Bridge House Theatre",
+          "openingDate": "2026-12-19",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-09",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/robyn-hood-bridge-house-theatre-london/",
+            "https://www.londontheatre1.com/reviews/robyn-hood-the-bridge-house-theatre/",
+            "https://everything-theatre.co.uk/2026/12/review-robyn-hood-bridge-house-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-robyn-hood-bridge-house-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add room-13-off-west-end-2026",
+        "show": {
+          "id": "room-13-off-west-end-2026",
+          "title": "Room 13",
+          "slug": "room-13-off-west-end",
+          "venue": "Battersea Arts Centre",
+          "openingDate": "2026-10-21",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://musicaltheatremusings.co.uk/room-13/",
+            "https://www.timeout.com/london/theatre/room-13-review",
+            "https://www.thereviewshub.com/room-13-battersea-arts-centre-london/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-room-13-battersea-arts-centre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add round-lights-off-west-end-2026",
+        "show": {
+          "id": "round-lights-off-west-end-2026",
+          "title": "Round Lights",
+          "slug": "round-lights-off-west-end",
+          "venue": "Jack Studio Theatre",
+          "openingDate": "2026-11-19",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/westend/article/Review-ROUND-LIGHTS-Jack-Studio-Theatre-20261119",
+            "https://everything-theatre.co.uk/2026/11/review-round-lights-jack-studio-theatre/",
+            "https://theatreandtonic.co.uk/blog/round-lights-at-jack-studio-theatre-review",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-round-lights-jack-studio-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add shakespeares-cousin-off-west-end-2026",
+        "show": {
+          "id": "shakespeares-cousin-off-west-end-2026",
+          "title": "Shakespeare's Cousin",
+          "slug": "shakespeares-cousin-off-west-end",
+          "venue": "White Bear Theatre",
+          "openingDate": "2026-11-13",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2026/11/review-shakespeares-cousin-white-bear-theatre/",
+            "https://www.londonpubtheatres.com/review-shakespeares-cousin-by-jonathan-moore-at-the-white-bear-10-28-november",
+            "https://www.theupcoming.co.uk/2026/11/13/shakespeares-cousin-at-the-white-bear-theatre-theatre-review/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-shakespeares-cousin-white-bear-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add sherlock-holmes-and-the-twelve-days-of-christmas-off-west-end-2026",
+        "show": {
+          "id": "sherlock-holmes-and-the-twelve-days-of-christmas-off-west-end-2026",
+          "title": "Sherlock Holmes and the Twelve Days of Christmas",
+          "slug": "sherlock-holmes-and-the-twelve-days-of-christmas-off-west-end",
+          "venue": "Alexandra Palace Theatre",
+          "openingDate": "2026-12-02",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-17",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://theatreandtonic.co.uk/blog/sherlock-holmes-and-the-12-days-of-christmas-at-alexandra-palace-theatre-review",
+            "https://www.whatsonstage.com/news/sherlock-holmes-and-the-twelve-days-of-christmas-at-alexandra-palace-theatre-review_1738766",
+            "https://theatreweekly.com/review-sherlock-holmes-and-the-twelve-days-of-christmas-at-alexandra-palace-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sherlock-holmes-and-the-twelve-days-of-christmas-alexandra-palace-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add side-by-side-by-sondheim-off-west-end-2026",
+        "show": {
+          "id": "side-by-side-by-sondheim-off-west-end-2026",
+          "title": "Side by Side by Sondheim",
+          "slug": "side-by-side-by-sondheim-off-west-end",
+          "venue": "Upstairs at the Gatehouse",
+          "openingDate": "2026-12-17",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2027-01-17",
+          "status": "open",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/side-by-side-by-sondheim-upstairs-at-the-gatehouse-london/",
+            "https://thelivereview.co.uk/side-by-side-by-sondheim-review-upstairs-at-the-gatehouse/",
+            "https://musicaltheatrereview.com/side-by-side-by-sondheim-upstairs-at-the-gatehouse/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-side-by-side-by-sondheim-upstairs-at-the-gatehouse"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": true,
+          "tags": [
+            "revival"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10559: add skodespelet-the-play-off-west-end-2026",
+        "show": {
+          "id": "skodespelet-the-play-off-west-end-2026",
+          "title": "Skodespelet (The Play)",
+          "slug": "skodespelet-the-play-off-west-end",
+          "venue": "The Coronet Theatre",
+          "openingDate": "2026-11-26",
+          "openingDateSource": "first-review-date",
+          "closingDate": "2026-11-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "discoverySource": "audit-review-evidence",
+          "discoveredAt": "2027-01-02T08:59:58.588Z",
+          "provisional": true,
+          "evidenceUrls": [
+            "https://viewfromthegods.co.uk/2026/11/29/prlet-or-the-play-coronet/",
+            "https://thespyinthestalls.com/2026/11/skodespelet/",
+            "https://everything-theatre.co.uk/2026/11/review-skodespelet-the-play-the-coronet-theatre/",
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-skodespelet-the-play-coronet-theatre"
+          ],
+          "closingDateSource": "best-of-theatre-roundup",
+          "isRevival": false
+        }
+      }
+    ]
+  }
+}
