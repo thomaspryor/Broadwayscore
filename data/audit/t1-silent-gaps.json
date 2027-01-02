@@ -1,31 +1,8 @@
 {
-  "generatedAt": "2027-01-02T07:41:52.427Z",
+  "generatedAt": "2027-01-02T08:41:13.361Z",
   "windowDays": 45,
   "showsScanned": 268,
   "gaps": [
-    {
-      "showId": "cinderella-lyceum-sheffield-regional-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-12-02",
-      "file": "british-theatre--velda-harris.json",
-      "outletId": "british-theatre",
-      "tier": 2,
-      "type": "unscored",
-      "dispatchable": true,
-      "skipReason": null,
-      "fetchAbandoned": false,
-      "recoverable": false,
-      "url": "https://www.britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=cinderella-lyceum-sheffield-regional-2026",
-      "firstSeen": "2026-12-05T19:03:27.639Z",
-      "fileAgeHours": 660.6402072222222,
-      "gapSeenAt": "2027-01-02T07:41:52.427Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
     {
       "showId": "christmas-carol-shakespeare-north-regional-2026",
       "title": "Christmas Carol",
@@ -44,9 +21,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=christmas-carol-shakespeare-north-regional-2026 --url=https://www.thestage.co.uk/reviews/christmas-carol-review-shakespeare-north-stephen-fletcher --outlet=thestage --critic=\"Matt Barton\"   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T06:50:43.203Z",
-      "fileAgeHours": 0.8525547222222222,
+      "fileAgeHours": 1.841698888888889,
       "gapSeenAt": "2027-01-02T07:41:52.427Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.9891483333333333,
       "needsManualRecovery": false
     },
     {
@@ -67,9 +44,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-corn-exchange-newbury-regional-2026 --url=https://www.timeout.com/johannesburg/theatre/sleeping-beauty-the-musical --outlet=timeout   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T05:02:27.232Z",
-      "fileAgeHours": 2.6569944444444444,
+      "fileAgeHours": 3.6461408333333334,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 2.1443891666666666,
+      "nonTerminalAgeHours": 3.1335375,
       "needsManualRecovery": false
     }
   ],
