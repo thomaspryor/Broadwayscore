@@ -1180,5 +1180,20 @@
       }
     ],
     "queuedAt": "2027-01-01T23:56:14.833Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed",
+    "title": "Live-data test failing: broadway edition renders Out of Town section for the week a regional show is first reviewed (scripts/newsletter/out-of-town-openings.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"broadway edition renders Out of Town section for the week a regional show is first reviewed\" in scripts/newsletter/out-of-town-openings.test.mjs is red against the live corpus.\n\nexpected Elephant Shoes to render in the body",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed",
+    "fields": [],
+    "queuedAt": "2027-01-02T00:31:52.927Z"
   }
 ]

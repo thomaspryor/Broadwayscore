@@ -65999,13 +65999,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T23:24:30.788Z",
+      "lastSeen": "2027-01-02T00:31:53.001Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70079,13 +70079,13 @@
       "firstSeen": "2027-01-01T22:43:46.342Z",
       "incidentOpenedAt": "2027-01-01T22:43:46.342Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T23:24:30.760Z",
+      "lastSeen": "2027-01-02T00:31:52.967Z",
       "lastNotifiedAt": "2027-01-01T22:43:46.342Z",
       "lastSurfacedAt": "2027-01-01T22:43:46.342Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-10487-openai-models": {
       "status": "open",
@@ -70138,8 +70138,21 @@
       "lastSurfacedAt": "2027-01-01T23:56:14.832Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: broadway edition renders Out of Town section for the week a regional show is first reviewed (scripts/newsletter/out-of-town-openings.test.mjs)",
+      "firstSeen": "2027-01-02T00:31:52.926Z",
+      "incidentOpenedAt": "2027-01-02T00:31:52.926Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-02T00:31:52.926Z",
+      "lastNotifiedAt": "2027-01-02T00:31:52.926Z",
+      "lastSurfacedAt": "2027-01-02T00:31:52.926Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
