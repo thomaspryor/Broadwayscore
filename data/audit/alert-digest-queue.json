@@ -1457,5 +1457,36 @@
       }
     ],
     "queuedAt": "2027-01-02T03:46:06.432Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10399-wording",
+    "title": "Landing blocked: unit-tests-tsx red on land/bro-10399-wording",
+    "description": "land.yml did not land land/bro-10399-wording: the unit-tests-tsx gate went red at 07c5bbf503. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53242207415",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10399-wording"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "tip",
+        "value": "07c5bbf503b79eb1566cef1ea7f74705e0be7ec6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53242207415"
+      }
+    ],
+    "queuedAt": "2027-01-02T04:05:45.632Z"
   }
 ]
