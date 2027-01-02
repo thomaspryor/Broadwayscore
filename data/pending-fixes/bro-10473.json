@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10473",
+  "planId": "cc0ae0eb-20ca-476b-b79e-6fa97b9c515c",
+  "status": "pending",
+  "createdAt": "2027-01-02T09:00:26.427Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear unconfirmed Hollywood Reporter bylines",
+    "steps": [
+      "american-idiot-2010/hollywood-reporter--david-rooney.json: criticName",
+      "red-2010/hollywood-reporter--david-rooney.json: criticName",
+      "present-laughter-2010/hollywood-reporter--david-rooney.json: criticName",
+      "9-to-5-2009/hollywood-reporter--david-rooney.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "american-idiot-2010/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": null,
+        "description": "american-idiot-2010/hollywood-reporter--david-rooney.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "red-2010/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": null,
+        "description": "red-2010/hollywood-reporter--david-rooney.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "present-laughter-2010/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": null,
+        "description": "present-laughter-2010/hollywood-reporter--david-rooney.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "9-to-5-2009/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "The Associated Press",
+        "newValue": null,
+        "description": "9-to-5-2009/hollywood-reporter--david-rooney.json: criticName"
+      }
+    ]
+  }
+}
