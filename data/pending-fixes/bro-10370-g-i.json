@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-i",
   "planId": "f19fbab7-6f57-4ea0-8f24-c07b205ad3d4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-h",
   "submitter": {
@@ -231,5 +231,137 @@
         "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T01:09:15.121Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json rejectedAt: \"2026-10-22T00:55:31.336Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.nytimes.com/2018/02/07/theater/london-theater-long-days-journey-into-night-julius-caesar.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json rejectionReasoning: \"openai: The review text primarily discusses 'Julius Caesar' at the Bridge Theater, not 'Long Day's Journey into Night' at Wyndham's Theatre.; gemini: The review discusses two different shows: 'Long Day's Journey into Night' and 'Julius Caesar'. While it starts with the target show, a significant portion is dedicated to the other production, making it a multi-show roundup that doesn't focus sufficiently on the target show for a high-confidence score.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.nytimes.com/2018/02/07/theater/london-theater-long-days-journey-into-night-julius-caesar.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json rejectedAt: \"2026-05-17T03:51:54.331Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.ft.com/content/ff377795-cb4e-44bc-8b98-7e46d990aac5"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json rejectionReasoning: \"claude: This text reviews a Paddington musical, not 'Man and Boy' at the Dorfman Theatre; openai: The review text is about a different show, specifically a production involving Paddington, not 'Man and Boy' at the Dorfman Theatre.; gemini: The review text is about 'Paddington' the musical, not 'Man and Boy' at the Dorfman Theatre. The critic's name (Sarah Hemming) and the show title in the text do not match the provided context.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-west-end-2026/financialtimes--tim-bano.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.ft.com/content/ff377795-cb4e-44bc-8b98-7e46d990aac5"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json rejectedAt: \"2026-11-02T20:48:30.488Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "http://www.huffingtonpost.com/entry/j-b-priestleys-rediscovered-the-roundabout-a-must_us_590c9c03e4b0f711807243ef"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json rejectionReasoning: \"claude: This review covers multiple shows in a roundup format. While it does include a section on 'Marry Harry at York Theatre Company', the review text is primarily about 'The Roundabout' at 59E59 Theatres and 'Dead End' by the Axis Company. The section on Marry Harry is present but the show context asks for a review of 'Marry Harry at York Theatre Company'. Let me reconsider — the Marry Harry section is present and scoreable as a multi-show roundup.; openai: The review text primarily discusses 'The Roundabout' and 'Dead End,' not 'Marry Harry' at York Theatre Company.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "marry-harry-off-broadway-2017/huffpost--david-finkle.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://www.huffingtonpost.com/entry/j-b-priestleys-rediscovered-the-roundabout-a-must_us_590c9c03e4b0f711807243ef"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json rejectedAt: \"2026-10-26T17:01:29.739Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.theatermania.com/news/review-n-a-is-the-nancy-pelosi-aoc-fan-fic-nobody-asked-for_1743874/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json rejectionReasoning: \"claude: The show context lists 'N/A at Mitzi E. Newhouse Theatre (Off-Broadway)' — there is no actual show title provided to score. The review excerpt references 'N/A' as the show name, which appears to be a placeholder indicating the show title was not supplied. Cannot score without knowing the target show.; openai: The review text does not specify the show being reviewed, making it impossible to determine if it matches the target show.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "n-a-off-broadway-2024/theatermania--zachary-stewart.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theatermania.com/news/review-n-a-is-the-nancy-pelosi-aoc-fan-fic-nobody-asked-for_1743874/"
+    }
+  ],
+  "executedIn": "ci"
 }
