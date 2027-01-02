@@ -932,6 +932,7 @@ if (!show) {
         result.renamedFrom = result.filepath;
         result.filepath = named.newPath;
         result.action = 'updated';
+        require('./lib/flag-copies-after-naming').flagCopiesAfterNaming([showId]);
         landed = JSON.parse(fs.readFileSync(result.filepath, 'utf8'));
       } else if (!['not-unknown-file', 'already-named', 'url-not-landed'].includes(named.reason)) {
         console.warn(`  ⚠ --critic not applied to ${path.basename(result.filepath)}: ${named.reason}`);

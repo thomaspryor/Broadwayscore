@@ -18,8 +18,14 @@ function flagCopiesAfterNaming(showIds, run = runDetector) {
   const r = run(ids);
   const m = r && r.status === 0 && /New syndicated duplicates found: (\d+)/.exec(String(r.stdout));
   if (!m) {
-    console.log(`::warning::[copies-after-naming] could not check ${ids.length} show(s): ${String((r && (r.stderr || r.error)) || 'no result').slice(0, 200)}`);
+    // The detector warns on stderr before it does anything, so the reason is at the end. Leading "[": CI steps keep only such lines.
+    const why = [r && r.error && r.error.message, String((r && r.stderr) || '').trim().slice(-300)].filter(Boolean).join(' | ') || 'no result';
+    console.log(`[copies-after-naming] Error: could not check ${ids.length} show(s): ${why.replace(/\s+/g, ' ')}`);
     return null;
+  }
+  for (const line of String(r.stdout).split('\n')) {
+    if (/ is a copy of |is a round-up of other critics/.test(line)) console.log(`[copies-after-naming] ${line.trim()}`);
+    if (/^\[LOCKED-SKIP-COUNT\]/.test(line)) console.log(line);
   }
   console.log(`[copies-after-naming] ${ids.length} show(s) with a new critic name checked, ${m[1]} copy(ies) flagged`);
   return Number(m[1]);

@@ -104,7 +104,27 @@ console.log('');
 
 // Load reviews.json for critic+outlet+show mapping
 const reviewsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/reviews.json'), 'utf8'));
-const reviews = reviewsData.reviews;
+let reviews = reviewsData.reviews;
+
+/** Files of a show the site counts, as { file, outletId, data }. */
+function countedFiles(showId) {
+  const showDir = path.join(REVIEW_TEXTS_DIR, showId);
+  const out = [];
+  for (const file of fs.existsSync(showDir) ? fs.readdirSync(showDir).filter((f) => isReviewTextFile(f)) : []) {
+    const filePath = path.join(showDir, file);
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (!primaryNotCounted({ data, path: filePath }, showById[showId])) out.push({ file, outletId: data.outletId || file.split('--')[0], data });
+    } catch { /* skip corrupt files */ }
+  }
+  return out;
+}
+
+// A --show run follows a job that just named a critic there; the published list does not know that name yet (BRO-9183).
+if (SHOW_SET.size) {
+  const { rowsAsFiledNow } = require('./lib/same-text-across-outlets');
+  reviews = [...SHOW_SET].flatMap((id) => rowsAsFiledNow(countedFiles(id), reviews.filter((r) => r.showId === id)));
+}
 
 // Group reviews by critic+show (excluding Unknown)
 const criticShowGroups = {};
@@ -257,6 +277,8 @@ for (const [key, revs] of multiOutlet) {
         scoreDiff: Math.abs((r1?.assignedScore || 0) - (r2?.assignedScore || 0)),
       });
 
+      console.log(`  ${revs[0].showId}: ${secondaryFile.filename} is a copy of ${primaryFile.filename} (${sim}%, same critic)`);
+
       // Write the flag to the secondary file
       if (!DRY_RUN) {
         const skip = shouldSkipLockedEnrichment(secondaryFile.data);
@@ -376,16 +398,7 @@ for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
   if (outsideFilter(showId)) continue;
   if ((rowsByShow.get(showId) || []).length < 2) continue;
   const showDir = path.join(REVIEW_TEXTS_DIR, showId);
-  const counted = [];
-  for (const file of fs.readdirSync(showDir).filter((f) => isReviewTextFile(f))) {
-    if (flaggedAbove.has(`${showId}/${file}`)) continue;
-    const filePath = path.join(showDir, file);
-    try {
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (primaryNotCounted({ data, path: filePath }, showById[showId])) continue;
-      counted.push({ file, outletId: data.outletId || file.split('--')[0], data });
-    } catch { /* skip corrupt files */ }
-  }
+  const counted = countedFiles(showId).filter((f) => !flaggedAbove.has(`${showId}/${f.file}`));
   const rowOf = matchPublishedFiles(counted, rowsByShow.get(showId));
   const live = new Map(counted.filter((f) => rowOf.has(f.file)).map((f) => [f.file, { ...f, row: rowOf.get(f.file) }]));
   for (const { copy, keep, overlap, reason } of findSameTextCopies([...live.values()], { show: showById[showId], getTier })) {

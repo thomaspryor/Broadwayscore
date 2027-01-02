@@ -1321,9 +1321,12 @@ if (require.main === module) {
     // --skip-empty-body-retry (BRO-7004): the poller's per-show press-night drain shares timeBudget
     // with this phase, so a retry pass could spend the whole budget before the first _pending stub.
     // A shard runs beside its siblings: the shared retry phase would fetch the same stubs n times (BRO-8023).
-    if (!args.includes('--skip-empty-body-retry') && !triageOnly && !shardArg) await retryEmptyBodyReviews({ root: REVIEW_TEXTS_ROOT, shows, showIds: retryIds, dryRun,
+    if (!args.includes('--skip-empty-body-retry') && !triageOnly && !shardArg) {
+      const retried = await retryEmptyBodyReviews({ root: REVIEW_TEXTS_ROOT, shows, showIds: retryIds, dryRun,
       cooldownHours: showArg || showsArg ? 1 : 6,
       budget: createRunBudget(Math.min(2, timeBudget.minutes || 2)) });
+      require('./lib/flag-copies-after-naming').flagCopiesAfterNaming((retried && retried.namedShows) || []);
+    }
     const scopeNote = allOpen && closedWithinDays > 0 ? ` (open/previews + closed within ${closedWithinDays}d)` : '';
     console.log(`Processing ${ids.length} show(s)${scopeNote}${dryRun ? ' [DRY RUN]' : ''}\n`);
 

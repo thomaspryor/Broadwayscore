@@ -19,9 +19,10 @@ async function main(args = process.argv.slice(2)) {
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8'));
   const root = resolveReviewTextsDir();
   console.log(`Review texts: ${root}`);
-  await retryEmptyBodyReviews({ root, shows: data.shows || data,
+  const done = await retryEmptyBodyReviews({ root, shows: data.shows || data,
     showIds: show ? [show] : ids?.split(',').filter(Boolean),
     dryRun: args.includes('--dry-run'), budget: createRunBudget(parseTimeBudgetMin(args) || 2) });
+  require('./lib/flag-copies-after-naming').flagCopiesAfterNaming((done && done.namedShows) || []);
 }
 
 module.exports = { main, retryEmptyBodyReviews };
