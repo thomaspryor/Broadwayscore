@@ -12084,5 +12084,67 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T12:12:45.516Z",
+    "completedAt": "2027-01-02T12:12:58.909Z",
+    "totalReviews": 8,
+    "processed": 371,
+    "firstScored": 358,
+    "skipped": 7,
+    "errors": 4,
+    "tokensUsed": {
+      "input": 2183281,
+      "output": 122144,
+      "cacheRead": 1376598,
+      "cacheWrite": 60222,
+      "total": 5569129
+    },
+    "costUsd": 4.1974549,
+    "runId": "53294162169",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "half-a-sixpence-west-end-2016",
+        "outletId": "britishtheatrecom",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "queen-of-the-mist-off-west-end-2019",
+        "outletId": "britishtheatrecom",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "appropriate-off-west-end-2019",
+        "outletId": "britishtheatrecom",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pass-over-off-west-end-2020",
+        "outletId": "britishtheatrecom",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-02T12:17:54.021Z",
+    "completedAt": "2027-01-02T12:17:54.023Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53294162169",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-31T00:00:00.000Z"
   }
 ]
