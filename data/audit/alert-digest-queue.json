@@ -210,5 +210,36 @@
       }
     ],
     "queuedAt": "2027-01-02T03:37:47.902Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10380-att",
+    "title": "Landing blocked: rebase red on land/bro-10380-att",
+    "description": "land.yml did not land land/bro-10380-att: the rebase gate went red at fa0aee60e6. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10380-att @ fa0aee60e6 (origin/land/bro-10380-att) → origin/main @ ba228961df REFUSED: rebase: branch would not rebase cleanly onto origin/main @ ba228961df: Rebasing (1/2) Rebasing (2/2) error: could not apply fa0aee60e68... chore: repin text-selector source hash for the Around the Town trailer rule (BRO-10380) hint: Resolve all conflicts manually, mark them as resolved with hint: Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53239720668",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10380-att"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "fa0aee60e68ceadd62605133dc58bcc9312505e2"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53239720668"
+      }
+    ],
+    "queuedAt": "2027-01-02T03:41:42.995Z"
   }
 ]
