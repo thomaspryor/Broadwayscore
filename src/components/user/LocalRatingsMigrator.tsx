@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToastSafe } from '@/components/ui/Toast';
+import RatingSavedMessage from '@/components/user/RatingSavedMessage';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { supabaseRestInsert, supabaseRestSelect } from '@/lib/supabase-rest';
 import { getLocalRatings, ratingsToMigrate, removeLocalRating } from '@/lib/local-ratings';
@@ -80,7 +81,7 @@ export default function LocalRatingsMigrator() {
           invalidateRatingsCache();
           document.dispatchEvent(new Event(RATINGS_SYNC_EVENT));
           document.dispatchEvent(new Event(LOCAL_RATINGS_MIGRATED_EVENT));
-          showToast?.(added === 1 ? 'Saved to your account.' : `${added} shows saved to your account.`, 'success');
+          showToast?.(<RatingSavedMessage count={added} />, 'success');
         }
         if (toAdd.length - added > 0) {
           showToast?.("We couldn't save a rating to your account yet. It stays on this device and we'll try again.", 'error');

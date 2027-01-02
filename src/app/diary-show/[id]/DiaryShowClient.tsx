@@ -11,6 +11,7 @@ import { supabaseRestUpdate } from '@/lib/supabase-rest';
 import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { usePendingRatingDraft } from '@/hooks/usePendingRatingDraft';
 import { useToastSafe } from '@/components/ui/Toast';
+import RatingSavedMessage from '@/components/user/RatingSavedMessage';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
@@ -183,7 +184,7 @@ function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?:
       });
       if (error) throw new Error(error.message);
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
-      showToast?.('Rating updated.', 'success');
+      showToast?.(<RatingSavedMessage updated />, 'success');
     } else {
       // One id per save, kept across Retry (BRO-9790): see lib/review-save.ts.
       const fields = { rating: data.rating, review_text: data.reviewText || null, date_seen: data.dateSeen || null, ...data.showtimeSeat };
@@ -195,7 +196,7 @@ function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?:
       });
       if (saved.error) throw new Error(saved.error.message);
       pendingInsertIdRef.current = null;
-      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<RatingSavedMessage />, 'success');
     }
     await getReviewsForShow(show.id);
   }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast]);

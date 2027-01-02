@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import RatingEditor, { type RatingEditorSaveData } from '@/components/user/RatingEditor';
 import StarRating from '@/components/user/StarRating';
 import Modal from '@/components/show-cards/Modal';
+import { useToastSafe } from '@/components/ui/Toast';
+import RatingSavedMessage from '@/components/user/RatingSavedMessage';
 
 /**
  * Interactive test fixture for RatingEditor (the shared rating editor).
@@ -18,6 +20,7 @@ import Modal from '@/components/show-cards/Modal';
  *   ?suggestDelayed=YYYY-MM-DD — suggestedDateSeen arrives 800ms AFTER mount,
  *     mirroring the production race where ?rate=1 opens the editor before the
  *     watchlist fetch (source of the planned date) resolves (owner bug, 2026-07-17)
+ *   ?toast=new|update — keeps the real "saved" toast on screen for pictures
  *
  * Rendered inline (presentation="inline") so tests are deterministic across widths.
  */
@@ -61,6 +64,16 @@ function RatingEditorFixtureInner() {
     const t = setTimeout(() => setSuggestedDateSeen(suggestDelayed), 800);
     return () => clearTimeout(t);
   }, [suggestDelayed]);
+
+  const { showToast } = useToastSafe();
+  const toast = sp.get('toast');
+  useEffect(() => {
+    if (!toast) return;
+    const fire = () => showToast(<RatingSavedMessage updated={toast === 'update'} />, 'success', 'fixture');
+    fire();
+    const t = setInterval(fire, 4000);
+    return () => clearInterval(t);
+  }, [toast, showToast]);
 
   const handleSave = useCallback(async (data: RatingEditorSaveData): Promise<void | 'auth-gated'> => {
     if (fail) throw new Error('Simulated network failure.');

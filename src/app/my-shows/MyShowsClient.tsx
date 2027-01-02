@@ -29,6 +29,7 @@ import { formatClosingLabel, isRepeatedlyExtended } from '@/lib/closing-label';
 import { isWatchlistEntryRated, selectToBeRatedWatchlistEntries, selectUpcomingWatchlistEntries } from '@/lib/diary-upcoming';
 
 import { useToastSafe } from '@/components/ui/Toast';
+import RatingSavedMessage from '@/components/user/RatingSavedMessage';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import { selectDeviceSavedShows } from '@/lib/device-saved-shows';
 import { addShowWithFeedback } from '@/lib/my-shows-add-feedback';
@@ -441,7 +442,8 @@ export default function MyShowsClient() {
   // already requires sign-in to reach this component at all.
   const pendingInsertIdRef = useRef<{ key: string; id: string } | null>(null);
   const handleInlineRatingSave = useCallback(async (data: RatingEditorSaveData) => {
-    if (isMockMode) { setRatingTarget(null); return; }
+    const confirmSaved = () => showToast?.(<RatingSavedMessage updated={!!data.reviewId} />, 'success');
+    if (isMockMode) { setRatingTarget(null); confirmSaved(); return; }
     if (!user || !ratingTarget) return;
     if (data.reviewId) {
       const filters = `id=eq.${data.reviewId}&user_id=eq.${user.id}`;
@@ -469,9 +471,10 @@ export default function MyShowsClient() {
       // with ShowHeroRedesign.handleSaveReview). Best-effort: rating already saved.
       try { await effectiveRemoveFromWatchlist(ratingTarget.id); } catch { /* non-fatal */ }
     }
+    confirmSaved();
     await getAllReviews();
     invalidateRatingsCache();
-  }, [isMockMode, user, ratingTarget, effectiveRemoveFromWatchlist, getAllReviews]);
+  }, [isMockMode, user, ratingTarget, effectiveRemoveFromWatchlist, getAllReviews, showToast]);
 
   // Load show lookup data (abort if mock mode activates mid-flight)
   useEffect(() => {

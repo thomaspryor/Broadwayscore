@@ -70,6 +70,7 @@ import { useUserReviews } from '@/hooks/useUserReviews';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { useUserLists } from '@/hooks/useUserLists';
 import { useToastSafe } from '@/components/ui/Toast';
+import RatingSavedMessage from '@/components/user/RatingSavedMessage';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
 import { RatingEditorSkeleton } from '@/components/user/LazyPanelSkeleton';
 import { savePendingAction, clearPendingAction } from '@/lib/deferred-auth';
@@ -535,7 +536,7 @@ function Inner({
       // PostgREST returns 200 + [] when the filter matched nothing (e.g. the
       // review was deleted in another tab) — that's a failed save, not success.
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
-      showToast?.(<>Updated in <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<RatingSavedMessage updated />, 'success');
     } else {
       // One id per save, kept across Retry: a retry after a lost reply hits the
       // primary key instead of adding a second copy (BRO-9790, app parity).
@@ -554,7 +555,7 @@ function Inner({
       if (saved.error) throw new Error(saved.error.message);
       pendingInsertIdRef.current = null;
       const inserted = { id: saved.id };
-      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<RatingSavedMessage />, 'success');
       // Photos staged on a brand-new rating (BRO-6963, app parity): the review
       // exists now, so upload them. The rating is already saved, so a failed
       // photo is a toast, never a failed save.
@@ -571,7 +572,7 @@ function Inner({
           try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: savedReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
         }
         if (savedReviewId && photos) photos.emitReviewPhotosChanged(savedReviewId);
-        if (failed) showToast?.(`${failed === 1 ? 'A photo' : `${failed} photos`} didn’t upload. Add ${failed === 1 ? 'it' : 'them'} from your entry in My Ratings & Reviews.`, 'error');
+        if (failed) showToast?.(`${failed === 1 ? 'A photo' : `${failed} photos`} didn’t upload. Add ${failed === 1 ? 'it' : 'them'} from your entry in My Shows.`, 'error');
       }
       // Watchlist = shows you WANT to see. Rating a show means you've seen it,
       // so drop any watchlist entry (owner rule 2026-07-12 — replaces the old
