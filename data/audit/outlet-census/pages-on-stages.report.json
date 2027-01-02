@@ -1,7 +1,7 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:12:04.374Z",
+  "generatedAt": "2027-01-02T01:56:35.612Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,18 +17,18 @@
   "summary": {
     "counts": {
       "not-review": 79,
-      "held": 156,
-      "gap": 16,
+      "held": 158,
+      "gap": 11,
       "catalog-gap": 22,
       "held-unmatched": 25,
       "out-of-window": 30,
-      "held-alt-url": 48
+      "held-alt-url": 51
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.927,
-    "recallWithCatalog": 0.843
+    "recall": 0.95,
+    "recallWithCatalog": 0.864
   },
   "seasons": {
     "2026-27": {
@@ -40,29 +40,29 @@
       "out-of-window": 3
     },
     "2025-26": {
-      "held": 71,
-      "gap": 3,
+      "held": 73,
       "not-review": 18,
       "held-unmatched": 7,
       "held-alt-url": 2,
       "out-of-window": 4,
-      "catalog-gap": 3
+      "catalog-gap": 3,
+      "gap": 1
     },
     "2024-25": {
       "out-of-window": 18,
       "held-unmatched": 13,
       "held": 53,
-      "gap": 4,
+      "gap": 3,
       "not-review": 43,
       "catalog-gap": 6,
-      "held-alt-url": 9
+      "held-alt-url": 10
     },
     "2023-24": {
       "held": 7,
-      "held-alt-url": 30,
+      "held-alt-url": 32,
       "catalog-gap": 12,
       "not-review": 14,
-      "gap": 4,
+      "gap": 2,
       "out-of-window": 5,
       "held-unmatched": 2
     },
@@ -77,11 +77,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 239,
+    "rowsInWindow": 244,
     "heldExcludedRows": 0,
-    "notEnumerated": 58,
+    "notEnumerated": 61,
     "noUrl": 0,
     "samples": [
+      {
+        "showId": "aint-done-bad-off-broadway-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/07/10/aint-done-bad/",
+        "publishDate": "2024-07-10",
+        "why": "not-enumerated"
+      },
       {
         "showId": "an-enemy-of-the-people-2024",
         "url": "https://pagesonstages.wordpress.com/2024/05/08/an-enemy-of-the-people/",
@@ -92,6 +98,12 @@
         "showId": "appropriate-2023",
         "url": "https://pagesonstages.wordpress.com/2024/02/06/appropriate/",
         "publishDate": "2024-02-06",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "blood-of-the-lamb-off-broadway-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/09/23/blood-of-the-lamb/",
+        "publishDate": "2024-09-23",
         "why": "not-enumerated"
       },
       {
@@ -170,6 +182,12 @@
         "showId": "jajas-african-hair-braiding-2023",
         "url": "https://pagesonstages.wordpress.com/2023/10/24/jajas-african-hair-braiding/",
         "publishDate": "2023-10-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "jellys-last-jam-off-broadway-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/02/23/jellys-last-jam/",
+        "publishDate": "2024-02-23",
         "why": "not-enumerated"
       },
       {
@@ -303,24 +321,6 @@
         "url": "https://pagesonstages.wordpress.com/2023/05/21/some-like-it-hot/",
         "publishDate": "2023-05-21",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "spamalot-2023",
-        "url": "https://pagesonstages.wordpress.com/2024/03/03/spamalot/",
-        "publishDate": "2024-03-03",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "stereophonic-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/05/18/stereophonic/",
-        "publishDate": "2024-05-18",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "suffs-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/04/05/suffs/",
-        "publishDate": "2024-04-05",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -365,30 +365,6 @@
         "other-desert-cities-2011",
         "other-off-broadway-2025"
       ]
-    },
-    {
-      "url": "https://pagesonstages.com/2026/08/11/an-american-daughter/",
-      "headline": "The Icebox Cake",
-      "publishDate": "2026-08-11",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "an-american-daughter-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "an-american-daughter-1997"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2026/01/25/ulysses/",
-      "headline": "Contrived Chaos",
-      "publishDate": "2026-01-25",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "ulysses-off-broadway-2026"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://pagesonstages.com/2025/09/18/the-porch-on-windy-hill/",
@@ -448,28 +424,6 @@
       ]
     },
     {
-      "url": "https://pagesonstages.com/2024/09/23/blood-of-the-lamb/",
-      "headline": "Your Plight has Been Diverted",
-      "publishDate": "2024-09-23",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "blood-of-the-lamb-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2024/07/10/aint-done-bad/",
-      "headline": "Gay Done Fab",
-      "publishDate": "2024-07-10",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "aint-done-bad-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://pagesonstages.com/2024/06/18/hadestown/",
       "headline": "The World We Live in Now",
       "publishDate": "2024-06-18",
@@ -493,19 +447,6 @@
       ],
       "outOfWindow": [
         "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2024/02/23/jellys-last-jam/",
-      "headline": "The Shelf Life of Jam",
-      "publishDate": "2024-02-23",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jellys-last-jam-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -669,6 +610,17 @@
       ]
     },
     {
+      "url": "https://pagesonstages.com/2024/09/23/blood-of-the-lamb/",
+      "headline": "Your Plight has Been Diverted",
+      "publishDate": "2024-09-23",
+      "matched": [
+        "blood-of-the-lamb-off-broadway-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/09/23/blood-of-the-lamb/"
+      ]
+    },
+    {
       "url": "https://pagesonstages.com/2024/08/29/oh-mary/",
       "headline": "Honest Babe",
       "publishDate": "2024-08-29",
@@ -688,6 +640,17 @@
       ],
       "heldUrls": [
         "https://pagesonstages.wordpress.com/2024/08/05/once-upon-a-mattress/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/07/10/aint-done-bad/",
+      "headline": "Gay Done Fab",
+      "publishDate": "2024-07-10",
+      "matched": [
+        "aint-done-bad-off-broadway-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/07/10/aint-done-bad/"
       ]
     },
     {
@@ -886,6 +849,17 @@
       ],
       "heldUrls": [
         "https://pagesonstages.wordpress.com/2024/03/03/spamalot/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/02/23/jellys-last-jam/",
+      "headline": "The Shelf Life of Jam",
+      "publishDate": "2024-02-23",
+      "matched": [
+        "jellys-last-jam-off-broadway-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/02/23/jellys-last-jam/"
       ]
     },
     {

@@ -1,7 +1,7 @@
 {
   "outletId": "theatrely",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:22:47.971Z",
+  "generatedAt": "2027-01-02T02:05:47.783Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,43 +16,43 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2162,
-      "held": 286,
+      "not-review": 2156,
+      "held": 292,
       "held-unmatched": 17,
-      "out-of-window": 55,
-      "gap": 13,
+      "out-of-window": 49,
+      "held-other-market": 13,
+      "gap": 10,
       "misfile": 1,
-      "held-other-market": 3,
       "catalog-gap": 7,
-      "ambiguous": 3
+      "ambiguous": 1,
+      "held-alt-url": 1
     },
     "viaTitleVariant": {
-      "held": 22,
-      "gap": 1,
-      "not-review": 1
+      "held": 23,
+      "held-other-market": 1
     },
-    "recall": 0.953,
-    "recallWithCatalog": 0.932
+    "recall": 0.964,
+    "recallWithCatalog": 0.942
   },
   "seasons": {
     "2022-23": {
-      "not-review": 567,
-      "held": 51,
-      "out-of-window": 15,
+      "not-review": 563,
+      "held": 54,
+      "out-of-window": 11,
+      "held-other-market": 7,
       "ambiguous": 1,
-      "gap": 2,
       "held-unmatched": 1,
       "catalog-gap": 1,
-      "held-other-market": 1
+      "gap": 1
     },
     "2023-24": {
       "not-review": 394,
-      "held": 56,
+      "held": 57,
       "held-unmatched": 3,
-      "gap": 2,
-      "out-of-window": 5,
+      "gap": 1,
+      "out-of-window": 4,
       "misfile": 1,
-      "held-other-market": 1
+      "held-other-market": 2
     },
     "2020-21": {
       "not-review": 155,
@@ -62,20 +62,19 @@
     },
     "2025-26": {
       "not-review": 181,
-      "held": 47,
+      "held": 48,
       "gap": 1,
       "held-unmatched": 4,
-      "out-of-window": 2,
-      "ambiguous": 1
+      "out-of-window": 2
     },
     "2021-22": {
-      "not-review": 552,
-      "held": 48,
-      "out-of-window": 22,
+      "not-review": 550,
+      "held": 49,
+      "out-of-window": 21,
+      "held-other-market": 4,
       "held-unmatched": 4,
-      "gap": 4,
-      "catalog-gap": 4,
-      "held-other-market": 1
+      "gap": 3,
+      "catalog-gap": 4
     },
     "2024-25": {
       "not-review": 287,
@@ -84,7 +83,7 @@
       "out-of-window": 5,
       "gap": 3,
       "catalog-gap": 2,
-      "ambiguous": 1
+      "held-alt-url": 1
     },
     "2026-27": {
       "held": 17,
@@ -93,18 +92,11 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 309,
+    "rowsInWindow": 314,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
-    "noUrl": 1,
-    "samples": [
-      {
-        "showId": "once-upon-a-mattress-1996",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      }
-    ]
+    "noUrl": 0,
+    "samples": []
   },
   "gaps": [
     {
@@ -164,20 +156,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/immersive-great-gatsby-brings-the-roarin-20s-to-midtown-review",
-      "headline": "immersive great gatsby brings the roarin 20s to midtown review",
-      "publishDate": "2023-06-30",
-      "dateSoft": true,
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "the-great-gatsby-the-immersive-show-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/jackman-and-beatty-in-a-minimally-staged-maximally-potent-sexual-misconduct-of-the-middle-classes-review",
       "headline": "jackman and beatty in a minimally staged maximally potent sexual misconduct of the middle classes review",
       "publishDate": "2025-05-15",
@@ -186,18 +164,6 @@
       "held": [],
       "matched": [
         "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatrely.com/post/jajas-african-hair-braiding-an-unbridled-joy-review",
-      "headline": "jajas african hair braiding an unbridled joy review",
-      "publishDate": "2023-10-03",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jajas-african-hair-braiding-2023"
       ],
       "outOfWindow": []
     },
@@ -269,20 +235,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/the-tap-dance-kid-dusts-off-weary-shoes-review",
-      "headline": "the tap dance kid dusts off weary shoes review",
-      "publishDate": "2022-03-18",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-tap-dance-kid-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/wicked-finally-makes-it-to-the-big-screen-review",
       "headline": "wicked finally makes it to the big screen review",
       "publishDate": "2024-11-29",
@@ -295,7 +247,19 @@
       "outOfWindow": []
     }
   ],
-  "heldAltUrl": [],
+  "heldAltUrl": [
+    {
+      "url": "https://www.theatrely.com/post/maybe-happy-ending-a-visionary-ode-to-emotion----review",
+      "headline": "maybe happy ending a visionary ode to emotion review",
+      "publishDate": "2024-11-19",
+      "matched": [
+        "maybe-happy-ending-2024"
+      ],
+      "heldUrls": [
+        "https://www.theatrely.com/post/just-in-time-maybe-happy-ending-review-refreshers"
+      ]
+    }
+  ],
   "misfiles": [
     {
       "url": "https://www.theatrely.com/post/alicia-keys-charts-broadway-beginnings-in-hells-kitchen-review",
@@ -540,33 +504,6 @@
         "the-coast-starlight-off-broadway-2023"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatrely.com/post/review-round-up-empire-records-the-beacon-the-ghost-of-john-mccain",
-      "headline": "review round up empire records the beacon the ghost of john mccain",
-      "publishDate": "2024-09-28",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-beacon-off-broadway-2024",
-        "ghost-of-john-mccain-off-broadway-2024",
-        "empire-the-musical-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatrely.com/post/the-monsters-the-dinosaurs-are-off-broadway-review",
-      "headline": "the monsters the dinosaurs are off broadway review",
-      "publishDate": "2026-02-18",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-monsters-off-broadway-2026",
-        "the-dinosaurs-off-broadway-2026"
-      ],
-      "outOfWindow": []
     }
   ],
   "catalogGaps": [
@@ -730,18 +667,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/a-strange-loop-stages-an-endless-spiral-of-identity-and-the-rupture-my-hometown-needs-review",
-      "headline": "a strange loop stages an endless spiral of identity and the rupture my hometown needs review",
-      "publishDate": "2021-12-07",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-strange-loop-2022"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/a-sugary-rub-on-fat-ham-review",
       "headline": "a sugary rub on fat ham review",
       "publishDate": "2022-05-27",
@@ -776,18 +701,6 @@
       "matched": [],
       "outOfWindow": [
         "ava-the-secret-conversations-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
-      "headline": "center theatre groups secret garden is not quite in bloom review",
-      "publishDate": "2023-03-02",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-secret-garden-1991"
       ]
     },
     {
@@ -863,20 +776,6 @@
         "hamlet-off-broadway-2015",
         "hamlet-off-broadway-2022",
         "hamlet-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/hercules-has-just-enough-strength-to-match-its-heart-review",
-      "headline": "hercules has just enough strength to match its heart review",
-      "publishDate": "2023-03-02",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "match-2004",
-        "the-heart-off-broadway-2026",
-        "the-heart-2027"
       ]
     },
     {
@@ -1010,18 +909,6 @@
         "a-christmas-carol-1991",
         "a-christmas-carol-off-broadway-2026",
         "a-christmas-carol-the-musical-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/kristin-chenoweth-soars-in-the-queen-of-versailles-review",
-      "headline": "kristin chenoweth soars in the queen of versailles review",
-      "publishDate": "2024-08-12",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "queen-versailles-2025"
       ]
     },
     {
@@ -1181,18 +1068,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/sing-street-review",
-      "headline": "sing street review",
-      "publishDate": "2022-09-20",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sing-street-off-broadway-2019"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/songs-for-a-new-world-shines-at-papermill-playhouse-review",
       "headline": "songs for a new world shines at papermill playhouse review",
       "publishDate": "2021-10-21",
@@ -1266,18 +1141,6 @@
         "ghosts-1982",
         "animal-wisdom-off-broadway-2022",
         "ghosts-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/the-lonely-few-welcomes-you-in-review",
-      "headline": "the lonely few welcomes you in review",
-      "publishDate": "2023-05-22",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-lonely-few-off-broadway-2024"
       ]
     },
     {

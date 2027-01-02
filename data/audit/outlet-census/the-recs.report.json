@@ -1,7 +1,7 @@
 {
   "outletId": "the-recs",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:06:29.876Z",
+  "generatedAt": "2027-01-02T01:49:11.596Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,8 +16,8 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-other-market": 45,
-      "not-review": 399,
+      "held-other-market": 52,
+      "not-review": 392,
       "held-unmatched": 1,
       "held": 4
     },
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "held-other-market": 32,
-      "not-review": 38,
+      "held-other-market": 38,
+      "not-review": 32,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -37,8 +37,8 @@
       "held": 4
     },
     "2024-25": {
-      "not-review": 39,
-      "held-other-market": 1
+      "not-review": 38,
+      "held-other-market": 2
     },
     "2023-24": {
       "not-review": 33
@@ -55,9 +55,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 71,
+    "rowsInWindow": 72,
     "heldExcludedRows": 0,
-    "notEnumerated": 66,
+    "notEnumerated": 67,
     "noUrl": 0,
     "samples": [
       {
@@ -235,6 +235,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "liberation-2025",
+        "url": "https://therecs.co.uk/liberation/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "messy-white-gays-off-broadway-2025",
         "url": "https://therecs.co.uk/messy-white-gays/",
         "publishDate": "2025-11-03",
@@ -292,12 +298,6 @@
         "showId": "queen-versailles-2025",
         "url": "https://therecs.co.uk/the-queen-of-versailles/",
         "publishDate": "2025-11-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "rheology-off-broadway-2026",
-        "url": "https://therecs.co.uk/rheology/",
-        "publishDate": "2026-05-26",
         "why": "not-enumerated"
       }
     ]

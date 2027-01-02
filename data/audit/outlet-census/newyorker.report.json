@@ -1,32 +1,32 @@
 {
   "outletId": "newyorker",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:24:45.011Z",
+  "generatedAt": "2027-01-02T02:08:28.898Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 122,
-    "inWindow": 122,
+    "enumerated": 121,
+    "inWindow": 121,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 34,
-      "held-unmatched": 34,
-      "not-review": 41,
-      "out-of-window": 11,
-      "gap": 2
+      "held": 35,
+      "held-unmatched": 37,
+      "not-review": 40,
+      "out-of-window": 8,
+      "gap": 1
     },
     "viaTitleVariant": {
       "held": 7
     },
-    "recall": 0.944,
-    "recallWithCatalog": 0.944
+    "recall": 0.972,
+    "recallWithCatalog": 0.972
   },
   "seasons": {
     "2026-27": {
@@ -40,34 +40,33 @@
       "not-review": 5
     },
     "2024-25": {
-      "out-of-window": 3,
+      "held-unmatched": 9,
       "not-review": 3,
       "held": 8,
-      "held-unmatched": 8,
+      "out-of-window": 2,
       "gap": 1
     },
     "2023-24": {
       "not-review": 9,
-      "held-unmatched": 9,
+      "held-unmatched": 10,
       "held": 8,
-      "out-of-window": 4
+      "out-of-window": 3
     },
     "2022-23": {
-      "held-unmatched": 6,
+      "held-unmatched": 7,
       "not-review": 12,
-      "held": 5,
-      "out-of-window": 3,
-      "gap": 1
+      "held": 6,
+      "out-of-window": 2
     },
     "2021-22": {
-      "not-review": 8,
+      "not-review": 7,
       "out-of-window": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 193,
+    "rowsInWindow": 227,
     "heldExcludedRows": 0,
-    "notEnumerated": 42,
+    "notEnumerated": 48,
     "noUrl": 0,
     "samples": [
       {
@@ -155,6 +154,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "indecent-off-broadway-2016",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/indecent-3",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "into-the-woods-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/into-the-woods-08-22-22",
         "publishDate": "2022-08-08",
@@ -191,6 +196,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "life-of-pi-2023",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/life-of-pi-04-24-23",
+        "publishDate": "2023-04-14",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "lincoln-in-the-bardo-off-broadway-2026",
         "url": "https://www.newyorker.com/magazine/2026/11/09/lincoln-in-the-bardo-music-review",
         "publishDate": "2026-10-29",
@@ -221,9 +232,9 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "pay-the-writer-off-broadway-2023",
-        "url": "https://www.newyorker.com/culture/goings-on/the-surreal-nudes-of-heji-shin",
-        "publishDate": "2023-08-25",
+        "showId": "paradise-square-2022",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/paradise-square-04-25-22",
+        "publishDate": "2022-04-15",
         "why": "not-enumerated"
       },
       {
@@ -233,9 +244,15 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "pay-the-writer-off-broadway-2023",
+        "url": "https://www.newyorker.com/culture/goings-on/the-surreal-nudes-of-heji-shin",
+        "publishDate": "2023-08-25",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "prima-facie-2023",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/prima-facie-05-15-23",
-        "publishDate": "2023-04-28",
+        "publishDate": "2023-05-05",
         "why": "not-enumerated"
       },
       {
@@ -245,7 +262,7 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "slave-play-2021",
+        "showId": "slave-play-2019",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/slave-play-10-21-19",
         "publishDate": null,
         "why": "not-enumerated"
@@ -269,45 +286,27 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-great-gatsby-the-immersive-show-off-broadway-2023",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-great-gatsby-07-10-23",
+        "publishDate": "2023-06-30",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-kite-runner-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-kite-runner-08-08-22",
         "publishDate": "2022-08-08",
         "why": "not-enumerated"
       },
       {
-        "showId": "the-piano-lesson-2022",
-        "url": "https://www.newyorker.com/culture/the-theatre/a-piano-lesson-with-no-false-notes",
-        "publishDate": "2022-10-14",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-realistic-joneses-2014",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-realistic-joneses-2",
+        "showId": "the-new-one-2018",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-new-one",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "the-rocky-horror-show-2026",
-        "url": "https://www.newyorker.com/culture/goings-on/oneohtrix-point-nevers-sense-of-the-uncanny",
-        "publishDate": "2026-04-24",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "thoughts-of-a-colored-man-2021",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/thoughts-of-a-colored-man-10-25-21",
-        "publishDate": "2021-12-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "titanique-off-broadway-2022",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/titanique-07-11-22",
-        "publishDate": "2022-07-11",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "tristan-und-isolde-off-broadway-2026",
-        "url": "https://www.newyorker.com/magazine/2026/03/30/tristan-at-the-met-music-review",
-        "publishDate": "2026-03-30",
+        "showId": "the-piano-lesson-2022",
+        "url": "https://www.newyorker.com/culture/the-theatre/a-piano-lesson-with-no-false-notes",
+        "publishDate": "2022-10-14",
         "why": "not-enumerated"
       }
     ]
@@ -326,21 +325,6 @@
       "outOfWindow": [
         "curse-of-the-starving-class-off-broadway-2025",
         "curse-of-the-starving-class-off-broadway-2019"
-      ]
-    },
-    {
-      "url": "https://www.newyorker.com/magazine/2023/03/13/sign-in-sidney-brusteins-window-theatre-review",
-      "headline": "sign in sidney brusteins window theatre review",
-      "publishDate": "2023-03-01",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
       ]
     }
   ],
@@ -504,6 +488,24 @@
       ]
     },
     {
+      "url": "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
+      "headline": "twelfth night theatre review",
+      "publishDate": "2025-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "twelfth-night-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
+      ]
+    },
+    {
       "url": "https://www.newyorker.com/magazine/2025/06/02/sexual-misconduct-of-the-middle-classes-theatre-review-creditors",
       "headline": "sexual misconduct of the middle classes theatre review creditors",
       "publishDate": "2025-05-01",
@@ -652,6 +654,21 @@
       ]
     },
     {
+      "url": "https://www.newyorker.com/magazine/2024/05/27/here-there-are-blueberries-theatre-review",
+      "headline": "here there are blueberries theatre review",
+      "publishDate": "2024-05-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026",
+        "here-there-are-blueberries-off-broadway-2024"
+      ]
+    },
+    {
       "url": "https://www.newyorker.com/magazine/2024/05/06/stereophonic-theatre-review-cabaret",
       "headline": "stereophonic theatre review cabaret",
       "publishDate": "2024-04-01",
@@ -769,6 +786,31 @@
       ]
     },
     {
+      "url": "https://www.newyorker.com/magazine/2023/07/24/hamlet-theatre-review",
+      "headline": "hamlet theatre review",
+      "publishDate": "2023-07-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "hamlet-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
+      ]
+    },
+    {
       "url": "https://www.newyorker.com/magazine/2023/06/19/the-comeuppance-theatre-review",
       "headline": "the comeuppance theatre review",
       "publishDate": "2023-06-01",
@@ -843,22 +885,6 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
-      "headline": "twelfth night theatre review",
-      "publishDate": "2025-08-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027",
-        "twelfth-night-off-broadway-2025"
-      ]
-    },
-    {
       "url": "https://www.newyorker.com/magazine/2025/04/28/the-years-richard-ii-theatre-review",
       "headline": "the years richard ii theatre review",
       "publishDate": "2025-04-01",
@@ -899,19 +925,6 @@
       ]
     },
     {
-      "url": "https://www.newyorker.com/magazine/2024/05/27/here-there-are-blueberries-theatre-review",
-      "headline": "here there are blueberries theatre review",
-      "publishDate": "2024-05-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026",
-        "here-there-are-blueberries-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://www.newyorker.com/magazine/2024/02/05/public-obscenities-theatre-review",
       "headline": "public obscenities theatre review",
       "publishDate": "2024-01-01",
@@ -933,29 +946,6 @@
       "matched": [],
       "outOfWindow": [
         "infinite-life-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.newyorker.com/magazine/2023/07/24/hamlet-theatre-review",
-      "headline": "hamlet theatre review",
-      "publishDate": "2023-07-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027",
-        "hamlet-off-broadway-2008",
-        "hamlet-off-broadway-2015",
-        "hamlet-off-broadway-2022",
-        "hamlet-off-broadway-2023"
       ]
     },
     {

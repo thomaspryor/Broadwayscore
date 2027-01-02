@@ -1,26 +1,26 @@
 {
   "outletId": "hollywood-reporter",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:04:16.075Z",
+  "generatedAt": "2027-01-02T01:46:09.728Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1552,
-    "inWindow": 1552,
+    "enumerated": 1553,
+    "inWindow": 1553,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1489,
-      "held-other-market": 9,
+      "not-review": 1490,
+      "held-other-market": 10,
       "held-unmatched": 21,
       "held": 25,
-      "out-of-window": 6,
+      "out-of-window": 5,
       "catalog-gap": 1,
       "held-alt-url": 1
     },
@@ -32,7 +32,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 109,
+      "not-review": 110,
       "held-other-market": 2,
       "held-unmatched": 1
     },
@@ -66,9 +66,9 @@
     "2021-22": {
       "not-review": 281,
       "held": 9,
-      "out-of-window": 2,
+      "held-other-market": 3,
       "held-unmatched": 8,
-      "held-other-market": 2,
+      "out-of-window": 1,
       "held-alt-url": 1
     },
     "2020-21": {
@@ -76,11 +76,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 520,
+    "rowsInWindow": 536,
     "heldExcludedRows": 0,
-    "notEnumerated": 16,
-    "noUrl": 3,
+    "notEnumerated": 22,
+    "noUrl": 1,
     "samples": [
+      {
+        "showId": "9-to-5-2009",
+        "url": "https://www.hollywoodreporter.com/movies/movie-reviews/9-5-musical-theater-review-93104/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "a-life-in-the-theatre-2010",
         "url": "http://www.hollywoodreporter.com/hr/film-reviews/a-life-in-the-theatre-theater-review-1004120521.story",
@@ -94,14 +100,14 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "cult-of-love-2024",
-        "url": "https://www.hollywoodreporter.com/mcdbeek-mg003/",
-        "publishDate": "2024-12-12",
+        "showId": "diana-the-musical-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/diana-musical-broadway-review-1235046509/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "diana-the-musical-2021",
-        "url": "https://www.hollywoodreporter.com/lifestyle/arts/diana-musical-broadway-review-1235046509/",
+        "showId": "elf-2010",
+        "url": "https://www.hollywoodreporter.com/news/general-news/elf-theater-review-45233/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -112,6 +118,12 @@
         "why": "no-url"
       },
       {
+        "showId": "hughie-2016",
+        "url": "http://www.hollywoodreporter.com/review/forest-whitaker-hughie-theater-review-869244",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "julius-caesar-off-broadway-2017",
         "url": "http://www.hollywoodreporter.com/review/julius-caesar-1012271",
         "publishDate": null,
@@ -120,6 +132,18 @@
       {
         "showId": "la-cage-aux-folles-2010",
         "url": "https://www.hollywoodreporter.com/movies/movie-reviews/la-cage-aux-folles-theater-29498/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "lend-me-a-tenor-2010",
+        "url": "https://www.hollywoodreporter.com/movies/movie-reviews/lend-me-tenor-theater-review-29462/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "macbeth-off-broadway-2012",
+        "url": "http://www.hollywoodreporter.com/review/alan-cumming-macbeth-good-wife-346374",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -142,6 +166,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "sondheim-on-sondheim-2010",
+        "url": "https://www.hollywoodreporter.com/movies/movie-reviews/sondheim-sondheim-theater-review-29512/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "south-pacific-2008",
         "url": "https://www.hollywoodreporter.com/hr/theater/reviews/article_display.jsp?&rid=10919",
         "publishDate": null,
@@ -160,14 +190,14 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "the-importance-of-being-earnest-1977",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
         "showId": "the-merchant-of-venice-2010",
         "url": "http://www.hollywoodreporter.com/review/merchant-venice-starring-al-pacino-45210",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-miracle-worker-2010",
+        "url": "https://www.hollywoodreporter.com/movies/movie-reviews/miracle-worker-theater-review-29367/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -176,12 +206,6 @@
         "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1235874615/",
         "publishDate": null,
         "why": "not-enumerated"
-      },
-      {
-        "showId": "the-robber-bridegroom-1976",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
       },
       {
         "showId": "topdog-underdog-2022",
@@ -584,21 +608,6 @@
         "kowalski-off-broadway-2025",
         "a-streetcar-named-desire-off-broadway-2025",
         "a-streetcar-named-desire-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/glass-menagerie-amy-adams-theater-review-1235157266/",
-      "headline": "Amy Adams in ‘The Glass Menagerie’: Theater Review",
-      "publishDate": "2022-06-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-glass-menagerie-2017",
-        "the-glass-menagerie-2013",
-        "the-glass-menagerie-1975",
-        "the-glass-menagerie-2005",
-        "the-glass-menagerie-1983"
       ]
     },
     {

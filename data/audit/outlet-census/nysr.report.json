@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:09:19.527Z",
+  "generatedAt": "2027-01-02T01:53:30.174Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 840,
-      "not-review": 244,
-      "held-other-market": 12,
-      "catalog-gap": 41,
+      "held": 844,
+      "not-review": 241,
+      "held-other-market": 20,
+      "catalog-gap": 40,
       "held-unmatched": 28,
-      "out-of-window": 135,
-      "held-alt-url": 15,
-      "gap": 6
+      "out-of-window": 131,
+      "held-alt-url": 12,
+      "gap": 5
     },
     "viaTitleVariant": {
       "held": 61,
       "held-other-market": 2,
       "held-alt-url": 4
     },
-    "recall": 0.993,
-    "recallWithCatalog": 0.948
+    "recall": 0.994,
+    "recallWithCatalog": 0.95
   },
   "seasons": {
     "2026-27": {
@@ -43,10 +43,10 @@
       "out-of-window": 1
     },
     "2025-26": {
-      "held": 198,
-      "held-other-market": 6,
-      "catalog-gap": 5,
-      "held-alt-url": 3,
+      "held": 197,
+      "held-other-market": 7,
+      "catalog-gap": 4,
+      "held-alt-url": 4,
       "held-unmatched": 3,
       "out-of-window": 8,
       "not-review": 18
@@ -55,29 +55,29 @@
       "held": 178,
       "gap": 3,
       "held-unmatched": 5,
-      "out-of-window": 24,
-      "not-review": 39,
+      "out-of-window": 23,
+      "not-review": 38,
       "catalog-gap": 10,
-      "held-other-market": 3,
+      "held-other-market": 5,
       "held-alt-url": 2
     },
     "2023-24": {
-      "held": 146,
+      "held": 148,
       "not-review": 29,
       "held-unmatched": 7,
       "out-of-window": 25,
       "catalog-gap": 11,
-      "held-alt-url": 5,
+      "held-alt-url": 3,
       "held-other-market": 1
     },
     "2022-23": {
-      "held": 132,
+      "held": 135,
       "catalog-gap": 6,
-      "out-of-window": 35,
-      "not-review": 76,
-      "held-other-market": 1,
-      "gap": 2,
-      "held-alt-url": 4,
+      "out-of-window": 32,
+      "not-review": 74,
+      "held-other-market": 6,
+      "gap": 1,
+      "held-alt-url": 2,
       "held-unmatched": 1
     },
     "2021-22": {
@@ -96,11 +96,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1092,
+    "rowsInWindow": 1102,
     "heldExcludedRows": 0,
-    "notEnumerated": 1,
-    "noUrl": 2,
+    "notEnumerated": 3,
+    "noUrl": 0,
     "samples": [
+      {
+        "showId": "anna-christie-off-broadway-2025",
+        "url": "https://open.substack.com/pub/newyorknotebook/p/anna-christie?r=1gwcg&utm_campaign=post&utm_medium=web&showWelcomeOnShare=true",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "babe-off-broadway-2024",
         "url": "https://nystagereview.com/?p=22418",
@@ -108,16 +114,10 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "once-upon-a-mattress-1996",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "othello-1982",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
+        "showId": "tartuffe-off-broadway-2025",
+        "url": "https://open.substack.com/pub/newyorknotebook/p/tartuffe?r=1gwcg&utm_medium=ios&shareImageVariant=overlay",
+        "publishDate": "2025-12-16",
+        "why": "not-enumerated"
       }
     ]
   },
@@ -185,20 +185,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
-      "headline": "A Raisin in the Sun: A Classic Overbaked, but with Radiant Performances",
-      "publishDate": "2022-10-25",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-raisin-in-the-sun-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2022/07/11/between-the-lines-targeting-that-wicked-audience/",
       "headline": "Between the Lines: Targeting That “Wicked” Audience",
       "publishDate": "2022-07-11",
@@ -233,8 +219,19 @@
         "just-in-time-2025"
       ],
       "heldUrls": [
-        "https://nystagereview.com/2025/04/26/just-in-time-a-bio-musical-blast/",
-        "https://nystagereview.com/2025/04/26/just-in-time-hello-bobby-darin-gets-a-splashy-broadway-tribute/"
+        "https://nystagereview.com/2025/04/26/just-in-time-hello-bobby-darin-gets-a-splashy-broadway-tribute/",
+        "https://nystagereview.com/2025/04/26/just-in-time-a-bio-musical-blast/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2026/07/27/the-saviors-what-would-jesus-do/",
+      "headline": "The Saviors: What Would Jesus Do?",
+      "publishDate": "2026-07-27",
+      "matched": [
+        "the-saviors-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2026/07/27/the-saviors-you-gotta-have-faith/"
       ]
     },
     {
@@ -272,17 +269,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2024/04/19/stereophonic-birthing-a-rock-album-with-playfulness-and-passion/",
-      "headline": "Stereophonic: Birthing a Rock Album With Playfulness and Passion",
-      "publishDate": "2024-04-19",
-      "matched": [
-        "stereophonic-2024"
-      ],
-      "heldUrls": [
-        "https://nystagereview.com/2024/04/19/stereophonic-were-with-the-band/"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2024/04/17/the-wiz-revival-doesnt-ease-down-the-road-easily/",
       "headline": "The Wiz: Revival Doesn’t Ease Down the Road Easily",
       "publishDate": "2024-04-17",
@@ -302,17 +288,6 @@
       ],
       "heldUrls": [
         "https://nystagereview.com/2023/12/13/buena-vista-social-club-from-album-to-screen-to-triumphant-musical/"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/11/19/hells-kitchen-alicia-keys-tries-her-hand-at-theater/",
-      "headline": "Hell’s Kitchen: Alicia Keys Tries Her Hand at Theater",
-      "publishDate": "2023-11-19",
-      "matched": [
-        "hells-kitchen-off-broadway-2023"
-      ],
-      "heldUrls": [
-        "https://nystagereview.com/2023/11/19/hells-kitchen-a-musical-neighborhood-worth-visiting/"
       ]
     },
     {
@@ -336,28 +311,6 @@
       "heldUrls": [
         "https://nystagereview.com/2022/11/17/juliet-shakespeare-reimagined-with-earworm-heavy-pop-hits/",
         "https://nystagereview.com/2022/11/17/juliet-candy-colored-glitter-bomb-musical-romp/"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-lorraine-hansberrys-largely-forgotten-play-shows-signs-of-life/",
-      "headline": "The Sign in Sidney Brustein’s Window: Lorraine Hansberry’s Largely Forgotten Play Shows Signs of Life",
-      "publishDate": "2023-02-27",
-      "matched": [
-        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
-      ],
-      "heldUrls": [
-        "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-an-opaque-revival-of-an-obscure-american-play/"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/10/20/topdog-underdog-keep-your-eye-on-the-winner-but-which/",
-      "headline": "Topdog/Underdog: Keep your eye on the winner — but which?",
-      "publishDate": "2022-10-20",
-      "matched": [
-        "topdog-underdog-2022"
-      ],
-      "heldUrls": [
-        "https://nystagereview.com/2022/10/20/topdog-underdog-watch-it-close-watch-it-close-now/"
       ]
     },
     {
@@ -737,15 +690,6 @@
       "url": "https://nystagereview.com/2026/08/08/casey-likes-back-to-the-past-as-a-youngun-remembers-it/",
       "headline": "Casey Likes: Back to the Past, as a Young’un Remembers It",
       "publishDate": "2026-08-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://nystagereview.com/2026/04/15/from-boston-when-playwrights-kill-a-not-quite-dizzy-enough-backstage-farce/",
-      "headline": "From Boston, When Playwrights Kill: A Not Quite Dizzy-Enough Backstage Farce",
-      "publishDate": "2026-04-15",
       "via": null,
       "held": [],
       "matched": [],
@@ -1269,18 +1213,6 @@
       "matched": [],
       "outOfWindow": [
         "bus-stop-1996"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/04/09/take-the-lead-new-musical-dances-its-heart-out/",
-      "headline": "Take The Lead: New Musical Dances Its Heart Out",
-      "publishDate": "2025-04-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-heart-off-broadway-2026",
-        "the-heart-2027"
       ]
     },
     {
@@ -1820,18 +1752,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2023/07/11/from-london-brokeback-mountain-takes-the-stage-and-breaks-your-heart/",
-      "headline": "From London: Brokeback Mountain Takes the Stage and Breaks Your Heart",
-      "publishDate": "2023-07-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-heart-off-broadway-2026",
-        "the-heart-2027"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2023/07/06/uncle-vanya-misery-loves-company/",
       "headline": "Uncle Vanya: Misery Loves Company",
       "publishDate": "2023-07-06",
@@ -2171,30 +2091,6 @@
       "matched": [],
       "outOfWindow": [
         "wuthering-heights-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/10/11/guys-and-dolls-frank-loessers-musical-fable-is-no-gamble/",
-      "headline": "Guys and Dolls: Frank Loesser’s Musical Fable Is No Gamble",
-      "publishDate": "2022-10-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "guys-and-dolls-2009",
-        "guys-and-dolls-1992",
-        "guys-and-dolls-1976"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/09/14/from-boston-sing-street-soars/",
-      "headline": "From Boston: Sing Street Soars",
-      "publishDate": "2022-09-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sing-street-off-broadway-2019"
       ]
     },
     {

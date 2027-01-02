@@ -1,26 +1,26 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:08:35.505Z",
+  "generatedAt": "2027-01-02T01:52:27.552Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1560,
-    "inWindow": 1560,
+    "enumerated": 1562,
+    "inWindow": 1562,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1198,
       "out-of-window": 268,
+      "not-review": 1199,
       "held": 30,
       "catalog-gap": 59,
-      "held-other-market": 2,
+      "held-other-market": 3,
       "gap": 3
     },
     "viaTitleVariant": {
@@ -32,11 +32,11 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 119,
       "out-of-window": 22,
+      "not-review": 120,
       "held": 10,
       "catalog-gap": 6,
-      "held-other-market": 2
+      "held-other-market": 3
     },
     "2025-26": {
       "not-review": 284,
@@ -661,6 +661,20 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://operawire.com/death-of-classical-2026-27-review-the-little-match-girl-passion/",
+      "headline": "Death of Classical 2026-27 Review: The Little Match Girl Passion",
+      "publishDate": "2026-12-31",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "passion-1994",
+        "passion-2004",
+        "match-2004",
+        "passion-1983"
+      ]
+    },
+    {
       "url": "https://operawire.com/janacek-brno-festival-2026-27-review-oh-humanity-here-lies-the-island/",
       "headline": "Janáček Brno Festival 2026-27 Review: Oh Humanity! / Here Lies The Island",
       "publishDate": "2026-12-22",
@@ -773,17 +787,6 @@
       "matched": [],
       "outOfWindow": [
         "manon-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://operawire.com/los-angeles-opera-2026-27-review-carmen/",
-      "headline": "Los Angeles Opera 2026-27 Review: Carmen",
-      "publishDate": "2026-10-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "carmen-off-broadway-2025"
       ]
     },
     {

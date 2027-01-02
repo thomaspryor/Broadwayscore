@@ -1,31 +1,29 @@
 {
   "outletId": "dailybeast",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:19:58.445Z",
+  "generatedAt": "2027-01-02T02:01:59.380Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
-    "status": "incomplete",
-    "notes": [
-      "child https://www.thedailybeast.com/arc/outboundfeeds/sitemap3/2023-02-17?outputType=xml: The operation was aborted due to timeout"
-    ],
-    "incomplete": true,
-    "enumerated": 809,
-    "inWindow": 809,
+    "status": "complete",
+    "notes": [],
+    "incomplete": false,
+    "enumerated": 810,
+    "inWindow": 810,
     "undated": 0,
     "meta": {
-      "fetched": 809,
+      "fetched": 810,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 668,
-      "held": 110,
-      "held-unmatched": 17,
-      "out-of-window": 9,
+      "not-review": 667,
+      "held": 112,
+      "held-unmatched": 18,
       "gap": 1,
+      "out-of-window": 8,
       "catalog-gap": 2,
       "held-alt-url": 2
     },
@@ -38,13 +36,13 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 30
+      "not-review": 31
     },
     "2025-26": {
       "not-review": 99,
       "held": 12,
-      "held-unmatched": 7,
-      "out-of-window": 2
+      "held-unmatched": 8,
+      "out-of-window": 1
     },
     "2024-25": {
       "not-review": 118,
@@ -60,15 +58,15 @@
       "held-unmatched": 1
     },
     "2022-23": {
-      "not-review": 144,
+      "not-review": 143,
       "catalog-gap": 2,
-      "held": 34,
+      "held": 35,
       "out-of-window": 2,
       "held-alt-url": 2
     },
     "2021-22": {
-      "not-review": 136,
-      "held": 26,
+      "not-review": 135,
+      "held": 27,
       "held-unmatched": 3
     },
     "2020-21": {
@@ -77,11 +75,23 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 318,
+    "rowsInWindow": 326,
     "heldExcludedRows": 0,
-    "notEnumerated": 58,
-    "noUrl": 4,
+    "notEnumerated": 61,
+    "noUrl": 3,
     "samples": [
+      {
+        "showId": "a-streetcar-named-desire-off-broadway-2025",
+        "url": "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023",
+        "url": "https://www.thedailybeast.com/how-patrick-page-found-himself-in-shakespeares-villains?utm_campaign=owned_social&utm_source=twitter_owned_tdb&utm_medium=socialflow&via=twitter_page",
+        "publishDate": "2023-10-16",
+        "why": "not-enumerated"
+      },
       {
         "showId": "and-juliet-2022",
         "url": "https://www.thedailybeast.com/and-juliet-imagines-a-life-after-romeo-with-britney-spears-and-the-backstreet-boys/",
@@ -158,6 +168,12 @@
         "showId": "gruesome-playground-injuries-off-broadway-2025",
         "url": "https://www.thedailybeast.com/obsessed/gruesome-playground-injuries-cousin-greg-from-succession-gets-bruised-and-bloodied",
         "publishDate": "2025-11-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "hamlet-off-broadway-2022",
+        "url": "https://www.thedailybeast.com/this-four-hour-hamlet-is-compelling-just-lose-the-tv-screens",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -287,12 +303,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "once-upon-a-mattress-1996",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
         "showId": "othello-1982",
         "url": null,
         "publishDate": null,
@@ -308,18 +318,6 @@
         "showId": "pictures-from-home-2023",
         "url": "https://www.thedailybeast.com/nathan-lane-and-zoe-wanamaker-bring-life-to-fading-pictures-from-home/",
         "publishDate": "2023-02-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "primary-trust-off-broadway-2023",
-        "url": "https://www.thedailybeast.com/review-primary-trust-is-one-of-new-yorks-best-new-plays-mai-tais-included/",
-        "publishDate": "2023-05-26",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "punch-2025",
-        "url": "https://www.thedailybeast.com/obsessed/his-punch-killed-their-son-then-they-helped-him/",
-        "publishDate": "2025-09-29",
         "why": "not-enumerated"
       }
     ]
@@ -466,6 +464,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.thedailybeast.com/review-idina-menzels-redwood-on-broadway-gets-lost-in-the-forest",
+      "headline": "Idina Menzel’s ‘Redwood’ on Broadway Gets Lost in the Forest",
+      "publishDate": "2025-10-20",
+      "via": null,
+      "held": [
+        "redwood-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "redwood-2025"
+      ]
+    },
+    {
       "url": "https://www.thedailybeast.com/english-review-the-broadway-play-everyone-needs-to-see-right-now",
       "headline": "The Broadway Play Everyone Needs to See Right Now",
       "publishDate": "2025-01-24",
@@ -601,17 +612,6 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
-    {
-      "url": "https://www.thedailybeast.com/review-idina-menzels-redwood-on-broadway-gets-lost-in-the-forest",
-      "headline": "Idina Menzel’s ‘Redwood’ on Broadway Gets Lost in the Forest",
-      "publishDate": "2025-10-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "redwood-2025"
-      ]
-    },
     {
       "url": "https://www.thedailybeast.com/your-monster-review-the-years-best-horror-rom-com-musical",
       "headline": "‘Your Monster’ Is the Year’s Best Horror Rom-Com Musical",

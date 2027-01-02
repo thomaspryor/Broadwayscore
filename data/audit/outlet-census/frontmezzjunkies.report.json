@@ -1,80 +1,84 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:12:24.581Z",
+  "generatedAt": "2027-01-02T01:57:05.481Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 566,
-    "inWindow": 566,
+    "enumerated": 570,
+    "inWindow": 570,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 246,
-      "held-alt-url": 26,
+      "held": 259,
+      "catalog-gap": 112,
+      "held-alt-url": 28,
       "ambiguous": 13,
-      "out-of-window": 63,
-      "gap": 41,
-      "catalog-gap": 111,
+      "out-of-window": 62,
+      "gap": 28,
       "not-review": 61,
+      "held-other-market": 2,
       "held-unmatched": 5
     },
     "viaTitleVariant": {
-      "gap": 5,
-      "held": 16,
-      "held-alt-url": 5
+      "gap": 1,
+      "held": 17,
+      "held-alt-url": 7,
+      "held-other-market": 1
     },
-    "recall": 0.869,
-    "recallWithCatalog": 0.642
+    "recall": 0.911,
+    "recallWithCatalog": 0.672
   },
   "seasons": {
     "2026-27": {
-      "held": 15,
+      "held": 18,
+      "catalog-gap": 5,
       "held-alt-url": 3,
       "ambiguous": 1,
       "out-of-window": 1,
-      "gap": 6,
-      "catalog-gap": 4
+      "gap": 6
     },
     "2025-26": {
       "catalog-gap": 36,
-      "gap": 12,
+      "gap": 9,
       "not-review": 16,
       "held-alt-url": 14,
-      "out-of-window": 29,
+      "out-of-window": 28,
       "ambiguous": 4,
-      "held": 47,
+      "held-other-market": 1,
+      "held": 50,
       "held-unmatched": 2
     },
     "2024-25": {
-      "held": 60,
+      "held": 61,
       "catalog-gap": 31,
       "held-alt-url": 3,
       "out-of-window": 13,
       "not-review": 16,
-      "gap": 6,
+      "gap": 5,
       "ambiguous": 3
     },
     "2023-24": {
       "held": 52,
-      "gap": 6,
+      "gap": 5,
       "catalog-gap": 18,
       "out-of-window": 10,
       "not-review": 14,
       "held-alt-url": 2,
-      "ambiguous": 2
+      "ambiguous": 2,
+      "held-other-market": 1
     },
     "2022-23": {
-      "held": 44,
+      "held": 46,
       "out-of-window": 3,
       "catalog-gap": 8,
-      "gap": 4,
+      "gap": 2,
       "not-review": 7,
       "ambiguous": 2,
       "held-alt-url": 2,
@@ -82,20 +86,20 @@
     },
     "2021-22": {
       "catalog-gap": 14,
-      "held": 28,
-      "held-alt-url": 2,
+      "held": 32,
+      "held-alt-url": 4,
       "out-of-window": 7,
       "not-review": 5,
-      "gap": 7,
       "ambiguous": 1,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "gap": 1
     },
     "2020-21": {
       "not-review": 3
     }
   },
   "corpusSide": {
-    "rowsInWindow": 426,
+    "rowsInWindow": 451,
     "heldExcludedRows": 0,
     "notEnumerated": 7,
     "noUrl": 0,
@@ -272,28 +276,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2026/04/24/the-unknown-turns-obsession-into-a-slick-unsettling-game-of-control/",
-      "headline": "“The Unknown” Frames Obsession as an Unsettling Game of Control",
-      "publishDate": "2026-04-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-unknown-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2026/04/22/cold-war-choir-practice-sings-through-paranoia-with-razor-sharp-wit-and-uneasy-joy/",
-      "headline": "“Cold War Choir Practice” Sings Through Paranoia with Razor-Sharp Wit and Uneasy Joy",
-      "publishDate": "2026-04-22",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "cold-war-choir-practice-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://frontmezzjunkies.com/2026/03/30/a-heated-night-at-the-theatre-dog-day-afternoon-opens-on-broadway-amid-offstage-tension/",
       "headline": "A Heated Night at the Theatre: “Dog Day Afternoon” Opens on Broadway Amid Offstage Tension",
       "publishDate": "2026-03-30",
@@ -349,19 +331,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://frontmezzjunkies.com/2026/01/21/punch-lines-privilege-and-the-limits-of-satire-in-messy-white-gays/",
-      "headline": "Punch Lines, Privilege, and the Limits of Satire in “Messy White Gays”",
-      "publishDate": "2026-01-21",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "messy-white-gays-off-broadway-2025"
-      ],
-      "outOfWindow": [
-        "punch-2025"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2025/12/15/titanique-is-officially-docking-on-broadway-and-im-thrilled-nervous-and-so-ready-for-it/",
       "headline": "“Titanique” Is Officially Docking on Broadway — And I’m Thrilled, Nervous, and So Ready for It",
       "publishDate": "2025-12-15",
@@ -372,19 +341,6 @@
       ],
       "outOfWindow": [
         "titanique-2026"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2025/07/10/acton-says-color-me-stoked-heathers-the-musical-at-new-world-stages/",
-      "headline": "Acton Says: Color Me Stoked: “Heathers the Musical” at New World Stages",
-      "publishDate": "2025-07-10",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "heathers-the-musical-off-broadway-2025"
-      ],
-      "outOfWindow": [
-        "heathers-the-musical-off-broadway-2014"
       ]
     },
     {
@@ -518,19 +474,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://frontmezzjunkies.com/2023/10/25/the-great-gatsby-musical-paper-mill-playhouse/",
-      "headline": "“The Great Gatsby” – The New Musical Finds Vocal Power at Paper Mill Playhouse, But Misplaces its Narrator",
-      "publishDate": "2023-10-25",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "the-great-gatsby-the-immersive-show-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2023/08/02/shakespeare-in-the-park-hamlet/",
       "headline": "Shakespeare in the Park’s  “Hamlet” Modernly Harmonizes",
       "publishDate": "2023-08-02",
@@ -566,102 +509,6 @@
         "the-seagull-2008",
         "the-seagull-1992"
       ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2023/04/13/how-to-defend-yourself-punches-strong-at-nytw/",
-      "headline": "“How To Defend Yourself” Punches Strong at NYTW",
-      "publishDate": "2023-04-13",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "how-to-defend-yourself-off-broadway-2023"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/11/15/public-theater-raisin-in-the-sun/",
-      "headline": "Public Theater’s Dynamic A Raisin in the Sun Demolishes the Happy Ending",
-      "publishDate": "2022-11-15",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-raisin-in-the-sun-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/05/30/the-little-prince/",
-      "headline": "Broadway’s The Little Prince Fails to Fly",
-      "publishDate": "2022-05-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-little-prince-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/04/09/atlantic-theater-english/",
-      "headline": "Atlantic Theater Tests Power and Humor with Toossi’s Extraordinary Play, English",
-      "publishDate": "2022-04-09",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "english-off-broadway-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/03/20/the-new-group-black-no-more/",
-      "headline": "The New Group’s Black No More Rushes In and Awkwardly Dances Forward",
-      "publishDate": "2022-03-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "black-no-more-off-broadway-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/03/11/long-days-journey-audible/",
-      "headline": "Audible Theatre’s Long Day’s Journey Into Night Finds Sizzle in its Shortening",
-      "publishDate": "2022-03-11",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "long-days-journey-into-night-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "long-days-journey-into-night-2016",
-        "long-days-journey-into-night-2003",
-        "long-days-journey-into-night-1986",
-        "long-days-journey-into-night-1988"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/03/05/actress-activist-pooya-mohseni-on-her-role-in-sanaz-toossis-english-part-2/",
-      "headline": "Actress/Activist Pooya Mohseni On Her Role In Sanaz Toossi’s ENGLISH – Part 2",
-      "publishDate": "2022-03-05",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "english-off-broadway-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/02/15/actress-activist-pooya-mohseni-on-her-role-in-sanaz-toossis-english/",
-      "headline": "Actress/Activist Pooya Mohseni On Her Role In Sanaz Toossi’s ENGLISH",
-      "publishDate": "2022-02-15",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "english-off-broadway-2022"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://frontmezzjunkies.com/2021/11/24/broadway-girl-from-the-north-country/",
@@ -954,6 +801,28 @@
       ]
     },
     {
+      "url": "https://frontmezzjunkies.com/2022/03/05/actress-activist-pooya-mohseni-on-her-role-in-sanaz-toossis-english-part-2/",
+      "headline": "Actress/Activist Pooya Mohseni On Her Role In Sanaz Toossi’s ENGLISH – Part 2",
+      "publishDate": "2022-03-05",
+      "matched": [
+        "english-off-broadway-2022"
+      ],
+      "heldUrls": [
+        "https://frontmezzjunkies.com/2022/04/09/atlantic-theater-english/"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2022/02/15/actress-activist-pooya-mohseni-on-her-role-in-sanaz-toossis-english/",
+      "headline": "Actress/Activist Pooya Mohseni On Her Role In Sanaz Toossi’s ENGLISH",
+      "publishDate": "2022-02-15",
+      "matched": [
+        "english-off-broadway-2022"
+      ],
+      "heldUrls": [
+        "https://frontmezzjunkies.com/2022/04/09/atlantic-theater-english/"
+      ]
+    },
+    {
       "url": "https://frontmezzjunkies.com/2021/09/11/come-from-away-on-apple/",
       "headline": "Come From Away on Apple+ Via Broadway, Via Newfoundland",
       "publishDate": "2021-09-11",
@@ -1202,6 +1071,15 @@
     }
   ],
   "catalogGaps": [
+    {
+      "url": "https://frontmezzjunkies.com/2026/12/30/new-york-stages-that-stayed-with-me-frontmezzjunkies-top-theatre-experiences-of-2026/",
+      "headline": "New York Stages That Stayed With Me: FrontMezzJunkies’ Top Theatre Experiences of 2026",
+      "publishDate": "2026-12-30",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://frontmezzjunkies.com/2026/11/15/school-girls-turns-a-beauty-pageant-into-a-battle-for-belonging/",
       "headline": "“School Girls” Turns a Beauty Pageant Into a Battle for Belonging",
@@ -2274,17 +2152,6 @@
         "awake-and-sing-2006",
         "awake-and-sing-1984",
         "awake-and-sing-2026"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2026/05/28/inter-alia-grips-the-west-end-with-ferociousness-and-agonizing-force/",
-      "headline": "“Inter Alia” Grips the West End With Rock-Star Ferocity and Agonizing Force",
-      "publishDate": "2026-05-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "inter-alia-2026"
       ]
     },
     {

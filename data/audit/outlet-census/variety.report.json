@@ -1,7 +1,7 @@
 {
   "outletId": "variety",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:01:56.749Z",
+  "generatedAt": "2027-01-02T01:43:00.092Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 159,
-      "held-other-market": 41,
-      "not-review": 29,
-      "held-alt-url": 19,
-      "out-of-window": 30,
-      "held-unmatched": 7,
-      "catalog-gap": 9,
-      "gap": 1
+      "held": 161,
+      "held-other-market": 50,
+      "not-review": 28,
+      "held-alt-url": 15,
+      "out-of-window": 27,
+      "held-unmatched": 6,
+      "gap": 1,
+      "catalog-gap": 7
     },
     "viaTitleVariant": {
       "held": 14,
-      "held-other-market": 1,
-      "held-alt-url": 3
+      "held-other-market": 2,
+      "held-alt-url": 2
     },
     "recall": 0.994,
-    "recallWithCatalog": 0.947
+    "recallWithCatalog": 0.957
   },
   "seasons": {
     "2026-27": {
@@ -39,45 +39,44 @@
       "held-other-market": 1
     },
     "2025-26": {
-      "held": 21,
+      "held": 22,
       "not-review": 1,
       "held-other-market": 5,
-      "held-alt-url": 3,
+      "held-alt-url": 2,
       "out-of-window": 3
     },
     "2024-25": {
-      "held": 33,
-      "held-other-market": 5,
+      "held": 34,
+      "held-other-market": 6,
       "not-review": 1,
-      "held-alt-url": 5,
+      "held-alt-url": 3,
       "held-unmatched": 1
     },
     "2023-24": {
-      "held": 30,
+      "held": 29,
       "out-of-window": 5,
-      "held-unmatched": 4,
-      "held-other-market": 11,
-      "catalog-gap": 1,
-      "not-review": 9,
-      "held-alt-url": 1
+      "held-unmatched": 3,
+      "held-other-market": 14,
+      "not-review": 8,
+      "held-alt-url": 1,
+      "gap": 1
     },
     "2022-23": {
-      "held": 41,
+      "held": 42,
       "held-other-market": 9,
       "held-alt-url": 3,
-      "gap": 1,
       "out-of-window": 4,
       "not-review": 6,
       "catalog-gap": 3
     },
     "2021-22": {
       "held": 28,
-      "catalog-gap": 3,
-      "out-of-window": 17,
+      "held-other-market": 14,
+      "out-of-window": 14,
       "not-review": 8,
-      "held-other-market": 9,
-      "held-alt-url": 7,
-      "held-unmatched": 2
+      "held-alt-url": 6,
+      "held-unmatched": 2,
+      "catalog-gap": 2
     },
     "2020-21": {
       "held": 1,
@@ -88,34 +87,16 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 771,
+    "rowsInWindow": 784,
     "heldExcludedRows": 0,
-    "notEnumerated": 43,
-    "noUrl": 8,
+    "notEnumerated": 44,
+    "noUrl": 4,
     "samples": [
       {
         "showId": "13-2008",
         "url": "https://www.variety.com/review/VE1117938615.html?categoryid=33&cs=1",
         "publishDate": null,
         "why": "not-enumerated"
-      },
-      {
-        "showId": "a-christmas-carol-1991",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "a-christmas-carol-1994",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "a-christmas-carol-2001",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
       },
       {
         "showId": "a-man-for-all-seasons-2008",
@@ -154,10 +135,10 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "boeingboeing-2008",
-        "url": null,
+        "showId": "bronx-bombers-2014",
+        "url": "https://variety.com/2014/legit/reviews/broadway-review-bronx-bombers-1201086604/",
         "publishDate": null,
-        "why": "no-url"
+        "why": "not-enumerated"
       },
       {
         "showId": "bye-bye-birdie-2009",
@@ -226,6 +207,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "hells-kitchen-off-broadway-2023",
+        "url": "https://variety.com/2023/theater/reviews/hells-kitchen-review-alicia-keys-musical-1235795883/",
+        "publishDate": "2023-11-19",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "in-the-heights-2008",
         "url": "https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
         "publishDate": null,
@@ -280,12 +267,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "queen-versailles-2025",
-        "url": "https://variety.com/2025/theater/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/",
-        "publishDate": "2025-11-09",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "rain-2010",
         "url": "https://www.variety.com/review/VE1117943936.html?categoryid=33&cs=1",
         "publishDate": null,
@@ -332,20 +313,43 @@
         "url": "https://www.variety.com/review/VE1117939437.html?categoryid=33&cs=1",
         "publishDate": null,
         "why": "not-enumerated"
+      },
+      {
+        "showId": "the-balusters-2026",
+        "url": "https://variety.com/2026/legit/news/balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809/",
+        "publishDate": "2026-04-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-diary-of-anne-frank-1997",
+        "url": "https://variety.com/1997/legit/reviews/the-diary-of-anne-frank-4-111732317/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-hills-of-california-2024",
+        "url": "https://variety.com/2024/legit/reviews/the-hills-of-california-review-broadway-1236197234/",
+        "publishDate": "2024-09-30",
+        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://variety.com/2023/legit/reviews/dancin-review-broadway-1235559028/",
-      "headline": "‘Bob Fosse’s Dancin” Review: A Rapturous Broadway Homage to a Great Choreographer",
-      "publishDate": "2023-03-19",
+      "url": "https://variety.com/2024/legit/reviews/uncle-vanya-review-steve-carrell-broadway-1235980718/",
+      "headline": "‘Uncle Vanya’ Review: Steve Carell Fits Seamlessly Into a Stellar Ensemble in a Gorgeous Broadway Revival",
+      "publishDate": "2024-04-24",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "bob-fosses-dancin-2023"
+        "uncle-vanya-2024"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "uncle-vanya-1995",
+        "uncle-vanya-1973",
+        "uncle-vanya-2000",
+        "steve-off-broadway-2015"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -372,31 +376,9 @@
       ]
     },
     {
-      "url": "https://variety.com/2025/legit/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/",
-      "headline": "‘The Queen of Versailles’ Broadway Review: Kristin Chenoweth’s Electric Performance Can’t Save This Overly Ambitious Slog",
-      "publishDate": "2025-11-09",
-      "matched": [
-        "queen-versailles-2025"
-      ],
-      "heldUrls": [
-        "https://variety.com/2025/theater/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/"
-      ]
-    },
-    {
       "url": "https://variety.com/2025/legit/reviews/old-friends-review-broadway-stephen-sondheim-1236363218/",
       "headline": "‘Stephen Sondheim’s Old Friends’ Review: Not Just  a Broadway Tribute but a Musical Feast",
       "publishDate": "2025-04-08",
-      "matched": [
-        "stephen-sondheims-old-friends-2025"
-      ],
-      "heldUrls": [
-        "https://variety.com/2025/music/reviews/old-friends-review-broadway-stephen-sondheim-1236363218/"
-      ]
-    },
-    {
-      "url": "https://variety.com/2025/legit/reviews/stephen-sondheims-old-friends-revue-ahmanson-review-1236317150/",
-      "headline": "‘Stephen Sondheim’s Old Friends’ L.A. Review: Songwriting Depth and Skilled Diva Turns Make the Broadway-Bound Revue a Retrospective Joy",
-      "publishDate": "2025-02-23",
       "matched": [
         "stephen-sondheims-old-friends-2025"
       ],
@@ -413,17 +395,6 @@
       ],
       "heldUrls": [
         "https://variety.com/2024/legit/reviews/swept-away-review-broadway-1236221067/"
-      ]
-    },
-    {
-      "url": "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
-      "headline": "‘Maybe Happy Ending’ Review: Broadway’s Deeply Moving Robot Musical, Starring Darren Criss, Teaches Us How to Be Human",
-      "publishDate": "2024-11-12",
-      "matched": [
-        "maybe-happy-ending-2024"
-      ],
-      "heldUrls": [
-        "(no url)"
       ]
     },
     {
@@ -526,17 +497,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2021/legit/reviews/pardise-square-review-musical-chicago-1235115343/",
-      "headline": "‘Paradise Square’ Review: Broadway-Bound Musical Premieres in Chicago",
-      "publishDate": "2021-11-18",
-      "matched": [
-        "chicago-1996"
-      ],
-      "heldUrls": [
-        "http://variety.com/1996/legit/reviews/chicago-4-1200447571/"
-      ]
-    },
-    {
       "url": "https://variety.com/2021/legit/reviews/diana-musical-review-broadway-1235114301/",
       "headline": "‘Diana, The Musical’ Review: A Royal Tragedy Turned Vacuous Rom-Com",
       "publishDate": "2021-11-17",
@@ -584,19 +544,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://variety.com/2024/legit/reviews/death-becomes-her-review-musical-chicago-1236010777/",
-      "headline": "‘Death Becomes Her’ Review: Promising Pre-Broadway Musical Makes for a Campy Improvement on the Cult Film",
-      "publishDate": "2024-05-20",
-      "via": null,
-      "held": [
-        "death-becomes-her-2024"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "death-becomes-her-2024"
-      ]
     },
     {
       "url": "https://variety.com/2024/legit/reviews/cabaret-review-broadway-eddie-redmayne-1235977702/",
@@ -652,15 +599,6 @@
   "ambiguous": [],
   "catalogGaps": [
     {
-      "url": "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/",
-      "headline": "‘Reefer Madness: The Musical’ Review: This L.A. Revival of the Weed-Themed Spoof Doesn’t Bogart the Showbiz Razzle-Dazzle",
-      "publishDate": "2024-06-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/becky-nurse-of-salem-review-play-sarah-ruhl-deirdre-oconnell-1235453107/",
       "headline": "‘Becky Nurse of Salem’ Review: Witch Trials, Trump and the Kitchen Sink in Sarah Ruhl’s Overstuffed New Play",
       "publishDate": "2022-12-08",
@@ -682,15 +620,6 @@
       "url": "https://variety.com/2022/legit/reviews/griswolds-broadway-vacation-review-musical-1235385032/",
       "headline": "‘The Griswolds’ Broadway Vacation’ Review: New Musical Struggles to Strike Balance Between Slapstick and Sentiment",
       "publishDate": "2022-09-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://variety.com/2022/legit/reviews/devil-wears-prada-review-musical-1235335985/",
-      "headline": "‘The Devil Wears Prada’ Review: Broadway-Bound Musical Needs to Take a Cue From Miranda Priestly and Get Meaner",
-      "publishDate": "2022-08-08",
       "via": null,
       "held": [],
       "matched": [],
@@ -890,18 +819,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/freestyle-love-supreme-pasadena-playhouse-tour-review-1235318529/",
-      "headline": "‘Freestyle Love Supreme’ Review: With a Co-Creator Easing Out, Musical Improv Show Has a Bit of Poignance Amid the Mirth in Pasadena",
-      "publishDate": "2022-07-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "freestyle-love-supreme-2019",
-        "freestyle-love-supreme-2021"
-      ]
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/jack-absolute-flies-again-review-play-national-theatre-1235317868/",
       "headline": "‘Jack Absolute Flies Again’ Review: A Knockout New Comedy by the Writer of ‘One Man, Two Guvnors’",
       "publishDate": "2022-07-15",
@@ -937,17 +854,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/1776-review-musical-diane-paulus-1235283643/",
-      "headline": "‘1776’ Review: A Revolutionary Take on an Old Warhorse",
-      "publishDate": "2022-06-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "1776-2022"
-      ]
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/the-father-and-the-assassin-review-national-theatre-gandhi-play-1235275167/",
       "headline": "‘The Father and the Assassin’ Review: A Star-Making Performance in a Dynamic Play About the Murder of Gandhi",
       "publishDate": "2022-05-23",
@@ -957,21 +863,6 @@
       "outOfWindow": [
         "the-father-2016",
         "the-father-1981"
-      ]
-    },
-    {
-      "url": "https://variety.com/2022/legit/reviews/edward-albee-whos-afraid-of-virginia-woolf-review-calista-flockhart-zachary-quinto-1235257488/",
-      "headline": "‘Edward Albee’s Who’s Afraid of Virginia Woolf?’ Review: A Fearless Calista Flockhart Tears Into Zachary Quinto in 60th Anniversary Revival",
-      "publishDate": "2022-05-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "whos-afraid-of-virginia-woolf-2012",
-        "whos-afraid-of-virginia-woolf-2020",
-        "whos-afraid-of-virginia-woolf-1976",
-        "whos-afraid-of-virginia-woolf-2005",
-        "edward-off-broadway-2026"
       ]
     },
     {

@@ -1,7 +1,7 @@
 {
   "outletId": "theater-life",
   "market": "nyc",
-  "generatedAt": "2026-12-28T21:58:47.199Z",
+  "generatedAt": "2027-01-02T01:39:32.580Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,13 +16,13 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-alt-url": 43,
-      "held": 470,
-      "gap": 7,
-      "not-review": 146,
+      "held": 482,
+      "not-review": 142,
       "out-of-window": 49,
-      "held-unmatched": 13,
-      "catalog-gap": 55
+      "held-unmatched": 14,
+      "held-alt-url": 39,
+      "catalog-gap": 55,
+      "gap": 2
     },
     "viaTitleVariant": {
       "held": 25,
@@ -30,21 +30,18 @@
       "gap": 1,
       "not-review": 1
     },
-    "recall": 0.987,
-    "recallWithCatalog": 0.892
+    "recall": 0.996,
+    "recallWithCatalog": 0.901
   },
   "seasons": {
     "2026-27": {
-      "held-alt-url": 1,
-      "held": 34,
-      "gap": 1,
-      "not-review": 3,
+      "held": 37,
+      "not-review": 2,
       "out-of-window": 2,
       "held-unmatched": 1
     },
     "2025-26": {
-      "gap": 2,
-      "held": 106,
+      "held": 108,
       "out-of-window": 8,
       "not-review": 25,
       "held-alt-url": 11,
@@ -53,20 +50,20 @@
     },
     "2024-25": {
       "catalog-gap": 8,
-      "held": 95,
+      "held": 96,
       "held-unmatched": 2,
       "not-review": 34,
-      "held-alt-url": 12,
+      "held-alt-url": 11,
       "out-of-window": 8
     },
     "2023-24": {
-      "held": 95,
+      "held": 97,
       "held-unmatched": 6,
       "catalog-gap": 10,
-      "not-review": 28,
+      "not-review": 27,
       "out-of-window": 8,
-      "gap": 4,
-      "held-alt-url": 7
+      "held-alt-url": 8,
+      "gap": 2
     },
     "2022-23": {
       "held": 82,
@@ -76,12 +73,12 @@
       "not-review": 21
     },
     "2021-22": {
-      "not-review": 29,
+      "not-review": 27,
       "out-of-window": 13,
       "catalog-gap": 14,
-      "held": 58,
-      "held-alt-url": 7,
-      "held-unmatched": 3
+      "held": 62,
+      "held-alt-url": 4,
+      "held-unmatched": 4
     },
     "2020-21": {
       "held-alt-url": 1,
@@ -91,9 +88,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 902,
+    "rowsInWindow": 942,
     "heldExcludedRows": 0,
-    "notEnumerated": 6,
+    "notEnumerated": 13,
     "noUrl": 2,
     "samples": [
       {
@@ -103,9 +100,27 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "big-apple-circus-off-broadway-2026",
+        "url": "https://theaterlife.com/big-apple-circus-circus-vazquez-explodes-with-holiday-cheer-through-january-18/",
+        "publishDate": "2026-12-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "butley-2006",
+        "url": "https://theaterlife.com/butley/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "chicken-and-biscuits-2021",
         "url": "https://theaterlife.com/chicken-biscuits/",
         "publishDate": "2021-10-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "finians-rainbow-2009",
+        "url": "https://theaterlife.com/finians-rainbow/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -113,6 +128,12 @@
         "url": null,
         "publishDate": "2022-07-04",
         "why": "no-url"
+      },
+      {
+        "showId": "high-fidelity-2006",
+        "url": "https://theaterlife.com/high-fidelity/",
+        "publishDate": null,
+        "why": "not-enumerated"
       },
       {
         "showId": "holiday-inn-the-new-irving-berlin-musical-2016",
@@ -133,9 +154,9 @@
         "why": "no-url"
       },
       {
-        "showId": "now-you-see-me-live-2026",
-        "url": "https://theaterlife.com/now-you-see-me-live",
-        "publishDate": "2026-11-16",
+        "showId": "looped-2010",
+        "url": "https://theaterlife.com/looped/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -143,71 +164,28 @@
         "url": "http://theaterlife.com/sweat-at-studio-54/",
         "publishDate": null,
         "why": "not-enumerated"
+      },
+      {
+        "showId": "the-great-gatsby-the-immersive-show-off-broadway-2023",
+        "url": "https://theaterlife.com/the-great-gatsby-the-immersive-show/",
+        "publishDate": "2023-07-08",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-little-foxes-2017",
+        "url": "https://theaterlife.com/war-paint-little-foxes/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-miracle-worker-2010",
+        "url": "https://theaterlife.com/the-miracle-worker-12/",
+        "publishDate": null,
+        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
-    {
-      "url": "https://theaterlife.com/kilgallen-1-2/",
-      "headline": "Kilgallen ** 1/2",
-      "publishDate": "2026-12-04",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "kilgallen-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterlife.com/cat-cohen-broad-strokes-1-2/",
-      "headline": "Cat Cohen Broad Strokes ****1/2",
-      "publishDate": "2026-08-31",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "cat-cohen-broad-strokes-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterlife.com/well-ill-let-you-go-1-2/",
-      "headline": "Well, I’ll Let You Go *** 1/2",
-      "publishDate": "2026-05-14",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "well-ill-let-you-go-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/here-there-are-blueberries-2/",
-      "headline": "Here There Are Blueberries ****",
-      "publishDate": "2024-05-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "here-there-are-blueberries-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/here-there-are-blueberries/",
-      "headline": "Here There Are Blueberries ****",
-      "publishDate": "2024-05-18",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "here-there-are-blueberries-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
     {
       "url": "https://theaterlife.com/munich-meda-happy-family/",
       "headline": "Munich Medea: Happy Family ***",
@@ -239,18 +217,6 @@
     }
   ],
   "heldAltUrl": [
-    {
-      "url": "https://theaterlife.com/inter-alia-2/",
-      "headline": "Inter Alia ****",
-      "publishDate": "2026-12-28",
-      "matched": [
-        "inter-alia-2026"
-      ],
-      "heldUrls": [
-        "https://theaterlife.com/inter-alia-1-2/",
-        "https://theaterlife.com/inter-alia/"
-      ]
-    },
     {
       "url": "https://theaterlife.com/shakespeare-in-the-parks-romeo-and-juliet/",
       "headline": "Shakespeare in the Park’s Romeo and Juliet ***",
@@ -292,8 +258,8 @@
         "the-fear-of-13-2026"
       ],
       "heldUrls": [
-        "https://theaterlife.com/the-fear-of-13-2/",
         "https://theaterlife.com/the-fear-of-13-1-2/",
+        "https://theaterlife.com/the-fear-of-13-2/",
         "https://theaterlife.com/the-fear-of-13-schmigadoon/"
       ]
     },
@@ -383,8 +349,8 @@
         "heathers-the-musical-off-broadway-2025"
       ],
       "heldUrls": [
-        "https://theaterlife.com/heathers-the-musical/",
-        "https://theaterlife.com/heathers-the-musical-2/"
+        "https://theaterlife.com/heathers-the-musical-2/",
+        "https://theaterlife.com/heathers-the-musical/"
       ]
     },
     {
@@ -439,8 +405,8 @@
         "operation-mincemeat-2025"
       ],
       "heldUrls": [
-        "https://theaterlife.com/operation-mincemeat/",
-        "https://theaterlife.com/operation-mincemeat-2/"
+        "https://theaterlife.com/operation-mincemeat-2/",
+        "https://theaterlife.com/operation-mincemeat/"
       ]
     },
     {
@@ -490,17 +456,6 @@
       ]
     },
     {
-      "url": "https://theaterlife.com/romeo-juliet-1-2/",
-      "headline": "Romeo & Juliet ***1/2",
-      "publishDate": "2024-10-31",
-      "matched": [
-        "romeo-juliet-2024"
-      ],
-      "heldUrls": [
-        "https://theaterlife.com/romeo-juliet-1-2-2/"
-      ]
-    },
-    {
       "url": "https://theaterlife.com/sunset-boulevard-2/",
       "headline": "Sunset Boulevard **",
       "publishDate": "2024-10-25",
@@ -510,6 +465,17 @@
       "heldUrls": [
         "https://theaterlife.com/sunset-boulevard-3/",
         "https://theaterlife.com/sunset-blvd/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/here-there-are-blueberries-2/",
+      "headline": "Here There Are Blueberries ****",
+      "publishDate": "2024-05-24",
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/here-there-are-blueberries"
       ]
     },
     {
@@ -543,8 +509,8 @@
         "water-for-elephants-2024"
       ],
       "heldUrls": [
-        "https://theaterlife.com/water-for-elephants-2/",
-        "https://theaterlife.com/water-for-elephants-3/"
+        "https://theaterlife.com/water-for-elephants-3/",
+        "https://theaterlife.com/water-for-elephants-2/"
       ]
     },
     {
@@ -660,39 +626,6 @@
       ],
       "heldUrls": [
         "https://theaterlife.com/harmony-1-2/"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/the-minutes-1-2-2/",
-      "headline": "The Minutes ***1/2",
-      "publishDate": "2022-05-07",
-      "matched": [
-        "the-minutes-2022"
-      ],
-      "heldUrls": [
-        "https://theaterlife.com/hangmen-the-minutes/"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/the-minutes-1-2/",
-      "headline": "The Minutes ***1/2",
-      "publishDate": "2022-04-22",
-      "matched": [
-        "the-minutes-2022"
-      ],
-      "heldUrls": [
-        "https://theaterlife.com/hangmen-the-minutes/"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/the-little-prince-1-2/",
-      "headline": "The Little Prince *1/2",
-      "publishDate": "2022-04-18",
-      "matched": [
-        "the-little-prince-2022"
-      ],
-      "heldUrls": [
-        "https://theaterlife.com/the-little-prince/"
       ]
     },
     {
@@ -876,6 +809,17 @@
       "url": "https://theaterlife.com/six/",
       "headline": "Six: The Musical ****",
       "publishDate": "2021-10-28",
+      "via": null,
+      "held": [
+        "six-2021"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/six-the-musical/",
+      "headline": "Six the Musical ***",
+      "publishDate": "2021-10-07",
       "via": null,
       "held": [
         "six-2021"

@@ -1,41 +1,44 @@
 {
   "outletId": "culturesauce",
   "market": "nyc",
-  "generatedAt": "2026-12-28T21:58:59.040Z",
+  "generatedAt": "2027-01-02T01:39:57.258Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 550,
-    "inWindow": 550,
+    "enumerated": 552,
+    "inWindow": 552,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 26,
-      "held": 181,
-      "held-alt-url": 210,
-      "held-unmatched": 5,
       "gap": 26,
+      "not-review": 26,
+      "held": 186,
+      "held-alt-url": 207,
+      "held-unmatched": 5,
       "catalog-gap": 73,
-      "out-of-window": 27,
-      "ambiguous": 2
+      "out-of-window": 26,
+      "ambiguous": 2,
+      "held-other-market": 1
     },
     "viaTitleVariant": {
+      "gap": 6,
       "held": 13,
-      "gap": 5,
-      "held-alt-url": 14
+      "held-alt-url": 14,
+      "held-other-market": 1
     },
     "recall": 0.938,
-    "recallWithCatalog": 0.798
+    "recallWithCatalog": 0.799
   },
   "seasons": {
     "2026-27": {
-      "not-review": 3,
+      "gap": 1,
+      "not-review": 4,
       "held": 55,
       "held-alt-url": 3,
       "held-unmatched": 3
@@ -43,10 +46,10 @@
     "2025-26": {
       "gap": 1,
       "held": 41,
-      "not-review": 9,
-      "held-alt-url": 83,
+      "not-review": 8,
+      "held-alt-url": 73,
       "held-unmatched": 2,
-      "catalog-gap": 10,
+      "catalog-gap": 7,
       "out-of-window": 2
     },
     "2024-25": {
@@ -59,27 +62,28 @@
       "ambiguous": 1
     },
     "2023-24": {
-      "held-alt-url": 52,
-      "catalog-gap": 19,
-      "held": 25,
-      "gap": 5,
+      "held-alt-url": 59,
+      "catalog-gap": 22,
+      "held": 32,
+      "gap": 2,
       "ambiguous": 1,
-      "out-of-window": 7,
-      "not-review": 2
+      "out-of-window": 6,
+      "not-review": 2,
+      "held-other-market": 1
     },
     "2022-23": {
-      "gap": 13,
+      "held": 35,
       "held-alt-url": 1,
-      "held": 36,
       "catalog-gap": 17,
       "out-of-window": 4,
+      "gap": 14,
       "not-review": 3
     },
     "2021-22": {
-      "gap": 5,
+      "gap": 6,
       "out-of-window": 5,
-      "held": 2,
       "not-review": 2,
+      "held": 1,
       "catalog-gap": 4
     },
     "2020-21": {
@@ -87,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 420,
+    "rowsInWindow": 421,
     "heldExcludedRows": 0,
-    "notEnumerated": 219,
+    "notEnumerated": 220,
     "noUrl": 0,
     "samples": [
       {
@@ -336,6 +340,17 @@
   },
   "gaps": [
     {
+      "url": "https://culturesauce.com/the-dog-show-off-broadway-review/",
+      "headline": "‘The Dog Show’ fetches a few smiles but not much comedic meat (Off Broadway review)",
+      "publishDate": "2026-12-30",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-dog-show-come-sit-stay-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://culturesauce.com/the-circuit-dumbo-off-broadway-review/",
       "headline": "‘The Circuit’ takes a sexy dance party to the streets of Dumbo (Off Broadway review)",
       "publishDate": "2026-08-31",
@@ -386,32 +401,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/here-there-are-blueberries-off-broadway-review/",
-      "headline": "‘Here There Are Blueberries’ captures the banality of evil in memorable pictures (Off Broadway review)",
-      "publishDate": "2024-05-13",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "here-there-are-blueberries-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/jellys-last-jam-off-broadway-review/",
-      "headline": "‘Jelly’s Last Jam’ should jelly-roll right to Broadway (Off Broadway review)",
-      "publishDate": "2024-02-23",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jellys-last-jam-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/hells-kitchen-alicia-keys-review/",
       "headline": "‘Hell’s Kitchen’ will have you fallin’ for Alicia Keys as a major stage composer (Off Broadway review)",
       "publishDate": "2023-11-19",
@@ -422,45 +411,6 @@
       ],
       "outOfWindow": [
         "hells-kitchen-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/great-gatsby-musical-off-broadway-review/",
-      "headline": "‘The Great Gatsby’ remade as a glossy but soulless musical melodrama (Off Broadway Review)",
-      "publishDate": "2023-10-23",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "the-great-gatsby-the-immersive-show-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/the-tempest-2023-review-public-theater/",
-      "headline": "‘The Tempest’ lets Renée Elise Goldsberry prosper as Prospero (Off Broadway review)",
-      "publishDate": "2023-08-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-tempest-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/shucked-huskily-embraces-children-of-the-corn-broadway-review/",
-      "headline": "‘Shucked’ huskily embraces children of the corn (Broadway review)",
-      "publishDate": "2023-04-04",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "shucked-2023"
-      ],
-      "outOfWindow": [
-        "the-children-2017"
       ]
     },
     {
@@ -495,6 +445,19 @@
         "how-to-defend-yourself-off-broadway-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/love-offers-an-intimate-verite-look-into-a-homeless-shelter-off-broadway-review/",
+      "headline": "‘Love’ offers an intimate vérité look into a homeless shelter (Off Broadway review)",
+      "publishDate": "2023-03-02",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "love-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "shelter-1973"
+      ]
     },
     {
       "url": "https://culturesauce.com/seagull-woodstock-parker-posey-chekhov-off-broadway-review/",
@@ -581,6 +544,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://culturesauce.com/mannahatta-stories-in-where-we-belong-off-broadway-review/",
+      "headline": "Mannahatta stories in ‘Where We Belong’ (Off Broadway review)",
+      "publishDate": "2022-11-09",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "where-we-belong-off-broadway-2022"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://culturesauce.com/jim-parsons-leads-a-bloodless-revival-of-a-man-of-no-importance-off-broadway-review/",
       "headline": "Jim Parsons leads bloodless revival of ‘A Man of No Importance’ (Off Broadway review)",
       "publishDate": "2022-10-30",
@@ -588,6 +562,17 @@
       "held": [],
       "matched": [
         "a-man-of-no-importance-off-broadway-2022"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/david-strathairn-proves-bearing-witness-can-be-heroic-in-remember-this-off-broadway-review/",
+      "headline": "David Strathairn proves bearing witness can be heroic in ‘Remember This’ (Off Broadway review)",
+      "publishDate": "2022-09-15",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "remember-this-the-lesson-of-jan-karski-off-broadway-2022"
       ],
       "outOfWindow": []
     },
@@ -644,6 +629,17 @@
         "hamlet-off-broadway-2015",
         "hamlet-off-broadway-2023"
       ]
+    },
+    {
+      "url": "https://culturesauce.com/3-generations-of-gay-men-explore-what-the-end-will-be-off-broadway-review/",
+      "headline": "3 generations of gay men explore ‘What the End Will Be’ (Off Broadway review)",
+      "publishDate": "2022-06-02",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "what-the-end-will-be-off-broadway-2022"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://culturesauce.com/broadway-review-american-buffalo-with-sam-rockwell-and-laurence-fishburne/",
@@ -1488,33 +1484,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://culturesauce.com/and-then-we-were-no-more-off-broadway-review/",
-      "headline": "‘And Then We Were No More’ delivers big ideas in a lo-fi sci-fi package (Off Broadway review)",
-      "publishDate": "2025-09-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://culturesauce.com/charles-ludlam-galas-off-broadway-review/",
-      "headline": "Charles Ludlam’s ‘Galas’ campily celebrates one of the great divas (Off Broadway review)",
-      "publishDate": "2025-09-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://culturesauce.com/ibsen-wild-duck-off-broadway-review/",
-      "headline": "Ibsen’s ‘The Wild Duck’ remains untamed in handsome but uneven revival (Off Broadway review)",
-      "publishDate": "2025-09-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://culturesauce.com/can-i-be-frank-maya-off-broadway-review/",
       "headline": "‘Can I Be Frank?’ pays homage to pioneering gay comic Frank Maya (Off Broadway review)",
       "publishDate": "2025-08-04",
@@ -1770,6 +1739,33 @@
       "url": "https://culturesauce.com/laurence-fishburne-like-they-do-in-the-movies-off-broadway-review/",
       "headline": "Laurence Fishburne shows off chameleonic gifts in ‘Like They Do in the Movies’ (Off Broadway review)",
       "publishDate": "2024-03-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/itamar-moses-ally-off-broadway-review/",
+      "headline": "Itamar Moses’s ‘The Ally’ dives right into the Israel-Palestine debate (Off Broadway review)",
+      "publishDate": "2024-02-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/the-hunt-tobias-menzies-off-broadway-review/",
+      "headline": "Tobias Menzies rivets in the modern fable ‘The Hunt’ (Off Broadway review)",
+      "publishDate": "2024-02-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/the-apiary-off-broadway-review/",
+      "headline": "‘The Apiary’ buzzes with thought-provoking humor (Off Broadway review)",
+      "publishDate": "2024-02-13",
       "via": null,
       "held": [],
       "matched": [],
@@ -2298,17 +2294,6 @@
       "outOfWindow": [
         "the-night-of-the-iguana-1988",
         "the-night-of-the-iguana-1976"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/job-off-broadway-review-peter-friedman-friedlich/",
-      "headline": "‘Job’ pits a boomer therapist against a Gen Z patient from hell (Off Broadway review)",
-      "publishDate": "2023-09-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "job-2024"
       ]
     },
     {

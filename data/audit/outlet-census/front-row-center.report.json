@@ -1,7 +1,7 @@
 {
   "outletId": "front-row-center",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:23:50.130Z",
+  "generatedAt": "2027-01-02T02:07:22.071Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 1057,
-      "held": 546,
-      "gap": 41,
+      "catalog-gap": 1056,
+      "held": 558,
+      "gap": 30,
       "held-alt-url": 30,
-      "out-of-window": 226,
+      "out-of-window": 225,
       "held-unmatched": 20,
       "not-review": 32,
-      "held-other-market": 1
+      "held-other-market": 2
     },
     "viaTitleVariant": {
       "held-alt-url": 7,
       "held": 24,
       "gap": 6
     },
-    "recall": 0.934,
-    "recallWithCatalog": 0.344
+    "recall": 0.951,
+    "recallWithCatalog": 0.351
   },
   "seasons": {
     "2026-27": {
@@ -44,49 +44,50 @@
     },
     "2025-26": {
       "out-of-window": 47,
-      "gap": 11,
-      "held": 159,
-      "catalog-gap": 142,
+      "gap": 7,
+      "held": 163,
+      "catalog-gap": 141,
       "held-alt-url": 7,
-      "held-unmatched": 5,
+      "held-unmatched": 6,
       "not-review": 6
     },
     "2024-25": {
       "out-of-window": 45,
       "catalog-gap": 168,
-      "held": 93,
-      "held-unmatched": 4,
+      "held": 95,
+      "held-unmatched": 3,
       "not-review": 6,
-      "gap": 5,
+      "gap": 4,
       "held-alt-url": 1
     },
     "2023-24": {
       "catalog-gap": 285,
       "not-review": 3,
       "out-of-window": 52,
-      "held": 93,
+      "held": 98,
       "held-unmatched": 4,
       "held-alt-url": 4,
-      "gap": 11,
+      "gap": 6,
       "held-other-market": 1
     },
     "2022-23": {
       "catalog-gap": 251,
       "held": 71,
       "gap": 3,
-      "out-of-window": 35,
+      "out-of-window": 34,
       "held-alt-url": 3,
       "held-unmatched": 2,
-      "not-review": 3
+      "not-review": 3,
+      "held-other-market": 1
     },
     "2021-22": {
-      "held": 56,
+      "held": 57,
       "catalog-gap": 154,
       "not-review": 12,
       "out-of-window": 33,
       "held-alt-url": 12,
-      "gap": 3,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "gap": 2
     },
     "2020-21": {
       "out-of-window": 5,
@@ -95,7 +96,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 824,
+    "rowsInWindow": 832,
     "heldExcludedRows": 0,
     "notEnumerated": 3,
     "noUrl": 0,
@@ -225,32 +226,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/08/an-american-daughter/",
-      "headline": "An American Daughter",
-      "publishDate": "2026-08-12",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "an-american-daughter-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "an-american-daughter-1997"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/07/little-shop-of-horrors/",
-      "headline": "Little Shop of Horrors",
-      "publishDate": "2026-07-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "little-shop-of-horrors-off-broadway-2019"
-      ],
-      "outOfWindow": [
-        "little-shop-of-horrors-2003"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/07/the-potluck/",
       "headline": "The Potluck",
       "publishDate": "2026-07-17",
@@ -273,15 +248,21 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/05/heated-rivalry-the-unauthorized-musical-parody/",
-      "headline": "Heated Rivalry: The Unauthorized Musical Parody",
-      "publishDate": "2026-05-29",
+      "url": "https://thefrontrowcenter.com/2026/06/othello-3/",
+      "headline": "Othello",
+      "publishDate": "2026-06-19",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+        "othello-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "othello-2025",
+        "othello-1970",
+        "othello-1982",
+        "othello-bedlam-off-broadway-2026",
+        "othello-off-broadway-2016"
+      ]
     },
     {
       "url": "https://thefrontrowcenter.com/2026/05/private-lives/",
@@ -299,28 +280,6 @@
         "private-lives-1975",
         "private-lives-1983"
       ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/02/gobstopper/",
-      "headline": "Gobstopper",
-      "publishDate": "2026-02-16",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "gobstopper-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2025/12/two-strangers-carry-a-cake-across-new-york/",
-      "headline": "Two Strangers (Carry a Cake Across New York)",
-      "publishDate": "2025-12-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "two-strangers-bway-2025"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://thefrontrowcenter.com/2025/10/hannah-senesh/",
@@ -382,17 +341,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2024/10/another-shot/",
-      "headline": "Another Shot",
-      "publishDate": "2024-10-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "another-shot-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2024/10/in-the-amazon-warehouse-parking-lot-a-non-review/",
       "headline": "In the Amazon Warehouse Parking Lot ~ A Non-Review",
       "publishDate": "2024-10-28",
@@ -428,28 +376,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2024/04/35138/",
-      "headline": "STALKER",
-      "publishDate": "2024-04-01",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "stalker-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/03/corruption/",
-      "headline": "Corruption",
-      "publishDate": "2024-03-16",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "corruption-off-broadway-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2024/02/munich-medea-happy-family/",
       "headline": "Munich Medea: Happy Family",
       "publishDate": "2024-02-12",
@@ -466,43 +392,6 @@
         "medea-off-broadway-2026",
         "medea-off-broadway-2020"
       ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/02/days-of-wine-and-roses-at-studio-54/",
-      "headline": "Days of Wine and Roses at Studio 54",
-      "publishDate": "2024-02-05",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "days-of-wine-and-roses-2024"
-      ],
-      "outOfWindow": [
-        "days-of-wine-and-roses-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/01/job-2/",
-      "headline": "Job",
-      "publishDate": "2024-01-26",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "job-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "job-2024"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/11/amid-falling-walls-tsvishn-falndike-vent/",
-      "headline": "Amid Falling Walls (Tsvishn Falndike Vent)",
-      "publishDate": "2023-11-21",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "amid-falling-walls-tsvishn-falndike-vent-off-broadway-2023"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://thefrontrowcenter.com/2023/11/a-good-day-to-me-not-to-you/",
@@ -588,19 +477,6 @@
         "love-off-broadway-2023"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2022/03/moulin-rouge-at-the-al-hirschfeld-theatre-blog-from-an-audience-member/",
-      "headline": "Moulin Rouge at the Al Hirschfeld Theatre – Blog from an Audience Member",
-      "publishDate": "2022-03-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "moulin-rouge-2019"
-      ],
-      "outOfWindow": [
-        "the-audience-2015"
-      ]
     },
     {
       "url": "https://thefrontrowcenter.com/2022/01/to-kill-a-mockingbird-sets-closing-and-opening-dates/",
@@ -995,6 +871,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://thefrontrowcenter.com/2026/06/can-i-be-frank-2/",
+      "headline": "Can I Be Frank?",
+      "publishDate": "2026-06-17",
+      "via": null,
+      "held": [
+        "morgan-bassichis-can-i-be-frank-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://thefrontrowcenter.com/2026/05/othello-2/",
       "headline": "Othello",
       "publishDate": "2026-05-06",
@@ -1067,20 +954,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/11/mrs-stern-wanders-the-prussian-state-library/",
-      "headline": "Mrs. Stern Wanders the Prussian State Library",
-      "publishDate": "2024-11-06",
-      "via": null,
-      "held": [
-        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
-        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
-      ]
     },
     {
       "url": "https://thefrontrowcenter.com/2024/08/job-3/",
@@ -1732,15 +1605,6 @@
       "url": "https://thefrontrowcenter.com/2026/06/15th-annual-off-broadway-alliance-awards/",
       "headline": "15th Annual Off-Broadway Alliance Awards",
       "publishDate": "2026-06-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/06/can-i-be-frank-2/",
-      "headline": "Can I Be Frank?",
-      "publishDate": "2026-06-17",
       "via": null,
       "held": [],
       "matched": [],
@@ -12773,18 +12637,6 @@
       "matched": [],
       "outOfWindow": [
         "the-minutes-2022"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2022/12/the-sound-of-music/",
-      "headline": "The Sound of Music",
-      "publishDate": "2022-12-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sound-of-music-1998",
-        "the-sound-of-music-2027"
       ]
     },
     {

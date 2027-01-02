@@ -1,7 +1,7 @@
 {
   "outletId": "theater-pizzazz",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:04:34.314Z",
+  "generatedAt": "2027-01-02T01:46:37.871Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -19,8 +19,7 @@
       "not-review": 135,
       "held": 55,
       "gap": 38,
-      "held-other-market": 1,
-      "out-of-window": 75,
+      "out-of-window": 76,
       "catalog-gap": 107,
       "ambiguous": 1,
       "held-alt-url": 12,
@@ -39,7 +38,7 @@
       "not-review": 4,
       "held": 4,
       "gap": 1,
-      "held-other-market": 1
+      "out-of-window": 1
     },
     "2025-26": {
       "held": 1,
@@ -82,9 +81,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 482,
+    "rowsInWindow": 501,
     "heldExcludedRows": 0,
-    "notEnumerated": 280,
+    "notEnumerated": 291,
     "noUrl": 0,
     "samples": [
       {
@@ -1917,6 +1916,21 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://theaterpizzazz.com/twelfth-night-1941-shakespeare-defies-the-blitz/",
+      "headline": "Twelfth Night 1941: Shakespeare Defies the Blitz",
+      "publishDate": "2026-12-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
+      ]
+    },
     {
       "url": "https://theaterpizzazz.com/charles-dickens-a-christmas-carol-brought-to-life-at-the-merchants-house-museum/",
       "headline": "Charles Dickens’ “A Christmas Carol” Brought To Life At The Merchant’s House Museum",

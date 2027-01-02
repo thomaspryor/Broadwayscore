@@ -1,7 +1,7 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:24:35.093Z",
+  "generatedAt": "2027-01-02T02:08:21.545Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,13 +16,13 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 199,
-      "not-review": 1000,
-      "gap": 8,
+      "not-review": 999,
+      "held-unmatched": 203,
+      "held-other-market": 8,
       "held": 27,
-      "held-other-market": 5,
-      "out-of-window": 166,
-      "catalog-gap": 22,
+      "out-of-window": 162,
+      "catalog-gap": 21,
+      "gap": 7,
       "misfile": 2,
       "ambiguous": 1,
       "held-alt-url": 2
@@ -33,16 +33,18 @@
       "gap": 1,
       "held-alt-url": 1
     },
-    "recall": 0.744,
-    "recallWithCatalog": 0.475
+    "recall": 0.763,
+    "recallWithCatalog": 0.492
   },
   "seasons": {
+    "2026-27": {
+      "not-review": 1
+    },
     "2025-26": {
       "held-unmatched": 63,
-      "not-review": 42,
-      "gap": 1,
+      "not-review": 41,
+      "held-other-market": 3,
       "held": 9,
-      "held-other-market": 2,
       "out-of-window": 6,
       "catalog-gap": 1
     },
@@ -56,40 +58,41 @@
       "held": 5
     },
     "2023-24": {
-      "out-of-window": 20,
+      "out-of-window": 19,
       "held-unmatched": 35,
       "not-review": 38,
       "gap": 1,
       "catalog-gap": 1,
-      "held-other-market": 2,
+      "held-other-market": 3,
       "held": 8
     },
     "2022-23": {
-      "out-of-window": 59,
+      "out-of-window": 57,
       "not-review": 393,
-      "held-unmatched": 37,
-      "catalog-gap": 8,
+      "held-unmatched": 40,
+      "catalog-gap": 7,
       "misfile": 1,
       "gap": 2,
       "held": 4,
       "ambiguous": 1
     },
     "2021-22": {
-      "out-of-window": 67,
-      "not-review": 483,
+      "out-of-window": 66,
+      "not-review": 482,
       "catalog-gap": 8,
-      "held-unmatched": 20,
+      "held-unmatched": 21,
       "misfile": 1,
       "gap": 3,
       "held-alt-url": 2,
-      "held": 1
+      "held": 1,
+      "held-other-market": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 538,
+    "rowsInWindow": 557,
     "heldExcludedRows": 0,
-    "notEnumerated": 36,
-    "noUrl": 2,
+    "notEnumerated": 38,
+    "noUrl": 1,
     "samples": [
       {
         "showId": "a-case-for-the-existence-of-god-off-broadway-2022",
@@ -104,12 +107,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "after-miss-julie-2009",
-        "url": "https://online.wsj.com/article/SB10001424052748704597704574485933547494794.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "american-buffalo-2022",
         "url": "https://www.wsj.com/articles/american-buffalo-david-mamet-circle-in-the-square-sam-rockwell-lawrence-fishburne-darren-criss-glengarry-glen-ross-11649974686",
         "publishDate": "2022-04-14",
@@ -119,6 +116,12 @@
         "showId": "an-enemy-of-the-people-2012",
         "url": "https://online.wsj.com/article/SB10000872396390443916104578022293994248074.html",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "assassins-off-broadway-2021",
+        "url": "https://www.wsj.com/articles/assassins-stephen-sondheim-john-weidman-charles-guiteau-john-f-kennedy-11637794497",
+        "publishDate": "2021-11-24",
         "why": "not-enumerated"
       },
       {
@@ -146,12 +149,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "english-off-broadway-2022",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
         "showId": "fat-ham-2023",
         "url": "https://www.wsj.com/articles/fat-ham-james-iljames-pulitzer-prize-hamlet-william-shakespeare-marcel-spears-billy-eugene-jones-nikki-crawford-adrianna-mitchell-caivin-leon-smith-benja-kay-thomas-11653599511?gaa_at=eafs&gaa_n=AWEtsqdycr7CmJ-6YJWAQx8wdD9bQVA18K_mo31Q17MjiHLfwJfWqLRD7AHC&gaa_ts=69952c4c&gaa_sig=2mEDBkRo4xXf9ACb9yGyBWQ9tmS12OUTD9qoKkOvovJMjUjwMN19EkaP5fVue9zUUrAIpnSvGXKzpGwTCmUHjw%3D%3D",
         "publishDate": "2023-04-28",
@@ -176,6 +173,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "fun-home-2015",
+        "url": "https://www.wsj.com/articles/fun-home-review-bigger-and-better-1429567573",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "giant-public-theater-off-broadway-2012",
         "url": "http://online.wsj.com/article/SB10001424127887324735104578121173949482256.html?mod=googlenews_wsj",
         "publishDate": null,
@@ -185,6 +188,12 @@
         "showId": "hangmen-2022",
         "url": "https://www.wsj.com/articles/hangmen-martin-mcdonagh-david-threlfall-gaby-french-tracie-bennett-alfie-allen-matthew-dunster-11650577471",
         "publishDate": "2022-04-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "harvey-2012",
+        "url": "https://online.wsj.com/article/SB10001424052702303768104577462322005586292.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -322,20 +331,6 @@
     ]
   },
   "gaps": [
-    {
-      "url": "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711",
-      "headline": "madama butterfly and nixon in china review washington national operas triumphant transition b0698711",
-      "publishDate": "2026-01-01",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "madama-butterfly-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "madama-butterfly-off-broadway-2024"
-      ]
-    },
     {
       "url": "https://www.wsj.com/articles/liberation-review-feminism-and-frustration-on-broadway-537a92b7",
       "headline": "liberation review feminism and frustration on broadway 537a92b7",
@@ -2779,6 +2774,18 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/dig-and-job-review-growth-and-decay-off-broadway-2fffb093",
+      "headline": "dig and job review growth and decay off broadway 2fffb093",
+      "publishDate": "2023-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "job-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.wsj.com/articles/swing-state-review-land-and-lives-in-limbo-d3206d1c",
       "headline": "swing state review land and lives in limbo d3206d1c",
       "publishDate": "2023-01-01",
@@ -2932,6 +2939,22 @@
       "matched": [],
       "outOfWindow": [
         "shadow-land-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/the-sign-in-sidney-brusteins-window-review-oscar-isaac-and-rachel-brosnahan-in-a-drama-of-tattered-dreams-efbc3c52",
+      "headline": "the sign in sidney brusteins window review oscar isaac and rachel brosnahan in a drama of tattered dreams efbc3c52",
+      "publishDate": "2023-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-sign-in-sidney-brusteins-window-2023",
+        "the-sign-in-sidney-brusteins-window-1972",
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
       ]
     },
     {
@@ -3107,6 +3130,20 @@
         "a-dolls-house-2023",
         "a-dolls-house-1997",
         "a-dolls-house-1975"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/the-seagull-woodstock-ny-review-chekhovs-fun-with-parker-posey-ca455ab3",
+      "headline": "the seagull woodstock ny review chekhovs fun with parker posey ca455ab3",
+      "publishDate": "2023-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
       ]
     },
     {
@@ -3343,6 +3380,23 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/as-you-like-it-review-shakespeare-in-the-park-shainia-taub-laurie-woolery-eric-pierre-darius-de-haas-rebecca-naomi-jones-idania-quezada-ato-blankson-wood-renrick-palmer-emilio-sosa-brianna-cabrera-bianca-edwards-christopher-m-ramirez-jonathan-jordan-11662067167",
+      "headline": "as you like it review shakespeare in the park shainia taub laurie woolery eric pierre darius de haas rebecca naomi jones idania quezada ato blankson wood renrick palmer emilio sosa brianna cabrera bianca edwards christopher m ramirez jonathan jordan 11662067167",
+      "publishDate": "2022-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
+      ]
+    },
+    {
       "url": "https://www.wsj.com/articles/the-kite-runner-review-khaled-hosseini-matthew-spangler-amir-arison-giles-croft-faran-tahir-eric-sirakian-evan-zes-houshang-touzie-azita-ghanizada-11658440096",
       "headline": "the kite runner review khaled hosseini matthew spangler amir arison giles croft faran tahir eric sirakian evan zes houshang touzie azita ghanizada 11658440096",
       "publishDate": "2022-01-01",
@@ -3537,16 +3591,6 @@
     {
       "url": "https://www.wsj.com/articles/druidocasey-review-dublin-dramas-of-brutal-conflict-nyu-skirball-ireland-sean-ocasey-215a72c4",
       "headline": "druidocasey review dublin dramas of brutal conflict nyu skirball ireland sean ocasey 215a72c4",
-      "publishDate": "2023-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.wsj.com/articles/dig-and-job-review-growth-and-decay-off-broadway-2fffb093",
-      "headline": "dig and job review growth and decay off broadway 2fffb093",
       "publishDate": "2023-01-01",
       "dateSoft": true,
       "via": null,
@@ -4194,18 +4238,6 @@
       ]
     },
     {
-      "url": "https://www.wsj.com/articles/real-women-have-curves-review-a-musical-of-a-girls-ambition-77b6c0fa",
-      "headline": "real women have curves review a musical of a girls ambition 77b6c0fa",
-      "publishDate": "2024-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "real-women-have-curves-2025"
-      ]
-    },
-    {
       "url": "https://www.wsj.com/articles/the-night-of-the-iguana-review-a-storm-blows-in-off-broadway-79d2ed22",
       "headline": "the night of the iguana review a storm blows in off broadway 79d2ed22",
       "publishDate": "2023-01-01",
@@ -4352,20 +4384,6 @@
       "matched": [],
       "outOfWindow": [
         "spread-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.wsj.com/articles/the-sign-in-sidney-brusteins-window-review-oscar-isaac-and-rachel-brosnahan-in-a-drama-of-tattered-dreams-efbc3c52",
-      "headline": "the sign in sidney brusteins window review oscar isaac and rachel brosnahan in a drama of tattered dreams efbc3c52",
-      "publishDate": "2023-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972",
-        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
       ]
     },
     {
@@ -4551,18 +4569,6 @@
       "matched": [],
       "outOfWindow": [
         "joseph-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.wsj.com/articles/the-seagull-woodstock-ny-review-chekhovs-fun-with-parker-posey-ca455ab3",
-      "headline": "the seagull woodstock ny review chekhovs fun with parker posey ca455ab3",
-      "publishDate": "2023-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-woodstock-ny-off-broadway-2023"
       ]
     },
     {
@@ -5532,21 +5538,6 @@
         "passion-1994",
         "passion-2004",
         "passion-1983"
-      ]
-    },
-    {
-      "url": "https://www.wsj.com/articles/as-you-like-it-review-shakespeare-in-the-park-shainia-taub-laurie-woolery-eric-pierre-darius-de-haas-rebecca-naomi-jones-idania-quezada-ato-blankson-wood-renrick-palmer-emilio-sosa-brianna-cabrera-bianca-edwards-christopher-m-ramirez-jonathan-jordan-11662067167",
-      "headline": "as you like it review shakespeare in the park shainia taub laurie woolery eric pierre darius de haas rebecca naomi jones idania quezada ato blankson wood renrick palmer emilio sosa brianna cabrera bianca edwards christopher m ramirez jonathan jordan 11662067167",
-      "publishDate": "2022-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986",
-        "as-you-like-it-off-broadway-2012",
-        "as-you-like-it-off-broadway-2022"
       ]
     },
     {

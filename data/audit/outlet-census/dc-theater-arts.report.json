@@ -1,25 +1,25 @@
 {
   "outletId": "dc-theater-arts",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:07:55.781Z",
+  "generatedAt": "2027-01-02T01:51:22.439Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1803,
-    "inWindow": 1803,
+    "enumerated": 1806,
+    "inWindow": 1806,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1035,
-      "out-of-window": 652,
-      "held-other-market": 70,
-      "catalog-gap": 42,
+      "not-review": 1014,
+      "out-of-window": 611,
+      "held-other-market": 138,
+      "catalog-gap": 39,
       "gap": 4
     },
     "viaTitleVariant": {
@@ -31,47 +31,49 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 51,
-      "out-of-window": 31,
-      "held-other-market": 30,
+      "not-review": 44,
+      "out-of-window": 26,
+      "held-other-market": 45,
       "catalog-gap": 2,
       "gap": 1
     },
     "2025-26": {
-      "not-review": 164,
-      "held-other-market": 29,
-      "out-of-window": 124,
-      "catalog-gap": 9
+      "not-review": 160,
+      "held-other-market": 43,
+      "out-of-window": 115,
+      "catalog-gap": 8
     },
     "2024-25": {
-      "not-review": 201,
-      "out-of-window": 132,
-      "held-other-market": 10,
-      "catalog-gap": 5,
+      "not-review": 199,
+      "out-of-window": 125,
+      "held-other-market": 20,
+      "catalog-gap": 4,
       "gap": 2
     },
     "2023-24": {
-      "not-review": 231,
-      "out-of-window": 146,
-      "catalog-gap": 13,
-      "held-other-market": 1
+      "not-review": 230,
+      "out-of-window": 139,
+      "held-other-market": 10,
+      "catalog-gap": 12
     },
     "2022-23": {
-      "not-review": 235,
-      "out-of-window": 140,
+      "not-review": 231,
+      "out-of-window": 130,
+      "held-other-market": 14,
       "catalog-gap": 9,
       "gap": 1
     },
     "2021-22": {
-      "out-of-window": 79,
-      "not-review": 153,
-      "catalog-gap": 4
+      "out-of-window": 76,
+      "not-review": 150,
+      "catalog-gap": 4,
+      "held-other-market": 6
     }
   },
   "corpusSide": {
-    "rowsInWindow": 134,
+    "rowsInWindow": 137,
     "heldExcludedRows": 0,
-    "notEnumerated": 39,
+    "notEnumerated": 41,
     "noUrl": 0,
     "samples": [
       {
@@ -96,6 +98,12 @@
         "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
         "url": "https://dctheaterarts.org/2024/11/11/honoring-the-life-and-legacy-of-jazz-great-louis-armstrong-in-a-wonderful-world-at-broadways-studio-54/",
         "publishDate": "2024-11-11",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "archduke-off-broadway-2025",
+        "url": "https://dctheaterarts.org/2025/11/12/hilarious-and-insightful-dark-comedy-archduke-reimagines-the-assassination-that-triggered-wwi-at-off-broadways-roundabout/",
+        "publishDate": "2025-11-12",
         "why": "not-enumerated"
       },
       {
@@ -144,6 +152,12 @@
         "showId": "good-night-and-good-luck-2025",
         "url": "https://dctheaterarts.org/2025/04/03/murrow-faces-off-against-mccarthyism-in-the-intense-and-timely-good-night-and-good-luck-at-broadways-winter-garden-theatre/",
         "publishDate": "2025-04-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "hamlet-greenwich-house-off-broadway-2024",
+        "url": "https://dctheaterarts.org/2024/02/11/eddie-izzards-one-person-hamlet-suits-the-action-to-the-word-at-off-broadways-greenwich-house/",
+        "publishDate": "2024-02-11",
         "why": "not-enumerated"
       },
       {
@@ -301,12 +315,6 @@
         "url": "https://dctheaterarts.org/2024/06/12/atlantic-theater-companys-off-broadway-premiere-of-the-welkin-is-loud-long-and-loaded-with-anachronisms/",
         "publishDate": "2024-06-12",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "titus-andronicus-off-broadway-2026",
-        "url": "https://dctheaterarts.org/2026/03/29/red-bull-offers-a-pan-temporal-view-of-shakespeares-titus-andronicus-off-broadway-at-pershing-square-signature-center/",
-        "publishDate": "2026-03-29",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -440,15 +448,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://dctheaterarts.org/2025/12/21/effervescent-one-woman-artistry-creates-in-clay-at-signature-theatre/",
-      "headline": "Effervescent one-woman artistry creates ‘In Clay’ at Signature Theatre",
-      "publishDate": "2025-12-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://dctheaterarts.org/2025/11/17/pride-and-prejudice-is-a-theatrical-masterpiece-at-compass-rose-theater/",
       "headline": "‘Pride and Prejudice’ is a theatrical masterpiece at Compass Rose Theater",
       "publishDate": "2025-11-17",
@@ -470,15 +469,6 @@
       "url": "https://dctheaterarts.org/2025/06/30/signature-theatre-and-wolf-trap-make-magic-in-broadway-in-the-park/",
       "headline": "Signature Theatre and Wolf Trap make magic in ‘Broadway in the Park’",
       "publishDate": "2025-06-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://dctheaterarts.org/2025/06/19/hunter-s-thompson-musical-at-signature-theatre-is-a-gonzo-high/",
-      "headline": "‘Hunter S. Thompson Musical’ at Signature Theatre is a gonzo high",
-      "publishDate": "2025-06-19",
       "via": null,
       "held": [],
       "matched": [],
@@ -560,15 +550,6 @@
       "url": "https://dctheaterarts.org/2024/03/17/putnam-county-spelling-bee-spells-must-see-at-compass-rose-theater/",
       "headline": "‘Putnam County Spelling Bee’ spells must-see at Compass Rose Theater",
       "publishDate": "2024-03-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/03/15/waiting-mate-gets-her-say-in-spellbinding-penelope-at-signature-theatre/",
-      "headline": "Waiting mate gets her say in spellbinding ‘Penelope’ at Signature Theatre",
-      "publishDate": "2024-03-15",
       "via": null,
       "held": [],
       "matched": [],
@@ -762,17 +743,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/12/08/the-courage-of-children-in-delightful-tropical-secrets-at-theater-j/",
-      "headline": "The courage of children in delightful ‘Tropical Secrets’ at Theater J",
-      "publishDate": "2026-12-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-children-2017"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/12/01/artfactorys-frozen-the-musical-delights-young-fans-of-the-film/",
       "headline": "ARTfactory’s ‘Frozen’ the musical delights young fans of the film",
       "publishDate": "2026-12-01",
@@ -782,17 +752,6 @@
       "outOfWindow": [
         "frozen-2018",
         "frozen-2004"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/11/25/a-familys-very-funny-unmerry-christmas-in-cult-of-love-at-round-house/",
-      "headline": "A family’s very funny, unmerry Christmas in ‘Cult of Love’ at Round House",
-      "publishDate": "2026-11-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "cult-of-love-2024"
       ]
     },
     {
@@ -842,39 +801,15 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/11/09/wno-reinvigorates-madama-butterfly-at-dar-constitution-hall/",
-      "headline": "WNO reinvigorates ‘Madama Butterfly’ at DAR Constitution Hall",
-      "publishDate": "2026-11-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "madama-butterfly-off-broadway-2026",
-        "madama-butterfly-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/11/07/go-hear-the-people-sing-in-olneys-stirring-new-les-miserables/",
-      "headline": "Go hear the people sing in Olney’s stirring new ‘Les Misérables’",
-      "publishDate": "2026-11-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "les-miserables-2014",
-        "les-miserables-2006",
-        "les-miserables-1987"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/10/29/in-signatures-all-the-worlds-a-stage-the-joy-of-living-truthfully/",
-      "headline": "In Signature’s ‘All the World’s a Stage,’ the joy of living truthfully",
+      "url": "https://dctheaterarts.org/2026/10/29/mask-and-baubles-importance-of-being-earnest-is-laugh-out-loud-funny/",
+      "headline": "Mask and Bauble’s ‘Importance of Being Earnest’ is laugh-out-loud funny",
       "publishDate": "2026-10-29",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "all-the-worlds-a-stage-off-broadway-2025"
+        "the-importance-of-being-earnest-2011",
+        "the-importance-of-being-earnest-1977"
       ]
     },
     {
@@ -1017,17 +952,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/09/29/folger-theatres-measure-for-measure-turns-a-problem-play-into-a-revolution/",
-      "headline": "Folger Theatre’s ‘Measure for Measure’ turns a problem play into a revolution",
-      "publishDate": "2026-09-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "measure-for-measure-1973"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/09/28/musical-abcs-delight-in-chicka-chicka-boom-boom-at-imagination-stage/",
       "headline": "Musical ABCs delight in ‘Chicka Chicka Boom Boom’ at Imagination Stage",
       "publishDate": "2026-09-28",
@@ -1143,28 +1067,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/08/20/an-emotionally-resonant-love-story-in-the-notebook-on-tour-at-the-national/",
-      "headline": "An emotionally resonant love story in ‘The Notebook’ on tour at the National",
-      "publishDate": "2026-08-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-notebook-2024"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/08/09/theater-alliance-pays-powerful-musical-tribute-to-woody-guthries-legacy/",
-      "headline": "Theater Alliance pays powerful musical tribute to Woody Guthrie’s legacy",
-      "publishDate": "2026-08-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "tribute-1978"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/07/30/beyond-therapy-is-enjoyably-wacky-at-the-artfactory/",
       "headline": "‘Beyond Therapy’ is enjoyably wacky at the ARTfactory",
       "publishDate": "2026-07-30",
@@ -1273,17 +1175,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/07/07/olneys-to-die-for-diversion-in-a-gentlemans-guide-to-love-and-murder/",
-      "headline": "To-die-for diversion in Olney’s ‘A Gentleman’s Guide to Love and Murder’",
-      "publishDate": "2026-07-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-gentlemans-guide-to-love-and-murder-2013"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/06/28/immigrant-perfect-pairing-synetic-theater-and-charlie-chaplin/",
       "headline": "Synetic Theater’s stunning Helen Hayes-winning ‘The Immigrant’ returns",
       "publishDate": "2026-06-28",
@@ -1303,17 +1194,6 @@
       "matched": [],
       "outOfWindow": [
         "mean-girls-2018"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/06/26/what-became-of-us-at-signature-theatre-explores-enduring-love-between-siblings/",
-      "headline": "‘What Became of Us’ at Signature Theatre explores enduring love between siblings",
-      "publishDate": "2026-06-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "what-became-of-us-off-broadway-2024"
       ]
     },
     {
@@ -1380,19 +1260,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/06/13/hope-is-waiting-in-the-wings-at-1st-stages-indecent/",
-      "headline": "Hope is waiting in the wings at 1st Stage’s ‘Indecent’",
-      "publishDate": "2026-06-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "indecent-2017",
-        "waiting-in-the-wings-1999",
-        "indecent-off-broadway-2016"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/06/12/disneys-musical-newsies-charms-and-delights-at-the-artfactory/",
       "headline": "Disney’s musical ‘Newsies’ charms and delights at the ARTfactory",
       "publishDate": "2026-06-12",
@@ -1401,17 +1268,6 @@
       "matched": [],
       "outOfWindow": [
         "newsies-the-musical-2012"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/06/10/in-precarious-at-mosaic-a-mom-stands-up-and-in-for-mother-earth/",
-      "headline": "In ‘Precarious’ at Mosaic, a mom stands up (and in) for Mother Earth",
-      "publishDate": "2026-06-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mother-earth-1972"
       ]
     },
     {
@@ -1910,19 +1766,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2026/02/12/stereophonic-on-tour-at-the-national-revels-in-sex-drugs-and-rock-n-roll/",
-      "headline": "‘Stereophonic’ on tour at the National revels in sex, drugs, and rock ’n’ roll",
-      "publishDate": "2026-02-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "stereophonic-2024",
-        "rock-n-roll-2007",
-        "stereophonic-off-broadway-2023"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2026/02/08/fences-at-chesapeake-shakespeare-honors-august-wilsons-enduring-power/",
       "headline": "‘Fences’ at Chesapeake Shakespeare honors August Wilson’s enduring power",
       "publishDate": "2026-02-08",
@@ -1994,18 +1837,6 @@
         "into-the-woods-1997",
         "into-the-woods-1987",
         "into-the-woods-off-broadway-2012"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2025/12/21/monty-pythons-zany-spamalot-is-back-delivering-laughs-at-the-kennedy-center/",
-      "headline": "Monty Python’s zany ‘Spamalot’ is back delivering laughs at the Kennedy Center",
-      "publishDate": "2025-12-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "spamalot-2023",
-        "spamalot-2005"
       ]
     },
     {
@@ -2570,18 +2401,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2025/09/15/timeless-sound-of-music-on-tour-at-kennedy-center-climbs-every-mountain/",
-      "headline": "Timeless ‘Sound of Music’ on tour at Kennedy Center climbs every mountain",
-      "publishDate": "2025-09-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sound-of-music-1998",
-        "the-sound-of-music-2027"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2025/09/14/part-musical-fable-and-part-social-dance-ceilidh-welcomes-all/",
       "headline": "Part musical fable and part social dance, ‘Ceilidh’ welcomes all",
       "publishDate": "2025-09-14",
@@ -2916,17 +2735,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2025/05/24/olneys-new-musical-senior-class-features-a-talented-cast-but-needs-work/",
-      "headline": "Olney’s new musical ‘Senior Class’ features a talented cast but needs work",
-      "publishDate": "2025-05-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "class-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2025/05/24/vibrant-and-fun-footloose-cuts-loose-at-nextstop-theatre-company/",
       "headline": "Vibrant and fun ‘Footloose’ at NextStop Theatre Company",
       "publishDate": "2025-05-24",
@@ -2935,18 +2743,6 @@
       "matched": [],
       "outOfWindow": [
         "footloose-1998"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2025/05/23/quirky-hit-kimberly-akimbo-at-the-national-is-hilarious-and-heartbreaking/",
-      "headline": "Quirky hit ‘Kimberly Akimbo’ at the National is hilarious and heartbreaking",
-      "publishDate": "2025-05-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "kimberly-akimbo-2022",
-        "kimberly-akimbo-off-broadway-2021"
       ]
     },
     {
@@ -3486,17 +3282,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2025/02/15/sarah-silvermans-hilarious-and-poignant-the-bedwetter-opens-at-arena-stage/",
-      "headline": "Sarah Silverman’s hilarious and poignant ‘The Bedwetter’ opens at Arena Stage",
-      "publishDate": "2025-02-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-bedwetter-off-broadway-2022"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2025/02/14/little-women-at-american-shakespeare-center-is-a-heartfelt-story-for-us-all/",
       "headline": "‘Little Women’ at American Shakespeare Center is a heartfelt story for us all",
       "publishDate": "2025-02-14",
@@ -3563,17 +3348,6 @@
       "matched": [],
       "outOfWindow": [
         "9-to-5-2009"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2025/02/05/welcome-tunes-of-optimism-and-joy-in-schmigadoon-at-kennedy-center/",
-      "headline": "Welcome tunes of optimism and joy in ‘Schmigadoon!’ at Kennedy Center",
-      "publishDate": "2025-02-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "schmigadoon-2026"
       ]
     },
     {
@@ -3930,28 +3704,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2024/10/16/mean-girls-is-back-at-the-national-to-make-fetch-happen/",
-      "headline": "‘Mean Girls’ is back at the National to make fetch happen",
-      "publishDate": "2024-10-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mean-girls-2018"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/10/15/putnam-county-spelling-bee-at-kennedy-center-is-simply-p-h-e-n-o-m-e-n-a-l/",
-      "headline": "‘Putnam County Spelling Bee’ at Kennedy Center is simply P-H-E-N-O-M-E-N-A-L",
-      "publishDate": "2024-10-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "n-a-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2024/10/13/gripping-ford-hill-project-at-woolly-mammoth-speaks-truth-to-male-power/",
       "headline": "Gripping ‘Ford/Hill Project’ at Woolly Mammoth speaks truth to male power",
       "publishDate": "2024-10-13",
@@ -4184,17 +3936,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2024/09/19/mortality-attends-a-high-school-reunion-the-comeuppance-at-woolly-mammoth/",
-      "headline": "Mortality attends a high school reunion in ‘Comeuppance’ at Woolly Mammoth",
-      "publishDate": "2024-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-comeuppance-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2024/09/18/dracula-a-comedy-of-terrors-is-a-comic-treat-at-workhouse-arts-center/",
       "headline": "‘Dracula: A Comedy of Terrors’ is a comic treat at Workhouse Arts Center",
       "publishDate": "2024-09-18",
@@ -4422,6 +4163,255 @@
       "matched": [],
       "outOfWindow": [
         "guac-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/22/2024-capital-fringe-review-democracy-by-xy-players-1-%c2%bd-stars/",
+      "headline": "2024 Capital Fringe Review: ‘Democracy’ by XY Players (1 ½ stars)",
+      "publishDate": "2024-07-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "players-1978",
+        "democracy-2004"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/21/a-midsummer-nights-dream-delights-at-classic-theatre-of-maryland/",
+      "headline": "‘A Midsummer Night’s Dream’ delights at Classic Theatre of Maryland",
+      "publishDate": "2024-07-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "a-midsummer-nights-dream-1996",
+        "a-midsummer-nights-dream-1971",
+        "a-midsummer-nights-dream-off-broadway-2025",
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/20/mclean-community-players-has-big-fun-with-heathers-the-musical/",
+      "headline": "McLean Community Players has big fun with ‘Heathers: The Musical’",
+      "publishDate": "2024-07-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "players-1978",
+        "heathers-the-musical-off-broadway-2025",
+        "heathers-the-musical-off-broadway-2014"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/15/2024-capital-fringe-review-love-west-of-dupont-circle-by-john-harney-4-stars/",
+      "headline": "2024 Capital Fringe Review: ‘Love West of Dupont Circle’ by John Harney (4 stars)",
+      "publishDate": "2024-07-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-circle-1989"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/08/rollicking-good-beautiful-the-carole-king-musical-at-olney-theatre-center/",
+      "headline": "Rollicking good ‘Beautiful: The Carole King Musical’ at Olney Theatre Center",
+      "publishDate": "2024-07-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "beautiful-the-carole-king-musical-2014"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/07/fresh-new-one-acts-play-variations-on-courage-from-rapid-lemon-productions/",
+      "headline": "Fresh new one-acts play ‘Variations on Courage’ from Rapid Lemon Productions",
+      "publishDate": "2024-07-07",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-new-one-2018"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/06/the-dark-horror-of-excess-in-american-psycho-at-monumental-theatre/",
+      "headline": "The dark horror of excess in ‘American Psycho’ at Monumental Theatre",
+      "publishDate": "2024-07-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "american-psycho-2016"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/05/the-miser-has-a-wealth-of-fun-at-classic-theatre-of-maryland/",
+      "headline": "‘The Miser’ has a wealth of fun at Classic Theatre of Maryland",
+      "publishDate": "2024-07-05",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-miser-1990"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/03/four-seasons-bio-musical-jersey-boys-is-terrific-fun-at-tobys-dinner-theatre/",
+      "headline": "Four Seasons bio-musical ‘Jersey Boys’ is terrific fun at Toby’s Dinner Theatre",
+      "publishDate": "2024-07-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "jersey-boys-2005"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/02/great-fun-to-be-had-in-lynchburg-at-endstation-theatres-twelfth-night/",
+      "headline": "Great fun to be had in Lynchburg at Endstation Theatre’s ‘Twelfth Night’",
+      "publishDate": "2024-07-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/27/the-kite-runner-on-national-tour-soars-high-at-kennedy-center/",
+      "headline": "‘The Kite Runner’ on national tour soars high at Kennedy Center",
+      "publishDate": "2024-06-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-kite-runner-2022"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/16/a-garden-of-racial-and-gender-power-politics-in-letters-to-kamala-dandelion-peace-from-voices-festival-productions/",
+      "headline": "A garden of racial and gender power politics in ‘Letters to Kamala’/‘Dandelion Peace’ from Voices Festival Productions",
+      "publishDate": "2024-06-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "voices-1972"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/10/theater-alliances-revealing-tribute-poetry-for-the-people-the-june-jordan-experience-returns-with-all-her-power/",
+      "headline": "Theater Alliance’s revealing tribute ‘Poetry for the People: The June Jordan Experience’ returns with all her power",
+      "publishDate": "2024-06-10",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "tribute-1978"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/09/the-inspiring-triumph-of-step-afrikas-the-migration-at-arena-stage/",
+      "headline": "The inspiring triumph of Step Afrika!’s ‘The Migration’ at Arena Stage",
+      "publishDate": "2024-06-09",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "triumph-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/05/classic-topdog-underdog-transfixes-at-round-house-theatre/",
+      "headline": "Classic ‘Topdog/Underdog’ transfixes at Round House Theatre",
+      "publishDate": "2024-06-05",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "topdog-underdog-2022",
+        "topdog-underdog-2002"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/06/03/joyous-crazy-for-you-showcases-talents-at-classic-theatre-of-maryland/",
+      "headline": "Joyous ‘Crazy for You’ showcases talents at Classic Theatre of Maryland",
+      "publishDate": "2024-06-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "crazy-for-you-1992"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/05/31/a-son-seeks-his-estranged-father-in-powerful-where-the-mountain-meets-the-sea-at-signature-theatre/",
+      "headline": "A son seeks his estranged father in powerful ‘Where the Mountain Meets the Sea,’ at Signature Theatre",
+      "publishDate": "2024-05-31",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-father-2016",
+        "the-father-1981"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/05/22/workhouse-arts-center-delivers-a-rollicking-good-drowsy-chaperone/",
+      "headline": "Workhouse Arts Center delivers a rollicking good ‘Drowsy Chaperone’",
+      "publishDate": "2024-05-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-drowsy-chaperone-2006"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/05/21/unsung-black-history-and-exceptional-musicality-in-mexodus-at-mosaic/",
+      "headline": "Unsung Black history and exceptional musicality in ‘Mexodus’ at Mosaic",
+      "publishDate": "2024-05-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "mexodus-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/05/20/four-sisters-self-discovery-in-little-women-musical-at-capital-one-hall/",
+      "headline": "Four sisters’ self-discovery in ‘Little Women’ musical at Capital One Hall",
+      "publishDate": "2024-05-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "little-women-2005",
+        "little-women-the-musical-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/05/18/50-years-on-an-exhilarating-jesus-christ-superstar-rocks-the-national/",
+      "headline": "50 years on, an exhilarating ‘Jesus Christ Superstar’ rocks the National",
+      "publishDate": "2024-05-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "jesus-christ-superstar-2012",
+        "jesus-christ-superstar-1977",
+        "jesus-christ-superstar-2000",
+        "jesus-christ-superstar-1971",
+        "the-years-de-jaren-off-broadway-2027"
       ]
     }
   ],

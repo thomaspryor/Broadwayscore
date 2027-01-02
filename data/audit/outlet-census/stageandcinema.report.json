@@ -1,87 +1,88 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:06:19.722Z",
+  "generatedAt": "2027-01-02T01:48:56.821Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2230,
-    "inWindow": 2230,
+    "enumerated": 2233,
+    "inWindow": 2233,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 980,
-      "held-other-market": 271,
-      "held": 147,
-      "out-of-window": 725,
+      "held": 148,
+      "held-other-market": 318,
+      "not-review": 960,
+      "out-of-window": 700,
       "catalog-gap": 82,
       "gap": 19,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
-      "not-review": 76,
-      "held-other-market": 71,
+      "held-other-market": 76,
+      "not-review": 71,
       "held": 9
     },
     "recall": 0.888,
-    "recallWithCatalog": 0.598
+    "recallWithCatalog": 0.599
   },
   "seasons": {
     "2026-27": {
-      "not-review": 88,
-      "held-other-market": 91,
-      "held": 43,
-      "out-of-window": 39,
+      "held": 44,
+      "held-other-market": 106,
+      "not-review": 82,
+      "out-of-window": 31,
       "catalog-gap": 4,
       "gap": 1,
       "held-unmatched": 2
     },
     "2025-26": {
-      "not-review": 292,
-      "held-other-market": 127,
+      "not-review": 287,
+      "held-other-market": 143,
       "held": 83,
       "catalog-gap": 31,
       "held-alt-url": 3,
-      "out-of-window": 179,
+      "out-of-window": 169,
       "gap": 2,
       "held-unmatched": 1
     },
     "2024-25": {
-      "held-other-market": 33,
+      "held-other-market": 37,
       "out-of-window": 214,
-      "not-review": 260,
+      "not-review": 256,
       "catalog-gap": 28,
       "held": 16,
       "gap": 10
     },
     "2023-24": {
-      "not-review": 157,
-      "out-of-window": 160,
-      "held-other-market": 10,
+      "not-review": 156,
+      "out-of-window": 159,
+      "held-other-market": 12,
       "catalog-gap": 9,
       "held": 2,
       "gap": 3
     },
     "2022-23": {
-      "out-of-window": 80,
-      "not-review": 102,
+      "out-of-window": 76,
+      "not-review": 101,
       "catalog-gap": 5,
       "held": 2,
+      "held-other-market": 5,
       "gap": 1
     },
     "2021-22": {
-      "not-review": 73,
-      "out-of-window": 53,
+      "not-review": 70,
+      "held-other-market": 15,
+      "out-of-window": 51,
       "catalog-gap": 5,
       "held": 1,
-      "held-other-market": 10,
       "gap": 2
     },
     "2020-21": {
@@ -89,11 +90,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 215,
+    "rowsInWindow": 231,
     "heldExcludedRows": 0,
-    "notEnumerated": 36,
+    "notEnumerated": 45,
     "noUrl": 0,
     "samples": [
+      {
+        "showId": "a-strange-loop-2022",
+        "url": "https://stageandcinema.com/2022/05/03/a-strange-loop-bway-review/",
+        "publishDate": "2022-05-03",
+        "why": "not-enumerated"
+      },
       {
         "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
         "url": "https://stageandcinema.com/2024/11/11/a-wonderful-world-louis-armstrong-musical-studio-54/",
@@ -149,6 +156,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "don-quixote-off-broadway-2026",
+        "url": "https://stageandcinema.com/2026/07/05/don-quixote-review-american-ballet-theatre-metropolitan-opera-house-2026/",
+        "publishDate": "2026-07-05",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "drag-the-musical-off-broadway-2024",
         "url": "https://stageandcinema.com/2024/10/22/drag-the-musical-new-world-stages/",
         "publishDate": "2024-10-22",
@@ -191,6 +204,18 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "hamlet-off-broadway-2023",
+        "url": "https://stageandcinema.com/2023/07/05/hamlet-public-delacorte-review/",
+        "publishDate": "2023-07-05",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "harry-potter-2021",
+        "url": "https://stageandcinema.com/2022/01/12/broadway-review-harry-potter-and-the-cursed-child/",
+        "publishDate": "2022-01-12",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "hells-kitchen-2024",
         "url": "https://stageandcinema.com/2024/05/03/bway-review-hells-kitchen/",
         "publishDate": "2024-05-03",
@@ -215,6 +240,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "lempicka-2024",
+        "url": "https://stageandcinema.com/2024/05/02/bway-review-lempicka-longacre-closing/",
+        "publishDate": "2024-05-02",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "life-of-pi-2023",
         "url": "https://stageandcinema.com/2023/04/17/life-of-pi-broadway-review/",
         "publishDate": "2023-04-17",
@@ -230,6 +261,24 @@
         "showId": "new-york-new-york-2023",
         "url": "https://stageandcinema.com/2023/05/03/review-new-york-new-york-bway/",
         "publishDate": "2023-05-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "once-upon-a-one-more-time-2023",
+        "url": "https://stageandcinema.com/2023/06/30/once-upon-a-one-more-time-marquis-review/",
+        "publishDate": "2023-06-30",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "oratorio-for-living-things-off-broadway-2026",
+        "url": "https://stageandcinema.com/2025/10/16/oratorio-for-living-things-signature/",
+        "publishDate": "2025-10-16",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "pen-pals-off-broadway-2025",
+        "url": "https://stageandcinema.com/2025/01/02/pen-pals-theatre-at-st-clements/",
+        "publishDate": "2025-01-02",
         "why": "not-enumerated"
       },
       {
@@ -284,30 +333,6 @@
         "showId": "the-chinese-lady-off-broadway-2022",
         "url": "https://stageandcinema.com/2022/03/10/chinese-lady-public/",
         "publishDate": "2022-03-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-coast-starlight-off-broadway-2023",
-        "url": "https://stageandcinema.com/2023/03/13/review-the-coast-starlight-lct/?fbclid=IwAR1UYHygzjrbsx3vaqjy0jwLLtKbYQaZkNGA_4al-sCKufpLrcejdA9_RMc",
-        "publishDate": "2023-03-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-outsiders-2024",
-        "url": "https://stageandcinema.com/2024/04/11/bway-review-the-outsiders/",
-        "publishDate": "2024-04-11",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-sign-in-sidney-brusteins-window-2023",
-        "url": "https://stageandcinema.com/2023/05/04/bway-review-sign-in-sidney-brusteins-window/",
-        "publishDate": "2023-05-04",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-wanderers-off-broadway-2023",
-        "url": "https://stageandcinema.com/2023/02/16/the-wanderers-roundabout/",
-        "publishDate": "2023-02-16",
         "why": "not-enumerated"
       }
     ]
@@ -1445,17 +1470,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/11/17/covenant-berkeley-rep-review/",
-      "headline": "Theater Review: COVENANT (Berkeley Rep)",
-      "publishDate": "2026-11-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "covenant-off-broadway-2023"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/11/17/urinetown-musical-review-revolution-stage-company/",
       "headline": "Theater Review: URINETOWN: THE MUSICAL (Revolution Stage Company / Palm Springs)",
       "publishDate": "2026-11-17",
@@ -1512,17 +1526,6 @@
         "sweeney-todd-2005",
         "sweeney-todd-1989",
         "sweeney-todd-1979"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/11/05/recent-alien-abductions-sacred-fools-review/",
-      "headline": "Theater Review: RECENT ALIEN ABDUCTIONS (Sacred Fools Theater Company / Los Angeles)",
-      "publishDate": "2026-11-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "fools-1981"
       ]
     },
     {
@@ -1644,17 +1647,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/10/08/american-rhythm-lambs-players-review/",
-      "headline": "Theater Review: AMERICAN RHYTHM (Lamb’s Players Theatre / Coronado)",
-      "publishDate": "2026-10-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "players-1978"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/10/06/laura-benanti-nobody-cares-review/",
       "headline": "Cabaret Review: LAURA BENANTI: NOBODY CARES (National Tour at The Wallis / Beverly Hills & South Coast Rep / Costa Mesa)",
       "publishDate": "2026-10-06",
@@ -1701,21 +1693,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/09/22/into-the-woods-south-coast-repertory/",
-      "headline": "Theater Review: INTO THE WOODS (South Coast Repertory / Costa Mesa)",
-      "publishDate": "2026-09-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "into-the-woods-2022",
-        "into-the-woods-2002",
-        "into-the-woods-1997",
-        "into-the-woods-1987",
-        "into-the-woods-off-broadway-2012"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/09/21/review-legally-blonde-berkeley-playhouse/",
       "headline": "Theater Review: LEGALLY BLONDE (Berkeley Playhouse / Berkeley)",
       "publishDate": "2026-09-21",
@@ -1724,21 +1701,6 @@
       "matched": [],
       "outOfWindow": [
         "legally-blonde-2007"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/09/20/glass-menagerie-center-rep-review/",
-      "headline": "Theater Review: THE GLASS MENAGERIE (Center REP / Walnut Creek)",
-      "publishDate": "2026-09-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-glass-menagerie-2017",
-        "the-glass-menagerie-2013",
-        "the-glass-menagerie-1975",
-        "the-glass-menagerie-2005",
-        "the-glass-menagerie-1983"
       ]
     },
     {
@@ -1753,18 +1715,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/09/17/the-visit-pasadena-playhouse-review/",
-      "headline": "Theater Review: THE VISIT (Pasadena Playhouse)",
-      "publishDate": "2026-09-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-visit-2015",
-        "the-visit-1973"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/09/15/water-for-elephants-pantages/",
       "headline": "Theater Review: WATER FOR ELEPHANTS (National Tour / Los Angeles)",
       "publishDate": "2026-09-15",
@@ -1776,17 +1726,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/09/11/the-white-chip-marin-theatre/",
-      "headline": "Theater Review: THE WHITE CHIP (Marin Theatre / SF Bay Area)",
-      "publishDate": "2026-09-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-white-chip-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/09/10/the-producers-ogunquit-playhouse/",
       "headline": "Theater Review: THE PRODUCERS (Ogunquit Playhouse / Maine)",
       "publishDate": "2026-09-10",
@@ -1795,17 +1734,6 @@
       "matched": [],
       "outOfWindow": [
         "the-producers-2001"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/09/07/phantom-opera-san-diego-review/",
-      "headline": "Theater Review: THE PHANTOM OF THE OPERA (National Tour / San Diego)",
-      "publishDate": "2026-09-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-phantom-of-the-opera-1988"
       ]
     },
     {
@@ -1854,17 +1782,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/08/07/iphigenia-in-splott-review-shotgun-players/",
-      "headline": "Theater Review: IPHIGENIA IN SPLOTT (Shotgun Players / Berkeley)",
-      "publishDate": "2026-08-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "players-1978"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/08/06/city-of-angels-ogunquit-review/",
       "headline": "Theater Review: CITY OF ANGELS (Ogunquit Playhouse / Ogunquit, Maine)",
       "publishDate": "2026-08-06",
@@ -1899,17 +1816,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/07/25/hairspray-review-sf-playhouse/",
-      "headline": "Theater Review: HAIRSPRAY (San Francisco Playhouse)",
-      "publishDate": "2026-07-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hairspray-2002"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/07/21/importance-of-being-earnest-long-beach-shakespeare-review/",
       "headline": "Theater Review: THE IMPORTANCE OF BEING EARNEST (Long Beach Shakespeare Company)",
       "publishDate": "2026-07-21",
@@ -1919,17 +1825,6 @@
       "outOfWindow": [
         "the-importance-of-being-earnest-2011",
         "the-importance-of-being-earnest-1977"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/07/21/fucking-strangers-review-echo-theater/",
-      "headline": "Theater Review: F**KING STRANGERS (Echo Theater Company / Los Angeles)",
-      "publishDate": "2026-07-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "strangers-1979"
       ]
     },
     {
@@ -1945,17 +1840,6 @@
         "twelfth-night-1972",
         "twelfth-night-off-broadway-2027",
         "twelfth-night-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/07/16/treasure-island-review-theatricum-botanicum/",
-      "headline": "Theater Review: TREASURE ISLAND (Will Geer Theatricum Botanicum / Topanga)",
-      "publishDate": "2026-07-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-island-1974"
       ]
     },
     {
@@ -2030,17 +1914,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/06/06/continuity-review-shotgun-players/",
-      "headline": "Theater Review: CONTINUITY (Shotgun Players / Berkeley)",
-      "publishDate": "2026-06-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "players-1978"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/05/30/hells-kitchen-review-tour-pantages/",
       "headline": "Theater Review: HELL’S KITCHEN (North American Tour at Hollywood Pantages)",
       "publishDate": "2026-05-30",
@@ -2061,19 +1934,6 @@
       "matched": [],
       "outOfWindow": [
         "primary-trust-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/05/30/dracula-feminist-revenge-fantasy-sf-playhouse/",
-      "headline": "Theater Review: DRACULA: A FEMINIST REVENGE FANTASY, REALLY (San Francisco Playhouse)",
-      "publishDate": "2026-05-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "dracula-1977",
-        "dracula-the-musical-2004",
-        "dracula-off-broadway-2011"
       ]
     },
     {
@@ -2101,17 +1961,6 @@
       ]
     },
     {
-      "url": "https://stageandcinema.com/2026/05/25/hedwig-and-the-angry-inch-nctc-review/",
-      "headline": "Theater Review: HEDWIG AND THE ANGRY INCH (New Conservatory Theatre Center / San Francisco)",
-      "publishDate": "2026-05-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hedwig-and-the-angry-inch-2014"
-      ]
-    },
-    {
       "url": "https://stageandcinema.com/2026/05/24/aint-too-proud-review-ogunquit-playhouse/",
       "headline": "Theater Review: AIN’T TOO PROUD (Ogunquit Playhouse / Ogunquit, Maine)",
       "publishDate": "2026-05-24",
@@ -2120,17 +1969,6 @@
       "matched": [],
       "outOfWindow": [
         "aint-too-proud-2019"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/05/19/pictures-from-home-marin-theatre-review/",
-      "headline": "Theater Review: PICTURES FROM HOME (Marin Theatre / Mill Valley)",
-      "publishDate": "2026-05-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "pictures-from-home-2023"
       ]
     },
     {
@@ -3001,18 +2839,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/01/08/sound-of-music-national-tour-boston/",
-      "headline": "Theater Review: THE SOUND OF MUSIC (National Tour at the Citizens Opera House, Boston)",
-      "publishDate": "2026-01-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sound-of-music-1998",
-        "the-sound-of-music-2027"
       ]
     },
     {
@@ -3914,18 +3740,6 @@
       "matched": [],
       "outOfWindow": [
         "a-night-with-janis-joplin-2013"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/09/08/the-heart-la-jolla-playhouse/",
-      "headline": "Theater Review: THE HEART (La Jolla Playhouse)",
-      "publishDate": "2025-09-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-heart-off-broadway-2026",
-        "the-heart-2027"
       ]
     },
     {
@@ -4938,6 +4752,220 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/23/the-unraveling-ghost-road/",
+      "headline": "Theater Review: THE UNRAVELING (Ghost Road Theatre)",
+      "publishDate": "2025-03-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "ghost-the-musical-2012",
+        "the-unraveling-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/18/how-to-succeed-revolution-stage/",
+      "headline": "Theater Review: HOW TO SUCCEED IN BUSINESS WITHOUT REALLY TRYING (Revolution Stage Company in Palm Springs)",
+      "publishDate": "2025-03-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "how-to-succeed-in-business-without-really-trying-2011",
+        "how-to-succeed-in-business-without-really-trying-1995"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/18/what-the-constitution-means-to-me-ncr/",
+      "headline": "Theater Review: WHAT THE CONSTITUTION MEANS TO ME (North Coast Rep)",
+      "publishDate": "2025-03-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "what-the-constitution-means-to-me-2019"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/18/curtains-coronado-playhouse/",
+      "headline": "Theater Review: CURTAINS (Coronado Playhouse, San Diego)",
+      "publishDate": "2025-03-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "curtains-2007",
+        "curtains-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/18/victor-victoria-palm-canyon-theatre/",
+      "headline": "Theater Review: VICTOR/VICTORIA (Palm Canyon Theatre)",
+      "publishDate": "2025-03-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "victor-victoria-1995"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/17/art-shotgun-players/",
+      "headline": "Theater Review: ART (Shotgun Players, Ashby Stage in Berkeley)",
+      "publishDate": "2025-03-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "players-1978"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/14/triumph-of-love-huntington/",
+      "headline": "Theater Review: THE TRIUMPH OF LOVE (Huntington, Boston)",
+      "publishDate": "2025-03-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "triumph-of-love-1997"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/10/tootsie-desert-theatreworks/",
+      "headline": "Theater Review: TOOTSIE (Desert TheatreWorks in Indio)",
+      "publishDate": "2025-03-10",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "tootsie-2019"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/08/the-age-of-innocence-arena-dc/",
+      "headline": "Theater Review: THE AGE OF INNOCENCE (Arena Stage, DC)",
+      "publishDate": "2025-03-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "innocence-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/08/such-small-hands-chance/",
+      "headline": "Theater Review: SUCH SMALL HANDS (Chance Theater)",
+      "publishDate": "2025-03-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "small-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/07/jesus-christ-superstar-cv-rep-review/",
+      "headline": "Theater Review: JESUS CHRIST SUPERSTAR (Coachella Valley Repertory in Cathedral City)",
+      "publishDate": "2025-03-07",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "jesus-christ-superstar-2012",
+        "jesus-christ-superstar-1977",
+        "jesus-christ-superstar-2000",
+        "jesus-christ-superstar-1971"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/04/dark-heart-of-dooley-stevens/",
+      "headline": "Theater Review: THE DARK HEART OF DOOLEY STEVENS (Backyard Renaissance Theatre Company in San Diego)",
+      "publishDate": "2025-03-04",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/03/where-we-belong-umbrella/",
+      "headline": "Theater Review: WHERE WE BELONG (Umbrella Stage)",
+      "publishDate": "2025-03-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "where-we-belong-off-broadway-2022"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/03/02/west-side-story-nocturne/",
+      "headline": "Theater Review: WEST SIDE STORY (The Nocturne Theatre)",
+      "publishDate": "2025-03-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "west-side-story-2020",
+        "west-side-story-2009",
+        "west-side-story-1980"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/02/27/man-of-no-importance-speakeasy/",
+      "headline": "Theater Review: A MAN OF NO IMPORTANCE (SpeakEasy Stage Company at Calderwood Pavilion in Boston)",
+      "publishDate": "2025-02-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "a-man-of-no-importance-off-broadway-2022"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/02/26/twelfth-night-antaeus/",
+      "headline": "Theater Review: TWELFTH NIGHT (Antaeus Theatre in Glendale)",
+      "publishDate": "2025-02-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/02/26/jesus-christ-superstar-berkeley-playhouse/",
+      "headline": "Theater Review: JESUS CHRIST SUPERSTAR (Berkeley Playhouse at Julia Morgan Theater)",
+      "publishDate": "2025-02-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "jesus-christ-superstar-2012",
+        "jesus-christ-superstar-1977",
+        "jesus-christ-superstar-2000",
+        "jesus-christ-superstar-1971"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/02/25/avenue-q-wisteria/",
+      "headline": "Theater Review: AVENUE Q (Wisteria Theatre, North Hollywood)",
+      "publishDate": "2025-02-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "avenue-q-2003"
       ]
     }
   ],

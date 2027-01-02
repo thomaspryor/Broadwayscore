@@ -1,40 +1,40 @@
 {
   "outletId": "deadline",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:03:13.602Z",
+  "generatedAt": "2027-01-02T01:44:43.683Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1922,
-    "inWindow": 1922,
+    "enumerated": 1926,
+    "inWindow": 1926,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1810,
-      "held": 99,
+      "not-review": 1814,
+      "held": 100,
       "ambiguous": 1,
       "out-of-window": 2,
       "held-other-market": 1,
-      "gap": 2,
-      "catalog-gap": 2,
-      "held-unmatched": 3,
-      "held-alt-url": 2
+      "held-unmatched": 4,
+      "held-alt-url": 2,
+      "gap": 1,
+      "catalog-gap": 1
     },
     "viaTitleVariant": {
       "held": 8
     },
-    "recall": 0.981,
-    "recallWithCatalog": 0.962
+    "recall": 0.99,
+    "recallWithCatalog": 0.981
   },
   "seasons": {
     "2026-27": {
-      "not-review": 175,
+      "not-review": 179,
       "held": 12
     },
     "2025-26": {
@@ -46,17 +46,15 @@
     },
     "2024-25": {
       "not-review": 524,
-      "held": 34,
-      "gap": 1,
-      "catalog-gap": 1,
-      "held-unmatched": 1
+      "held": 35,
+      "held-unmatched": 2
     },
     "2023-24": {
       "not-review": 420,
       "held": 16,
       "out-of-window": 1,
-      "gap": 1,
-      "held-alt-url": 1
+      "held-alt-url": 1,
+      "gap": 1
     },
     "2022-23": {
       "not-review": 16,
@@ -75,10 +73,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 393,
+    "rowsInWindow": 405,
     "heldExcludedRows": 0,
     "notEnumerated": 62,
-    "noUrl": 3,
+    "noUrl": 1,
     "samples": [
       {
         "showId": "1776-2022",
@@ -151,6 +149,12 @@
         "url": "https://deadline.com/2022/04/debra-messing-birthday-candles-broadway-review-1234997876/",
         "publishDate": "2022-04-10",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "cabaret-2024",
+        "url": null,
+        "publishDate": "2024-04-21",
+        "why": "no-url"
       },
       {
         "showId": "camelot-2023",
@@ -303,12 +307,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "other-desert-cities-2011",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
         "showId": "parade-2023",
         "url": "https://deadline.com/2023/03/parade-broadway-review-ben-platt-micaela-diamond-1235300687/",
         "publishDate": "2023-03-16",
@@ -324,28 +322,15 @@
   },
   "gaps": [
     {
-      "url": "https://deadline.com/2025/06/jean-smart-call-me-izzy-broadway-review-1236427982/",
-      "headline": "Jean Smart Welcomes In The New Broadway Season With The Remarkable ‘Call Me Izzy’ – Review",
-      "publishDate": "2025-06-12",
+      "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/",
+      "headline": "‘Water For Elephants’ Broadway Review: Big Top, Little Drama",
+      "publishDate": "2024-03-21",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "call-me-izzy-2025"
+        "water-for-elephants-2024"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/",
-      "headline": "Broadway Spring 2024: Sufjan Stevens ‘Illinoise’ & All Of Deadline’s Reviews",
-      "publishDate": "2024-04-26",
-      "via": "date-resolved",
-      "held": [],
-      "matched": [
-        "illinoise-2024"
-      ],
-      "outOfWindow": [
-        "illinoise-off-broadway-2024"
-      ]
     }
   ],
   "heldAltUrl": [
@@ -374,6 +359,19 @@
   ],
   "misfiles": [],
   "heldUnmatched": [
+    {
+      "url": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/",
+      "headline": "Broadway’s 2024-2025 Season: All Of Deadline’s Reviews",
+      "publishDate": "2025-04-28",
+      "via": null,
+      "held": [
+        "buena-vista-social-club-2025",
+        "operation-mincemeat-2025",
+        "the-last-five-years-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://deadline.com/2024/11/elf-the-musical-broadway-review-ho-ho-etc-1236178027/",
       "headline": "‘Elf The Musical’ Broadway Review: Ho Ho Etc.",
@@ -425,15 +423,6 @@
     }
   ],
   "catalogGaps": [
-    {
-      "url": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/",
-      "headline": "Broadway’s 2024-2025 Season: All Of Deadline’s Reviews",
-      "publishDate": "2025-04-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
     {
       "url": "https://deadline.com/2021/08/jacob-ming-trent-merry-wives-shakespeare-in-the-park-review-1234810526/",
       "headline": "Jacob Ming-Trent Leads Delightful ‘Merry Wives’ In Central Park Celebration – Review",

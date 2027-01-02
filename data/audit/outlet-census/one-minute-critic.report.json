@@ -1,28 +1,28 @@
 {
   "outletId": "one-minute-critic",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:04:23.816Z",
+  "generatedAt": "2027-01-02T01:46:21.742Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 292,
-    "inWindow": 292,
+    "enumerated": 293,
+    "inWindow": 293,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-other-market": 11,
+      "out-of-window": 22,
+      "held-other-market": 22,
       "catalog-gap": 10,
-      "held": 168,
-      "not-review": 61,
-      "held-unmatched": 9,
-      "out-of-window": 23,
-      "gap": 8,
+      "held": 175,
+      "held-unmatched": 10,
+      "not-review": 51,
+      "gap": 1,
       "held-alt-url": 2
     },
     "viaTitleVariant": {
@@ -30,41 +30,39 @@
       "not-review": 3,
       "held-alt-url": 1
     },
-    "recall": 0.955,
-    "recallWithCatalog": 0.904
+    "recall": 0.994,
+    "recallWithCatalog": 0.941
   },
   "seasons": {
     "2026-27": {
-      "held-other-market": 7,
+      "out-of-window": 2,
+      "held-other-market": 10,
       "catalog-gap": 1,
       "held": 41,
-      "not-review": 5,
-      "held-unmatched": 5,
-      "out-of-window": 3,
+      "held-unmatched": 6,
+      "not-review": 3,
       "gap": 1,
       "held-alt-url": 1
     },
     "2025-26": {
       "out-of-window": 16,
-      "held": 101,
-      "held-other-market": 4,
-      "not-review": 51,
-      "gap": 5,
+      "held": 106,
+      "held-other-market": 12,
+      "not-review": 43,
       "catalog-gap": 6,
       "held-unmatched": 1,
       "held-alt-url": 1
     },
     "2024-25": {
-      "held": 26,
+      "held": 28,
       "not-review": 5,
       "out-of-window": 4,
-      "gap": 2,
       "catalog-gap": 3,
       "held-unmatched": 3
     }
   },
   "corpusSide": {
-    "rowsInWindow": 180,
+    "rowsInWindow": 188,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -92,85 +90,6 @@
       "held": [],
       "matched": [
         "wicked-2003"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/bryan-safi-are-you-mad-at-me-review/",
-      "headline": "In ‘Are You Mad At Me??,’ Bryan Safi wants you to like him. Mission accomplished",
-      "publishDate": "2026-07-19",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "are-you-mad-at-me-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/morgan-bassichis-can-i-be-frank-maya-review/",
-      "headline": "Why Morgan Bassichis won’t let Frank Maya stay dead",
-      "publishDate": "2026-05-21",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "morgan-bassichis-can-i-be-frank-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/our-house-review-barry-boehm-tosos/",
-      "headline": "Is Barry Boehm’s ‘Our House’ ready for the conversation it starts?",
-      "publishDate": "2026-03-07",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "our-house-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/ian-mckellen-an-ark-shed-review/",
-      "headline": "Heaven can wait: Ian McKellen elevates ‘An Ark,’ but mixed reality can’t bridge the digital divide",
-      "publishDate": "2026-01-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "an-ark-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/oh-mary-broadway-review/",
-      "headline": "Why Broadway can’t stop obsessing over ‘Oh, Mary!’ & its rotating roster of stars",
-      "publishDate": "2026-01-19",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "oh-mary-2024"
-      ],
-      "outOfWindow": [
-        "oh-mary-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://1minutecritic.com/jay-ellis-stephanie-nur-duke-and-roya-off-broadway-review/",
-      "headline": "Jay Ellis and Stephanie Nur navigate war-torn romance in ‘Duke & Roya’",
-      "publishDate": "2025-06-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "duke-and-roya-off-broadway-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/john-krasinski-angry-alan-off-broadway-review/",
-      "headline": "In ‘Angry Alan,’ John Krasinski’s mid-life meltdown takes a torch to male victimhood",
-      "publishDate": "2025-06-11",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "angry-alan-off-broadway-2025"
       ],
       "outOfWindow": []
     }
@@ -201,6 +120,17 @@
   ],
   "misfiles": [],
   "heldUnmatched": [
+    {
+      "url": "https://1minutecritic.com/traitorz-musical-off-broadway-review/",
+      "headline": "Grab your cloak. ‘The Traitors’ gets an unauthorized musical parody",
+      "publishDate": "2026-12-16",
+      "via": null,
+      "held": [
+        "traitorz-the-unauthorized-musical-parody-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://1minutecritic.com/blue-man-group-new-holiday-surprise-review/",
       "headline": "Blue Man Group crams its greatest hits into an overstuffed Broadway stocking",
@@ -401,14 +331,14 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://1minutecritic.com/john-mellencamp-musical-small-town-ogunquit-review/",
-      "headline": "What happened to John Mellencamp’s Jack and Diane? Hint: don’t drink the water",
-      "publishDate": "2026-10-26",
+      "url": "https://1minutecritic.com/sandra-bernhard-joes-pub-review/",
+      "headline": "Sandra Bernhard has thoughts on Goyard, microaggression greens, and the end of 2026",
+      "publishDate": "2026-12-29",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "small-off-broadway-2026"
+        "sandra-off-broadway-2022"
       ]
     },
     {
@@ -420,20 +350,6 @@
       "matched": [],
       "outOfWindow": [
         "the-surge-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://1minutecritic.com/merrily-we-roll-along-signature-theatre-review/",
-      "headline": "At Signature Theatre, ‘Merrily We Roll Along’ makes every small choice count",
-      "publishDate": "2026-09-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "merrily-we-roll-along-2023",
-        "merrily-we-roll-along-1981",
-        "merrily-we-roll-along-off-broadway-2022",
-        "merrily-we-roll-along-off-broadway-2019"
       ]
     },
     {

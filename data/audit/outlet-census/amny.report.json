@@ -1,7 +1,7 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:04:49.905Z",
+  "generatedAt": "2027-01-02T01:46:59.890Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,21 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 130,
-      "not-review": 301,
+      "held": 132,
+      "not-review": 299,
       "held-unmatched": 16,
-      "held-alt-url": 3,
-      "gap": 4,
+      "held-alt-url": 2,
+      "gap": 3,
       "out-of-window": 10,
-      "catalog-gap": 6
+      "catalog-gap": 6,
+      "held-other-market": 2
     },
     "viaTitleVariant": {
-      "held-alt-url": 2,
+      "held-alt-url": 1,
       "gap": 1,
       "held": 12
     },
-    "recall": 0.971,
-    "recallWithCatalog": 0.93
+    "recall": 0.978,
+    "recallWithCatalog": 0.937
   },
   "seasons": {
     "2026-27": {
@@ -48,12 +49,12 @@
       "catalog-gap": 1
     },
     "2024-25": {
-      "not-review": 59,
-      "held": 26,
+      "not-review": 58,
+      "held": 27,
+      "held-other-market": 1,
       "held-unmatched": 3,
       "catalog-gap": 1,
-      "out-of-window": 2,
-      "held-alt-url": 1
+      "out-of-window": 2
     },
     "2023-24": {
       "not-review": 60,
@@ -63,18 +64,19 @@
       "held-unmatched": 2
     },
     "2022-23": {
-      "not-review": 48,
+      "not-review": 47,
       "held": 27,
       "out-of-window": 2,
+      "held-other-market": 1,
       "held-unmatched": 2,
       "catalog-gap": 2,
       "held-alt-url": 1
     },
     "2021-22": {
-      "gap": 2,
+      "held": 23,
       "not-review": 78,
-      "held": 22,
       "out-of-window": 4,
+      "gap": 1,
       "held-unmatched": 5
     },
     "2020-21": {
@@ -84,10 +86,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 517,
+    "rowsInWindow": 535,
     "heldExcludedRows": 0,
-    "notEnumerated": 51,
-    "noUrl": 5,
+    "notEnumerated": 53,
+    "noUrl": 3,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
@@ -252,7 +254,7 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "macbeth-2013",
+        "showId": "macbeth-ethel-barrymore-2013",
         "url": "https://www.amny.com/urbanite-1.812039/theater-review-macbeth-2-stars-1.5114802",
         "publishDate": null,
         "why": "not-enumerated"
@@ -276,6 +278,12 @@
         "why": "no-url"
       },
       {
+        "showId": "motown-the-musical-2013",
+        "url": "http://www.amny.com/urbanite-1.812039/theater-review-motown-the-musical-2-stars-1.5071506",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "mr-saturday-night-2022",
         "url": "https://www.amny.com/entertainment/broadway/review-hardly-the-most-exciting-night-on-broadway/",
         "publishDate": "2022-04-27",
@@ -285,6 +293,12 @@
         "showId": "next-to-normal-2009",
         "url": "http://weblogs.amny.com/entertainment/stage/blog/2009/04/theater_review_of_next_to_norm.html",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "oh-mary-2024",
+        "url": "https://www.amny.com/entertainment/broadway/oh-mary-broadway-cole-escola/",
+        "publishDate": "2024-12-08",
         "why": "not-enumerated"
       },
       {
@@ -316,18 +330,6 @@
         "url": "https://www.amny.com/entertainment/broadway/review-paranormal-activity/",
         "publishDate": "2026-08-25",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "pirates-the-penzance-musical-2025",
-        "url": "https://www.amny.com/entertainment/broadway/review-pirates-the-penzance-musical/",
-        "publishDate": "2025-04-25",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "rain-2010",
-        "url": "https://www.amny.com/urbanite-1.812039/rain-not-such-a-fab-four-1.2404286",
-        "publishDate": null,
-        "why": "not-enumerated"
       }
     ]
   },
@@ -354,21 +356,6 @@
       ],
       "outOfWindow": [
         "cats-the-jellicle-ball-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-as-you-like-it-2022/",
-      "headline": "Review | ‘As You Like It’ jubilantly redefines ‘community’ theater",
-      "publishDate": "2022-08-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "as-you-like-it-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986",
-        "as-you-like-it-off-broadway-2012"
       ]
     },
     {
@@ -404,17 +391,6 @@
       ],
       "heldUrls": [
         "https://www.amny.com/entertainment/theater/review-les-miz-sounds-glorious-radio-city/"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/broadway/review-romeo-and-juliet-gen-z-broadway/",
-      "headline": "Review | ‘Romeo and Juliet’ reshaped on Broadway for Gen Z",
-      "publishDate": "2024-10-27",
-      "matched": [
-        "and-juliet-2022"
-      ],
-      "heldUrls": [
-        "https://www.amny.com/entertainment/broadway/juliet-reconceives-shakespeare-as-contemporary-teen-pop/"
       ]
     },
     {

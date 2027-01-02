@@ -1,40 +1,40 @@
 {
   "outletId": "thewrap",
   "market": "nyc",
-  "generatedAt": "2026-12-28T21:59:24.159Z",
+  "generatedAt": "2027-01-02T01:40:27.805Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 517,
-    "inWindow": 517,
+    "enumerated": 518,
+    "inWindow": 518,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 170,
-      "held": 258,
-      "held-unmatched": 8,
+      "not-review": 171,
+      "held": 264,
+      "held-unmatched": 9,
       "held-alt-url": 2,
       "catalog-gap": 43,
-      "out-of-window": 26,
-      "gap": 10
+      "held-other-market": 1,
+      "out-of-window": 24,
+      "gap": 4
     },
     "viaTitleVariant": {
-      "held": 24,
-      "held-alt-url": 1,
-      "gap": 2
+      "held": 26,
+      "held-alt-url": 1
     },
-    "recall": 0.963,
-    "recallWithCatalog": 0.831
+    "recall": 0.985,
+    "recallWithCatalog": 0.85
   },
   "seasons": {
     "2026-27": {
-      "not-review": 19,
+      "not-review": 20,
       "held": 21,
       "held-unmatched": 1
     },
@@ -48,31 +48,32 @@
     "2024-25": {
       "not-review": 29,
       "held": 39,
-      "out-of-window": 2,
+      "held-other-market": 1,
       "held-unmatched": 2,
-      "catalog-gap": 1
+      "catalog-gap": 1,
+      "out-of-window": 1
     },
     "2023-24": {
       "not-review": 17,
-      "held-unmatched": 2,
+      "held-unmatched": 3,
       "held": 43,
-      "out-of-window": 2,
       "gap": 2,
-      "catalog-gap": 7
+      "catalog-gap": 7,
+      "out-of-window": 1
     },
     "2022-23": {
-      "held": 60,
+      "held": 64,
       "not-review": 23,
       "out-of-window": 10,
       "catalog-gap": 17,
-      "gap": 5
+      "gap": 1
     },
     "2021-22": {
-      "gap": 3,
+      "held": 39,
       "not-review": 22,
-      "held": 37,
       "out-of-window": 12,
       "catalog-gap": 16,
+      "gap": 1,
       "held-alt-url": 1,
       "held-unmatched": 1
     },
@@ -81,9 +82,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 594,
+    "rowsInWindow": 604,
     "heldExcludedRows": 0,
-    "notEnumerated": 42,
+    "notEnumerated": 43,
     "noUrl": 0,
     "samples": [
       {
@@ -186,6 +187,12 @@
         "showId": "madwomen-of-the-west-off-broadway-2023",
         "url": "https://www.thewrap.com/madwomen-of-the-west-off-broadway-review/",
         "publishDate": "2023-12-05",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mamma-mia-2025",
+        "url": "https://www.thewrap.com/mamma-mia-broadway-review-abba-musical-tour/",
+        "publishDate": "2025-08-14",
         "why": "not-enumerated"
       },
       {
@@ -319,12 +326,6 @@
         "url": "https://www.thewrap.com/the-welkin-off-broadway-review-sandra-oh-12-angry-women/",
         "publishDate": "2024-06-12",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "thoughts-of-a-colored-man-2021",
-        "url": "https://www.thewrap.com/thoughts-of-a-colored-man-broadway-review-keenan-scott/",
-        "publishDate": "2021-10-13",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -363,83 +364,6 @@
       "held": [],
       "matched": [
         "dark-disabled-stories-off-broadway-2023"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.thewrap.com/love-off-broadway-review-alexander-zeldin-homeless/",
-      "headline": "‘Love’ Off Broadway Review: A Heart-Tugging Peek Inside a Homeless Shelter in All Its Humanity",
-      "publishDate": "2023-03-02",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "love-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "shelter-1973"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/where-we-belong-off-broadway-review/",
-      "headline": "‘Where We Belong’ Off Broadway Review: Madeline Sayet Takes Mannahatta",
-      "publishDate": "2022-11-09",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "where-we-belong-off-broadway-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.thewrap.com/raisin-in-the-sun-review-robert-ohara-tonya-pinkins/",
-      "headline": "‘A Raisin in the Sun’ Off Broadway Review: Robert O’Hara Rethinks a Classic to Brilliant Effect",
-      "publishDate": "2022-10-25",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-raisin-in-the-sun-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004",
-        "the-effect-off-broadway-2024",
-        "the-effect-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/remember-this-off-broadway-review-david-strathairn-proves-bearing-witness-can-be-heroic/",
-      "headline": "‘Remember This’ Off Broadway Review: David Strathairn Proves Bearing Witness Can Be Heroic",
-      "publishDate": "2022-09-15",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "remember-this-the-lesson-of-jan-karski-off-broadway-2022"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
-      "headline": "‘As You Like It’ Off Broadway Review: The Bard’s Comedy Gets a Musical Update",
-      "publishDate": "2022-08-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "as-you-like-it-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986",
-        "as-you-like-it-off-broadway-2012"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/what-the-end-will-be-off-broadway-review-3-generations-of-gay-men-in-one-family-dramedy/",
-      "headline": "‘What the End Will Be’ Off Broadway Review: 3 Generations of Gay Men in One Family Dramedy",
-      "publishDate": "2022-06-02",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "what-the-end-will-be-off-broadway-2022"
       ],
       "outOfWindow": []
     },
@@ -564,6 +488,20 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.thewrap.com/n-a-off-broadway-theater-review-holland-taylor-nancy-pelosi/",
+      "headline": "‘N/A’ Off Broadway Review: Nancy Pelosi Wipes the House Floor With Alexandria Ocasio-Cortez",
+      "publishDate": "2024-06-27",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024",
+        "alexandria-off-broadway-2025"
+      ]
     },
     {
       "url": "https://www.thewrap.com/cabaret-broadway-review-eddie-redmayne-twists-the-emcee-into-a-rancid-pretzel/",
@@ -819,8 +757,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.thewrap.com/weightless-off-broadway-review-the-kilbanes-musical/",
-      "headline": "‘Weightless’ Off Broadway Review: The Kilbanes Give 2 Mythic Greek Sisters an Indie-Rock Lift",
+      "url": "https://www.thewrap.com/american-televisions-off-broadway-review-victor-cazares/",
+      "headline": "‘American (Tele)visions’ Off Broadway Review: Why the Tube Is Bad for Our Health",
       "publishDate": "2022-09-29",
       "via": null,
       "held": [],
@@ -828,8 +766,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.thewrap.com/american-televisions-off-broadway-review-victor-cazares/",
-      "headline": "‘American (Tele)visions’ Off Broadway Review: Why the Tube Is Bad for Our Health",
+      "url": "https://www.thewrap.com/weightless-off-broadway-review-the-kilbanes-musical/",
+      "headline": "‘Weightless’ Off Broadway Review: The Kilbanes Give 2 Mythic Greek Sisters an Indie-Rock Lift",
       "publishDate": "2022-09-29",
       "via": null,
       "held": [],
@@ -984,20 +922,6 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://www.thewrap.com/jesus-christ-superstar-review-cynthia-erivo-adam-lambert-hollywood-bowl/",
-      "headline": "‘Jesus Christ Superstar’ LA Theater Review: Cynthia Erivo and Adam Lambert Reach Biblical Heights",
-      "publishDate": "2025-08-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jesus-christ-superstar-2012",
-        "jesus-christ-superstar-1977",
-        "jesus-christ-superstar-2000",
-        "jesus-christ-superstar-1971"
-      ]
-    },
-    {
       "url": "https://www.thewrap.com/american-idiot-la-theater-review/",
       "headline": "‘American Idiot’ LA Theater Review: 20 Years Later, Green Day’s Music Is More Than Just a Millennial Howl",
       "publishDate": "2024-10-11",
@@ -1008,18 +932,6 @@
         "american-idiot-2010",
         "music-is-1976",
         "the-years-de-jaren-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/n-a-off-broadway-theater-review-holland-taylor-nancy-pelosi/",
-      "headline": "‘N/A’ Off Broadway Review: Nancy Pelosi Wipes the House Floor With Alexandria Ocasio-Cortez",
-      "publishDate": "2024-06-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "n-a-off-broadway-2024",
-        "alexandria-off-broadway-2025"
       ]
     },
     {

@@ -1,12 +1,14 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-28T21:50:45.934Z",
+  "generatedAt": "2027-01-02T01:32:26.882Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
-    "notes": [],
+    "notes": [
+      "2027: no URLs (blocked or empty; see log)"
+    ],
     "incomplete": false,
     "enumerated": 3240,
     "inWindow": 2971,
@@ -17,11 +19,11 @@
   "summary": {
     "counts": {
       "not-review": 2387,
-      "held": 339,
+      "held": 342,
       "catalog-gap": 26,
-      "held-unmatched": 39,
-      "out-of-window": 152,
-      "gap": 10,
+      "held-unmatched": 38,
+      "out-of-window": 153,
+      "gap": 7,
       "held-alt-url": 15,
       "misfile": 2,
       "ambiguous": 1
@@ -32,23 +34,21 @@
       "held-alt-url": 2,
       "misfile": 1
     },
-    "recall": 0.967,
-    "recallWithCatalog": 0.903
+    "recall": 0.975,
+    "recallWithCatalog": 0.911
   },
   "seasons": {
     "2021-22": {
       "not-review": 496,
-      "held": 45,
+      "held": 46,
       "catalog-gap": 9,
       "held-unmatched": 5,
-      "out-of-window": 21,
-      "gap": 1
+      "out-of-window": 21
     },
     "2020-21": {
       "not-review": 134,
-      "out-of-window": 11,
+      "out-of-window": 12,
       "held": 1,
-      "held-unmatched": 1,
       "catalog-gap": 2
     },
     "2022-23": {
@@ -63,10 +63,10 @@
     "2023-24": {
       "not-review": 422,
       "out-of-window": 29,
-      "held": 73,
+      "held": 75,
       "catalog-gap": 3,
-      "gap": 4,
       "held-unmatched": 5,
+      "gap": 2,
       "held-alt-url": 3
     },
     "2024-25": {
@@ -100,21 +100,15 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 850,
+    "rowsInWindow": 864,
     "heldExcludedRows": 0,
-    "notEnumerated": 81,
-    "noUrl": 4,
+    "notEnumerated": 82,
+    "noUrl": 2,
     "samples": [
       {
         "showId": "a-behanding-in-spokane-2010",
         "url": "http://nymag.com/arts/theater/reviews/64505/",
         "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-christmas-carol-2022",
-        "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html#:~:text=If%20you%20want%20a%20big%2Dhearted%2C,community%2Dminded%2C%20UK%2Ddeveloped%20musical&text=Theater%20Review%3A%20A%20Christmas%20Carol,Tags%3A",
-        "publishDate": "2022-11-21",
         "why": "not-enumerated"
       },
       {
@@ -166,6 +160,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "black-odyssey-off-broadway-2023",
+        "url": "https://www.vulture.com/2023/02/ritual-healing-in-letters-from-max-and-black-odyssey.html",
+        "publishDate": "2023-02-28",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "bloody-bloody-andrew-jackson-2010",
         "url": "https://www.vulture.com/2010/10/theater_review_andrew_jackson.html",
         "publishDate": null,
@@ -205,6 +205,12 @@
         "showId": "cats-the-jellicle-ball-2026",
         "url": "https://www.vulture.com/article/cats-the-jellicle-ball-is-the-real-thing.html",
         "publishDate": "2026-04-07",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "clybourne-park-2012",
+        "url": "https://www.vulture.com/2012/04/clybourne-park-theater-review.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -338,12 +344,6 @@
         "url": "https://nymag.com/daily/entertainment/2011/12/theater-review-lysistrata-jones.html",
         "publishDate": null,
         "why": "not-enumerated"
-      },
-      {
-        "showId": "macbeth-off-broadway-2026",
-        "url": "https://www.vulture.com/article/the-mets-macbeth-is-a-bubbling-cauldron-of-operatic-fun.html",
-        "publishDate": "2026-09-23",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -358,42 +358,6 @@
         "des-moines-off-broadway-2022"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.vulture.com/2022/06/theater-review-robert-icke-shakespeare-hamlet-nyc.html",
-      "headline": "theater review robert icke shakespeare hamlet nyc",
-      "publishDate": "2022-06-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "hamlet-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027",
-        "hamlet-off-broadway-2008",
-        "hamlet-off-broadway-2015",
-        "hamlet-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/2023/11/theater-review-alicia-keyss-hells-kitchen.html",
-      "headline": "theater review alicia keyss hells kitchen",
-      "publishDate": "2023-11-19",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "hells-kitchen-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
     },
     {
       "url": "https://www.vulture.com/article/hamlet-kenny-leon-shakespeare-in-the-park-review.html",
@@ -440,19 +404,6 @@
       ],
       "outOfWindow": [
         "once-upon-a-mattress-1996"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-here-there-are-blueberries.html",
-      "headline": "theater review here there are blueberries",
-      "publishDate": "2024-05-14",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "here-there-are-blueberries-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -714,19 +665,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.vulture.com/article/schmigadoon-series-review.html",
-      "headline": "schmigadoon series review",
-      "publishDate": "2021-07-15",
-      "via": null,
-      "held": [
-        "schmigadoon-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "schmigadoon-2026"
-      ]
     },
     {
       "url": "https://www.vulture.com/2022/12/theater-review-ollaboration-warhol-basquiat-broadway.html",
@@ -1523,6 +1461,17 @@
       "matched": [],
       "outOfWindow": [
         "joseph-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/schmigadoon-series-review.html",
+      "headline": "schmigadoon series review",
+      "publishDate": "2021-07-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "schmigadoon-2026"
       ]
     },
     {

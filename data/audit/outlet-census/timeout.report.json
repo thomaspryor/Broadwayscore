@@ -1,32 +1,31 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:11:54.952Z",
+  "generatedAt": "2027-01-02T01:56:20.626Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1089,
-    "inWindow": 1006,
+    "enumerated": 1083,
+    "inWindow": 1002,
     "undated": 0,
     "meta": {
-      "fetched": 1089,
+      "fetched": 1083,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 682,
+      "not-review": 680,
       "catalog-gap": 121,
       "held": 152,
-      "ambiguous": 1,
-      "held-unmatched": 8,
-      "held-alt-url": 8,
-      "out-of-window": 28,
       "gap": 5,
+      "held-unmatched": 8,
+      "held-alt-url": 9,
+      "out-of-window": 26,
       "misfile": 1
     },
     "viaTitleVariant": {
@@ -34,39 +33,38 @@
       "held": 10
     },
     "recall": 0.964,
-    "recallWithCatalog": 0.557
+    "recallWithCatalog": 0.559
   },
   "seasons": {
     "2026-27": {
       "not-review": 90,
       "catalog-gap": 3,
-      "held": 22,
-      "ambiguous": 1,
+      "held": 23,
+      "gap": 1,
       "held-unmatched": 2,
       "held-alt-url": 3,
-      "out-of-window": 2
+      "out-of-window": 1
     },
     "2023-24": {
       "catalog-gap": 6,
-      "not-review": 34,
+      "not-review": 33,
       "held": 12,
       "held-alt-url": 1,
       "gap": 1
     },
     "2025-26": {
       "not-review": 161,
-      "held": 61,
+      "held": 62,
       "catalog-gap": 7,
-      "gap": 1,
-      "out-of-window": 2,
+      "held-alt-url": 2,
       "held-unmatched": 2,
-      "held-alt-url": 1,
+      "out-of-window": 1,
       "misfile": 1
     },
     "2024-25": {
-      "not-review": 323,
+      "not-review": 322,
       "held-alt-url": 3,
-      "held": 44,
+      "held": 42,
       "catalog-gap": 14,
       "out-of-window": 5
     },
@@ -92,9 +90,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 738,
+    "rowsInWindow": 758,
     "heldExcludedRows": 0,
-    "notEnumerated": 162,
+    "notEnumerated": 172,
     "noUrl": 2,
     "samples": [
       {
@@ -182,9 +180,21 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "appropriate-2023",
+        "url": "https://www.timeout.com/newyork/theater/appropriate-1",
+        "publishDate": "2023-12-18",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "arcadia-off-broadway-2023",
         "url": "https://www.timeout.com/newyork/theater/arcadia-bedlam-review-tom-stoppard",
         "publishDate": "2023-11-12",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "as-you-like-it-off-broadway-2022",
+        "url": "https://www.timeout.com/newyork/theater/as-you-like-it-18",
+        "publishDate": "2022-09-01",
         "why": "not-enumerated"
       },
       {
@@ -245,6 +255,12 @@
         "showId": "caroline-or-change-2021",
         "url": "https://www.timeout.com/newyork/theater/caroline-or-change-broadway-review-revival-musical",
         "publishDate": "2021-11-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "carrie-the-musical-off-broadway-2012",
+        "url": "http://newyork.timeout.com/arts-culture/theater/2745077/review-carrie",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -318,39 +334,25 @@
         "url": "https://www.timeout.com/newyork/theater/deep-history-review-david-finnigan",
         "publishDate": "2024-10-21",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "diana-the-musical-2021",
-        "url": "https://www.timeout.com/newyork/theater/diana-musical-broadway-review-princess",
-        "publishDate": "2021-11-17",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "doubt-2024",
-        "url": "https://www.timeout.com/newyork/theater/doubt-a-parable-revival-broadway-review-amy-ryan-liev-schreiber",
-        "publishDate": "2024-03-07",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "dracula-a-comedy-of-terrors-off-broadway-2023",
-        "url": "https://www.timeout.com/newyork/theater/dracula-a-comedy-of-terrors-review-off-broadway-vampires",
-        "publishDate": "2023-09-19",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://www.timeout.com/newyork/news/theater-review-well-ill-let-you-go-is-a-mourning-glory-061026",
-      "headline": "Theater review:  Well, I'll Let You Go (★★★★★) is a mourning glory",
-      "publishDate": "2026-06-11",
+      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+      "headline": "A Christmas Carol the Musical | Theater in New York",
+      "publishDate": "2026-12-03",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "well-ill-let-you-go-off-broadway-2026"
+        "a-christmas-carol-off-broadway-2026"
       ],
       "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2025"
+        "a-christmas-carol-2022",
+        "a-christmas-carol-2019",
+        "a-christmas-carol-2001",
+        "a-christmas-carol-1994",
+        "a-christmas-carol-1991"
       ]
     },
     {
@@ -468,6 +470,17 @@
       ],
       "heldUrls": [
         "https://www.timeout.com/newyork/news/broadway-review-now-you-see-me-live-111826"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/news/theater-review-well-ill-let-you-go-is-a-mourning-glory-061026",
+      "headline": "Theater review:  Well, I'll Let You Go (★★★★★) is a mourning glory",
+      "publishDate": "2026-06-11",
+      "matched": [
+        "well-ill-let-you-go-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://www.timeout.com/newyork/theater/well-ill-let-you-go"
       ]
     },
     {
@@ -629,27 +642,7 @@
       ]
     }
   ],
-  "ambiguous": [
-    {
-      "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
-      "headline": "A Christmas Carol the Musical | Players Theatre | Theater in New York",
-      "publishDate": "2026-12-03",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-christmas-carol-off-broadway-2026",
-        "a-christmas-carol-the-musical-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "a-christmas-carol-2022",
-        "a-christmas-carol-2019",
-        "a-christmas-carol-2001",
-        "a-christmas-carol-1994",
-        "a-christmas-carol-1991",
-        "players-1978"
-      ]
-    }
-  ],
+  "ambiguous": [],
   "catalogGaps": [
     {
       "url": "https://www.timeout.com/newyork/theater/off-broadway-shows-new-york-theater-reviews-tickets-and-listings",
@@ -1744,17 +1737,6 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://www.timeout.com/newyork/theater/lost-in-del-valle",
-      "headline": "Lost in Del Valle | Theater in New York",
-      "publishDate": "2026-10-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "lost-in-del-valle-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.timeout.com/newyork/theater/downstate-1",
       "headline": "Downstate | Booth Theatre | Theater in New York",
       "publishDate": "2026-09-10",
@@ -1763,17 +1745,6 @@
       "matched": [],
       "outOfWindow": [
         "downstate-2026"
-      ]
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/well-ill-let-you-go",
-      "headline": "Well, I'll Let You Go | Theater in New York",
-      "publishDate": "2026-06-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "well-ill-let-you-go-off-broadway-2025"
       ]
     },
     {

@@ -1,55 +1,51 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-28T22:09:34.318Z",
+  "generatedAt": "2027-01-02T01:54:04.901Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 676,
-    "inWindow": 676,
+    "enumerated": 666,
+    "inWindow": 666,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 369,
+      "out-of-window": 56,
+      "held": 371,
       "not-review": 157,
       "held-unmatched": 24,
-      "catalog-gap": 50,
-      "out-of-window": 62,
-      "held-alt-url": 2,
-      "held-other-market": 1,
-      "gap": 10,
+      "catalog-gap": 49,
+      "gap": 7,
+      "held-alt-url": 1,
       "ambiguous": 1
     },
     "viaTitleVariant": {
-      "held": 20,
-      "gap": 1,
+      "held": 23,
       "not-review": 1
     },
-    "recall": 0.974,
-    "recallWithCatalog": 0.861
+    "recall": 0.982,
+    "recallWithCatalog": 0.869
   },
   "seasons": {
     "2026-27": {
-      "held": 39,
-      "not-review": 3,
+      "out-of-window": 1,
+      "held": 32,
+      "not-review": 2,
       "held-unmatched": 2,
-      "catalog-gap": 1,
-      "out-of-window": 2,
-      "held-alt-url": 1,
-      "held-other-market": 1
+      "catalog-gap": 1
     },
     "2025-26": {
       "out-of-window": 6,
-      "not-review": 21,
+      "not-review": 23,
       "catalog-gap": 4,
-      "gap": 5,
-      "held": 90,
+      "gap": 6,
+      "held": 101,
       "held-unmatched": 3
     },
     "2024-25": {
@@ -63,22 +59,21 @@
     "2023-24": {
       "not-review": 34,
       "catalog-gap": 7,
-      "gap": 3,
-      "held": 58,
+      "gap": 1,
+      "held": 61,
       "held-unmatched": 13,
-      "out-of-window": 11
+      "out-of-window": 10
     },
     "2022-23": {
-      "held": 66,
-      "catalog-gap": 11,
-      "out-of-window": 9,
-      "not-review": 23,
-      "gap": 2,
+      "held": 59,
+      "catalog-gap": 10,
+      "out-of-window": 5,
+      "not-review": 20,
       "ambiguous": 1
     },
     "2021-22": {
-      "not-review": 34,
-      "held": 52,
+      "not-review": 36,
+      "held": 54,
       "out-of-window": 14,
       "held-unmatched": 2,
       "catalog-gap": 14
@@ -91,15 +86,63 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 608,
+    "rowsInWindow": 625,
     "heldExcludedRows": 0,
-    "notEnumerated": 21,
-    "noUrl": 3,
+    "notEnumerated": 39,
+    "noUrl": 0,
     "samples": [
+      {
+        "showId": "a-raisin-in-the-sun-off-broadway-2022",
+        "url": "https://newyorktheater.me/2022/10/25/a-raisin-in-the-sun-review/",
+        "publishDate": "2022-10-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "almost-famous-2022",
+        "url": "https://newyorktheater.me/2022/11/03/almost-famous-broadway-review/",
+        "publishDate": "2022-11-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "america-who-hurt-you-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/17/america-who-hurt-you-review/",
+        "publishDate": "2026-09-17",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "and-juliet-2022",
+        "url": "https://newyorktheater.me/2022/11/17/juliet-broadway-review-britney-shakespears/",
+        "publishDate": "2022-11-17",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "beyond-the-stardust-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/16/beyond-the-stardust-at-the-flea/",
+        "publishDate": "2026-09-16",
+        "why": "not-enumerated"
+      },
       {
         "showId": "dead-outlaw-2025",
         "url": "https://newyorktheater.me/2025/04/27/dead-outlaw-opens-on-broadway/",
         "publishDate": "2025-04-27",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "degenerates-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/29/degenerates-review/",
+        "publishDate": "2026-09-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "degenerates-return-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/29/degenerates-review/",
+        "publishDate": "2026-09-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "delirium-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/26/delirium-review/",
+        "publishDate": "2026-09-26",
         "why": "not-enumerated"
       },
       {
@@ -133,6 +176,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "hells-kitchen-2024",
+        "url": "https://newyorktheater.me/2024/04/20/hells-kitchen-opens-on-broadway/",
+        "publishDate": "2024-04-20",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "hold-on-to-me-darling-off-broadway-2024",
         "url": "https://newyorktheater.me/2024/10/16/hold-on-to-me-darling-adam-driver-is-the-celebrity-draw/",
         "publishDate": "2024-10-16",
@@ -142,6 +191,12 @@
         "showId": "how-is-it-that-we-live-or-shakey-jake-alice-off-broadway-2025",
         "url": "https://newyorktheater.me/2025/02/22/how-is-it-that-we-live-or-shakey-jake-alice-whats-the-frequency-lenneth/",
         "publishDate": "2025-02-22",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "how-shakespeare-saved-my-life-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/27/how-shakespeare-saved-my-life-review/",
+        "publishDate": "2026-09-27",
         "why": "not-enumerated"
       },
       {
@@ -157,27 +212,27 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "macbeth-1981",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "macbeth-1988",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "macbeth-2000",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
+        "showId": "kimberly-akimbo-2022",
+        "url": "https://newyorktheater.me/2022/11/10/kimberly-akimbo-broadway-review/",
+        "publishDate": "2022-11-10",
+        "why": "not-enumerated"
       },
       {
         "showId": "melissa-etheridge-my-window-2023",
         "url": "https://newyorktheater.me/2023/09/28/melissa-etheridge-my-window-revier/",
         "publishDate": "2023-09-28",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mike-birbiglia-the-old-man-and-the-pool-2022",
+        "url": "https://newyorktheater.me/2022/11/13/review-mike-birbiglia-the-old-man-the-pool/",
+        "publishDate": "2022-11-13",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/24/mrs-stern-wanders-the-prussian-state-library-review-hannah-arendt-and-the-friendly-nazi/",
+        "publishDate": "2026-09-24",
         "why": "not-enumerated"
       },
       {
@@ -187,9 +242,21 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "pre-existing-condition-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/09/14/pre-existing-condition-review/",
+        "publishDate": "2026-09-14",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "remember-this-the-lesson-of-jan-karski-off-broadway-2022",
         "url": "https://newyorktheater.me/2022/09/15/remember-this-the-lesson-of-jan-karski/",
         "publishDate": "2022-09-15",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "school-girls-or-the-african-mean-girls-play-2026",
+        "url": "https://newyorktheater.me/2026/09/28/school-girls-or-the-african-mean-girls-play-broadway-review/",
+        "publishDate": "2026-09-28",
         "why": "not-enumerated"
       },
       {
@@ -217,6 +284,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "topdog-underdog-2022",
+        "url": "https://newyorktheater.me/2022/10/20/topdog-underdog-broadway-review/",
+        "publishDate": "2022-10-20",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "triumph-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/10/11/triumph-by-caryl-churchill-at-the-public/",
         "publishDate": "2026-10-11",
@@ -229,15 +302,27 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "walking-with-ghosts-2022",
+        "url": "https://newyorktheater.me/2022/10/27/walking-with-ghosts-broadway-review-gabriel-byrne-performs-his-memoir/",
+        "publishDate": "2022-10-27",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "watch-me-walk-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/01/27/under-the-radar-watch-me-walk/",
         "publishDate": "2026-01-27",
         "why": "not-enumerated"
       },
       {
-        "showId": "what-we-did-before-our-moth-days-off-broadway-2026",
-        "url": "https://newyorktheater.me/2026/03/07/what-we-did-before-our-moth-days/",
-        "publishDate": "2026-03-07",
+        "showId": "where-we-belong-off-broadway-2022",
+        "url": "https://newyorktheater.me/2022/11/09/where-we-belong-review-a-native-american-who-identifies-with-caliban/",
+        "publishDate": "2022-11-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "you-will-get-sick-off-broadway-2022",
+        "url": "https://newyorktheater.me/2022/11/06/you-will-get-sick-review/",
+        "publishDate": "2022-11-07",
         "why": "not-enumerated"
       }
     ]
@@ -253,6 +338,29 @@
         "paranormal-activity-2026"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://newyorktheater.me/2026/03/28/teatro-la-plazas-hamlet-review/",
+      "headline": "Teatro La Plaza’s Hamlet Review.  Step aside Lord Olivier. Make room for Jaimlet.",
+      "publishDate": "2026-03-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
+      ]
     },
     {
       "url": "https://newyorktheater.me/2026/03/28/teatro-la-plazas-hamlet-review/",
@@ -324,72 +432,9 @@
       "outOfWindow": [
         "once-upon-a-mattress-1996"
       ]
-    },
-    {
-      "url": "https://newyorktheater.me/2024/04/17/the-wiz-broadway-review/",
-      "headline": "The Wiz Broadway Review",
-      "publishDate": "2024-04-17",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "the-wiz-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://newyorktheater.me/2024/02/22/jellys-last-jam-encores-review-and-videos/",
-      "headline": "Jelly’s Last Jam Encores Review and Videos",
-      "publishDate": "2024-02-22",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jellys-last-jam-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2023/02/27/the-sign-in-sidney-brusteins-window-review-lorraine-hansberrys-greenwich-village/",
-      "headline": "The Sign in Sidney Brustein’s Window Review. Lorraine Hansberry’s Greenwich Village",
-      "publishDate": "2023-02-27",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
-      ],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/10/25/a-raisin-in-the-sun-review/",
-      "headline": "A Raisin in the Sun Review: Lorraine Hansberry’s classic with some added scenes and characters",
-      "publishDate": "2022-10-25",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-raisin-in-the-sun-off-broadway-2022"
-      ],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
     }
   ],
   "heldAltUrl": [
-    {
-      "url": "https://newyorktheater.me/2026/09/10/other-desert-cities-original-broadway-review/",
-      "headline": "Other Desert Cities Original Broadway Review",
-      "publishDate": "2026-09-10",
-      "matched": [
-        "other-desert-cities-2026"
-      ],
-      "heldUrls": [
-        "https://newyorktheater.me/2026/10/18/other-desert-cities-broadway-review-julia-louis-dreyfus-spars/"
-      ]
-    },
     {
       "url": "https://newyorktheater.me/2025/06/24/duke-roya-review-repercussions-from-american-involvement-in-a-foreign-war/",
       "headline": "Duke & Roya Review. Repercussions from American Involvement in a Foreign War",
@@ -950,15 +995,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://newyorktheater.me/2022/11/06/my-broken-language-off-broadway-review-quiara-alegria-hudes-stages-her-memoir/",
-      "headline": "My Broken Language Off Broadway Review: Quiara Alegría Hudes Stages Her Memoir",
-      "publishDate": "2022-11-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://newyorktheater.me/2022/09/29/next-wave-festival-review-300-el-x-50-el-x-30-el/",
       "headline": "Next Wave Festival Review: 300 el x 50 el x 30 el",
       "publishDate": "2022-09-29",
@@ -1169,27 +1205,14 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://newyorktheater.me/2026/09/12/follies-broadway-review/",
-      "headline": "Follies Broadway Review",
-      "publishDate": "2026-09-12",
+      "url": "https://newyorktheater.me/2026/12/28/2026-in-review-the-big-stories-small-moments-great-performances-lost-lives-stageworthy-news/",
+      "headline": "2026 in Review: The Big Stories, Small Moments, Great Performances, Lost Lives. Stageworthy News",
+      "publishDate": "2026-12-28",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "follies-2011",
-        "follies-1971",
-        "follies-2001"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2026/09/08/clybourne-park-broadway-review/",
-      "headline": "Clybourne Park Broadway Review",
-      "publishDate": "2026-09-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "clybourne-park-2012"
+        "small-off-broadway-2026"
       ]
     },
     {
@@ -1436,17 +1459,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2024/04/18/suffs-broadway-review/",
-      "headline": "Suffs Broadway Review",
-      "publishDate": "2024-04-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "suffs-off-broadway-2022"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2024/04/07/the-four-lives-review-puppet-insects-humans-plants-and-minerals/",
       "headline": "The Four Lives Review. Puppet Insects, Humans, Plants and Minerals.",
       "publishDate": "2024-04-07",
@@ -1579,50 +1591,6 @@
       "matched": [],
       "outOfWindow": [
         "small-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/11/20/the-patient-gloria-review/",
-      "headline": "The Patient Gloria Review. Psychotherapy as Misogyny in Phallic Fringe Theater",
-      "publishDate": "2022-11-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "gloria-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/11/15/downstate-review-a-contrarians-play-about-pedophiles-and-punishment/",
-      "headline": "Downstate Review: A Contrarian’s Play About Pedophiles and Punishment",
-      "publishDate": "2022-11-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "downstate-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/10/26/straight-line-crazy-review-ralph-fiennes-as-robert-moses/",
-      "headline": "Straight Line Crazy Review. Ralph Fiennes as Robert Moses",
-      "publishDate": "2022-10-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/10/18/wuthering-heights-review-emily-bronte-to-a-rock-beat/",
-      "headline": "Wuthering Heights Review. Emily Bronte to a Rock Beat",
-      "publishDate": "2022-10-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wuthering-heights-off-broadway-2026"
       ]
     },
     {

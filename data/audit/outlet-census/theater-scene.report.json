@@ -1,77 +1,77 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-28T21:58:32.912Z",
+  "generatedAt": "2027-01-02T01:39:06.245Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2032,
-    "inWindow": 2032,
+    "enumerated": 2108,
+    "inWindow": 2108,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1170,
-      "held": 569,
+      "not-review": 1237,
+      "held": 579,
       "held-unmatched": 13,
       "catalog-gap": 48,
-      "gap": 55,
-      "held-alt-url": 160,
+      "held-alt-url": 163,
+      "gap": 51,
       "out-of-window": 17
     },
     "viaTitleVariant": {
-      "held": 26,
+      "held": 27,
       "held-alt-url": 7,
       "gap": 4,
       "not-review": 1
     },
-    "recall": 0.93,
-    "recallWithCatalog": 0.876
+    "recall": 0.936,
+    "recallWithCatalog": 0.882
   },
   "seasons": {
     "2026-27": {
-      "not-review": 194,
-      "held": 112,
+      "not-review": 268,
+      "held": 115,
       "held-unmatched": 3,
       "catalog-gap": 4,
-      "gap": 2,
-      "held-alt-url": 6
+      "held-alt-url": 6,
+      "gap": 1
     },
     "2025-26": {
-      "held": 175,
+      "held": 176,
       "held-unmatched": 2,
-      "not-review": 153,
+      "not-review": 152,
       "gap": 25,
       "catalog-gap": 12,
       "out-of-window": 2,
       "held-alt-url": 42
     },
     "2024-25": {
-      "not-review": 184,
+      "not-review": 183,
       "held-unmatched": 3,
-      "held": 95,
-      "held-alt-url": 47,
-      "gap": 15,
+      "held": 96,
+      "held-alt-url": 48,
+      "gap": 14,
       "catalog-gap": 6,
       "out-of-window": 4
     },
     "2023-24": {
-      "not-review": 194,
-      "held": 80,
+      "not-review": 191,
+      "held": 83,
       "held-unmatched": 2,
-      "held-alt-url": 28,
+      "held-alt-url": 30,
       "catalog-gap": 9,
       "out-of-window": 4,
-      "gap": 10
+      "gap": 8
     },
     "2022-23": {
-      "not-review": 210,
-      "held": 71,
+      "not-review": 209,
+      "held": 72,
       "held-unmatched": 1,
       "held-alt-url": 31,
       "gap": 3,
@@ -79,8 +79,8 @@
       "catalog-gap": 11
     },
     "2021-22": {
-      "not-review": 203,
-      "held": 36,
+      "not-review": 202,
+      "held": 37,
       "held-unmatched": 2,
       "catalog-gap": 6,
       "held-alt-url": 6
@@ -91,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 962,
+    "rowsInWindow": 991,
     "heldExcludedRows": 0,
-    "notEnumerated": 118,
+    "notEnumerated": 127,
     "noUrl": 0,
     "samples": [
       {
@@ -196,6 +196,12 @@
         "showId": "bug-2026",
         "url": "https://theaterscene.org/2026/01/bug/",
         "publishDate": "2026-01-08",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "bughouse-off-broadway-2026",
+        "url": "https://theaterscene.org/2026/03/bughouse/",
+        "publishDate": "2026-03-11",
         "why": "not-enumerated"
       },
       {
@@ -313,6 +319,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+        "url": "https://theaterscene.org/2026/05/heated-rivalry-the-unauthorized-musical-parody/",
+        "publishDate": "2026-05-26",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "hells-kitchen-2024",
         "url": "https://theaterscene.com/Hell-Kitchen-DD.html",
         "publishDate": null,
@@ -323,33 +335,10 @@
         "url": "https://www.theaterscene.net/musicals/offbway/high-spirits/tony-marinelli/",
         "publishDate": "2026-02-11",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "hillary-and-clinton-2019",
-        "url": "http://theaterscene.com/Hillary_and_Clinton.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "house-of-mcqueen-off-broadway-2025",
-        "url": "https://theaterscene.org/2025/09/house-of-mcqueen/",
-        "publishDate": "2025-09-09",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
-    {
-      "url": "https://theaterscene.com/reviews/the-hairy-ape/",
-      "headline": "The Hairy Ape",
-      "publishDate": "2026-11-27",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-hairy-ape-irish-repertory-theatre-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
     {
       "url": "https://theaterscene.com/reviews/the-dog-show-come-sit-stay/",
       "headline": "The Dog Show. Come. Sit. Stay.",
@@ -764,19 +753,6 @@
       ]
     },
     {
-      "url": "https://theaterscene.com/reviews/mrs-stern-wanders-the-prussian-state-library/",
-      "headline": "Mrs. Stern Wanders the Prussian State Library",
-      "publishDate": "2025-01-15",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://theaterscene.com/reviews/gatz/",
       "headline": "Gatz",
       "publishDate": "2024-11-27",
@@ -856,32 +832,6 @@
         "heart-of-rock-and-roll-2024"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/stereophonic/",
-      "headline": "Stereophonic",
-      "publishDate": "2024-04-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "stereophonic-2024"
-      ],
-      "outOfWindow": [
-        "stereophonic-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/teeth/",
-      "headline": "Teeth",
-      "publishDate": "2024-04-08",
-      "via": "date-resolved",
-      "held": [],
-      "matched": [
-        "teeth-playwrights-horizons-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "teeth-off-broadway-2024"
-      ]
     },
     {
       "url": "https://theaterscene.com/reviews/a-sign-of-the-times/",
@@ -1269,7 +1219,8 @@
         "bughouse-off-broadway-2026"
       ],
       "heldUrls": [
-        "https://www.theaterscene.net/plays/solo-plays/bughouse/joseph-pisano/"
+        "https://www.theaterscene.net/plays/solo-plays/bughouse/joseph-pisano/",
+        "https://theaterscene.org/2026/03/bughouse/"
       ]
     },
     {
