@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10380-g",
+  "planId": "573d623d-3cca-4e22-b793-e925daf75dea",
+  "status": "pending",
+  "createdAt": "2027-01-02T06:53:34.618Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Around the Town Chicago: clear two false byline flags whose flagged name is the stored critic (BRO-10380)",
+    "steps": [
+      "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText",
+      "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json: extractedByline",
+      "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json: misattributedFullText",
+      "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json: extractedByline"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "misattributedFullText",
+        "oldValue": true,
+        "newValue": false,
+        "description": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "extractedByline",
+        "oldValue": "Frank Meccia",
+        "newValue": null,
+        "description": "frozen-marriott-regional-2026/around-the-town-chicago--frank-meccia.json: extractedByline"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "misattributedFullText",
+        "oldValue": true,
+        "newValue": false,
+        "description": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json: misattributedFullText"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "extractedByline",
+        "oldValue": "Frank Meccia",
+        "newValue": null,
+        "description": "passing-strange-regional-2023/around-the-town-chicago--frank-meccia.json: extractedByline"
+      }
+    ]
+  }
+}
