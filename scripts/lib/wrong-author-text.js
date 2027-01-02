@@ -9,7 +9,9 @@
  *
  * Pure: callers read and write the files.
  */
-const { hasExcerpt } = require('./excerpt-fields');
+const { getExcerpts } = require('./excerpt-fields');
+const { DEFAULT_MIN_TEXT_LENGTH } = require('./scorable-text');
+const { isBylineAttestedInText } = require('./byline-attestation');
 const { isPlaceholderCritic } = require('./cross-outlet-pair-policy');
 const { sixWordRuns, runOverlap } = require('./same-text-across-outlets');
 const { areSameCriticFuzzy } = require('./review-guards');
@@ -30,7 +32,9 @@ function findTextOwner(target, colleagues) {
   if (d._locked === true) return { ok: false, reason: 'locked' };
   if (!d.fullText) return { ok: false, reason: 'holds no text' };
   if (isPlaceholderCritic(d.criticName)) return { ok: false, reason: 'no critic name, so the text may be its own' };
-  if (!hasExcerpt(d)) return { ok: false, reason: 'no excerpt of its own to fall back on' };
+  if (getExcerpts(d).join(' ').length < DEFAULT_MIN_TEXT_LENGTH) return { ok: false, reason: 'no excerpt of its own long enough to score' };
+  // Shared text cannot say which of the two wrote it; a byline can.
+  if (isBylineAttestedInText(d.criticName, d.fullText)) return { ok: false, reason: 'its own critic signs this text' };
   const runs = sixWordRuns(d.fullText);
   let best = null;
   for (const { file, data } of colleagues) {

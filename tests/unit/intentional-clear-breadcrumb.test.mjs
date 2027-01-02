@@ -532,10 +532,14 @@ test('restore decision: apply-audit-flags.js wrong-author strip is NOT reverted 
   }
 });
 
-test('fullTextWrongAuthor breadcrumb does NOT extend to llmScore/llmMetadata (apply-audit-flags.js does not clear those)', () => {
+test('fullTextWrongAuthor breadcrumb covers llmScore/llmMetadata too, and only while fresh (BRO-10429)', () => {
+  // apply-audit-flags.js now drops them: the rebuild fell back to llmScore, so the other writer's score stayed live.
   const cleared = { fullTextWrongAuthor: true, fullTextWrongAuthorAt: wrongAuthorToday };
-  assert.equal(isIntentionalClear('llmScore', cleared), false);
-  assert.equal(isIntentionalClear('llmMetadata', cleared), false);
+  for (const field of ['llmScore', 'llmMetadata']) {
+    assert.equal(isIntentionalClear(field, cleared), true);
+    assert.equal(isIntentionalClear(field, { ...cleared, fullTextWrongAuthorAt: '2020-01-01T00:00:00.000Z' }), false, 'an old stamp never hides later data loss');
+    assert.equal(isIntentionalClear(field, { fullTextWrongAuthor: true }), false);
+  }
 });
 
 test('collect-review-texts.js / byline-backfill.js reset paths clear fullTextWrongAuthor(+At) together', () => {

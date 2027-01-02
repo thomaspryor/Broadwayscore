@@ -1345,8 +1345,8 @@ const CLEAR_BREADCRUMBS = {
   // texts calls opening-night-express.yml makes (and any immediate retry)
   // while still expiring long before it could mask a later real bug.
   assignedScore: (d) => _freshStaleScoredBeforeOpening(d) || _freshFullTextWrongAuthor(d) || _freshStaleTextVerdictScoreParked(d),
-  llmScore: (d) => _freshStaleScoredBeforeOpening(d) || _freshStaleTextVerdictScoreParked(d),
-  llmMetadata: _freshStaleScoredBeforeOpening,
+  llmScore: (d) => _freshStaleScoredBeforeOpening(d) || _freshFullTextWrongAuthor(d) || _freshStaleTextVerdictScoreParked(d),
+  llmMetadata: (d) => _freshStaleScoredBeforeOpening(d) || _freshFullTextWrongAuthor(d),
   ensembleData: (d) => _freshStaleScoredBeforeOpening(d) || _freshFullTextWrongAuthor(d) || _freshStaleTextVerdictScoreParked(d),
   adjudicatedScore: (d) => _freshStaleTextVerdictScoreParked(d) || _freshAdjudicationInvalidated(d),
   adjudicationNote: _freshAdjudicationInvalidated,

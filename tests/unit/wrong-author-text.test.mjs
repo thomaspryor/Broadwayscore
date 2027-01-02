@@ -7,12 +7,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
-const { findTextOwner, setAsideWrongAuthorText } = require('../../scripts/lib/wrong-author-text.js');
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+const { findTextOwner } = require('../../scripts/lib/wrong-author-text.js');
+const { isIntentionalClear } = require('../../scripts/lib/review-write-guard.js');
 const { isFullTextWrongAuthorActive } = require('../../scripts/lib/review-guards.js');
 
 const prose = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${(i * 7919) % 997}`).join(' ');
 const rec = (criticName, fullText, extra = {}) => ({ criticName, fullText, outletId: 'paper', ...extra });
-const victim = () => rec('Ada Quill', prose('lamp'), { dtliExcerpt: 'A bright evening, says Quill.', llmPullQuote: 'A line by Marsh.', assignedScore: 88, ensembleData: { a: 1 } });
+const victim = () => rec('Ada Quill', prose('lamp'), { dtliExcerpt: 'A bright evening in a small house, and Quill would happily go again.', llmPullQuote: 'A line by Marsh.', assignedScore: 88, llmScore: { score: 88 }, llmMetadata: { m: 1 }, scoreSource: 'llm-v6', ensembleData: { a: 1 } });
 const owner = { file: 'other--ben-marsh.json', data: rec('Ben Marsh', `Menu Search ${prose('lamp')}`) };
 
 test('a colleague with the same text is named as the owner', () => {
@@ -27,6 +29,8 @@ test('never touched: own text, same critic elsewhere, no excerpt to fall back on
   assert.equal(t(victim(), [{ file: 'x.json', data: rec('Ada Quill', prose('lamp')) }]), false, 'a reprint by the same critic is not a mix-up');
   assert.equal(t(victim(), [{ file: 'x.json', data: rec('Ada Quil', prose('lamp')) }]), false, 'nor is a misspelling of the name');
   assert.equal(t({ ...victim(), dtliExcerpt: null }), false);
+  assert.equal(t({ ...victim(), dtliExcerpt: 'Too short.' }), false, 'the scorer would refuse it');
+  assert.equal(t({ ...victim(), fullText: `By Ada Quill ${prose('lamp')}` }), false, 'a signed text is its own');
   assert.equal(t({ ...victim(), criticName: 'Unknown' }), false);
   assert.equal(t({ ...victim(), _locked: true }), false);
 });
@@ -56,7 +60,9 @@ test('apply-audit-flags --files writes all or nothing, and only with --apply', (
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   const d = JSON.parse(fs.readFileSync(path.join(dir, 'lamp-2020/paper--ada-quill.json'), 'utf8'));
   assert.equal(d.fullText, undefined);
-  assert.equal(d.assignedScore, undefined);
+  for (const k of ['assignedScore', 'llmScore', 'llmMetadata', 'scoreSource', 'ensembleData']) assert.equal(d[k], undefined, k);
+  // The same job's push step compares with the committed copy; it must not bring the borrowed score back.
+  for (const k of ['fullText', 'assignedScore', 'llmScore', 'llmMetadata', 'ensembleData']) assert.equal(isIntentionalClear(k, d), true, `${k} stays cleared`);
   assert.equal(d.contentTier, 'excerpt');
   assert.equal(d.needsRescore, true, 'the scorer queue takes only true, never a label');
   assert.equal(d.llmPullQuote, undefined, 'the other writer is not quoted');

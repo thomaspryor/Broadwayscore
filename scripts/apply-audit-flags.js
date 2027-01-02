@@ -21,6 +21,7 @@ const path = require('path');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { markRescoreFlagged } = require('./lib/rescore-lifecycle');
 const { markRescoreNeeded } = require('./lib/rescore-flagging');
 const { findTextOwner } = require('./lib/wrong-author-text');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
@@ -63,6 +64,9 @@ function setAsideWrongAuthorText(filePath, data, mismatch) {
   // Clear scores computed from wrong fullText
   delete data.assignedScore;
   delete data.ensembleData;
+  delete data.llmScore; // the rebuild falls back to this one (BRO-10429)
+  delete data.llmMetadata;
+  delete data.scoreSource;
   delete data.scoringModel;
   delete data.scoringTimestamp;
   delete data.llmPullQuote; // the other writer's line
@@ -239,7 +243,9 @@ if (audit.apContentDetections && audit.apContentDetections.length > 0) {
     if (!dryRun) {
       data.fullTextWrongAuthor = true;
       data._authorMismatch = `AP wire content detected in non-AP file: ${det.signal}`;
-      markRescoreNeeded(data, 'ap-content-detected', undefined, { requeue: true });
+      // A label, not true, on purpose: the AP text is still in fullText and the scorer would read it.
+      data.needsRescore = 'ap-content-detected';
+      markRescoreFlagged(data);
 
       safeWriteReview(filePath, data);
     }
