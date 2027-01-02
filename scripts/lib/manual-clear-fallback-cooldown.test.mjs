@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { isInFallbackCooldown, COOLDOWN_MS, MAX_BACKOFF_MS } = require('./manual-clear-fallback-cooldown.js');
+const { getBestTextForScoring } = require('./text-quality.js');
 
 const NOW = new Date('2026-07-26T12:00:00Z').getTime();
 
@@ -56,7 +57,8 @@ test('a failure caused only by a flag that has since been cleared no longer bloc
     manualClearFallbackAbandoned: true,
   };
   for (const flag of ['misattributedFullText', 'wrongShow', 'wrongProduction', 'showNotMentioned']) {
-    const d = { ...gaveUp, manualClearFallbackFailureReason: `Skipped fullText (${flag} flag). No usable text found` };
+    const d = { ...gaveUp, manualClearFallbackFailureReason: getBestTextForScoring({ [flag]: true, fullText: gaveUp.fullText }).reasoning };
+    assert.match(d.manualClearFallbackFailureReason, new RegExp(flag));
     assert.equal(isInFallbackCooldown({ ...d, [flag]: false }, NOW), false, `${flag} cleared`);
     assert.equal(isInFallbackCooldown(d, NOW), false, `${flag} removed`);
     assert.equal(isInFallbackCooldown({ ...d, [flag]: true }, NOW), true, `${flag} still set`);
