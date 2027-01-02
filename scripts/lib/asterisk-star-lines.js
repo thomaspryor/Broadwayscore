@@ -40,4 +40,7 @@ function asteriskStarLine(text, showTitle) {
   return own.length === 1 ? score(own[0]) : null;
 }
 
-module.exports = { asteriskStarLine };
+/** Outlets whose ratings are these lines. The nightly star check reads this too: until it did, a readable star was never stored. */
+const ASTERISK_LINE_OUTLETS = new Set(['la-voce-di-new-york']);
+
+module.exports = { asteriskStarLine, ASTERISK_LINE_OUTLETS };

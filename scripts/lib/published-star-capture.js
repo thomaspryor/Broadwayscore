@@ -21,6 +21,7 @@
  */
 
 const { extractScore, extractLeadEmojiStars, KNOWN_STAR_OUTLETS, OUTLET_EXTRACTORS } = require('./score-extractors');
+const { ASTERISK_LINE_OUTLETS } = require('./asterisk-star-lines');
 const { AGGREGATOR_SCORE_SOURCES } = require('./review-normalization');
 
 const MIN_TEXT_LENGTH = 100;
@@ -87,7 +88,7 @@ function findPublishedStarInText(data, ctx = {}) {
       originalScoreNormalized: emoji.normalizedScore,
     };
   }
-  if (!KNOWN_STAR_OUTLETS.has(outletId) && !hasRealExtractor(outletId)) return null;
+  if (!KNOWN_STAR_OUTLETS.has(outletId) && !ASTERISK_LINE_OUTLETS.has(outletId) && !hasRealExtractor(outletId)) return null;
   let found;
   try {
     // The show record's title, not data.showTitle: older files have none, and

@@ -63,3 +63,14 @@ test('a bare "4/5" in text is not treated as a published star', () => {
   const data = { outletId: 'timeout', fullText: `${PROSE} We saw it on 4/5 and left at the interval.` };
   assert.equal(findPublishedStarInText(data), null);
 });
+
+test('La Voce: the rating printed in asterisks and words is stored, each show its own (BRO-10468)', () => {
+  const one = { outletId: 'la-voce-di-new-york', fullText: `***/***** (three stars out of five)\n\n${PROSE}` };
+  assert.equal(capturePublishedStar(one, { show: { title: 'The Long Test' } }), true);
+  assert.equal(one.originalScore, '3/5 stars');
+  const two = `First Play . At the Alpha Theatre\n\n/ (four stars out of five)\n\n${PROSE}\n\nSecond Play . At the Beta Theatre\n\n/ (two stars out of five)\n\n${PROSE}`;
+  const star = (title) => findPublishedStarInText({ outletId: 'la-voce-di-new-york', fullText: two }, { show: { title } })?.originalScore;
+  assert.equal(star('Second Play'), '2/5 stars');
+  assert.equal(star('First Play'), '4/5 stars');
+  assert.equal(star('Third Play'), undefined, 'several ratings, none clearly this show\'s');
+});

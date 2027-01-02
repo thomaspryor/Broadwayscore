@@ -2525,8 +2525,9 @@ function extractScore(html, text, outletId, showTitle) {
   if (roundup !== undefined) return roundup && { ...roundup, outlet: outletId };
 
   // BRO-10468: La Voce's "***/***** (three stars out of five)", this show's own when the column rates several.
-  if (outletId === 'la-voce-di-new-york') {
-    const line = require('./asterisk-star-lines').asteriskStarLine(text, showTitle);
+  const { ASTERISK_LINE_OUTLETS, asteriskStarLine } = require('./asterisk-star-lines');
+  if (ASTERISK_LINE_OUTLETS.has(outletId)) {
+    const line = asteriskStarLine(text, showTitle);
     if (line !== undefined) return line && { ...line, outlet: outletId };
   }
 
