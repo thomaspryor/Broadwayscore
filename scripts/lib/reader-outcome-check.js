@@ -17,12 +17,18 @@ const MAX_REOPENS = 2;
 const MAX_PUSHES = 2;
 const ESCALATE_OPEN_HOURS = 72;
 const MAX_STARTS_PER_DAY = 5;
+const { foldDiacritics } = require('./title-match.js');
+
 const HOLD_EMAIL_HOURS = 6;
 // On a report this check opened or reopened: its card may jump the queue however old the report is.
 const NOT_DONE_LABEL = 'reader-not-done';
 // The longest show pages (Hamilton) are about 17,000 characters; what is cut off here reads as missing from the site.
 const PAGE_CHARS = 24000;
-const STATUSES = new Set(['done', 'not_done', 'cannot_tell']);
+const STATUSES = new Set(['done', 'not_done', 'cannot_tell', 'withdrawn', 'refused']);
+// Settled without anything on the page to show for it: the reader took it back, or our notes prove it does not belong.
+const ANSWERED = new Set(['withdrawn', 'refused']);
+const LATER_DAYS = 14;
+const MAX_LATER = 5;
 
 const flat = (s) => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -34,8 +40,29 @@ function pageText(html, max = PAGE_CHARS) {
   return decode(String(html || '').replace(/<(script|style|noscript|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
+// Cheap on purpose: it only picks which later messages the model reads, the model decides whether one takes the ask back.
+const TAKES_BACK = /\b(?:disregard|ignore|never ?mind|scratch that|retract|withdraw|take (?:it|that) back|my (?:mistake|bad|error)|i was wrong|(?:is|was|were|are) (?:actually |already |in fact )?(?:accurate|correct|right)|sorry|apolog\w+|false alarm|cancel|no longer need)\b/i;
+const showKey = (s) => flat(foldDiacritics(s)).replace(/[^a-z0-9]+/g, ' ').replace(/^(?:the|a|an) /, '').trim();
+
 /**
- * @param {{message: string, show?: string, askedAt: string, today: string, pages: {url: string, text: string|null}[], productions: string[], notes: string[]}} c
+ * What the same person wrote after this message, oldest first: "disregard my last report" settles it (#1277, #1278).
+ * Only messages on the same show or with take-back wording: unrelated ones made the models list their asks here too (#1264).
+ * @param {{id: string, email?: string, askedAt: string, show?: string, message: string}} m
+ */
+function laterFrom(m, messages) {
+  const who = (x) => String(x.email || '').trim().toLowerCase();
+  const at = Date.parse(m.askedAt);
+  if (!who(m)) return [];
+  const same = (o) => showKey(m.show) && showKey(o.show) === showKey(m.show);
+  const mine = messages.filter((o) => o.id !== m.id && who(o) === who(m) && Date.parse(o.askedAt) > at && Date.parse(o.askedAt) - at < LATER_DAYS * 24 * HOUR);
+  return mine.filter((o) => same(o) || TAKES_BACK.test(flat(o.message)))
+    .sort((a, b) => Date.parse(a.askedAt) - Date.parse(b.askedAt)).slice(-MAX_LATER)
+    // "my last report" means the one just before it, so the model is told how many came in between.
+    .map((o) => ({ askedAt: o.askedAt, show: o.show || '', message: String(o.message).slice(0, 1500), between: mine.filter((x) => Date.parse(x.askedAt) < Date.parse(o.askedAt)).length }));
+}
+
+/**
+ * @param {{message: string, show?: string, askedAt: string, today: string, pages: {url: string, text: string|null}[], productions: string[], notes: string[], later?: {askedAt: string, show: string, message: string}[]}} c
  */
 function buildPrompt(c) {
   return `A reader wrote to a theater review website. Decide whether the live site now gives them what they asked for.
@@ -62,28 +89,48 @@ WHAT OUR OWN NOTES CLAIM (these have been wrong before; a claim is not proof):
 =====
 ${c.notes.length ? c.notes.map((n) => String(n).slice(0, 1500)).join('\n---\n') : '(none)'}
 =====
-
-List each separate thing the reader asked for or reported as wrong, including every fact they gave that our page should match (dates, theater, whether it is a play or musical, who wrote a review). Praise, sales pitches and partnership offers are not asks.
+${c.later && c.later.length ? `
+THE SAME READER'S LATER MESSAGES (only for seeing whether they took something back; each is checked on its own, so nothing asked for only here goes in your list):
+=====
+${c.later.map((l) => `[${l.askedAt}${l.show ? `, show field: ${l.show}` : ''}${l.between ? `; they sent ${l.between} other message(s) between the one at the top and this` : ''}]\n${l.message}`).join('\n---\n')}
+=====
+` : ''}
+List each separate thing the reader asked for or reported as wrong in the message at the top, including every fact they gave that our page should match (dates, theater, whether it is a play or musical, who wrote a review). Praise, sales pitches and partnership offers are not asks. A message that only takes back or apologizes for an earlier report asks for nothing: give an empty list, and do not list what the earlier report had asked for.
 For each, the status:
 - "done": the live pages show it. Copy the exact words from a live page that prove it into "quote" (one unbroken stretch, 5 to 200 characters).
 - "not_done": the live pages show it is still missing or still wrong, or the right production has no page.
+${c.later && c.later.length ? `- "withdrawn": in a later message the same reader took this very ask back, or said our page was right after all. Copy their words that say so into "quote". A later message about something else withdraws nothing. "My last report" with no show named means the message just before it, not an older one.
+` : ''}- "refused": our notes prove that what the reader wanted does not belong on any of our pages. The notes must name the outside page or article that was looked at and the facts found on it (theater or city, and dates) that tie it to a production we have no page for. Copy the exact words with those facts into "quote". A bare "another production", "wrong show" or "not eligible" is not proof, and if the facts fit a production that has a page here it is "not_done".
 - "cannot_tell": it is about something these pages would not show (a menu, search, the app, another page), or the evidence is unclear.
 A page for a different production of the same title does not count. A show that has since closed, or a date that has since moved for a stated reason, is not a failure.
 Our pages list audience scores by source, each with its own percentage and count: Show Score, Mezzanine, Theatr, Bway.com, Reddit. "Show-Score reviews" means the source called Show Score: only a line like "Show Score 92% 1.5K reviews" on the right production's page is that, never another source's count, the critic score or a total. The number a reader gives is from memory or another site: a count of the same rough size (1.5K for "over 2,000") is "done"; no Show Score line at all is "not_done".
 Do not list a link sent as proof, or background they mention in passing, as an ask.
-A missing show, production, review, picture, rating or fact is "not_done" even when our notes give a reason for refusing it, unless the notes say the owner decided so.
+A missing show, production, review, picture, rating or fact is "not_done" even when our notes give a reason for refusing it, unless it is "withdrawn" or "refused" as defined above, or the notes say the owner decided so ("cannot_tell").
 A fact our data file has right that the page simply does not display (a first preview date once a show has opened) is "cannot_tell".
 A score or rating within 10 points of the one the reader wanted is "done".
 A disagreement about a judgement (what score a review deserves, a critic's tier, how a theater is classified) is "cannot_tell" once our notes answer it with a reason; so is any question or opinion about our rules.
 When none of these pages is about the thing the reader means, use "cannot_tell", unless the ask was to add that very show or production.
 
 Reply with JSON only:
-{"asks":[{"ask":"short, no names or contact details of the reader","status":"done|not_done|cannot_tell","quote":"exact words from a live page, or empty","why":"one sentence"}]}
+{"asks":[{"ask":"short, no names or contact details of the reader","status":"done|not_done|cannot_tell|withdrawn|refused","quote":"exact words from a live page, the later message or the notes, or empty","why":"one sentence"}]}
 An empty list means nothing was asked.`;
 }
 
-/** The model's list, or null when unreadable. A "done" whose quote is not on a live page becomes cannot_tell. */
-function parseAsks(reply, pages) {
+/**
+ * Words in our notes that name a fact someone looked up: a year and a venue, not "another production". The day we
+ * checked and the year in one of our own links say nothing about the other production, so they do not count.
+ */
+function namesEvidence(quote) {
+  const facts = quote.replace(/https?:\/\/\S+/g, ' ').replace(/\b20\d\d-\d\d-\d\d\S*/g, ' ');
+  return /\b(?:1[89]|20)\d\d\b/.test(facts) && /\b(?:theat(?:er|re)s?|playhouse|opera house|hall|arena|auditorium|cent(?:er|re)|stage|festival|studio|college|university)\b/.test(facts);
+}
+
+/**
+ * The model's list, or null when unreadable. A "done" whose quote is not on a live page becomes cannot_tell. A
+ * "withdrawn" or "refused" whose words are not in the reader's later message or our notes stays not_done: six real
+ * reviews were once refused as "another production" with nothing behind it.
+ */
+function parseAsks(reply, pages, { later = [], notes = [] } = {}) {
   const m = String(reply || '').match(/\{[\s\S]*\}/);
   if (!m) return null;
   let j;
@@ -95,7 +142,11 @@ function parseAsks(reply, pages) {
     if (!a || !STATUSES.has(a.status)) return null;
     const quote = flat(a.quote);
     const proven = quote.length >= 5 && live.some((t) => t.includes(quote));
-    out.push({ ask: String(a.ask || '').slice(0, 200), why: String(a.why || '').slice(0, 300), status: a.status === 'done' && !proven ? 'cannot_tell' : a.status });
+    let status = a.status;
+    if (status === 'done' && !proven) status = 'cannot_tell';
+    if (status === 'withdrawn' && !(quote.length >= 5 && later.some((l) => flat(l.message).includes(quote)))) status = 'not_done';
+    if (status === 'refused' && !(namesEvidence(quote) && notes.some((n) => flat(n).includes(quote)))) status = 'not_done';
+    out.push({ ask: String(a.ask || '').slice(0, 200), why: String(a.why || '').slice(0, 300), status });
   }
   return out;
 }
@@ -105,7 +156,8 @@ function overall(asks) {
   if (!asks) return null;
   if (asks.length === 0) return 'nothing_asked';
   if (asks.some((a) => a.status === 'not_done')) return 'not_done';
-  return asks.every((a) => a.status === 'done') ? 'done' : 'cannot_tell';
+  if (asks.every((a) => ANSWERED.has(a.status))) return 'answered';
+  return asks.every((a) => a.status === 'done' || ANSWERED.has(a.status)) ? 'done' : 'cannot_tell';
 }
 
 /**
@@ -157,6 +209,7 @@ function decide(s) {
   if (!s.verdict) return { action: 'wait', why: 'no usable answer from the models' };
   if (s.verdict === 'done') return { action: 'settled', why: 'seen on the live site' };
   if (s.verdict === 'nothing_asked') return { action: 'settled', why: 'nothing was asked' };
+  if (s.verdict === 'answered') return { action: 'settled', why: 'the reader took it back, or our notes prove it does not belong' };
   if (!s.issue) return { action: 'open', why: 'asked for something and no work was ever started' };
   if (s.verdict === 'cannot_tell') return { action: 'settled', why: 'closed with a note; the show pages cannot show it either way' };
   // The site can lag a close by a deploy.
@@ -194,4 +247,11 @@ function holdsEmail(state, issue, now = Date.now()) {
   return !mine.every((e) => e.settled && e.round === roundOf(issue));
 }
 
-module.exports = { NOT_DONE_LABEL, HOUR, STALLED_HOURS, MAX_REOPENS, pageText, buildPrompt, parseAsks, overall, combine, needsTiebreak, buildTiebreakPrompt, pageExtras, decide, roundOf, isDue, byTurn, startedLastDay, holdsEmail, MAX_PUSHES, MAX_STARTS_PER_DAY, HOLD_EMAIL_HOURS };
+/** The check settled this report with nothing changed on the site (taken back, or never ours): its reply must not say "fixed". */
+function settledUnchanged(state, issue) {
+  const mine = Object.values((state && state.entries) || {}).filter((e) => e.issue === issue.number && e.round === roundOf(issue));
+  // The message that took it back asks for nothing, whether it sits on this report or on its own (#1278).
+  return mine.length > 0 && mine.every((e) => e.settled && ['answered', 'nothing_asked'].includes(e.verdict));
+}
+
+module.exports = { laterFrom, settledUnchanged, NOT_DONE_LABEL, HOUR, STALLED_HOURS, MAX_REOPENS, pageText, buildPrompt, parseAsks, overall, combine, needsTiebreak, buildTiebreakPrompt, pageExtras, decide, roundOf, isDue, byTurn, startedLastDay, holdsEmail, MAX_PUSHES, MAX_STARTS_PER_DAY, HOLD_EMAIL_HOURS };

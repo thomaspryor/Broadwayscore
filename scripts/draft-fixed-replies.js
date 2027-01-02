@@ -37,7 +37,7 @@ const FF = require('./lib/fixed-followup.js');
 const { groupByReader } = require('./lib/feedback-reader-groups.js');
 const WC = require('./lib/wider-check.js');
 const { CARDED_LABEL } = require('./lib/parked-feedback.js');
-const { holdsEmail } = require('./lib/reader-outcome-check.js');
+const { holdsEmail, settledUnchanged } = require('./lib/reader-outcome-check.js');
 
 const REPO = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
 const BASE = 'https://broadwayscorecard.com';
@@ -152,9 +152,20 @@ function checkLive(sha) {
  * after the fix is live, which is what "live" means for a data fix that has no
  * commit of its own in this repo.
  */
-async function firstMainCommitAfter(iso, token) {
-  const list = await ghGet(`/repos/${REPO}/commits?sha=main&since=${encodeURIComponent(iso)}&per_page=100`, token);
-  return Array.isArray(list) && list.length ? list[list.length - 1].sha : null;
+async function firstMainCommitAfter(iso, token, get = ghGet) {
+  // GitHub lists newest first. Main gets hundreds of commits a day, so the last row of one page is a commit made
+  // hours later, and a fix that was live for hours kept reading as "not live yet" (BRO-10427's reader, 2027-01-02).
+  const oldest = async (until) => {
+    let last = null;
+    for (let page = 1; page <= 20; page++) {
+      const list = await get(`/repos/${REPO}/commits?sha=main&since=${encodeURIComponent(iso)}${until ? `&until=${encodeURIComponent(until)}` : ''}&per_page=100&page=${page}`, token);
+      if (!Array.isArray(list) || !list.length) return last;
+      last = list[list.length - 1].sha;
+      if (list.length < 100) return last;
+    }
+    return last;
+  };
+  return (await oldest(new Date(Date.parse(iso) + 2 * 3600000).toISOString())) || oldest(null);
 }
 
 /** Reader reports in a state under either label, newest updates first, each once. */
@@ -220,7 +231,8 @@ async function main() {
       const reader = readerOf(issue);
       const comments = await ghComments(issue.number, token);
       const fixNote = FF.outcomeNote(WC.withoutWiderCheckLines(comments), issue.closed_at);
-      const kind = FF.outcomeKind(issue, fixNote);
+      const ended = FF.outcomeKind(issue, fixNote);
+      const kind = ended === 'fixed' && settledUnchanged(outcomes, issue) ? 'unchanged' : ended;
       const wider = WC.widerCheckFrom(comments, issue.closed_at);
       if (FF.isCoveredClose(issue) && WC.shouldReopen(issue, kind, fixNote, wider)) {
         console.log(`  #${issue.number}: closed without a wider check; ${dryRun ? 'would reopen' : 'reopening'}`);
@@ -340,5 +352,5 @@ async function main() {
   console.log(`Sent ${drafted} follow-up(s)`);
 }
 
-module.exports = { reopenForWiderCheck, GRACE_MIN, SKIP_LABELS, NEEDS_REVIEW_FROM, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
+module.exports = { firstMainCommitAfter, reopenForWiderCheck, GRACE_MIN, SKIP_LABELS, NEEDS_REVIEW_FROM, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });

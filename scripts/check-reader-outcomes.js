@@ -152,18 +152,19 @@ async function readShow(s, fetchImpl = fetch) {
   return `${text}${extras}`;
 }
 
-async function judge(msg, { issue, comments, shows, ask, tiebreak = null, now = Date.now(), page = readShow }) {
+async function judge(msg, { issue, comments, shows, ask, messages = [], tiebreak = null, now = Date.now(), page = readShow }) {
   // Anyone can comment on a public repo; only our own words count as our notes.
   const notes = comments.filter((c) => c.body && isOurs(c)).map((c) => c.body);
   const { look, others } = pickShows(msg, notes, shows);
   const pages = await Promise.all(look.map(async (s) => { const url = `${BASE}/show/${s.slug || s.id}`; const text = await page(s); return { url, text, facts: text && storedFacts(s) }; }));
-  const prompt = R.buildPrompt({ message: msg.message, show: msg.show, askedAt: msg.askedAt, today: new Date(now).toISOString().slice(0, 10), pages, productions: others.map(describeShow), notes: issue ? notes.slice(-4) : [] });
-  const answers = await Promise.all(ask.map(async (a) => { try { return R.parseAsks(await a(prompt), pages); } catch (e) { console.log(`  model error: ${String(e.message).slice(0, 80)}`); return null; } }));
+  const proof = { later: R.laterFrom(msg, messages), notes: issue ? notes.slice(-4) : [] };
+  const prompt = R.buildPrompt({ message: msg.message, show: msg.show, askedAt: msg.askedAt, today: new Date(now).toISOString().slice(0, 10), pages, productions: others.map(describeShow), ...proof });
+  const answers = await Promise.all(ask.map(async (a) => { try { return R.parseAsks(await a(prompt), pages, proof); } catch (e) { console.log(`  model error: ${String(e.message).slice(0, 80)}`); return null; } }));
   const words = answers.map(R.overall);
   let verdict = R.combine(words[0], words[1]);
   if (tiebreak && R.needsTiebreak(words[0], words[1])) {
     let third = null;
-    try { third = R.parseAsks(await tiebreak(R.buildTiebreakPrompt(prompt, answers)), pages); } catch (e) { console.log(`  tie-break error: ${String(e.message).slice(0, 80)}`); }
+    try { third = R.parseAsks(await tiebreak(R.buildTiebreakPrompt(prompt, answers)), pages, proof); } catch (e) { console.log(`  tie-break error: ${String(e.message).slice(0, 80)}`); }
     // No answer is no verdict: the next run asks again rather than settling on a guess.
     verdict = R.overall(third); words.push(verdict); answers.push(third);
   }
@@ -227,7 +228,8 @@ async function main(argv = process.argv.slice(2)) {
   const form = replay ? (readJSON(replay, {}).submissions || []) : await fetchForm(days).catch((e) => { formError = e.message; return []; });
   if (formError) console.log(`::warning::the form's inbox could not be read (${formError}); checking stored messages only`);
   else state.formReadAt = new Date(now).toISOString();
-  const messages = mergeMessages(form, replay ? {} : store.loadStore().entries)
+  const all = mergeMessages(form, replay ? {} : store.loadStore().entries);
+  const messages = all
     .filter((m) => now - Date.parse(m.askedAt) < days * 86400000 && (replay || Date.parse(m.askedAt) >= ACT_FROM))
     // A message the intake has not read yet is its job, until it is an hour late.
     .filter((m) => replay || processed.has(m.id) || now - Date.parse(m.askedAt) > R.HOUR);
@@ -256,7 +258,7 @@ async function main(argv = process.argv.slice(2)) {
       if (!issue || (issue.state !== 'open' && issue.state_reason !== 'duplicate')) {
         judged++;
         const comments = issue ? await gh('GET', `/repos/${REPO}/issues/${issue.number}/comments?per_page=100`) : [];
-        j = await judge(m, { issue, comments, shows, ask: [D.askOpenAI, D.askGemini], tiebreak: (p) => D.askOpenAI(p, { model: TIEBREAK_MODEL }), now });
+        j = await judge(m, { issue, comments, shows, messages: all, ask: [D.askOpenAI, D.askGemini], tiebreak: (p) => D.askOpenAI(p, { model: TIEBREAK_MODEL }), now });
       }
       if (j.verdict) answered++;
       let plan = R.decide({ verdict: j.verdict, issue, ageHours: age, closedHours, reopens: seen.reopens || 0, pushes: seen.pushes || 0 });
