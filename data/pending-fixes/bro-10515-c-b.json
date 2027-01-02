@@ -1,15 +1,15 @@
 {
   "issueNumber": "bro-10515-c-b",
-  "planId": "aa133b19-3412-4474-9fe8-e2b28a6419fc",
+  "planId": "2c812365-80c2-42ae-83f1-898ddcf9e2f4",
   "status": "pending",
-  "createdAt": "2027-01-02T02:49:15.059Z",
+  "createdAt": "2027-01-02T02:55:04.489Z",
   "afterPlan": "bro-10515-c",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Add 38 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 2 of 2)",
+    "summary": "Add 39 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 2 of 2)",
     "steps": [
       "BRO-10515: add pinocchio-watermill-regional-2026 (2 outlets)",
       "BRO-10515: add the-wind-in-the-willows-hull-truck-regional-2026 (2 outlets)",
@@ -23,7 +23,8 @@
       "BRO-10515: add the-bear-and-the-piano-rsc-regional-2026 (2 outlets)",
       "BRO-10515: add a-childs-christmas-in-wales-ustinov-bath-regional-2026 (2 outlets)",
       "BRO-10515: add a-christmas-carol-lowry-regional-2026 (2 outlets)",
-      "BRO-10515: add a-christmas-carol-social-hull-regional-2026 (2 outlets)"
+      "BRO-10515: add a-christmas-carol-social-hull-regional-2026 (2 outlets)",
+      "BRO-10515: add paranormal-activity-uk-tour-regional-2026 (11 outlets)"
     ],
     "riskLevel": "low",
     "actions": [
@@ -425,6 +426,40 @@
             "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull"
           ],
           "statusSource": "Runs to 2026-12-29 per the run lines of the linked reviews and the announced dates (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add paranormal-activity-uk-tour-regional-2026 (11 outlets)",
+        "show": {
+          "id": "paranormal-activity-uk-tour-regional-2026",
+          "slug": "paranormal-activity-uk-tour-regional-2026",
+          "title": "Paranormal Activity",
+          "venue": "Milton Keynes Theatre, Milton Keynes (UK and Ireland Tour)",
+          "openingDate": "2026-09-15",
+          "closingDate": "2027-06-12",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional",
+            "uk-tour"
+          ],
+          "city": "milton-keynes-uk",
+          "officialUrl": "https://paranormalonstage.com/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.thereviewshub.com/paranormal-activity-theatre-royal-glasgow/",
+            "https://www.westendbestfriend.co.uk/news/review-paranormal-activity-the-alexandra-tour",
+            "https://www.britishtheatreguide.info/reviews/paranormal-acti-the-lowry-salf-26217",
+            "https://northwestend.com/paranormal-activity-the-alexandra/"
+          ],
+          "statusSource": "Runs to 2027-06-12 per the run lines of the linked reviews and the announced dates (BRO-10515)"
         }
       }
     ]
