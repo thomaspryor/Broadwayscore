@@ -73,19 +73,24 @@ function setAsideWrongAuthorText(filePath, data, mismatch) {
 }
 
 /** --files mode: set aside a colleague's article on named records. Returns the exit code. */
-function applyNamedFiles(list, { expect, apply }) {
+function applyNamedFiles(names, { expect, apply }) {
+  const list = [...new Set(names)];
   const plan = [];
   for (const rel of list) {
-    const [showId, file] = rel.split('/');
+    const [, showId, file] = rel.match(/^([a-z0-9][\w-]*)\/([^/\\]+\.json)$/i) || [];
+    if (!file) { console.log(`  ✗ ${rel}: not <show>/<file>.json`); continue; }
     const dir = path.join(REVIEW_TEXTS_BASE, showId);
     const read = (f) => ({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) });
-    if (!file || path.basename(file) !== file || !fs.existsSync(path.join(dir, file))) { console.log(`  ✗ ${rel}: no such record`); continue; }
+    if (!fs.existsSync(path.join(dir, file))) { console.log(`  ✗ ${rel}: no such record`); continue; }
     const target = read(file);
     const owner = hasApprovedClear(target.data, 'fullTextWrongAuthor') ? { ok: false, reason: 'a person cleared this flag' }
       : findTextOwner(target, fs.readdirSync(dir).filter((f) => isReviewTextFile(f) && f !== file).map(read));
     console.log(owner.ok ? `  ${apply ? '✓' : '·'} ${rel}: ${Math.round(owner.shared * 100)}% of its text is in ${owner.file}` : `  ✗ ${rel}: ${owner.reason}`);
     if (owner.ok) plan.push({ rel, filePath: path.join(dir, file), data: target.data, owner });
   }
+  // The same text proves a mix-up, not who wrote it: the caller names the borrower. Naming both would wipe the owner too.
+  const both = plan.find((p) => plan.some((o) => o.rel === `${p.rel.split('/')[0]}/${p.owner.file}`));
+  if (both) { console.log(`✗ ${both.rel} and ${both.owner.file} are both listed; name only the one holding the other's article`); return 1; }
   if (plan.length !== list.length || plan.length !== expect) { console.log(`✗ ${plan.length} of ${list.length} record(s) passed, --expect=${expect}; nothing written`); return 1; }
   let failed = 0;
   for (const { rel, filePath, data, owner } of apply ? plan : []) {
@@ -98,6 +103,12 @@ function applyNamedFiles(list, { expect, apply }) {
 }
 
 const filesArg = args.find((a) => a.startsWith('--files='));
+// A mistyped --files must not fall through to the audit-report mode, which writes without --apply.
+const unknown = args.filter((a) => !/^--(dry-run|confidence=.*|files=.+|expect=\d+|apply)$/.test(a));
+if (unknown.length || (!filesArg && args.some((a) => /^--(apply|expect)/.test(a)))) {
+  console.error(`✗ unexpected arguments: ${(unknown.length ? unknown : args).join(' ')}\n${USAGE}`);
+  process.exit(1);
+}
 if (filesArg) {
   const expect = Number((args.find((a) => a.startsWith('--expect=')) || '').split('=')[1]);
   process.exit(applyNamedFiles(filesArg.slice(8).split(',').filter(Boolean), { expect, apply: args.includes('--apply') }));

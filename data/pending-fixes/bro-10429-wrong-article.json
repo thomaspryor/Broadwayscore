@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10429-wrong-article",
+  "planId": "0dfa6900-08da-4166-a1c7-0d68fa2b6447",
+  "status": "pending",
+  "createdAt": "2027-01-02T00:47:47.949Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Replace five reviews holding the wrong article and set aside five whose page is gone",
+    "steps": [
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "run-script"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "cabaret-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "stereophonic-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "lempicka-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "some-like-it-hot-2022/slantmagazine--dan-rubins.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "king-lear-2019/philadelphia-inquirer--toby-zinman.json"
+      },
+      {
+        "type": "run-script",
+        "script": "apply-audit-flags.js",
+        "args": "--files=cats-2016/off-script-with-dan-dwyer--dan-dwyer.json,a-raisin-in-the-sun-2014/northjerseycom--robert-feldberg.json,a-strange-loop-2022/rollingstone--brittani-samuel.json,motown-the-musical-2016/thestage--mark-shenton.json,jitney-2017/labor-press--leonard-golubchick.json --expect=5 --apply"
+      }
+    ]
+  }
+}

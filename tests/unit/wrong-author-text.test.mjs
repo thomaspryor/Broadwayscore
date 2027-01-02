@@ -31,8 +31,9 @@ test('never touched: own text, same critic elsewhere, no excerpt to fall back on
   assert.equal(t({ ...victim(), _locked: true }), false);
 });
 
-test('apply-audit-flags --files writes all or nothing, and only with --apply', () => {
+test('apply-audit-flags --files writes all or nothing, and only with --apply', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wat-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'lamp-2020'));
   const put = (f, d) => fs.writeFileSync(path.join(dir, 'lamp-2020', f), JSON.stringify({ showId: 'lamp-2020', ...d }));
   const text = (f) => JSON.parse(fs.readFileSync(path.join(dir, 'lamp-2020', f), 'utf8')).fullText;
@@ -45,7 +46,12 @@ test('apply-audit-flags --files writes all or nothing, and only with --apply', (
   assert.ok(text('paper--ada-quill.json'), 'dry run writes nothing');
   assert.equal(run(`${one},lamp-2020/solo--cy-dunn.json`, '--expect=2', '--apply').status, 1);
   assert.equal(run(one, '--apply').status, 1, 'no --expect');
-  assert.ok(text('paper--ada-quill.json'), 'refused runs write nothing');
+  assert.equal(run(`${one},lamp-2020/${owner.file}`, '--expect=2', '--apply').status, 1, 'never both sides of one mix-up');
+  assert.equal(run(`${one},lamp-2020/paper--ada-quill.json`, '--expect=2', '--apply').status, 1, 'a repeat does not count twice');
+  assert.equal(run('--files=../lamp-2020/paper--ada-quill.json', '--expect=1', '--apply').status, 1);
+  assert.equal(run(one.replace('files', 'file'), '--expect=1', '--apply').status, 1, 'a typo never reaches the report mode');
+  assert.equal(run('--expect=1', '--apply').status, 1);
+  assert.ok(text('paper--ada-quill.json') && text(owner.file), 'refused runs write nothing');
   const ok = run(one, '--expect=1', '--apply');
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   const d = JSON.parse(fs.readFileSync(path.join(dir, 'lamp-2020/paper--ada-quill.json'), 'utf8'));
