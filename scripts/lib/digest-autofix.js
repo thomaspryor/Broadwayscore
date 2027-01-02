@@ -59,6 +59,7 @@
 'use strict';
 
 const fs = require('fs');
+const { isNoTrackerAlert } = require('./alert-tracker-policy.js');
 const { FILER_REFRESH_MARKER } = require('./filer-refresh-marker.js');
 const path = require('path');
 const { isTestRun } = require('./test-run-guard');
@@ -442,6 +443,7 @@ function normalizeQueuedRows(queued) {
     message: q.description || q.title,
     decision: !!q.decision,
     info: !!q.info,
+    noTracker: isNoTrackerAlert(q),
     decisionPrompt: q.decisionPrompt || null,
     model: q.model && VALID_MODELS.has(q.model) ? q.model : null,
     conditionKey: q.conditionKey || null,
@@ -486,7 +488,7 @@ function buildPlanRow(r, { tasks, today, titleOverride = null } = {}) {
   // BRO-5481: a receipt (`info: true`) is told to the owner as one FYI line;
   // like a decision it never gets a card or a dispatch, and unlike one it is
   // never counted as something the owner must act on.
-  if (r.info) {
+  if (r.info || isNoTrackerAlert({ ...r, title: r.name })) {
     return { name: r.name, message, title, state: 'info', taskId: null, conditionKey, model: null };
   }
   // BRO-5099: owner-alert-router's notice about a condition that already has a

@@ -28,6 +28,7 @@
 'use strict';
 
 const { evaluateVerifiability } = require('./verify-gate.js');
+const { isNoTrackerAlert } = require('./alert-tracker-policy.js');
 
 // buildCardNotes' parkReason in owner-alert-router.js starts with this
 // literal phrase; linear-issue-create.js's park-mode prefix ("PARKED: ") is
@@ -149,7 +150,7 @@ function isMacOnlyDrainable(issue, nowMs = Date.now()) {
 // before), technically-parked P0/P1 session cards and mac-only Todo cards, each
 // with a safe VERIFY.
 function isDrainEligible(issue) {
-  if (!issue || !hasSafeVerifyCommand(issue)) return false;
+  if (!issue || isNoTrackerAlert(issue) || !hasSafeVerifyCommand(issue)) return false;
   return isAutoFiledParked(issue) || isSessionParkedDrainable(issue) || isMacOnlyDrainable(issue);
 }
 

@@ -386,7 +386,7 @@ const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
 // BRO-5613: the P0/P1 queue-age alert card (check-priority-queue-health.js) only counts other cards.
 // It clears when those close, and each is picked on its own, so a worker on it can only pause
 // (dispatched 13 times). By title: the digest re-files it as "BSC Daily: ..." with no conditionKey line.
-const AGGREGATE_METRIC_RE = /^(?:BSC Daily: )?Overdue P0\/P1 queue: \d+ P0 older/;
+const { isNoTrackerAlert } = require('./alert-tracker-policy.js');
 
 // BRO-10326: repos the board-worker routine attaches. BRO-9794's work was all in
 // tech-scorecard; two worker slots were spent learning that. Only a sentence that
@@ -426,7 +426,7 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
   if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
   if (workInUnreachableRepo([issue.description])) return 'other-repo';
-  if (AGGREGATE_METRIC_RE.test(String(issue.title || ''))) return 'aggregate-metric';
+  if (isNoTrackerAlert(issue)) return 'aggregate-metric';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
   // BRO-2204: a card marked "NO-DISPATCH:" must not be launched by any

@@ -82,6 +82,7 @@
  */
 
 const fs = require('fs');
+const { isNoTrackerAlert } = require('./alert-tracker-policy.js');
 const { OWNER_JUDGMENT_RE } = require('./owner-judgment-marker.js');
 const { rowAbsentCheckCmd, alertAbsentCheckCmd, healthRowNameFromConditionKey, sanitizeRowText } = require('./health-row-check-cmd.js');
 const os = require('os');
@@ -382,7 +383,8 @@ function hoursSince(iso) {
 // lastSurfacedAt only advances on a call that actually puts something in the
 // digest (a promote/resurface notice, or a plain pre-threshold line) — see
 // where routeAlert() sets result.lastSurfacedAt below.
-function decideDigestEscalation({ conditionKey, existing, notifyCount, now, threshold = ESCALATION_NOTIFY_THRESHOLD, resurfaceHours = DEFAULT_COOLDOWN_HOURS, deferredAuto = false, fileAfterHours = DEFERRED_AUTO_FILE_AFTER_HOURS, firstSeen }) {
+function decideDigestEscalation({ conditionKey, existing, notifyCount, now, threshold = ESCALATION_NOTIFY_THRESHOLD, resurfaceHours = DEFAULT_COOLDOWN_HOURS, deferredAuto = false, fileAfterHours = DEFERRED_AUTO_FILE_AFTER_HOURS, firstSeen, noTracker = false }) {
+  if (isNoTrackerAlert({ conditionKey, noTracker })) return { action: 'normal' };
   const alreadyTracked = !!(existing && existing.linearIdentifier);
   if (!alreadyTracked) {
     // BRO-4487: a deferred 'auto' condition files its card once the incident
@@ -843,7 +845,7 @@ function headStandsAlone(description, subject) {
 // auto-dispatch attempt (e.g. test.yml's streak escalation, which wants
 // opus immediately since it's already the SECOND machine attempt at the
 // underlying failure — the first, disposition:'auto', card already failed).
-function queueDigestLine({ title, description, severity, conditionKey, url, decision, info, decisionPrompt, model, fields, tracked, testId }) {
+function queueDigestLine({ title, description, severity, conditionKey, url, decision, info, decisionPrompt, model, fields, tracked, testId, noTracker }) {
   // Non-throwing (card #1078): an alert must still reach the owner even if
   // its own head would clip badly — this is a loud warning, not a gate.
   // description renders as "<b>title</b> — description" (autonomous-email-
@@ -873,6 +875,7 @@ function queueDigestLine({ title, description, severity, conditionKey, url, deci
     conditionKey, title, description, severity, url: url || null,
     decision: !!decision, info: !!info, decisionPrompt: decisionPrompt || null, model: model || null,
     tracked: tracked || null,
+    ...(noTracker ? { noTracker: true } : {}),
     ...(testId ? { testId } : {}),
     // routeAlert's caller-supplied fields ([{name,value}]) — dispatchCard and
     // sendAlert both carry these through (e.g. the 'Shows' list on overdue/
@@ -1152,6 +1155,9 @@ async function routeAlert(opts) {
     throw new Error(`routeAlert: invalid disposition "${disposition}" (must be one of ${DISPOSITIONS.join('|')})`);
   }
 
+  // noTracker is independent of severity/info: it forbids filing on every
+  // route, while preserving an allowlisted human page or the digest line.
+  const noTracker = isNoTrackerAlert(opts);
   const ledger = loadLedger();
   const existing = ledger.conditions[conditionKey];
   const now = new Date().toISOString();
@@ -1159,7 +1165,7 @@ async function routeAlert(opts) {
   // BRO-4487: opt-in only (see DEFERRED_AUTO_FILE_AFTER_HOURS). dispatchAtFiling
   // cards are worked within minutes (red-first) and are never deferred.
   const fileAfterHours = Number(deferFilingHours);
-  const deferAuto = disposition === 'auto' && !dispatchAtFiling && Number.isFinite(fileAfterHours) && fileAfterHours > 0;
+  const deferAuto = !noTracker && disposition === 'auto' && !dispatchAtFiling && Number.isFinite(fileAfterHours) && fileAfterHours > 0;
   const incidentOpenedAt = currentIncidentOpenedAt(existing, nowMs, incidentGapHours(disposition, cooldownHours));
   // A new incident of a deferred condition must not inherit the previous
   // incident's tracker: resolveCondition() keeps linearIdentifier, so without
@@ -1206,7 +1212,7 @@ async function routeAlert(opts) {
   // downgraded to 'digest' — the caller's requested disposition is honored in
   // spirit (the owner is still told, just not by immediate email).
   const pageGated = disposition === 'human' && !isPageWorthy(conditionKey);
-  let effectiveDisposition = pageGated ? 'digest' : (deferAuto ? 'digest' : disposition);
+  let effectiveDisposition = pageGated || (noTracker && disposition === 'auto') ? 'digest' : (deferAuto ? 'digest' : disposition);
   if (pageGated) {
     console.log(`[alert-router] disposition 'human' requested for "${conditionKey}" ("${title}") is not on the page-worthy allowlist — routed to the morning digest instead. Add it to scripts/lib/page-worthy-alerts.js if this should page immediately.`);
   }
@@ -1229,12 +1235,12 @@ async function routeAlert(opts) {
     // so silent refires do not add Linear reads. Human cancellations retain
     // trackerRefileDue's explicit won't-fix protection; sweep cancellations
     // already release their pointer through releaseSweptTracker().
-    if (!deferAuto && existing?.linearIdentifier && escalationCount > ESCALATION_NOTIFY_THRESHOLD) {
+    if (!noTracker && !deferAuto && existing?.linearIdentifier && escalationCount > ESCALATION_NOTIFY_THRESHOLD) {
       staleTracker = await trackerRefileDue(existing.linearIdentifier, opts.getIssueFn || linearClient.getIssue, nowMs);
       if (staleTracker) existingForDecision = { ...existing, linearIdentifier: null };
     }
     digestDecision = decideDigestEscalation({
-      conditionKey, notifyCount: escalationCount, now: Date.now(), deferredAuto: deferAuto, fileAfterHours,
+      conditionKey, noTracker, notifyCount: escalationCount, now: Date.now(), deferredAuto: deferAuto, fileAfterHours,
       existing: existingForDecision ? { ...existingForDecision, incidentOpenedAt } : existingForDecision,
       firstSeen: sharedClockDue ? firstSeen : undefined,
     });
@@ -1376,7 +1382,7 @@ async function routeAlert(opts) {
     }
   } else if (effectiveDisposition === 'digest') {
     if (digestDecision.action === 'normal') {
-      queueDigestLine({ title, description, severity, conditionKey, url, decision, info, decisionPrompt, model, fields, testId });
+      queueDigestLine({ title, description, severity, conditionKey, url, decision, info: info || (noTracker && !decision), decisionPrompt, model, fields, testId, noTracker });
       result.lastSurfacedAt = now;
     } else if (digestDecision.action === 'resurface') {
       // Carry the caller's OWN description through (BRO-3030 P0 follow-up).
@@ -1439,6 +1445,7 @@ async function routeAlert(opts) {
     status: 'open',
     disposition: effectiveDisposition,
     ...(pageGated ? { requestedDisposition: disposition } : {}),
+    ...(noTracker ? { noTracker: true } : {}),
     title,
     firstSeen: existing?.firstSeen || now,
     incidentOpenedAt,
