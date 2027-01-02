@@ -45,8 +45,8 @@ test('cards about anything else are left alone', () => {
 });
 
 const shot = { kind: 'assistant_tool_use', id: 'p', name: 'mcp__hearthbot__post_message', input: { attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/a.png' }] } };
-test('only in a thread that showed a picture, and the same card again goes through', () => {
-  assert.equal(cardRefusal({ toolInput: TRIP, events: [] }), null);
+test('a card is checked without a picture, and the same card again goes through', () => {
+  assert.match(cardRefusal({ toolInput: TRIP, events: [] }), /BRO-10228/);
   const why = cardRefusal({ toolInput: TRIP, events: [shot] });
   assert.match(why, /BRO-10228/);
   const asked = [shot, { kind: 'assistant_tool_use', id: 'c', name: 'mcp__hearthbot__request_decision', input: TRIP }, { kind: 'tool_result', tool_use_id: 'c', isError: true, content: why }];

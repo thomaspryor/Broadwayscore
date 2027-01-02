@@ -4,23 +4,21 @@
  *
  * Dec 29 2026: three of four go-live cards the owner tapped yes on were refused by the push check because of how the
  * question was worded, so his yes did not count. The reader stays strict; this refuses the wording before he sees it.
- * PreToolUse on mcp__hearthbot__request_decision, run by .claude/hooks/worktree-enforce.sh. Only in threads, only after
- * the thread has shown him a picture, and once per question: sending the same card again posts it (a card that is not
+ * PreToolUse on mcp__hearthbot__request_decision, run by .claude/hooks/worktree-enforce.sh. Only in threads and once per question: sending the same card again posts it (a card that is not
  * about how something looks must never be trapped). Fails open. Kill switch: GO_LIVE_CARD_GATE_DISABLED=1.
  */
 import { readFileSync } from 'node:fs';
 import { isMainModule } from './is-main-module.mjs';
-import { goLiveCardProblem, showsOwnerImage, walkTranscript } from './transcript-scan.mjs';
+import { goLiveCardProblem, walkTranscript } from './transcript-scan.mjs';
 
 const MARK = 'BLOCKED (go-live card, BRO-10228)';
 
 export function cardRefusal({ toolInput, events }) {
   const why = goLiveCardProblem(toolInput);
   if (!why) return null;
-  if (!events.some((e) => showsOwnerImage(e, -Infinity, () => 0))) return null;
   const same = new Set(events.filter((e) => e.kind === 'assistant_tool_use' && e.name === 'mcp__hearthbot__request_decision' && e.input?.question === toolInput.question).map((e) => e.id));
   if (events.some((e) => e.kind === 'tool_result' && same.has(e.tool_use_id) && String(e.content).includes(MARK))) return null;
-  return `${MARK}: ${why} If this card is not about how something looks, send it again unchanged.`;
+  return `${MARK}: ${why} For visual changes, post the picture in this thread before the card. If this card is not about how something looks, send it again unchanged.`;
 }
 
 if (isMainModule(import.meta.url)) {

@@ -44,11 +44,11 @@ test('historical cards follow the current strict reader before they reach the ow
   assert.equal(visualCardAnswer(SCREENS.question, 'Ship it'), true);
 });
 
-test('non-visual cards and sessions without shown UI are left alone', () => {
+test('non-visual cards are left alone and unreadable cards are checked without shown UI', () => {
   for (const question of [NON_VISUAL.question, 'Spend $400 on ads?', 'Run the data backfill?', 'Which button color?']) {
     assert.equal(cardRefusal({ toolInput: card(question, 'Yes'), events: [SHOT] }), null);
   }
-  assert.equal(cardRefusal({ toolInput: LONDON, events: [] }), null);
+  assert.match(cardRefusal({ toolInput: LONDON, events: [] }), /BRO-10228/);
 });
 
 function decisionCommand(settings) {
