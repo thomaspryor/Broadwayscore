@@ -85,7 +85,7 @@ const saysTour = (html) => /\b(?:on tour|tour(?:s|ing)?(?: to| the| of| dates| c
  * Review links a round-up lists for a show we have: [{ url, title }]. Same title, same house (or a tour's round-up), inside
  * its run. The address only saves reading every post; title, house and date all come from the page.
  */
-async function roundupLinksFor(show, { fetchPage }) {
+async function roundupLinksFor(show, { fetchPage }, budget = null) {
   // An address can drop small words and the subtitle's ("rapunzel-rock-n-roll-panto"), so only the main title's own words count.
   const main = noAnd(bare(clean(String(show.title).split(/[:–]/)[0]))).split(' ');
   const long = main.filter((w) => w.length > 2 && !['the', 'and'].includes(w));
@@ -95,6 +95,7 @@ async function roundupLinksFor(show, { fetchPage }) {
   const links = [];
   if (!tour && !town) return links;
   for (const e of await entries(fetchPage)) {
+    if (budget && budget.exceeded()) break; // the caller marks the show unfinished
     const slug = ` ${slugOf(e.url)} `;
     if (!words.every((w) => slug.includes(w))) continue;
     let html = null;

@@ -196,7 +196,7 @@ async function processShow(show) {
   // A UK show's round-up links every review its compilers found, for this title at this theatre (BRO-10515).
   if (process.env.UK_ROUNDUPS_DISABLED !== '1' && (isUkTourVenue(show.venue) || isUkRegionalVenue(show.venue))) {
     try {
-      const links = await roundupLinksFor(show, { fetchPage: readDirect });
+      const links = await roundupLinksFor(show, { fetchPage: readDirect }, budget);
       const seen = new Set(links.map((l) => normalizeUrl(l.url)));
       console.log(`  Best of Theatre: ${links.length} review link(s) in its round-up`);
       if (links.length) results = [...links.map((l) => ({ ...l, fromNews: true })), ...(results || []).filter((r) => !seen.has(normalizeUrl(r.url)))];

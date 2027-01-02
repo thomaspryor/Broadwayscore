@@ -227,6 +227,7 @@ const VENUE_ADDRESSES = {
   'Alhambra Theatre, Bradford, Bradford': 'Alhambra Theatre, Morley Street, Bradford BD7 1AJ',
   'Harrogate Theatre, Harrogate, Harrogate': 'Harrogate Theatre, 6 Oxford Street, Harrogate HG1 1QF',
   'Cambridge Arts Theatre, Cambridge': 'Cambridge Arts Theatre, 6 St Edward’s Passage, Cambridge CB2 3PJ',
+  'Cambridge Arts Theatre, Cambridge, Cambridge': 'Cambridge Arts Theatre, 6 St Edward’s Passage, Cambridge CB2 3PJ',
   'Royal Court Liverpool, Liverpool': 'Liverpool Royal Court, 1 Roe Street, Liverpool L1 1HL',
   'Royal Lyceum Theatre': 'Royal Lyceum Theatre, 30B Grindlay Street, Edinburgh EH3 9AX',
   'Royal Lyceum Theatre, Edinburgh': 'Royal Lyceum Theatre, 30B Grindlay Street, Edinburgh EH3 9AX',
