@@ -227,5 +227,5 @@ test('the worker records each gc, drops repos it no longer covers, and the check
     assert.equal(failing.status, 1);
     assert.match(failing.stdout, /^FAILING .*failures in a row 2/);
     assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(results, 'utf8'))), [bad], 'repo is no longer covered');
-  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+  } finally { fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
