@@ -142,3 +142,13 @@ test('a byline-less NewsBreak copy defers to the review with the same headline a
   const { primaryFilesFor } = require('../../scripts/lib/dedup-survivor.js');
   assert.deepEqual(primaryFilesFor(file, { criticName: null, outletKey: 'newsbreak', url: portal.url, showDir: dir }, fs.readdirSync(dir)), ['broadwayworld--edmund-whelan.json']);
 });
+
+test("one Chicago newsroom's review at both its sites counts once, as the Sun-Times one; alone, the WBEZ one counts (BRO-9183)", () => {
+  for (const [critic, slug] of [['Mike Davis', 'mike-davis'], ['Steven Oxman', 'steven-oxman']]) {
+    const copy = rev('wbez', critic);
+    const file = `wbez--${slug}.json`;
+    const verdict = (dir) => explainExclusion(copy, show, path.join(dir, file));
+    assert.equal(verdict(setup({ [file]: copy, [`chicago-sun-times--${slug}.json`]: rev('chicago-sun-times', critic) })), 'knownSyndicationSecondary');
+    assert.notEqual(verdict(setup({ [file]: copy })), 'knownSyndicationSecondary');
+  }
+});

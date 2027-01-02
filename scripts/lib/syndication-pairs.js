@@ -46,6 +46,10 @@ const KNOWN_SYNDICATION_PAIRS = {
   // BRO-7207: Newsday (amNY's owner until 2015) printed Windman's amNY review under his byline (jerusalem-2011:
   // same opening, "By Matt Windman", star line). amNY is the original.
   'matt windman': { primary: 'amny', secondary: ['newsday'] },
+  // BRO-9183: WBEZ and the Sun-Times are one newsroom (Chicago Public Media) and run the same review at both sites. 13 of 14 shared
+  // pairs were word for word on 2027-01-02, and each new one was counted twice until a later rebuild compared the texts.
+  'mike davis': { primary: 'chicago-sun-times', secondary: ['wbez'] },
+  'steven oxman': { primary: 'chicago-sun-times', secondary: ['wbez'] },
   // BRO-7207: Clarke's Theatre Thoughts post says "Original review written and commissioned" for Time Out Sydney and
   // repeats that review (whispering-jack-regional-2026).
   'justin clarke': { primary: 'timeout-sydney', secondary: ['theatre-thoughts-aus'] },
