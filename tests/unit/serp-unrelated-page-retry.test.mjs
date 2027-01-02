@@ -35,7 +35,7 @@ const axios = require('axios');
 const { discoverCorrectUrl } = require('../../scripts/lib/url-discovery');
 
 /** dated / undated: the rows Google returns with and without the date filter. */
-async function discover(t, { showId, outletId, criticName = 'Unknown', dated = [], undated = [], options = {} }) {
+async function discover(t, { showId, outletId, criticName = 'Unknown', url: onFile = '', dated = [], undated = [], options = {} }) {
   const asked = [];
   t.mock.method(axios, 'get', async (url, opts) => {
     if (!/scrapingdog/.test(String(url))) throw new Error(`unexpected call: ${url}`);
@@ -44,7 +44,7 @@ async function discover(t, { showId, outletId, criticName = 'Unknown', dated = [
     return { status: 200, data: { organic_results: isDated ? dated : undated } };
   });
   t.mock.method(axios, 'post', async url => { throw new Error(`unexpected call: ${url}`); });
-  const url = await discoverCorrectUrl({ showId, outletId, outlet: outletId, criticName, source: 'serp-discovery', url: '' }, 'sb-test', { log: () => {}, ...options });
+  const url = await discoverCorrectUrl({ showId, outletId, outlet: outletId, criticName, source: 'serp-discovery', url: onFile }, 'sb-test', { log: () => {}, ...options });
   return { url, undatedAsks: asked.filter(a => !a.isDated).length };
 }
 
@@ -71,6 +71,12 @@ test('a snippet mention, or the show named only off-site, does not stop the retr
     const r = await discover(t, { showId: 'door-slams', outletId: 'exeunt-magazine', dated, undated: [REVIEW] });
     assert.deepEqual(r, { url: REVIEW.link, undatedAsks: 1 });
   }
+});
+
+test('the link already on file is no answer, so the undated retry still runs', async (t) => {
+  const other = { ...REVIEW, link: 'https://exeuntnyc.com/reviews/the-door-slams-a-glass-trembles-second-look/' };
+  const r = await discover(t, { showId: 'door-slams', outletId: 'exeunt-magazine', url: REVIEW.link, dated: [REVIEW], undated: [other] });
+  assert.deepEqual(r, { url: other.link, undatedAsks: 1 });
 });
 
 test('only a row on the site, named in its address, and not a photo page counts', () => {
