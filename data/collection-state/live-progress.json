@@ -1,70 +1,19 @@
 {
-  "updatedAt": "2027-01-02T10:02:13.416Z",
-  "processed": 13,
-  "failed": 3,
-  "successRate": "81.3%",
+  "updatedAt": "2027-01-02T10:32:29.479Z",
+  "processed": 10,
+  "failed": 5,
+  "successRate": "66.7%",
   "tierBreakdown": {
-    "playwright": 5,
+    "playwright": 10,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 3
+    "archive": 0
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2027-01-02T07:34:22.024Z",
-      "event": "bb-session",
-      "session": "84df1a6d",
-      "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/"
-    },
-    {
-      "t": "2027-01-02T09:48:23.373Z",
-      "event": "bb-session",
-      "session": "75cc7083",
-      "url": "https://www.nytimes.com/2017/06/22/theater/1984-review-broadway.html"
-    },
-    {
-      "t": "2027-01-02T09:48:24.364Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T09:49:05.078Z",
-      "event": "bb-session",
-      "session": "2bd96082",
-      "url": "https://www.nytimes.com/2017/05/10/theater/arlington-rooms-review-enda-walsh.htm"
-    },
-    {
-      "t": "2027-01-02T09:49:05.977Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T09:49:45.899Z",
-      "event": "bb-session",
-      "session": "5261d413",
-      "url": "https://www.nytimes.com/1980/05/01/archives/theater-barnum-a-circus-musical-ring"
-    },
-    {
-      "t": "2027-01-02T09:49:46.833Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T10:01:26.236Z",
-      "event": "bb-session",
-      "session": "49153c0d",
-      "url": "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-"
-    },
-    {
-      "t": "2027-01-02T10:01:26.921Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }

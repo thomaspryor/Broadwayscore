@@ -1,108 +1,47 @@
 {
   "processed": [
-    "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
-    "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
-    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-    "the-wiz-2024/ew--lester-fabian-brathwaite.json",
-    "water-for-elephants-2024/deadline--greg-evans.json",
-    "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
-    "amazing-grace-2015/huffpost--steven-suskin.json",
-    "assassins-off-broadway-2021/nytimes--laura-collins-hughes.json",
-    "1984-2017/nytimes--ben-brantley.json",
-    "arlington-off-broadway-2017/nytimes--ben-brantley.json",
-    "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json"
+    "im-sorry-prime-minister-west-end-2026/i-paper--unknown.json",
+    "a-mirror-off-west-end-2023/liamodell--liam-odell.json",
+    "romeo-and-juliet-off-west-end-2023/britishtheatrecom--paul-t-davies.json",
+    "to-kill-a-mockingbird-west-end-2022/liamodell--liam-odell.json",
+    "the-doctor-off-west-end-2019/liamodell--liam-odell.json",
+    "mouthpiece-off-west-end-2019/britishtheatrecom--paul-t-davies.json",
+    "shipwreck-off-west-end-2019/britishtheatrecom--helena-payne.json",
+    "violet-off-west-end-2019/britishtheatrecom--unknown.json",
+    "sweat-off-west-end-2018/britishtheatrecom--paul-t-davies.json",
+    "half-a-sixpence-west-end-2016/britishtheatrecom--julian-eaves.json"
   ],
   "failed": [
-    "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
-    "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json",
-    "barnum-1980/nytimes--frank-rich.json"
+    "la-cage-aux-folles-off-west-end-2023/britishtheatrecom--ray-rackham.json",
+    "the-glass-menagerie-west-end-2022/britishtheatrecom--paul-t-davies.json",
+    "another-america-off-west-end-2022/britishtheatrecom--unknown.json",
+    "richard-iii-off-west-end-2019/britishtheatrecom--tim-hochstrasser.json",
+    "heathers-the-musical-west-end-2018/britishtheatrecom--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
-      "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
-      "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
-      "amazing-grace-2015/huffpost--steven-suskin.json",
-      "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json"
+      "im-sorry-prime-minister-west-end-2026/i-paper--unknown.json",
+      "a-mirror-off-west-end-2023/liamodell--liam-odell.json",
+      "romeo-and-juliet-off-west-end-2023/britishtheatrecom--paul-t-davies.json",
+      "to-kill-a-mockingbird-west-end-2022/liamodell--liam-odell.json",
+      "the-doctor-off-west-end-2019/liamodell--liam-odell.json",
+      "mouthpiece-off-west-end-2019/britishtheatrecom--paul-t-davies.json",
+      "shipwreck-off-west-end-2019/britishtheatrecom--helena-payne.json",
+      "violet-off-west-end-2019/britishtheatrecom--unknown.json",
+      "sweat-off-west-end-2018/britishtheatrecom--paul-t-davies.json",
+      "half-a-sixpence-west-end-2016/britishtheatrecom--julian-eaves.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/water-for-elephants-2024/deadline--greg-evans.json",
-      "water-for-elephants-2024/deadline--greg-evans.json",
-      "data/review-texts/1984-2017/nytimes--ben-brantley.json",
-      "1984-2017/nytimes--ben-brantley.json",
-      "data/review-texts/arlington-off-broadway-2017/nytimes--ben-brantley.json",
-      "arlington-off-broadway-2017/nytimes--ben-brantley.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": [
-      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-      "the-wiz-2024/ew--lester-fabian-brathwaite.json",
-      "assassins-off-broadway-2021/nytimes--laura-collins-hughes.json"
-    ]
+    "archive": []
   },
-  "startTime": "2027-01-02T07:12:48.897Z",
-  "lastProcessed": "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json",
-  "log": [
-    {
-      "t": "2027-01-02T07:34:22.024Z",
-      "event": "bb-session",
-      "session": "84df1a6d",
-      "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/"
-    },
-    {
-      "t": "2027-01-02T09:48:23.373Z",
-      "event": "bb-session",
-      "session": "75cc7083",
-      "url": "https://www.nytimes.com/2017/06/22/theater/1984-review-broadway.html"
-    },
-    {
-      "t": "2027-01-02T09:48:24.364Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T09:49:05.078Z",
-      "event": "bb-session",
-      "session": "2bd96082",
-      "url": "https://www.nytimes.com/2017/05/10/theater/arlington-rooms-review-enda-walsh.htm"
-    },
-    {
-      "t": "2027-01-02T09:49:05.977Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T09:49:45.899Z",
-      "event": "bb-session",
-      "session": "5261d413",
-      "url": "https://www.nytimes.com/1980/05/01/archives/theater-barnum-a-circus-musical-ring"
-    },
-    {
-      "t": "2027-01-02T09:49:46.833Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T10:01:26.236Z",
-      "event": "bb-session",
-      "session": "49153c0d",
-      "url": "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-"
-    },
-    {
-      "t": "2027-01-02T10:01:26.921Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2027-01-02T10:30:05.905Z",
+  "lastProcessed": "half-a-sixpence-west-end-2016/britishtheatrecom--julian-eaves.json",
+  "log": []
 }
