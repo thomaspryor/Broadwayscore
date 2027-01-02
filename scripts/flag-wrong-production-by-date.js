@@ -29,7 +29,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, decideClearedFalseDate, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -195,6 +195,10 @@ function run() {
           lateButOurs = late.action === 'release';
           // Not flagged: nothing to lift, the guards below just leave it alone. A hand-read one still needs its false date dropped.
           if (data.wrongProduction ? (lateButOurs || imported.action === 'none') : (late.vetted && !late.settled)) imported = late;
+        }
+        if (imported.action !== 'release') {
+          const cleared = decideClearedFalseDate({ review: data, show });
+          if (cleared.action === 'release') imported = cleared;
         }
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });

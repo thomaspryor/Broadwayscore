@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildSiblingCategoriesByTitle } = require('./show-matching');
 const { checkArchiveCategory } = require('./archive-cache-guard');
-const { findArchivePageOwner } = require('./archive-page-owner');
+const { findArchivePageOwner, pageRulesOutShow } = require('./archive-page-owner');
 
 // Sources where filename-encoded showId should match page-title content.
 // excluded: (1) those that aren't HTML archives keyed by showId — wet (.json
@@ -75,7 +75,8 @@ function deletePages(hits) {
 
 /**
  * The refused pages that provably belong to another production (archive-page-owner.js).
- * @returns {Array<object>} scan hits, each with `owner` (the show the page is really about)
+ * @returns {Array<object>} scan hits, each with `owner`: the id of the show the page is really about,
+ *   or a description of the other run when we do not list it
  */
 function findProvenMisfiles(bad, showById) {
   const siblingCategoriesById = buildSiblingCategoriesByTitle(showById);
@@ -85,7 +86,8 @@ function findProvenMisfiles(bad, showById) {
     const show = showById[hit.showId];
     const verdict = checkArchiveCategory(html, show, siblingCategoriesById[hit.showId]);
     const owner = findArchivePageOwner({ source: hit.source, html, show, verdict, shows, siblingCategoriesById });
-    return owner ? [{ ...hit, owner: owner.id }] : [];
+    const belongsTo = owner ? owner.id : pageRulesOutShow({ source: hit.source, html, show, verdict });
+    return belongsTo ? [{ ...hit, owner: belongsTo }] : [];
   });
 }
 

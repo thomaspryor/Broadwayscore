@@ -18,7 +18,7 @@ const SHOWS = [
   { id: 'ushers-2024', title: 'Ushers: The Front of House Musical', category: 'off-west-end', previewsStartDate: '2024-04-10', openingDate: null, closingDate: '2024-05-19' },
 ];
 after(useShowsFixture(SHOWS));
-const { findArchivePageOwner, datesFitOwner, datesRuleOutShow } = require('./archive-page-owner.js');
+const { findArchivePageOwner, pageRulesOutShow, datesFitOwner, datesRuleOutShow } = require('./archive-page-owner.js');
 const { runQuarantine, scanArchiveIntegrity } = require('./aggregator-archive-scan.js');
 const byId = (shows) => Object.fromEntries(shows.map((s) => [s.id, s]));
 
@@ -127,4 +127,40 @@ test('the drift workflow heals, pushes, and restores on a failed push, all befor
     "steps.archive_push.outcome != 'success'", 'node scripts/check-corpus-drift.js $ARGS'].map((s) => wf.indexOf(s));
   assert.ok(order.every((i) => i > 0), `missing step: ${order}`);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
+// BRO-10504: five BroadwayWorld roundups alarmed for a day because the run they cover is not a show we list.
+test('a page that rules the filed show out by itself goes without an owner in the catalogue', () => {
+  const now = Date.parse('2027-01-02');
+  const rule = (verdict, show, source = 'bww-roundups', html = '<html></html>') => pageRulesOutShow({ source, html, show, verdict: { ok: false, ...verdict }, now });
+  const slavePlay = { openingDate: '2021-12-02', previewsStartDate: '2021-11-23', closingDate: '2022-01-23' };
+  assert.match(rule({ reason: 'roundup-venue-other-city', pageVenue: 'Mark Taper Forum' }, slavePlay), /Mark Taper Forum/);
+  assert.match(rule({ reason: 'roundup-venue-market-mismatch', pageVenue: 'Studio Seaview' }, slavePlay), /Studio Seaview/);
+
+  const dreamgirls = { openingDate: '2027-10-21', previewsStartDate: '2027-09-23', closingDate: null };
+  const old = { reason: 'roundup-page-date-outside-run', pageDate: '2009-11-22' };
+  assert.match(rule(old, dreamgirls), /2009-11-22/);
+  assert.equal(rule({ ...old, pageDate: '2026-12-01' }, dreamgirls), null, 'a recent tryout page stays for a person');
+  assert.equal(rule({ ...old, pageDate: null }, dreamgirls), null, 'an undated page stays');
+  assert.equal(rule(old, { ...dreamgirls, priorRuns: [{ openingDate: '2009-11-20', closingDate: '2009-12-31' }] }), null, 'its own declared earlier run');
+  // The Lightning Thief 2019: a run already on, or over, with a page outside its dates may be our date that is wrong.
+  assert.equal(rule({ ...old, pageDate: '2019-10-16' }, { openingDate: '2026-10-16', closingDate: null }), null);
+  assert.equal(rule({ reason: 'title-mismatch' }, dreamgirls), null);
+  assert.equal(pageRulesOutShow({ source: 'bww-roundups', html: '', show: slavePlay, verdict: { ok: true }, now }), null);
+});
+
+test('the unattended delete takes such a page and leaves an unexplained one', () => {
+  const next = new Date().getUTCFullYear() + 1;
+  const shows = [
+    { id: `the-long-play-${next}`, title: 'The Long Play', category: 'broadway', venue: 'Broadhurst Theatre', previewsStartDate: `${next}-09-23`, openingDate: `${next}-10-21`, closingDate: null },
+    { id: 'the-long-play-2012', title: 'The Long Play', category: 'broadway', venue: 'Broadhurst Theatre', previewsStartDate: '2012-09-23', openingDate: '2012-10-21', closingDate: '2012-12-01' },
+  ];
+  const page = '<html><head><title>Review Roundup: THE LONG PLAY</title><meta property="article:published_time" content="2009-11-22T10:00:00Z"></head><body></body></html>';
+  const root = archive({ [`bww-roundups/the-long-play-${next}.html`]: page, 'bww-roundups/the-long-play-2012.html': page });
+  assert.equal(scanArchiveIntegrity(root, byId(shows)).bad.length, 2);
+  const { code, out } = heal(root, shows);
+  assert.equal(code, 0);
+  assert.match(out, new RegExp(`the-long-play-${next} .*belongs to an earlier production`));
+  assert.ok(!exists(root, `bww-roundups/the-long-play-${next}.html`));
+  assert.ok(exists(root, 'bww-roundups/the-long-play-2012.html'));
 });

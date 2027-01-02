@@ -16,6 +16,10 @@
  * archive guard. Undated pages, and pages with no owner in the catalogue, return
  * null and keep alerting: a wrong guard or a wrong show date looks like that
  * (The Lightning Thief 2019), and must be seen by a person.
+ *
+ * BRO-10504: two kinds of page prove they are not the filed show's without an owner in the
+ * catalogue (pageRulesOutShow). Slave Play at the Mark Taper Forum was filed under Broadway,
+ * and that Los Angeles run is not a show we list.
  */
 
 const { coreTitle } = require('./title-containment');
@@ -95,4 +99,26 @@ function findArchivePageOwner({ source, html, show, verdict, shows, siblingCateg
     && checkArchiveCategory(html, s, siblingCategoriesById[s.id]).ok) || null;
 }
 
-module.exports = { findArchivePageOwner, datesFitOwner, datesRuleOutShow, pageDates };
+const VENUE_REASONS = new Set(['roundup-venue-other-city', 'roundup-venue-market-mismatch']);
+const LONG_BEFORE_DAYS = 365;
+
+/**
+ * Why the refused page cannot be the filed show's, or null:
+ *  - its headline puts the show in a house we list only in another city (roundup-link-coverage.js);
+ *  - it was written over a year before a run that has still not started. No wrong date on our side
+ *    can make a run that has not begun have reviews.
+ * Any other refusal needs an owner.
+ */
+function pageRulesOutShow({ source, html, show, verdict, now = Date.now() }) {
+  if (!verdict || verdict.ok) return null;
+  if (VENUE_REASONS.has(verdict.reason) && verdict.pageVenue) return `the run at ${verdict.pageVenue}`;
+  const start = toMs(show.previewsStartDate || show.openingDate);
+  if (!isDateReason(verdict.reason) || !(start > now)) return null;
+  const own = pageDates(source, html);
+  const dates = own.length ? own : [verdict.pageDate].filter(Boolean);
+  if (!dates.length || !dates.every((d) => toMs(d) < start - LONG_BEFORE_DAYS * DAY_MS)) return null;
+  if (dates.some((d) => isWithinPriorRun(new Date(d), show.priorRuns) || isWithinTourLeg(new Date(d), show.tourLegs))) return null;
+  return `an earlier production (${dates[0]})`;
+}
+
+module.exports = { pageRulesOutShow, findArchivePageOwner, datesFitOwner, datesRuleOutShow, pageDates };

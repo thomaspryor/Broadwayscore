@@ -368,6 +368,26 @@ function decideImportDated({ review, show, piles, sameTitle }) {
   return ev.ok ? { action: 'release', why: ev.why } : keep(ev.why);
 }
 
+const CLEARED_LATE_DAYS = 365; // under a year a real date happens: an archive posted months later, a return we do not list
+
+/**
+ * BRO-9677: a ruling (a person, or a model vote applied as an approved fix) put this review on this run, and the stored
+ * date is over a year after the run closed. The ruling settles the run, so the date is what is wrong, and it still does
+ * harm: the page prints it, and a later revival's opening can claim the review (TheaterMania's 2012 An Enemy of the
+ * People, dated by the 2024 revival's listing, showed "March 2024" and tripped the cross-production alarm). Only the
+ * date is dropped. A date inside a declared earlier run or tour leg is real.
+ */
+function decideClearedFalseDate({ review, show }) {
+  const none = { action: 'none' };
+  const day = review && show ? dayOf(review.publishDate) : null;
+  if (!day || !show.closingDate || review._locked === true) return none;
+  if (review.wrongProductionManualClear !== true || review.wrongProduction || review.wrongShow || review.wrongArticle) return none;
+  if (!(Date.parse(day) > Date.parse(show.closingDate) + CLEARED_LATE_DAYS * DAY)) return none;
+  const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+  if (isWithinPriorRun(new Date(day), show.priorRuns) || isWithinTourLeg(new Date(day), show.tourLegs)) return none;
+  return { action: 'release', why: 'a ruling that outranks the date' };
+}
+
 /** Apply a release in place: park the import date, drop the flag that rested on it, restore a parked body. */
 function applyImportDateRelease(review, why, { keepDate = false, stranded = false, late = false, vetted = false } = {}) {
   const wasFlagged = review.wrongProduction === true;
@@ -512,4 +532,4 @@ function releaseAddressYear(review) {
   review.wrongProductionAutoClearedAt = new Date().toISOString().slice(0, 10);
 }
 
-module.exports = { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, FILMED, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+module.exports = { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, decideClearedFalseDate, FILMED, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };

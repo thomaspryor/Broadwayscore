@@ -483,3 +483,44 @@ test('another verdict beats the hand-read list', () => {
   assert.equal(act({}), 'release');
   for (const over of [{ wrongArticle: true }, { wrongAttribution: true }, { wrongShow: true }, { humanReviewedWrongProduction: true }, { _locked: true }, { wrongProductionReason: 'prior-run-republish' }]) assert.notEqual(act(over), 'release', JSON.stringify(over));
 });
+
+// BRO-9677: TheaterMania's review of the 2012 An Enemy of the People carried the 2024 revival listing's date.
+test('a ruling put the review on this run: a date over a year past the closing is dropped, the review stays', () => {
+  const cleared = (over = {}) => review({ publishDate: 'March 18th, 2024', dateSource: 'html-archive', wrongProduction: false, wrongProductionManualClear: true, ...over });
+  const check = (over, id = 'pal-joey-2008', extra = {}) => L.decideClearedFalseDate({ review: cleared(over), show: { ...byId[id], ...extra } });
+  const verdict = check();
+  assert.equal(verdict.action, 'release');
+  const r = cleared();
+  L.applyImportDateRelease(r, verdict.why, verdict);
+  assert.equal(r.publishDate, null);
+  assert.equal(r.importPublishDate, 'March 18th, 2024');
+  assert.equal(r.wrongProduction, false);
+  assert.equal(r.wrongProductionManualClear, true);
+  assert.equal(L.decideClearedFalseDate({ review: r, show: byId['pal-joey-2008'] }).action, 'none', 'settles in one pass');
+
+  assert.equal(check({ publishDate: '2009-09-01' }).action, 'none', 'months late can be a real archive date');
+  assert.equal(check({ wrongProductionManualClear: undefined }).action, 'none', 'no ruling: the date guard decides');
+  assert.equal(check({ wrongProduction: true }).action, 'none');
+  assert.equal(check({ _locked: true }).action, 'none');
+  assert.equal(check({}, 'pal-joey-2008', { closingDate: null }).action, 'none');
+  assert.equal(check({}, 'pal-joey-2008', { priorRuns: [{ openingDate: '2024-03-10', closingDate: '2024-06-23' }] }).action, 'none', 'a declared run holds the date');
+});
+
+test('end to end: the date flagger drops the false date of a cleared review, which its own skip used to hide', (t) => {
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'cleared-date-');
+  const file = join(dir, 'review-texts', 'pal-joey-2008', 'variety--a-critic.json');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ showId: 'pal-joey-2008', outletId: 'variety', outlet: 'Variety', criticName: 'A Critic', url: 'https://variety.com/review/pal-joey', publishDate: '2024-03-18', wrongProduction: false, wrongProductionManualClear: true }));
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS }));
+  const run = () => {
+    const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return readFileSync(file, 'utf8');
+  };
+  const first = run();
+  const after = JSON.parse(first);
+  assert.equal(after.publishDate ?? null, null);
+  assert.equal(after.importPublishDate, '2024-03-18');
+  assert.equal(after.wrongProduction, false);
+  assert.equal(run(), first, 'a second run changes nothing');
+});
