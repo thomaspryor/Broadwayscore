@@ -7,8 +7,14 @@ import { createRequire } from 'node:module';
 
 const yaml = createRequire(import.meta.url)('js-yaml');
 const DIR = new URL('../../.github/workflows/', import.meta.url);
-// 2 x (220s + 15s kill grace) + 30s dpkg recovery + 60s launch probe (.github/actions/setup-playwright).
-const CEILING_SEC = 560;
+// Worst case read from the action itself, so a longer install timeout or a third attempt moves the bar.
+const ACTION = fs.readFileSync(new URL('../../.github/actions/setup-playwright/action.yml', import.meta.url), 'utf8');
+const grab = (re) => { const m = re.exec(ACTION); assert.ok(m, `setup-playwright no longer matches ${re}`); return m.slice(1); };
+const [grace, attempt] = grab(/timeout -k (\d+) (\d+) "\$\{cmd\[@\]\}"/).map(Number);
+const attempts = grab(/for attempt in ([\d ]+); do/)[0].trim().split(/\s+/).length;
+const recovery = Number(grab(/timeout (\d+) sudo dpkg --configure/)[0]);
+const probe = Number(grab(/timeout (\d+) node -e/)[0]);
+const CEILING_SEC = attempts * (attempt + grace) + (attempts - 1) * recovery + probe;
 
 test('no step limit on a setup-playwright step is shorter than its retry budget', () => {
   const limited = [];
