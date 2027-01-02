@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-10470-b",
+  "planId": "b3d5117c-0ebc-4093-a6b0-4b7885a0828c",
+  "status": "pending",
+  "createdAt": "2027-01-02T07:08:31.843Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Credit two trimmed Sunday Times rows to the critic who signed the section",
+    "steps": [
+      "The section left on this row is signed DJ.",
+      "review-file-op",
+      "The section left on this row is signed PN.",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "field": "criticName",
+        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
+        "newValue": "David Jays",
+        "description": "The section left on this row is signed DJ."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "shipwreck-off-west-end-2019/sunday-times--david-jays.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-off-west-end-2018/sunday-times--david-dougill.json",
+        "field": "criticName",
+        "oldValue": "David Dougill",
+        "newValue": "Patricia Nicol",
+        "description": "The section left on this row is signed PN."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "sweat-off-west-end-2018/sunday-times--david-dougill.json",
+        "destPath": "sweat-off-west-end-2018/sunday-times--patricia-nicol.json"
+      }
+    ]
+  }
+}
