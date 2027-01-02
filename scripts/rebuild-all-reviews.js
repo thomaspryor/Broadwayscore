@@ -104,7 +104,7 @@ const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
-const { shouldFillDefaultCritic, needsDefaultCriticFill } = require('./lib/critic-fill-rules');
+const { shouldFillDefaultCritic, needsDefaultCriticFill, publishedCritic } = require('./lib/critic-fill-rules');
 const { extractBylineFromText, otherNamedCriticAtOutlet, printedBylineOverride } = require('./lib/byline-from-text');
 const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
@@ -3390,7 +3390,8 @@ const processShowBody = (showId) => {
   // secondary on its primary, an unknown-outlet shadow on the named-outlet
   // copy) is processed after it, so the decision below can use what was
   // really emitted instead of guessing from the file on disk.
-  const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId, url: r.url, showDir }]));
+  // BRO-10476: the same name the known-syndication rule below will use.
+  const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: publishedCritic(r.criticName, outletRegistry.outlets[r.outletId], isPlaceholderBylineFor(r.criticName, r.outletId)), outletKey: r.outletId, url: r.url, showDir }]));
   // BRO-10319: a copy whose original may drop out follows it, so the copy gates below know whether that one shipped.
   const files = orderWithCopies(allJsonFiles, (f, list) => [
     ...primaryFilesFor(f, dedupMetaByFile.get(f), list, { show: showById[showId] }),
@@ -5095,8 +5096,8 @@ const processShowBody = (showId) => {
       // e.g. Chris Jones publishes in Chicago Tribune (primary) AND NY Daily News (secondary).
       // If primary file exists for this show, skip the secondary even without file-level flag.
       {
-        const criticSynd = (data.criticName || '').toLowerCase().trim();
         const outletSynd = normalizeOutletCanonical(data.outletId || data.outlet || '');
+        const criticSynd = (publishedCritic(data.criticName, outletRegistry.outlets[outletSynd], isPlaceholderBylineFor(data.criticName, outletSynd)) || '').toLowerCase().trim();
         const syndPrimaries = getSyndicationPrimariesInDir(criticSynd, outletSynd, files, normalizeOutletCanonical, { show: showById[showId] });
         if (syndPrimaries.length) {
           // Skip the secondary only if a primary copy actually ships. Primaries

@@ -32,4 +32,16 @@ function needsDefaultCriticFill(criticName, isPlaceholder) {
   return !crit || crit === 'unknown' || crit === 'unnamed' || isPlaceholder === true;
 }
 
-module.exports = { shouldFillDefaultCritic, needsDefaultCriticFill };
+/**
+ * The critic a row will be published under: the stored name, or the single-critic
+ * outlet's defaultCritic when the file names nobody. The known-syndication rule
+ * runs before the rebuild fills that name, so it must ask here (BRO-10476: a
+ * nameless BWW copy on Tim Teeman's own site was counted beside his Daily Beast one).
+ */
+function publishedCritic(criticName, outletEntry, isPlaceholder) {
+  return needsDefaultCriticFill(criticName, isPlaceholder) && shouldFillDefaultCritic(outletEntry)
+    ? outletEntry.defaultCritic
+    : criticName;
+}
+
+module.exports = { shouldFillDefaultCritic, needsDefaultCriticFill, publishedCritic };
