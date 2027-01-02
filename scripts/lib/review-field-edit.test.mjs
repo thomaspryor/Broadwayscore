@@ -1343,3 +1343,17 @@ test('url repair (BRO-10262): a swap from before the _urlChangedClear stamp may 
   assert.equal(after.url, own);
   assert.notEqual(after.wrongProduction, true);
 });
+
+test('BRO-10380: a disproved wrong-byline mismatch can be cleared, never set', () => {
+  const stamp = { fixId: 'bro-10380', at: '2027-01-02T00:00:00Z' };
+  const flagged = { criticName: 'Frank Meccia', misattributedFullText: true, extractedByline: 'Jacob Davis', expectedCritic: 'Frank Meccia' };
+  const edit = (record, field, oldValue, newValue) => applyReviewFieldEdit(record, { field, oldValue, newValue }, stamp);
+  assert.equal(edit(flagged, 'extractedByline', 'Jacob Davis', null).ok, false, 'evidence stays while the flag is on');
+  const cleared = edit(flagged, 'misattributedFullText', true, false);
+  assert.equal(cleared.ok, true, cleared.reason);
+  assert.equal(edit(cleared.record, 'extractedByline', 'Jacob Davis', null).ok, true);
+  assert.equal(edit(cleared.record, 'expectedCritic', 'Frank Meccia', null).ok, true);
+  assert.equal(edit(cleared.record, 'extractedByline', 'Jacob Davis', 'Someone Else').ok, false);
+  assert.equal(edit({ criticName: 'A' }, 'misattributedFullText', null, true).ok, false);
+  assert.equal(edit({ ...flagged, fullTextWrongAuthor: true }, 'misattributedFullText', true, false).ok, false);
+});

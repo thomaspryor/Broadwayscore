@@ -733,7 +733,18 @@ function stripWhatsOnStageFooter(text) {
   return body.length >= 200 ? body : text;
 }
 
+// BRO-10380: Around the Town Chicago pages end with previous/next headlines
+// ("reviewed by <another critic>"), a comment form and a "More Stories" list.
+function stripAroundTheTownNavigation(text) {
+  if (typeof text !== 'string') return text;
+  const nav = /\bPost navigation\s+(?=(?:Previous|Next)\b)/.exec(text);
+  if (!nav) return text;
+  const body = text.slice(0, nav.index).trimEnd();
+  return body.length >= RELATED_MIN_REMAINING ? body : text;
+}
+
 const OUTLET_TRAILER_STRIPPERS = Object.freeze({
+  'around-the-town-chicago': stripAroundTheTownNavigation,
   'times-uk': stripTimesFooter,
   'sunday-times': stripTimesFooter,
   telegraph: stripTelegraphFooter,

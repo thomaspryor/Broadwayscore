@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10380",
+  "planId": "f17f4ae5-e2d7-411c-8783-4a458975425f",
+  "status": "pending",
+  "createdAt": "2027-01-02T02:41:14.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Around the Town Chicago: correct critic names proven by the page headline and clear false wrong-byline flags (BRO-10380) (part 1 of 6)",
+    "steps": [
+      "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json: wrongProduction",
+      "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json: wrongProductionReason",
+      "a-midsummer-nights-dream-jentes-regional-2026/around-the-town-chicago--unknown.json: criticName",
+      "a-wonderful-world-the-louis-armstrong-musical-regional-2023/around-the-town-chicago--unknown.json: criticName",
+      "georgiana-and-kitty-christmas-at-pemberley-regional-2022/around-the-town-chicago--alan-bresloff.json: criticName",
+      "hadestown-tour-2021/around-the-town-chicago--unknown.json: criticName",
+      "home-im-darling-regional-2026/around-the-town-chicago--frank-meccia.json: criticName",
+      "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/around-the-town-chicago--unknown.json: criticName",
+      "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json: criticName",
+      "legally-blonde-tour-2022/around-the-town-chicago--unknown.json: criticName",
+      "purpose-regional-2024/around-the-town-chicago--unknown.json: criticName",
+      "six-tour-2022/around-the-town-chicago--unknown.json: criticName",
+      "spamalot-tour-2025/around-the-town-chicago--frank-meccia.json: criticName",
+      "the-house-of-ideas-regional-2024/around-the-town-chicago--alan-bresloff.json: criticName",
+      "when-we-were-young-and-unafraid-regional-2026/around-the-town-chicago--unknown.json: criticName",
+      "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText",
+      "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: extractedByline",
+      "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: expectedCritic",
+      "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText",
+      "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: extractedByline",
+      "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: expectedCritic",
+      "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: misattributedFullText",
+      "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: extractedByline",
+      "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: expectedCritic"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Page headline names the Paramount Theatre production, not the Goodman one (BRO-10380)",
+        "description": "a-christmas-carol-regional-2026-goodman-theatre/around-the-town-chicago--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-midsummer-nights-dream-jentes-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Julia W. Rath",
+        "description": "a-midsummer-nights-dream-jentes-regional-2026/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-wonderful-world-the-louis-armstrong-musical-regional-2023/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Julia W. Rath",
+        "description": "a-wonderful-world-the-louis-armstrong-musical-regional-2023/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "georgiana-and-kitty-christmas-at-pemberley-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "criticName",
+        "oldValue": "Alan Bresloff",
+        "newValue": "Franci D. Henderson",
+        "description": "georgiana-and-kitty-christmas-at-pemberley-regional-2022/around-the-town-chicago--alan-bresloff.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Amy Menzel",
+        "description": "hadestown-tour-2021/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "home-im-darling-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "criticName",
+        "oldValue": "Frank Meccia",
+        "newValue": "Paul Lisnek",
+        "description": "home-im-darling-regional-2026/around-the-town-chicago--frank-meccia.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Wayne Mell",
+        "description": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "criticName",
+        "oldValue": "Frank Meccia",
+        "newValue": "Julia W. Rath",
+        "description": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-tour-2022/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Amy Menzel",
+        "description": "legally-blonde-tour-2022/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-regional-2024/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Paul Lisnek",
+        "description": "purpose-regional-2024/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "six-tour-2022/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Amy Menzel",
+        "description": "six-tour-2022/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/around-the-town-chicago--frank-meccia.json",
+        "field": "criticName",
+        "oldValue": "Frank Meccia",
+        "newValue": "Ryan Kreiter",
+        "description": "spamalot-tour-2025/around-the-town-chicago--frank-meccia.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-of-ideas-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "criticName",
+        "oldValue": "Alan Bresloff",
+        "newValue": "Julia W. Rath",
+        "description": "the-house-of-ideas-regional-2024/around-the-town-chicago--alan-bresloff.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-we-were-young-and-unafraid-regional-2026/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Mark Reinecke",
+        "description": "when-we-were-young-and-unafraid-regional-2026/around-the-town-chicago--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "misattributedFullText",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "extractedByline",
+        "oldValue": "Julia W. Rath",
+        "newValue": null,
+        "description": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: extractedByline"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "expectedCritic",
+        "oldValue": "Frank Meccia",
+        "newValue": null,
+        "description": "a-body-of-water-regional-2026/around-the-town-chicago--frank-meccia.json: expectedCritic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "misattributedFullText",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: misattributedFullText"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "extractedByline",
+        "oldValue": "Frank Meccia",
+        "newValue": null,
+        "description": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: extractedByline"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "expectedCritic",
+        "oldValue": "Unknown",
+        "newValue": null,
+        "description": "a-christmas-carol-the-musical-off-broadway-2026/around-the-town-chicago--frank-meccia.json: expectedCritic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "misattributedFullText",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: misattributedFullText"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "extractedByline",
+        "oldValue": "Frank Meccia",
+        "newValue": null,
+        "description": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: extractedByline"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "expectedCritic",
+        "oldValue": "Julia W. Rath",
+        "newValue": null,
+        "description": "dutchman-regional-2025/around-the-town-chicago--julia-w-rath.json: expectedCritic"
+      }
+    ]
+  }
+}
