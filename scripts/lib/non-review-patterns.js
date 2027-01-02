@@ -108,9 +108,20 @@ const STAR_VETOED_TYPES = new Set(['awards_coverage', 'obituary']);
 // Stepping Out (all Daisy Bowie-Sell) were flagged photo_gallery on it (BRO-6268).
 const LEADING_GALLERY_WIDGET = /^\s*Photo Gallery\s+\d+\s+/i;
 
+// A saved web page opens with the paper's own menu ("News | Weather | Community | Entertainment |
+// Sports | ..."). Those are section names, not what the page is about: the Tampa Tribune's Wonderland
+// review was called a sports page on it (BRO-9295). A line counts as a menu when it lists four or more
+// pipe-separated items and at least three are newspaper sections other than sports.
+const MENU_SECTION = /^(?:home|news|local|weather|community|entertainment|business|opinion|life(?:style)?|living|jobs|cars|autos|homes|real estate|classifieds?|obituaries|travel|arts|politics)\b/i;
+function isSiteMenuLine(line) {
+  const items = line.split('|').map((x) => x.trim()).filter(Boolean);
+  return items.length >= 4 && items.filter((x) => MENU_SECTION.test(x)).length >= 3;
+}
+
 function heuristicClassify(text) {
   if (!text || text.length < 50) return null;
   text = text.replace(LEADING_GALLERY_WIDGET, '');
+  if (text.includes('|')) text = text.split('\n').filter((line) => line.length > 400 || !isSiteMenuLine(line)).join('\n');
   if (text.length < 50) return null;
 
   let reviewSignals = 0;

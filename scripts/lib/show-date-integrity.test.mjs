@@ -163,3 +163,27 @@ test('inheritedDateFromSibling: review-derived date coinciding with a different-
   assert.equal(inheritedDateFromSibling({ ...pm, market: 'west-end' }, [we])?.field, 'openingDate');
   assert.equal(inheritedDateFromSibling({ ...pm, openingDateSource: 'todaytix' }, [we])?.field, 'openingDate');
 });
+
+test('inheritedDateFromSibling: two stagings that really opened the same night are not clones (BRO-9295, real rows)', () => {
+  const hope = { id: 'little-shop-of-horrors-hope-mill-regional-2026', market: 'regional', venue: 'Hope Mill Theatre, Manchester', openingDate: '2026-10-07', openingDateSource: 'opening-night-vote' };
+  const exeter = { id: 'little-shop-of-horrors-uk-tour-regional-2026', market: 'regional', venue: 'Exeter Northcott Theatre, Exeter (UK Tour)', openingDate: '2026-10-07', openingDateSource: 'census-review' };
+  const newcastle = { id: 'jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026', market: 'regional', venue: 'Newcastle Theatre Royal, Newcastle', openingDate: '2026-11-27', openingDateSource: 'census-review' };
+  const windsor = { id: 'jack-and-the-beanstalk-theatre-royal-windsor-regional-2026', market: 'regional', venue: 'Theatre Royal Windsor, Windsor', openingDate: '2026-11-27', openingDateSource: 'census-review' };
+  const met = { id: 'macbeth-off-broadway-2026', market: 'broadway', venue: 'Metropolitan Opera House', openingDate: '2026-09-22' };
+  const prescot = { id: 'macbeth-shakespeare-north-regional-2026', market: 'regional', venue: 'Shakespeare North Playhouse, Prescot', openingDate: '2026-09-22', openingDateSource: 'census-review' };
+  for (const [a, b] of [[hope, exeter], [newcastle, windsor], [met, prescot]]) {
+    assert.equal(inheritedDateFromSibling(a, [b]), null, a.id);
+    assert.equal(inheritedDateFromSibling(b, [a]), null, b.id);
+  }
+  // The evidence covers the opening only: a copied previews date still shows, and one house spelled two ways is one house.
+  assert.equal(inheritedDateFromSibling({ ...windsor, previewsStartDate: '2026-11-20' }, [{ ...newcastle, previewsStartDate: '2026-11-20' }])?.field, 'previewsStartDate');
+  assert.equal(inheritedDateFromSibling({ ...newcastle, id: 'x', venue: 'Theatre Royal Newcastle' }, [newcastle])?.field, 'openingDate');
+  // A voted date alone, in another market, may be the namesake's night.
+  assert.equal(inheritedDateFromSibling({ ...prescot, openingDateSource: 'opening-night-vote' }, [met])?.field, 'openingDate');
+  assert.equal(inheritedDateFromSibling({ ...exeter, openingDateSource: 'opening-night-vote' }, [hope])?.field, 'openingDate');
+  // Still a clone: one side has no evidence of its own, the venue is the same or unknown, or nothing is dated from coverage.
+  assert.equal(inheritedDateFromSibling({ ...windsor, openingDateSource: 'todaytix' }, [newcastle])?.field, 'openingDate');
+  assert.equal(inheritedDateFromSibling({ ...windsor, venue: newcastle.venue }, [newcastle])?.field, 'openingDate');
+  assert.equal(inheritedDateFromSibling({ ...windsor, venue: '' }, [newcastle])?.field, 'openingDate');
+  assert.equal(inheritedDateFromSibling({ ...prescot, openingDateSource: undefined }, [met])?.field, 'openingDate');
+});

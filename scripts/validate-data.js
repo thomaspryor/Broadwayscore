@@ -1120,7 +1120,7 @@ function validateDates(shows) {
     // Inherited namesake date: this show's opening/previews date is byte-identical to a
     // DIFFERENT same-title production's — the date cloned from the namesake (a-few-good-men-2026
     // carried a-few-good-men-1989's 1989-11-15, 2026-06-28). An exact OPENING-night match is
-    // airtight (distinct productions never open the same night) → hard ERROR. A previews-only
+    // a hard ERROR unless both dates come from coverage of their own production (independentOpenings). A previews-only
     // match is lower-confidence (placeholder/announced previews can coincide) → WARNING.
     const sameTitleSibs = (sameTitleGroups.get(normTitle(show.title)) || []).filter(o => o.id !== show.id);
     const inherited = inheritedDateFromSibling(show, sameTitleSibs);

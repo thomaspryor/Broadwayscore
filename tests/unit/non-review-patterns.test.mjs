@@ -93,3 +93,16 @@ test('flags forecast grids with degree signs and single-digit or negative lows',
     assert.ok(r && r.type === 'weather_page' && r.confidence === 'high', t);
   }
 });
+
+// BRO-9295: the saved page opened with the paper's own menu, and "| Sports |" in it called the review a sports page.
+test('a newspaper site menu above a review is not a sports page (Tampa Tribune, Wonderland)', () => {
+  const review = 'Make TBO Your Home Page | Subscribe To The Paper | Advertise With Us | Contact Us | Login\n\nNews | Weather | Community | Entertainment | Sports | Life Jobs | Cars | Homes | Shopping | Classified | Member Center\n\nA spunky modern-day Alice, with curly mop-top of red hair, takes us on a romp through the eight levels and 20 songs of the new musical.';
+  assert.equal(heuristicClassify(review), null);
+});
+
+test('a sports page header or a scoreboard under a site menu is still a sports page', () => {
+  for (const t of [
+    'CHICAGO TRIBUNE | SPORTS | SECTION 3 | FRIDAY Bears hold off the Packers in overtime at Soldier Field behind a late field goal',
+    'News | Weather | Entertainment | Sports | Business\nSCOREBOARD NFL standings: Bears 5-2, Packers 4-3, Vikings 3-4 in the division this week',
+  ]) assert.equal(heuristicClassify(t)?.type, 'sports_page', t);
+});

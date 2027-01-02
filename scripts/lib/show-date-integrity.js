@@ -98,9 +98,40 @@ function longPreviewGap(show, opts = {}) {
 }
 
 /**
+ * Opening dates read from coverage of that production itself (its own reviews, or articles naming its
+ * theater). Such a date cannot be a copy of a namesake's field.
+ */
+const OWN_COVERAGE_SOURCES = new Set(['tic-first-review', 'bww-first-review', 'census-review', 'guardian-review',
+  'first-review-date', 'opening-night-vote']);
+
+/** Two known houses, and neither name's words are all in the other ("Theatre Royal Newcastle" is "Newcastle Theatre Royal, Newcastle"). */
+function differentVenues(a, b) {
+  const words = (v) => new Set(String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && w !== 'the'));
+  const [x, y] = [words(a), words(b)];
+  return x.size > 0 && y.size > 0 && [...x].some((w) => !y.has(w)) && [...y].some((w) => !x.has(w));
+}
+
+/**
+ * True when two same-title rows with the same opening can both be right.
+ * Different markets: one date from its own coverage is enough (BRO-8488, Old Vic vs Paramount Aurora).
+ * Either way one of them must be more than a model's vote, which could itself have picked the namesake's night.
+ * Same market: both must have one, at two known, different venues (BRO-9295: Little Shop opened at Hope Mill
+ * and in Exeter on 2026-10-07, each reviewed by WhatsOnStage; Newcastle and Windsor pantomimes on 2026-11-27).
+ */
+function independentOpenings(a, b) {
+  const aOwn = OWN_COVERAGE_SOURCES.has(a.openingDateSource);
+  const bOwn = OWN_COVERAGE_SOURCES.has(b.openingDateSource);
+  const read = (s, own) => own && s.openingDateSource !== 'opening-night-vote';
+  if (!read(a, aOwn) && !read(b, bOwn)) return false;
+  if (a.market && b.market && a.market !== b.market) return true;
+  return aOwn && bOwn && differentVenues(a.venue, b.venue);
+}
+
+/**
  * HARD signal: this show's openingDate (or previewsStartDate) is byte-identical to a
- * DIFFERENT same-title production's. Distinct productions never share an opening night, so
- * an exact match is the date having been cloned from the namesake.
+ * DIFFERENT same-title production's: the date was most likely cloned from the namesake.
+ * Two stagings of a popular title can really open the same night (pantomimes, Shakespeare),
+ * so a pair whose dates were each worked out from their own coverage is exempt (BRO-9295).
  * @param {object} show
  * @param {object[]} sameTitleSiblings - other shows with the same normalized title (any id)
  * @returns {{ field: 'openingDate'|'previewsStartDate', siblingId: string }|null}
@@ -112,12 +143,8 @@ function inheritedDateFromSibling(show, sameTitleSiblings) {
     // BRO-8456: a tour umbrella opens when its first leg opens, so an umbrella and its own
     // leg legitimately share the date. Only that parent/child pair is exempt.
     if (sib.tourParent === show.id || show.tourParent === sib.id) continue;
-    // BRO-8488: a date observed from the production's OWN reviews (tic-first-review) cannot be a copy of a
-    // namesake's field, so two different-market productions of a perennial title (Old Vic vs Paramount Aurora
-    // A Christmas Carol, both 2026-11-24) may coincide. Exempt only that pair shape.
-    if ((show.openingDateSource === 'tic-first-review' || sib.openingDateSource === 'tic-first-review')
-      && show.market && sib.market && show.market !== sib.market) continue;
-    if (show.openingDate && sib.openingDate === show.openingDate) return { field: 'openingDate', siblingId: sib.id };
+    const sameOpening = show.openingDate && sib.openingDate === show.openingDate;
+    if (sameOpening && !independentOpenings(show, sib)) return { field: 'openingDate', siblingId: sib.id };
     if (show.previewsStartDate && sib.previewsStartDate === show.previewsStartDate) return { field: 'previewsStartDate', siblingId: sib.id };
   }
   return null;
