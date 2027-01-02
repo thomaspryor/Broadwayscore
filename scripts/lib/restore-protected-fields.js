@@ -607,7 +607,8 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
     }
   }
 
-  if (staleCheckoutGuard && restoreRemoteVerdict(local, remote, { base })) {
+  const remoteVerdictRestored = staleCheckoutGuard && restoreRemoteVerdict(local, remote, { base });
+  if (remoteVerdictRestored) {
     modified = true;
     notes.push('Restored contentVerification: the remote rechecked it and this side never changed it');
   }
@@ -631,7 +632,8 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
   const localHadNoCv = !local.contentVerification || typeof local.contentVerification !== 'object';
   const restoredFrom = new Map(); // key -> source record whose CV supplied it
   let cvClearFired = false;
-  for (const key of MANUAL_CV_FIELDS) {
+  // A verdict just taken whole from origin is not back-filled: a flag it no longer carries was cleared.
+  for (const key of remoteVerdictRestored ? [] : MANUAL_CV_FIELDS) {
     const localVal = local.contentVerification && local.contentVerification[key];
     if (localVal !== undefined && localVal !== null) continue;
 

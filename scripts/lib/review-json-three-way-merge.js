@@ -27,7 +27,7 @@
  *   - contentVerification leaves that group when both sides hold the same
  *     fullText (BRO-10527): it is then a verdict on one body, merged by itself.
  *     A side that did not touch it never overrides one that did; when both
- *     did, the later verifiedAt wins.
+ *     did and both re-ran the check, the later verifiedAt wins.
  * Scoring recency (scoring-recency.js) and the protected-field restore still
  * run after this in the action.
  *
@@ -48,7 +48,6 @@ const TEXT_STATE_GROUP = [
   'archiveOrgUrl', 'archiveOrgTimestamp', 'sourceMethod', 'textFetchedAt',
   'contentVerification',
 ];
-const GROUP_SET = new Set(TEXT_STATE_GROUP);
 
 const _same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const _isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -109,14 +108,16 @@ function _pickWinner(upstream, workflow, tie) {
   return wLen > uLen ? 'workflow' : uLen > wLen ? 'upstream' : tie;
 }
 
-// BRO-10527: both sides rewrote the verdict on one body. The later check wins when
-// both say when they ran; anything else (a clear, an undated verdict that may be a
-// deliberate strip) is left to the file winner.
-function _laterVerdict(upstream, workflow) {
+// BRO-10527: both sides rewrote the verdict on one body. The later check wins only
+// when both really re-ran it (a verifiedAt of their own, not the base's): clears
+// such as wrong-production-clear edit flags and keep the old stamp. Everything
+// else is left to the file winner.
+function _laterVerdict(upstream, workflow, base) {
   const at = (d) => Date.parse((_isObj(d.contentVerification) && d.contentVerification.verifiedAt) || '');
   const u = at(upstream);
   const w = at(workflow);
-  if (!Number.isFinite(u) || !Number.isFinite(w) || u === w) return null;
+  const b = at(base);
+  if (!Number.isFinite(u) || !Number.isFinite(w) || u === w || u === b || w === b) return null;
   return u > w ? upstream : workflow;
 }
 
@@ -136,17 +137,16 @@ function mergeReviewJson(base, upstream, workflow, opts = {}) {
 
   const keys = [...new Set([...Object.keys(upstream), ...Object.keys(workflow), ...Object.keys(b)])];
   const changed = (side, k) => !_same(side[k], b[k]);
-  const groupBothChanged = TEXT_STATE_GROUP.some((k) => changed(upstream, k))
-    && TEXT_STATE_GROUP.some((k) => changed(workflow, k));
-
-  const sameBody = (upstream.fullText || '') === (workflow.fullText || '');
+  // One body on both sides: its verdict is not part of the "one fetch" group.
+  const sameBody = (upstream.fullText || '') === (workflow.fullText || '') && upstream.url === workflow.url;
+  const group = sameBody ? TEXT_STATE_GROUP.filter((k) => k !== 'contentVerification') : TEXT_STATE_GROUP;
+  const groupBothChanged = group.some((k) => changed(upstream, k)) && group.some((k) => changed(workflow, k));
 
   const out = {};
   const conflicts = [];
   for (const k of keys) {
     let v;
-    const ownVerdict = k === 'contentVerification' && sameBody;
-    if (GROUP_SET.has(k) && groupBothChanged && !ownVerdict) {
+    if (groupBothChanged && group.includes(k)) {
       v = pick(k);
       if (changed(upstream, k) && changed(workflow, k) && !_same(upstream[k], workflow[k])) conflicts.push(k);
     } else if (!changed(workflow, k)) {
@@ -154,7 +154,7 @@ function mergeReviewJson(base, upstream, workflow, opts = {}) {
     } else if (!changed(upstream, k) || _same(upstream[k], workflow[k])) {
       v = workflow[k];
     } else {
-      const later = ownVerdict ? _laterVerdict(upstream, workflow) : null;
+      const later = k === 'contentVerification' && sameBody ? _laterVerdict(upstream, workflow, b) : null;
       v = later ? later[k] : pick(k);
       conflicts.push(k);
     }

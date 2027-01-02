@@ -72,3 +72,26 @@ test('restore: a human wrong-production clear is not undone by a newer flagging 
   reconcile(local, review({ contentVerification: { ...NEW, wrongProduction: true } }), review());
   assert.deepEqual(local.contentVerification, OLD);
 });
+
+test('merge: a clear that keeps the old verifiedAt is not outvoted by timestamps', () => {
+  const dated = (verifiedAt, wrongProduction) => review({ contentVerification: { ...NEW, verifiedAt, wrongProduction } });
+  const { merged } = mergeReviewJson(dated('2026-01-01T00:00:00Z', true), dated('2026-12-01T00:00:00Z', true),
+    dated('2026-01-01T00:00:00Z', false), { tie: 'workflow' });
+  assert.equal(merged.contentVerification.wrongProduction, false);
+});
+
+test('merge: a recheck does not count as a text-state change that drags the other side\'s re-tier', () => {
+  const upstream = review({ contentTierReason: 'Full review text' });
+  const workflow = review({ contentVerification: NEW });
+  const { merged } = mergeReviewJson(review(), upstream, workflow, { tie: 'workflow' });
+  assert.equal(merged.contentTierReason, 'Full review text');
+  assert.deepEqual(merged.contentVerification, NEW);
+});
+
+test('restore: flags the remote recheck dropped are not back-filled from the pre-rebase copy', () => {
+  const flagged = { ...OLD, wrongProduction: true };
+  const local = review({ contentVerification: flagged });
+  reconcileProtectedFields(local, review({ contentVerification: NEW }), review({ contentVerification: flagged }),
+    { staleCheckoutGuard: true, base: review({ contentVerification: flagged }) });
+  assert.deepEqual(local.contentVerification, NEW);
+});
