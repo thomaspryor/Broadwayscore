@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10470",
   "planId": "770f47f1-b899-4224-b030-c88a22ef7d72",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T05:31:53.708Z",
   "submitter": {
     "name": null,
@@ -35,5 +35,24 @@
         "args": "--from=the-end-of-history-west-end-2019/sunday-times--quentin-letts.json --trim-only --own-start=Jack_Thorne_s_new --own-end=do_that_to_me_nowadays --apply"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T06:47:36.427Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
