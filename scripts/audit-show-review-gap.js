@@ -1247,6 +1247,14 @@ function isCoveredFile(d, show) {
   }
 }
 
+/** True when the show (or an earlier run carried onto it) holds a counted review at this link now (BRO-10565). */
+function showCoversUrl(show, url, allShows, { loadFiles = loadDirFiles } = {}) {
+  if (!show || !url) return false;
+  const want = gapUrlIdentity(url);
+  const files = loadFiles(show.id).concat(collectCarriedFiles(show, allShows, { loadFiles, isCovered: isCoveredFile }));
+  return files.some(d => d.url && gapUrlIdentity(d.url) === want && isCoveredFile(d, show));
+}
+
 // Which guard excludes a file (explainExclusion reason), same context rules as
 // isCoveredFile. Feeds the flaggedMisses `basis` (BRO-4971); reporting only.
 function explainFileExclusion(d, show) {
@@ -2504,9 +2512,9 @@ function alertUncollected(r) {
   return currentRunUncollected(r, { ignoreCensusTagged: true });
 }
 
-function openingWindowClearedKeys(results, now = Date.now(), { liveShowIds } = {}) {
+function openingWindowClearedKeys(results, now = Date.now(), { liveShowIds, holdsLiveUrl } = {}) {
   return (results || [])
-    .filter(r => r && r.showId && ((liveShowIds && !liveShowIds.has(r.showId)) || alertUncollected(r) <= 0))
+    .filter(r => r && r.showId && ((liveShowIds && !liveShowIds.has(r.showId)) || alertUncollected(withoutCollected(r, holdsLiveUrl)) <= 0))
     .map(r => openingWindowConditionKey(r.showId));
 }
 
@@ -2527,7 +2535,7 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 // Broadway / off-Broadway show in its first 3 days, a residual gap after auto-ingest
 // now files an 'auto' card (roundup-gap:<showId>); a later run that audits the show
 // with no residual resolves it. Slow markets (BRO-6687) join the same rollup below.
-const { planRoundupGapAlerts, computeResidualCounts, listedGapSince } = require('./lib/roundup-gap-plan');
+const { planRoundupGapAlerts, computeResidualCounts, listedGapSince, withoutCollected } = require('./lib/roundup-gap-plan');
 const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
 const { miscitationOwner, articleMiscitationOwner, otherShowArticlesSummary } = require('./lib/show-score-miscitation');
@@ -3776,6 +3784,7 @@ async function main(argv = process.argv.slice(2)) {
   // null on an implausibly small shows.json: no filter, never a mass resolve.
   const liveShowIds = plausibleLiveShowIds(new Set(allShows.map(s => s && s.id).filter(Boolean)));
   const showById = new Map(allShows.filter(s => s && s.id).map(s => [s.id, s]));
+  const holdsLiveUrl = (showId, url) => showCoversUrl(showById.get(showId), url, allShows);
   const liveReportedResults = liveShowIds ? reportedResults.filter(r => r && liveShowIds.has(r.showId)) : reportedResults;
   if (liveShowIds && liveReportedResults.length < reportedResults.length) console.log(`Ignoring ${reportedResults.length - liveReportedResults.length} row(s) on file for show ids no longer in shows.json (alerts only resolve).`);
   console.log(`Summary: ${reportedAudit.counts.withGap}/${reportedResults.length} shows on file with gaps (${results.length} audited this run) | ${reportedAudit.counts.missingCurrentRun} URLs not in dir | ${reportedAudit.counts.totalFlaggedMisses} URLs in dir but flagged out (${reportedAudit.counts.totalRecoverable} recoverable, ${reportedAudit.counts.totalRecovered} self-healed, ${reportedAudit.counts.humanExcluded} human-excluded, ${reportedAudit.counts.automatedExcludedListed} automated-excluded to re-verify) | ${outletsWritten.length} unknown outlets${reportedAudit.counts.priorProductionCitations ? ` | +${reportedAudit.counts.priorProductionCitations} prior-production citation(s) on file, permanently report-only, NOT counted above` : ''}${otherShowArticlesSummary(liveReportedResults, { freshShowIds: new Set(results.map(r => r && r.showId)) })}`);
@@ -3818,7 +3827,7 @@ async function main(argv = process.argv.slice(2)) {
       // the per-show condition stayed 'open' forever and its card's
       // check-alert-condition-absent VERIFY could never pass.
       try {
-        const cleared = resolveQuietConditions(openingWindowClearedKeys(reportedResults, Date.now(), { liveShowIds }), { reason: 'review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired' });
+        const cleared = resolveQuietConditions(openingWindowClearedKeys(reportedResults, Date.now(), { liveShowIds, holdsLiveUrl }), { reason: 'review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired' });
         if (cleared.length) console.log(`[Alert Router] resolved ${cleared.length} cleared opening-window gap condition(s): ${cleared.join(', ')}`);
       } catch (e) {
         console.error(`::warning::resolving cleared opening-window gap conditions failed: ${(e.message || '').slice(0, 120)}`);
@@ -3829,7 +3838,7 @@ async function main(argv = process.argv.slice(2)) {
         if (!inOpeningWindow(state)) continue;
         const conditionKey = openingWindowConditionKey(r.showId);
         // BRO-7116: census gaps never alert, in or out of window (see alertUncollected).
-        const uncollected = alertUncollected(r);
+        const uncollected = alertUncollected(withoutCollected(r, holdsLiveUrl));
         if (uncollected <= 0) {
           // Trim the not-yet-sent digest queue. The ledger resolve is the
           // debounced resolveQuietConditions call above, never a per-run
@@ -3911,7 +3920,7 @@ async function main(argv = process.argv.slice(2)) {
   // Same inputs and gates as the opening-window alert above: liveReportedResults (the
   // blast-radius-accepted set) and never on --dry-run.
   if (!dryRun && useCheckpoint && process.env.GITHUB_ACTIONS === 'true') {
-    const plan = planRoundupGapAlerts(liveReportedResults, ingestMissing, Date.now(), { showById });
+    const plan = planRoundupGapAlerts(liveReportedResults, ingestMissing, Date.now(), { showById, holdsLiveUrl });
     const alertOpts = buildRoundupGapAlert(plan);
     try {
       const { loadLedger, resolveQuietConditions } = require('./lib/owner-alert-router');
@@ -4025,4 +4034,4 @@ if (require.main === module) {
 // REVIEW_TEXTS_DIR before requiring this module.
 // main + USAGE are exported so scripts/audit-show-review-gap.test.mjs can
 // prove --help never falls through to a real gh call (task #266).
-module.exports = { otherShowArticlesSummary, urlMatchesShowTitle, matchingTitleVariants, auditShow, dropRoundupsOwnedByOtherShows, roundupOwnerMap, planRoundupGapAlerts, openLegacyRoundupGapKeys, buildRoundupGapAlert, syncRollupCard, ROUNDUP_GAP_ROLLUP_KEY, isInVerdictWindow, findAggregatorArticles, urlMatchesShow, namesLongerShowTitle, namesShorterShowTitleHref, titleTokens, provisionalOutletIdFromHost, freshnessMsFor, hostOf, registrableHost, getKnownDomainMap, isReviewUrl, normalizeReviewUrl, gapUrlIdentity, classifyShowFile, isCoveredFile, bumpRecoveryCount, acceptSerpCensusResult, isShowEligible, closedShowStillInWindow, otherProductionUrlSignal, computeResidualCounts, currentRunUncollected, alertUncollected, openingWindowClearedKeys, main, USAGE, dispatchGatherFor };
+module.exports = { otherShowArticlesSummary, urlMatchesShowTitle, matchingTitleVariants, auditShow, dropRoundupsOwnedByOtherShows, roundupOwnerMap, planRoundupGapAlerts, openLegacyRoundupGapKeys, buildRoundupGapAlert, syncRollupCard, ROUNDUP_GAP_ROLLUP_KEY, isInVerdictWindow, findAggregatorArticles, urlMatchesShow, namesLongerShowTitle, namesShorterShowTitleHref, titleTokens, provisionalOutletIdFromHost, freshnessMsFor, hostOf, registrableHost, getKnownDomainMap, isReviewUrl, normalizeReviewUrl, gapUrlIdentity, classifyShowFile, isCoveredFile, showCoversUrl, bumpRecoveryCount, acceptSerpCensusResult, isShowEligible, closedShowStillInWindow, otherProductionUrlSignal, computeResidualCounts, currentRunUncollected, alertUncollected, openingWindowClearedKeys, main, USAGE, dispatchGatherFor };

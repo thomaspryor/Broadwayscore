@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { planRoundupGapAlerts, isInVerdictWindow } = require('../../scripts/audit-show-review-gap.js');
+const { planRoundupGapAlerts, showCoversUrl, openingWindowClearedKeys, isInVerdictWindow } = require('../../scripts/audit-show-review-gap.js');
 
 const NOW = Date.parse('2026-09-29T06:40:00Z');
 
@@ -85,4 +85,27 @@ test('Verdict lookup window: opened within 30 days (or opening tomorrow)', () =>
   assert.equal(isInVerdictWindow({ openingDate: '2026-08-15' }, NOW), false);
   assert.equal(isInVerdictWindow({ openingDate: '2026-10-10' }, NOW), false);
   assert.equal(isInVerdictWindow({}, NOW), false);
+});
+
+// BRO-10565: La Fanciulla del West alerted on the NYT review the site already showed, from a row
+// computed a minute after another pipeline saved it and then carried into the next run.
+test('a listed review the show now holds live is not a gap; a flagged, empty or missing one still is', () => {
+  const show = { id: result().showId, category: 'broadway', openingDate: '2026-09-28', status: 'open' };
+  const url = (n) => `https://www.nytimes.com/2026/09/28/theater/${n}.html`;
+  const file = (n, extra) => ({
+    showId: show.id, outletId: 'nytimes', outlet: 'The New York Times', criticName: 'A Critic', publishDate: '2026-09-28',
+    url: url(n), assignedScore: 74, fullText: 'The production holds together as theater. '.repeat(40), ...extra,
+  });
+  const files = [file('held'), file('flagged', { wrongProduction: true }), { showId: show.id, outletId: 'nytimes', url: url('empty') }];
+  const holdsLiveUrl = (_id, u) => showCoversUrl(show, u, [show], { loadFiles: () => files });
+  const row = (n) => result({ aggregatorArticles: ['https://playbill.com/a'], missing: [{ url: url(n), host: 'nytimes.com' }] });
+  const plan = (n, opts) => planRoundupGapAlerts([row(n)], false, NOW, opts);
+  assert.equal(plan('held').alert.length, 1, 'without the check the stale row alerts');
+  assert.deepEqual(plan('held', { holdsLiveUrl }), { alert: [], resolve: [show.id] });
+  for (const n of ['flagged', 'empty', 'absent']) assert.equal(plan(n, { holdsLiveUrl }).alert.length, 1, n);
+  // The older opening-window alert closes on the same test, or its ledger entry stays open for good.
+  assert.equal(openingWindowClearedKeys([row('held')], NOW).length, 0);
+  assert.equal(openingWindowClearedKeys([row('held')], NOW, { holdsLiveUrl }).length, 1);
+  assert.equal(openingWindowClearedKeys([row('absent')], NOW, { holdsLiveUrl }).length, 0);
+  assert.equal(showCoversUrl(undefined, url('held'), []), false);
 });

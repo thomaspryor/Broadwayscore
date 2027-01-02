@@ -68,7 +68,19 @@ function alertEntry(r, counts, rows) {
   return { showId: r.showId, title: r.title, counts, missing };
 }
 
-function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showById } = {}) {
+/**
+ * BRO-10565: a row can be older than the review it lists. Another pipeline collected the NYT's
+ * Fanciulla del West review a minute before the audit read its copy, and later runs carried the
+ * row and alerted on a review already on the site. So drop listed links the show now holds live.
+ */
+function withoutCollected(row, holdsLiveUrl) {
+  if (!row || !holdsLiveUrl) return row;
+  const open = list => (list || []).filter(m => !(m && m.url && holdsLiveUrl(row.showId, m.url)));
+  return { ...row, missing: open(row.missing), flaggedMisses: open(row.flaggedMisses) };
+}
+
+/** holdsLiveUrl(showId, url): does the show hold a review the site counts at that link now? */
+function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showById, holdsLiveUrl } = {}) {
   const alert = [];
   const resolve = [];
   for (const row of results || []) {
@@ -78,13 +90,14 @@ function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showBy
     // so the slow-market alert silently skipped an in-window opening.
     const s = showById && row ? showById.get(row.showId) : null;
     const r = s ? { ...row, category: s.category || row.category, openingDate: s.openingDate || row.openingDate } : row;
+    const gapRow = () => withoutCollected(r, holdsLiveUrl); // reads the disk: only for rows inside a window
     const opened = r.openingDate ? Date.parse(r.openingDate) : NaN;
     const inRoundupWindow = ['broadway', 'off-broadway'].includes(r.category)
       && Number.isFinite(opened) && opened <= now && now - opened <= ROUNDUP_GAP_ALERT_DAYS * 86400000;
     // BRO-6687: off-Broadway past day 3, West End and off-West End stay in for the
     // audit's 21-day window, counting only cited rows and reverify exclusions.
     if (!inRoundupWindow && inSlowMarketWindow(r, now)) {
-      const { rows, counts, pending } = persistedGap(r, SLOW_MARKET_GAP_GRACE_HOURS, SLOW_MARKET_ALERT_DAYS, now);
+      const { rows, counts, pending } = persistedGap(gapRow(), SLOW_MARKET_GAP_GRACE_HOURS, SLOW_MARKET_ALERT_DAYS, now);
       if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
       else if (!pending) resolve.push(r.showId);
       continue;
@@ -92,7 +105,7 @@ function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showBy
     if (!inRoundupWindow) continue;
     // Off-Broadway stays in the rollup past day 3, so its window closes on day 21.
     const windowDays = SLOW_MARKETS.has(r.category) ? SLOW_MARKET_ALERT_DAYS : ROUNDUP_GAP_ALERT_DAYS;
-    const { rows, counts, pending } = persistedGap(r, OPENING_GAP_GRACE_HOURS, windowDays, now);
+    const { rows, counts, pending } = persistedGap(gapRow(), OPENING_GAP_GRACE_HOURS, windowDays, now);
     if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
     // Resolve only on a run that actually found the roundups: a discovery miss (SERP
     // outage, Verdict fetch failure) also shows residual 0 and would close the incident,
@@ -117,4 +130,4 @@ function computeResidualCounts(r, ingestMissing) {
   return { residual, failedIngest, noopIngest, conflictIngest, expectedIngest, unclassifiedIngest, capped, uningested, flaggedOut, recovered };
 }
 
-module.exports = { planRoundupGapAlerts, computeResidualCounts, listedGapSince, OPENING_GAP_GRACE_HOURS, SLOW_MARKET_GAP_GRACE_HOURS };
+module.exports = { planRoundupGapAlerts, computeResidualCounts, listedGapSince, withoutCollected, OPENING_GAP_GRACE_HOURS, SLOW_MARKET_GAP_GRACE_HOURS };
