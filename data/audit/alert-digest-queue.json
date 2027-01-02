@@ -219,6 +219,21 @@
     "queuedAt": "2027-01-02T10:30:46.166Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date",
+    "title": "Live-data test failing: broadway roundup: every opening shows its closing date (scripts/newsletter/closing-line-cards.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"broadway roundup: every opening shows its closing date\" in scripts/newsletter/closing-line-cards.test.mjs is red against the live corpus.\n\nstyle=\"background:#1a1a24\">\n\nImage coming soon\n\n0 !== 1\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date",
+    "fields": [],
+    "queuedAt": "2027-01-02T11:32:13.376Z"
+  },
+  {
     "conditionKey": "outlet-ground-truth:cinderella-off-west-end-2026:https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
     "title": "Missing review from a tracked outlet: cinderella-off-west-end-2026 — whatsonstage",
     "description": "whatsonstage lists a review we don't hold (https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/), and automatic ingest did not recover it.",

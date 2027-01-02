@@ -29666,12 +29666,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2027-01-02T10:17:39.586Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T10:17:39.586Z",
+      "lastSeen": "2027-01-02T11:32:13.532Z",
       "lastNotifiedAt": "2027-01-02T10:17:39.586Z",
       "lastSurfacedAt": "2027-01-02T10:17:39.586Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -53723,12 +53724,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2027-01-02T10:17:39.520Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T10:17:39.520Z",
+      "lastSeen": "2027-01-02T11:32:13.459Z",
       "lastNotifiedAt": "2027-01-02T10:17:39.520Z",
       "lastSurfacedAt": "2027-01-02T10:17:39.520Z",
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -65956,13 +65958,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T10:17:39.553Z",
+      "lastSeen": "2027-01-02T11:32:13.498Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70348,12 +70350,13 @@
       "firstSeen": "2027-01-02T10:17:39.484Z",
       "incidentOpenedAt": "2027-01-02T10:17:39.484Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T10:17:39.484Z",
+      "lastSeen": "2027-01-02T11:32:13.420Z",
       "lastNotifiedAt": "2027-01-02T10:17:39.484Z",
       "lastSurfacedAt": "2027-01-02T10:17:39.484Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date [testCodeFailure]": {
       "status": "open",
@@ -70437,6 +70440,20 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-10566"
+    },
+    "live-data-test:scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: broadway roundup: every opening shows its closing date (scripts/newsletter/closing-line-cards.test.mjs)",
+      "firstSeen": "2027-01-02T11:32:13.375Z",
+      "incidentOpenedAt": "2027-01-02T11:32:13.375Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-02T11:32:13.375Z",
+      "lastNotifiedAt": "2027-01-02T11:32:13.375Z",
+      "lastSurfacedAt": "2027-01-02T11:32:13.375Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "outlet-ground-truth:cinderella-off-west-end-2026:https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/": {
       "status": "open",
