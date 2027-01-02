@@ -1212,5 +1212,19 @@
       }
     ],
     "queuedAt": "2027-01-02T00:53:57.132Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)",
+    "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs) — escalated after 21 notifications",
+    "description": "Filed BRO-9676 for owner triage after 21 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no class-A cross-market leaks (a show showing another production's reviews)\" in scripts/verify-contamination-gate.test.mjs is red against the live corpus.\n\n1 cross-market leak(s) — a user is being shown another production's reviews. Potentially live examples from the first five class-A samples: an-enemy-of-the-people-2012/theatermania--david-gordon.json (vs an-enemy-of-the-people-2024). Run `node scripts/audit-review-contamination.js --gate` for the full audit.\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9676",
+    "fields": [],
+    "queuedAt": "2027-01-02T01:17:16.679Z"
   }
 ]

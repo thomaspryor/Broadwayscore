@@ -26429,21 +26429,18 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-12-30T12:06:14.939Z",
+      "incidentOpenedAt": "2027-01-02T01:17:14.801Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T17:01:04.889Z",
-      "lastNotifiedAt": "2026-12-30T12:06:14.939Z",
-      "lastSurfacedAt": "2026-12-30T12:06:14.939Z",
-      "notifyCount": 20,
+      "lastSeen": "2027-01-02T01:17:14.801Z",
+      "lastNotifiedAt": "2027-01-02T01:17:14.801Z",
+      "lastSurfacedAt": "2027-01-02T01:17:14.801Z",
+      "notifyCount": 21,
       "cardId": null,
-      "linearIdentifier": "BRO-9676",
-      "silentRefires": 5,
-      "resolvedAt": "2026-12-30T21:28:16.143Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-9676"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -65999,13 +65996,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T00:31:53.001Z",
+      "lastSeen": "2027-01-02T01:17:16.711Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70073,7 +70070,7 @@
       "resolvedAt": "2027-01-01T23:53:11.403Z"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: live history: no outlet the registry calls defunct published a review in the last 120 days (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2027-01-01T22:43:46.342Z",
@@ -70085,7 +70082,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2027-01-02T01:17:16.737Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10487-openai-models": {
       "status": "open",
@@ -70150,12 +70149,13 @@
       "firstSeen": "2027-01-02T00:31:52.926Z",
       "incidentOpenedAt": "2027-01-02T00:31:52.926Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T00:31:52.926Z",
+      "lastSeen": "2027-01-02T01:17:14.772Z",
       "lastNotifiedAt": "2027-01-02T00:31:52.926Z",
       "lastSurfacedAt": "2027-01-02T00:31:52.926Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/job/linear-BRO-10086-mydmd98q": {
       "status": "open",
