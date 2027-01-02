@@ -1,8 +1,8 @@
 {
   "issueNumber": "bro-10515-e",
-  "planId": "ce68a084-dd28-4e24-a788-3595d2fc98a6",
+  "planId": "3acad3d3-54b7-41d4-b6a1-779a0fb8fb0c",
   "status": "pending",
-  "createdAt": "2027-01-02T08:51:25.998Z",
+  "createdAt": "2027-01-02T09:06:22.206Z",
   "submitter": {
     "name": null,
     "email": null
@@ -29,7 +29,11 @@
       "BRO-10515: add the-all-new-adventures-of-peter-pan-marlowe-canterbury-regional-2026 (7 outlets)",
       "BRO-10515: add beauty-and-the-beast-theatre-royal-bath-regional-2026 (7 outlets)",
       "BRO-10515: add the-railway-children-derby-theatre-regional-2026 (7 outlets)",
-      "BRO-10515: add the-snow-queen-dundee-rep-regional-2026 (6 outlets)"
+      "BRO-10515: add the-snow-queen-dundee-rep-regional-2026 (6 outlets)",
+      "BRO-10515: add the-merry-adventures-of-maid-marian-sherman-regional-2026 (7 outlets)",
+      "BRO-10515: add pinocchio-the-rock-n-roll-panto-theatr-clwyd-regional-2026 (7 outlets)",
+      "BRO-10515: add snow-white-and-the-seven-dwarfs-regent-stoke-regional-2026 (6 outlets)",
+      "BRO-10515: add jack-and-the-beanstalk-blackpool-grand-regional-2026 (5 outlets)"
     ],
     "riskLevel": "low",
     "actions": [
@@ -693,6 +697,138 @@
             "https://musicaltheatrereview.com/the-snow-queen-dundee-rep/"
           ],
           "statusSource": "Runs to 2026-12-30 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add the-merry-adventures-of-maid-marian-sherman-regional-2026 (7 outlets)",
+        "show": {
+          "id": "the-merry-adventures-of-maid-marian-sherman-regional-2026",
+          "slug": "the-merry-adventures-of-maid-marian-sherman-regional-2026",
+          "title": "The Merry Adventures of Maid Marian",
+          "venue": "Sherman Theatre, Cardiff",
+          "openingDate": "2026-12-02",
+          "closingDate": "2027-01-02",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "cardiff-uk",
+          "officialUrl": "https://www.shermantheatre.co.uk/event/the-merry-adventures-of-maid-marian/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-merry-adventures-of-maid-marian-sherman-theatre-cardiff",
+            "https://theatreandtonic.co.uk/blog/the-merry-adventures-of-maid-marian-at-sherman-theatre-cardiff-review",
+            "https://www.theguardian.com/stage/2026/dec/14/robin-hood-legend-east-london-wales-theatre-royal-stratford-east-sherman-cardiff",
+            "https://www.buzzmag.co.uk/merry-adventures-maid-marian-stage-review-sherman-theatre/"
+          ],
+          "statusSource": "Runs to 2027-01-02 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add pinocchio-the-rock-n-roll-panto-theatr-clwyd-regional-2026 (7 outlets)",
+        "show": {
+          "id": "pinocchio-the-rock-n-roll-panto-theatr-clwyd-regional-2026",
+          "slug": "pinocchio-the-rock-n-roll-panto-theatr-clwyd-regional-2026",
+          "title": "Pinocchio: The Rock 'n' Roll Panto",
+          "venue": "Theatr Clwyd, Mold",
+          "openingDate": "2026-11-27",
+          "closingDate": "2027-01-16",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "mold-uk",
+          "officialUrl": "https://www.theatrclwyd.com/event/pinocchio",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-pinocchio-rock-n-roll-panto-theatr-clwyd-mold",
+            "https://getthechance.wales/2026/12/09/review-theatr-clwyd-pinocchio-the-rock-n-roll-panto-2026-by-donna-williams/",
+            "https://www.theatrereviewsnorth.com/post/pinocchio-the-rock-n-roll-panto",
+            "https://northwestend.com/pinocchio-theatr-clwyd/"
+          ],
+          "statusSource": "Runs to 2027-01-16 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add snow-white-and-the-seven-dwarfs-regent-stoke-regional-2026 (6 outlets)",
+        "show": {
+          "id": "snow-white-and-the-seven-dwarfs-regent-stoke-regional-2026",
+          "slug": "snow-white-and-the-seven-dwarfs-regent-stoke-regional-2026",
+          "title": "Snow White and the Seven Dwarfs",
+          "venue": "Regent Theatre, Stoke-on-Trent",
+          "openingDate": "2026-12-12",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "stoke-on-trent-uk",
+          "officialUrl": "https://www.atgtickets.com/shows/snow-white-pantomime/regent-theatre/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-snow-white-and-the-seven-dwarfs-regent-theatre-stoke",
+            "https://allthingstheatre.uk/regional/review-snow-white-regent-theatre-stoke-on-trent/",
+            "https://www.moorlandsradio.co.uk/2026/12/14/panto-review-snow-white-the-regent-theatre/",
+            "https://alittlebitofstone.com/wilkes-and-owen-deliver-another-christmas-cracker-at-the-regent-theatre/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add jack-and-the-beanstalk-blackpool-grand-regional-2026 (5 outlets)",
+        "show": {
+          "id": "jack-and-the-beanstalk-blackpool-grand-regional-2026",
+          "slug": "jack-and-the-beanstalk-blackpool-grand-regional-2026",
+          "title": "Jack and the Beanstalk",
+          "venue": "Blackpool Grand Theatre, Blackpool",
+          "openingDate": "2026-12-07",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "blackpool-uk",
+          "officialUrl": "https://www.blackpoolgrand.co.uk/event/jack-and-the-beanstalk-2026-27",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-blackpool-grand-theatre",
+            "https://fairypoweredproductions.com/jack-and-the-beanstalk-review-22/",
+            "https://www.stagesideuk.co.uk/jack-and-the-beanstalk-panto-at-blackpool-grand-theatre/",
+            "https://boxofficeradio.co.uk/review-jack-and-the-beanstalk-grand-theatre-blackpool"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
         }
       }
     ]
