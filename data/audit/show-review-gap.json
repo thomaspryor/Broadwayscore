@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-02T02:04:00.345Z",
+  "generatedAt": "2027-01-02T02:52:22.043Z",
   "windowDays": 1095,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3626,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3633,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -14,7 +14,7 @@
     "totalRecoverable": 45,
     "totalRecovered": 285,
     "humanExcluded": 71,
-    "automatedExcluded": 910,
+    "automatedExcluded": 909,
     "automatedExcludedListed": 715,
     "priorProductionCitations": 11239
   },
@@ -171604,124 +171604,28 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://newyorknotebook.substack.com/do-not-try-this-at-home",
-        "https://newyorknotebook.substack.com/p/do-not-try-this-at-home",
-        "https://oazis.app/en/event/do-not-try-this-at-home-2-00pm-new-york"
+        "https://newyorknotebook.substack.com/p/do-not-try-this-at-home"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://oazis.app/en/event/do-not-try-this-at-home-2-00pm-new-york",
-          "host": "oazis.app",
-          "knownOutletId": "oazis",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "oazis--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://oazis.app/en/event/do-not-try-this-at-home-2-00pm-new-york"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Do Not Try This at Home\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Do Not Try This at Home\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Do Not Try This at Home\" review victory",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Do Not Try This at Home New Victory Theater review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Do Not Try This at Home New Victory Theater review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Do Not Try This at Home New Victory Theater review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 1,
-          "no-review-evidence": 2,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -171741,17 +171645,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://oazis.app/en/event/do-not-try-this-at-home-2-00pm-new-york",
-            "host": "oazis.app",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-03T02:34:07.091Z"
+      "computedAt": "2027-01-02T02:52:22.043Z"
     },
     {
       "showId": "do-something-pretty-regional-2026",
@@ -324342,7 +324240,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T23:24:18.694Z"
+      "computedAt": "2027-01-02T02:52:22.043Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -415647,7 +415545,7 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/one-day-the-musical-garrick-theatre-review/"
       ],
       "dirFiles": 68,
-      "dirClean": 44,
+      "dirClean": 45,
       "inReviewsJson": 46,
       "missing": [
         {
@@ -415747,6 +415645,10 @@
         },
         {
           "host": "thespyinthestalls.com",
+          "count": 1
+        },
+        {
+          "host": "theatreweekly.com",
           "count": 1
         },
         {
@@ -416250,7 +416152,7 @@
         "liveCount": 24,
         "candidateCount": 27
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:52:22.043Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -623027,7 +622929,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:52:22.043Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -696541,21 +696443,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-02T02:04:00.345Z",
+    "at": "2027-01-02T02:52:22.043Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
-      "the-crimes-of-pete-off-west-end-2027"
+      "do-not-try-this-at-home-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-little-match-girl-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "flying-monkeys-regional-2026",
-      "computedAt": "2027-01-01T13:58:49.194Z",
-      "ageHours": 12
+      "showId": "do-not-try-this-at-home-off-broadway-2026",
+      "computedAt": "2026-12-03T02:34:07.091Z",
+      "ageHours": 720.3
     },
     "oldestDueRowAfterRun": null
   }
