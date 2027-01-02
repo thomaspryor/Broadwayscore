@@ -225,6 +225,25 @@
       "lastAt": "2026-12-31T15:03:20.496Z",
       "triedAt": "2026-12-31T15:03:20.496Z",
       "result": "merged"
+    },
+    "david-john|david-john-chavez": {
+      "attempts": 1,
+      "lastAt": "2027-01-02T01:51:35.644Z",
+      "triedAt": "2027-01-02T01:51:35.644Z",
+      "result": "retry",
+      "last": "split: unsure/same/same"
+    },
+    "lee-lenker|maureen-lee-lenker": {
+      "attempts": 1,
+      "lastAt": "2027-01-02T01:51:35.644Z",
+      "triedAt": "2027-01-02T01:51:35.644Z",
+      "result": "merged"
+    },
+    "joan-marcus|photos-courtesy-of-joan-marcus": {
+      "attempts": 1,
+      "lastAt": "2027-01-02T01:51:35.644Z",
+      "triedAt": "2027-01-02T01:51:35.644Z",
+      "result": "distinct"
     }
   },
   "merges": [
@@ -315,7 +334,16 @@
       "spellings": [
         "James D. Watts Jr."
       ]
+    },
+    {
+      "at": "2027-01-02T01:51:35.644Z",
+      "variant": "lee-lenker",
+      "canonical": "maureen-lee-lenker",
+      "canonicalName": "Maureen Lee Lenker",
+      "spellings": [
+        "Lee Lenker"
+      ]
     }
   ],
-  "lastRunAt": "2026-12-31T19:02:16.109Z"
+  "lastRunAt": "2027-01-02T01:51:35.644Z"
 }
