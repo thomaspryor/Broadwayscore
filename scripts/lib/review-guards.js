@@ -6620,19 +6620,23 @@ function explainExclusion(data, show, filePath, opts) {
   // skipped when filePath is undefined.
   if (filePath && !(opts && opts.ignoreKnownSyndication)) {
     const outletSynd = require('./review-normalization').normalizeOutlet(data.outletId || data.outlet || '');
-    const critic = publishedCriticName(data, outletSynd); // the name the rebuild will use (BRO-10476)
-    if (critic) {
+    // BRO-10476: from here to the end of the block `data` carries the name the rebuild will publish.
+    const stored = data;
+    {
+      const data = { ...stored, criticName: publishedCriticName(stored, outletSynd) };
+      if (data.criticName) {
       const synd = require('./syndication-pairs');
       const listDir = () => { try { return require('fs').readdirSync(require('path').dirname(filePath)); } catch { return []; } }; // unreadable dir: no portal rule
       // BRO-7327: a stub primary is the copy when a complete secondary exists (mirrors rebuild).
-      if (synd.hasFullerSecondary(require('path').dirname(filePath), require('path').basename(filePath), data, { show })) return 'knownSyndicationSecondary';
-      const syndPrimaries = synd.getSyndicationPrimariesInDir(critic, outletSynd, listDir, require('./review-normalization').normalizeOutlet, { show });
+      if (synd.hasFullerSecondary(require('path').dirname(filePath), require('path').basename(filePath), stored, { show })) return 'knownSyndicationSecondary';
+      const syndPrimaries = synd.getSyndicationPrimariesInDir(data.criticName, outletSynd, listDir, require('./review-normalization').normalizeOutlet, { show });
       if (syndPrimaries.length) {
         let hasPrimary = false;
         try {
-          hasPrimary = hasIncludableSyndicationPrimary(data, show, filePath, { primaries: syndPrimaries, opts });
+          hasPrimary = hasIncludableSyndicationPrimary(stored, show, filePath, { primaries: syndPrimaries, opts });
         } catch { /* show dir unreadable — fall through, don't exclude */ }
         if (hasPrimary) return 'knownSyndicationSecondary';
+      }
       }
     }
   }

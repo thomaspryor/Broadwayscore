@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: explainExclusion reads the tracked outlet registry and critic aliases that bots rewrite.
 // BRO-10476: a nameless copy on a single-critic site is that critic's repost of the paper's review.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
