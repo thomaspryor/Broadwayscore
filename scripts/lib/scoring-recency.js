@@ -107,4 +107,76 @@ function carryNewerScoring(winner, other) {
   return { changed, from: a, to: b, bodyChanged };
 }
 
-module.exports = { SCORING_GROUP, scoringStamp, carryNewerScoring };
+// BRO-10533: a score, its stamp and its requeue flag describe ONE scoring event.
+// Merging them field by field left my-fair-lady-2018 and burn-this-2019 (Washington
+// Post) with the new llmMetadata.scoredAt beside the old cleared llmScore; with equal
+// stamps carryNewerScoring above then saw nothing to repair and the score was lost.
+// llmPullQuote is not part of the unit: a separate job writes it later.
+const SCORE_VALUE_FIELDS = ['llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'scoreSource'];
+const SCORE_UNIT = [
+  ...SCORING_GROUP.filter((k) => k !== 'llmPullQuote'),
+  'rescoreFlaggedAt', 'staleTextVerdictScoreParked', 'staleTextVerdictScoreParkedAt',
+];
+
+const _eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const _scoreChanged = (d, base) => SCORE_VALUE_FIELDS.some((k) => !_eq(d[k], base[k]));
+const _flagMs = (d) => (d.needsRescore === true ? ms(d.rescoreFlaggedAt) : 0);
+const _sameStar = (a, b) => _eq(a.originalScore ?? null, b.originalScore ?? null)
+  && _eq(a.originalScoreNormalized ?? null, b.originalScoreNormalized ?? null);
+
+/** When this record's score state last changed: a score, a requeue or a parked score. */
+function scoreEventStamp(d) {
+  return Math.max(scoringStamp(d), _flagMs(d), ms(d.staleTextVerdictScoreParkedAt));
+}
+
+/**
+ * After a field-wise three-way merge, replace the score unit on `out` with ONE
+ * side's whole unit when both sides changed a score value. The later scoring
+ * event wins; without a clear answer (equal times, a star or an untimed clear of
+ * its own on a side) the file winner does. A side that only raised a flag did not
+ * change a score value, so its flag keeps merging per field.
+ * @param {object} out the merged record (mutated)
+ * @param {{base: object, winner: object, loser: object}} sides
+ * @returns {'winner'|'loser'|null} side the unit came from, null = not applied
+ */
+function settleScoreUnit(out, { base, winner, loser }) {
+  if (!_scoreChanged(winner, base) || !_scoreChanged(loser, base)) return null;
+  if (SCORE_UNIT.every((k) => _eq(winner[k], loser[k]))) return null;
+  const sameStar = _sameStar(winner, loser);
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
+  const urlsDiffer = !!(winner.url && loser.url && urlCanonicallyChanged(loser.url, winner.url));
+  // A score state with no time of its own (an untimed clear, a star extraction)
+  // cannot be ordered against the other side.
+  const untimed = (d) => scoreEventStamp(d) <= scoreEventStamp(base);
+  let side = 'winner';
+  if (urlsDiffer) {
+    // A score belongs to the article it read: follow the url the merge kept.
+    if (out.url === loser.url) side = 'loser';
+  } else if (sameStar && !untimed(winner) && !untimed(loser)
+      && scoreEventStamp(loser) > scoreEventStamp(winner)) {
+    side = 'loser';
+  }
+  const from = side === 'winner' ? winner : loser;
+  const other = side === 'winner' ? loser : winner;
+  for (const k of SCORE_UNIT) {
+    if (from[k] !== undefined) out[k] = from[k];
+    else delete out[k];
+  }
+  // A requeue on the other side survives when it postdates this score, or when the
+  // stars differ (the score was made without the star that raised the flag).
+  if (!urlsDiffer && other.needsRescore === true && out.needsRescore !== true
+      && (!sameStar || _flagMs(other) > scoringStamp(from))) {
+    for (const k of ['needsRescore', 'rescoreReason', 'rescoreFlaggedAt']) {
+      if (other[k] !== undefined) out[k] = other[k];
+    }
+    delete out.rescoreCompletedAt;
+  }
+  // Scores travel with their body, as in carryNewerScoring.
+  if (out.llmScore != null && (out.fullText || '') !== (from.fullText || '') && out.needsRescore !== true) {
+    require('./rescore-flagging').markRescoreNeeded(out, 'text-changed-after-rescore', undefined, { requeue: true });
+    delete out.rescoreCompletedAt;
+  }
+  return side;
+}
+
+module.exports = { SCORING_GROUP, SCORE_UNIT, scoringStamp, carryNewerScoring, settleScoreUnit };

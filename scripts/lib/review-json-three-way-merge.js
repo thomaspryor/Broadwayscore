@@ -28,6 +28,9 @@
  *     fullText (BRO-10527): it is then a verdict on one body, merged by itself.
  *     A side that did not touch it never overrides one that did; when both
  *     did and both re-ran the check, the later verifiedAt wins.
+ *   - A score, its stamp and its requeue flag are ONE unit (BRO-10533): when both
+ *     sides changed the score, the later scoring event supplies all of it
+ *     (settleScoreUnit in scoring-recency.js).
  * Scoring recency (scoring-recency.js) and the protected-field restore still
  * run after this in the action.
  *
@@ -39,6 +42,8 @@
  *   node review-json-three-way-merge.js --tie=workflow|upstream [--only=<path>] [--swap-stages]
  * Prints each merged path on stdout, one per line.
  */
+
+const { settleScoreUnit } = require('./scoring-recency');
 
 const TEXT_STATE_GROUP = [
   'fullText', 'contentTier', 'contentTierReason', 'tierReason',
@@ -160,6 +165,9 @@ function mergeReviewJson(base, upstream, workflow, opts = {}) {
     }
     if (v !== undefined) out[k] = v;
   }
+  settleScoreUnit(out, winner === 'workflow'
+    ? { base: b, winner: workflow, loser: upstream }
+    : { base: b, winner: upstream, loser: workflow });
   return { merged: JSON.parse(JSON.stringify(out)), winner, conflicts, groupFrom: groupBothChanged ? winner : null };
 }
 
