@@ -1,11 +1,13 @@
 {
   "processed": [
-    "sunday-in-the-park-with-george-2017/nytimes--ben-brantley.json"
+    "oslo-2017/nytimes--ben-brantley.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "oslo-2017/nytimes--ben-brantley.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
@@ -16,21 +18,19 @@
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": [
-      "sunday-in-the-park-with-george-2017/nytimes--ben-brantley.json"
-    ]
+    "archive": []
   },
-  "startTime": "2027-01-02T06:22:18.500Z",
-  "lastProcessed": "sunday-in-the-park-with-george-2017/nytimes--ben-brantley.json",
+  "startTime": "2027-01-02T06:21:52.387Z",
+  "lastProcessed": "oslo-2017/nytimes--ben-brantley.json",
   "log": [
     {
-      "t": "2027-01-02T06:22:22.945Z",
+      "t": "2027-01-02T06:21:58.683Z",
       "event": "bb-session",
-      "session": "da1d0c88",
-      "url": "https://www.nytimes.com/2017/02/23/theater/review-sunday-in-the-park-with-george"
+      "session": "51e993d9",
+      "url": "https://www.nytimes.com/2017/04/13/theater/oslo-broadway-review.html"
     },
     {
-      "t": "2027-01-02T06:22:23.932Z",
+      "t": "2027-01-02T06:21:59.399Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
