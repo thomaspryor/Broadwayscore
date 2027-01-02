@@ -316,5 +316,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-02T12:23:01.737Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9183-reprint-links",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9183-reprint-links",
+    "description": "land.yml did not land land/bro-9183-reprint-links: the unit-tests-node gate went red at db9d5fb7ed. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53293430233",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9183-reprint-links"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "db9d5fb7ed2ccae612a9bbf4997aa9973b360d27"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53293430233"
+      }
+    ],
+    "queuedAt": "2027-01-02T12:48:13.416Z"
   }
 ]
