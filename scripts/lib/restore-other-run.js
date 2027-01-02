@@ -5,7 +5,8 @@
  * An Enemy of the People 2012 was restored on the strength of its article, still carrying "March 18th, 2024" (the
  * 2024 revival's opening) and the same critic's 2024 Show Score quote. Both had come from the revival, and once the
  * wrong-run flag was gone they were on the page, and the zero-tolerance contamination gate turned red. The verdict
- * was right; the two fields were not. So the restore is refused until a plan clears them first.
+ * was right; the two fields were not. So the restore is refused until earlier actions have cleared them. A correction
+ * later in the plan does not count: if it then failed its own check, the review would already be live.
  *
  * Dates are judged by the class-A veto the gate itself uses, plus one step it leaves out: a date inside a same-titled
  * run but outside every run this show declares, however long after that run's opening. Anything unknown (no opening
@@ -17,9 +18,10 @@ const { declaredRunsForPrompt } = require('./declared-runs');
 const { isUkTourVenue } = require('./market-label');
 const { parseDate } = require('./date-utils');
 
-/** The edits that put a file hidden as another run or another show back on the page. */
-const RESTORES = { wrongProduction: false, wrongShow: false, wrongProductionManualClear: true, wrongShowManualClear: true };
-const isRestoreEdit = (a) => !!a && Object.hasOwn(RESTORES, a.field) && a.newValue === RESTORES[a.field];
+/** The edits that put a file hidden as another run or another show back on the page: the flag emptied, or its marker set. */
+const FLAGS = new Set(['wrongProduction', 'wrongShow']);
+const CLEAR_MARKERS = new Set(['wrongProductionManualClear', 'wrongShowManualClear']);
+const isRestoreEdit = (a) => !!a && ((FLAGS.has(a.field) && !a.newValue) || (CLEAR_MARKERS.has(a.field) && !!a.newValue));
 
 const DAY = 86400000;
 const ms = (v) => { const d = parseDate(v); return d ? d.getTime() : NaN; };

@@ -1074,11 +1074,11 @@ function syndicationPrimacyFlipApplies(record, ctx, show) {
 }
 
 /**
- * BRO-10536: does this edit put a hidden review back with another run's date or quote? `laterActions` are the plan's
- * remaining actions: a date or quote they correct on the same file is judged as corrected. `corpusDir` is where the other
- * runs' folders are (preflight replays on a copy holding only the touched shows). Returns the refusal text, or null.
+ * BRO-10536: does this edit put a hidden review back with another run's date or quote? Judged on the record
+ * as it is now, so a plan corrects those first. `corpusDir` is where the other runs' folders are (preflight replays on a
+ * copy holding only the touched shows). Returns the refusal text, or null.
  */
-function restoreProblemFor(action, ctx, next, { shows, corpusDir, laterActions = [] } = {}) {
+function restoreProblemFor(action, ctx, next, { shows, corpusDir } = {}) {
   const { isRestoreEdit, restoreOtherRunProblem } = require('./restore-other-run');
   if (!isRestoreEdit(action)) return null;
   let list = shows;
@@ -1090,13 +1090,9 @@ function restoreProblemFor(action, ctx, next, { shows, corpusDir, laterActions =
   }
   const show = list.find((s) => s && s.id === ctx.folder);
   if (!show) return null;
-  const judged = { ...next };
-  for (const a of laterActions) {
-    if (a && a.type === 'review-field-edit' && a.file === action.file && (a.field === 'publishDate' || EXCERPT_FIELDS.includes(a.field))) judged[a.field] = a.newValue;
-  }
   const other = require('./excerpt-other-run');
-  const foreignExcerpts = other.findStoredForeignExcerptFields({ showId: ctx.folder, review: judged, rootDir: corpusDir || ctx.reviewTextsDir, shows: list });
-  return restoreOtherRunProblem(judged, action, { show, shows: list, foreignExcerpts });
+  const foreignExcerpts = other.findStoredForeignExcerptFields({ showId: ctx.folder, review: next, rootDir: corpusDir || ctx.reviewTextsDir, shows: list });
+  return restoreOtherRunProblem(next, action, { show, shows: list, foreignExcerpts });
 }
 
 function executeReviewFieldEditIn(reviewTextsDir, action, stamp, options = {}) {

@@ -12,6 +12,10 @@ const { executeReviewFieldEditIn } = require('./review-field-edit');
 const { preflight } = require('./preflight-review-fix-plan');
 const { safeWriteReview, _setShowsCacheForTest } = require('./review-write-guard');
 
+const { foreignExcerptsInWrite } = require('./excerpt-other-run');
+const { urlCanonicallyChanged } = require('./url-change-invariant');
+const { holdsBodyForSameArticle } = require('./review-normalization');
+
 const title = 'Fixture Enemy';
 const show2012 = { id: 'fixture-enemy-2012', title, category: 'broadway', market: 'broadway', status: 'closed', venue: 'Samuel J. Friedman Theatre', previewsStartDate: '2012-09-04', openingDate: '2012-09-27', closingDate: '2012-11-18' };
 const show2024 = { id: 'fixture-enemy-2024', title, category: 'broadway', market: 'broadway', status: 'closed', venue: 'Circle in the Square Theatre', previewsStartDate: '2024-02-27', openingDate: '2024-03-18', closingDate: '2024-06-23' };
@@ -45,7 +49,7 @@ function corpus(t, record = hidden) {
 }
 const read = (root) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 /** Runs a plan's actions the way execute-approved-fix.js does. */
-const run = (root, actions) => actions.map((a, i) => executeReviewFieldEditIn(root, a, stamp, { shows, laterActions: actions.slice(i + 1) }));
+const run = (root, actions) => actions.map((a) => executeReviewFieldEditIn(root, a, stamp, { shows }));
 
 test("refuses a restore whose publishDate falls in a sibling production's run", (t) => {
   const root = corpus(t, { ...hidden, showScoreExcerpt: null });
@@ -65,14 +69,46 @@ test("refuses a restore that still carries the sibling review's quote", (t) => {
   assert.doesNotMatch(r.reason, /publishDate/);
 });
 
-test('the same plan may fix the date and the quote, before or after the restore', (t) => {
-  for (const actions of [[undate, unquote, marker, clear], [marker, clear, undate, unquote]]) {
-    const root = corpus(t);
-    for (const r of run(root, actions)) assert.equal(r.ok, true, r.reason);
-    const d = read(root);
-    assert.deepEqual([d.wrongProduction, d.publishDate ?? null, d.showScoreExcerpt ?? null], [false, null, null]);
+test('a review with no article of its own is held to the same rule', (t) => {
+  // No date, and a date inside its own run: neither makes the quote this run's.
+  for (const publishDate of [null, '2012-09-28']) {
+    for (const r of run(corpus(t, { ...hidden, fullText: null, publishDate }), [marker, clear])) {
+      assert.equal(r.ok, false, `publishDate ${publishDate}`);
+      assert.match(r.reason, /showScoreExcerpt quotes fixture-enemy-2024/);
+    }
   }
+});
+
+test('the plan must fix the date and the quote before the restore', (t) => {
+  let root = corpus(t);
+  for (const r of run(root, [undate, unquote, marker, clear])) assert.equal(r.ok, true, r.reason);
+  const d = read(root);
+  assert.deepEqual([d.wrongProduction, d.publishDate ?? null, d.showScoreExcerpt ?? null], [false, null, null]);
   assert.equal(run(corpus(t), [undate, marker])[1].ok, false, 'fixing only one of the two is not enough');
+});
+
+test('a correction later in the plan does not count: it may itself fail and leave the review live', (t) => {
+  const root = corpus(t, { ...hidden, showScoreExcerpt: null });
+  const stale = { ...undate, oldValue: 'March 17th, 2024' };
+  const results = run(root, [marker, clear, stale]);
+  assert.deepEqual(results.map((r) => r.ok), [false, false, false]);
+  assert.equal(read(root).wrongProduction, true);
+  const plan = { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'restore-order-')) };
+  t.after(() => fs.rmSync(plan.dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(plan.dir, 'shows.json'), JSON.stringify({ shows }));
+  const file = path.join(plan.dir, 'plan.json');
+  fs.writeFileSync(file, JSON.stringify({ issueNumber: 'bro-0', status: 'pending', plan: { actions: [marker, clear, undate] } }));
+  assert.equal(preflight([file], { reviewTextsDir: root, coreDataDir: plan.dir, log: () => {} }).failed, 2);
+});
+
+test('emptying the flag restores the review as surely as setting it to false', (t) => {
+  for (const newValue of [null, false]) {
+    assert.equal(isRestoreEdit({ field: 'wrongProduction', newValue }), true);
+    assert.equal(isRestoreEdit({ field: 'wrongShow', newValue }), true);
+    const [r] = run(corpus(t), [{ ...clear, newValue }]);
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /another production's details/);
+  }
 });
 
 test('a plain restore, and every edit that is not a restore, still applies', (t) => {
@@ -140,4 +176,19 @@ test("an aggregator merge cannot add another run's quote to a review with its ow
   root = corpus(t, clean);
   safeWriteReview(file(root), { ...clean, showScoreExcerpt: ownQuote });
   assert.equal(read(root).showScoreExcerpt, ownQuote);
+});
+
+test('a new spelling of the same url keeps the stored article, so the new quote is still judged', (t) => {
+  // merge-showscore-urls.js sends only the url and the quote; the url invariant keeps the body for these two.
+  const text = `${own} `.repeat(12);
+  const clean = { ...hidden, publishDate: '2012-09-28', wrongProduction: false, showScoreExcerpt: null, fullText: text, outletId: 'variety', outlet: 'Variety', criticName: 'Marilyn Stasio',
+    url: 'https://variety.com/2012/legit/reviews/fixture-enemy-1117948446/', contentTier: 'complete' };
+  const root = corpus(t, clean);
+  const sib = path.join(root, 'fixture-enemy-2024/theatermania--david-gordon.json');
+  fs.writeFileSync(sib, JSON.stringify({ ...JSON.parse(fs.readFileSync(sib, 'utf8')), outletId: 'variety' }));
+  const url = 'https://variety.com/2012/scene/reviews/fixture-enemy-2-1117948446/';
+  assert.equal(urlCanonicallyChanged(clean.url, url), true, 'fixture: the url normalizer sees two urls');
+  assert.equal(holdsBodyForSameArticle(clean, url), true, 'fixture: the invariant sees one article');
+  const hits = foreignExcerptsInWrite({ filePath: path.join(root, rel), review: { url, showScoreExcerpt: quote }, shows });
+  assert.deepEqual(hits.map((h) => [h.field, h.showId]), [['showScoreExcerpt', 'fixture-enemy-2024']]);
 });

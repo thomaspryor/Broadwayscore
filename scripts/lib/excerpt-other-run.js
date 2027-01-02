@@ -92,12 +92,12 @@ function quotedSibling({ review, excerpts, opening, siblings, title }) {
  * BRO-10536: a review WITH its own article can still carry another run's quote
  * (An Enemy of the People 2012 showed the same critic's 2024 Show Score line).
  * The review itself is right, so name only the bad fields: quoted from a dated
- * sibling review and not found in this review's own article.
+ * sibling review and not found in this review's own article, when it has one.
  * @returns {Array<{field: string, showId: string, file: string|null}>}
  */
 function foreignExcerptFields({ review, openingDate, siblings, title, fields = EXCERPT_FIELDS }) {
   const opening = date(openingDate);
-  if (!Number.isFinite(opening) || !hasBody(review)) return [];
+  if (!review || !Number.isFinite(opening)) return [];
   const out = [];
   for (const field of fields) {
     const excerpt = normalize(review[field]);
@@ -169,7 +169,7 @@ function _otherRuns({ showId, rootDir, shows, readDir = readReviewDir }) {
 
 /** foreignExcerptFields against the review files on disk (same arguments as findStoredExcerptOtherRun). */
 function findStoredForeignExcerptFields({ showId, review, rootDir, shows, readDir = readReviewDir, fields = EXCERPT_FIELDS }) {
-  if (!hasBody(review) || !Array.isArray(shows) || !fields.some(f => normalize(review[f]).length >= MIN_CHARS)) return [];
+  if (!review || !Array.isArray(shows) || !fields.some(f => normalize(review[f]).length >= MIN_CHARS)) return [];
   const other = _otherRuns({ showId, rootDir, shows, readDir });
   if (!other) return [];
   return foreignExcerptFields({ review, openingDate: other.show.openingDate, siblings: other.siblings(), title: other.show.title, fields });
@@ -228,10 +228,12 @@ function foreignExcerptsInWrite({ filePath, review, shows }) {
   let existing = null;
   try { existing = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new file */ }
   const candidate = { ...existing, ...review };
-  const swapped = existing && require('./url-change-invariant').urlCanonicallyChanged(existing.url, review.url);
-  // A sparse payload leaves the stored article in place; a new url does not keep the old one's.
-  if (!hasBody(review) && existing && !swapped) candidate.fullText = existing.fullText;
-  if (!hasBody(candidate) || (swapped && !hasBody(review))) return [];
+  // A sparse payload leaves the stored article in place. Whether a new url does too is the url invariant's call, not
+  // ours: it keeps the body for another spelling of the same article and clears it for a different one.
+  if (!hasBody(review) && existing) candidate.fullText = existing.fullText;
+  const swapped = !!existing && require('./url-change-invariant').applyUrlChangeInvariant(existing, candidate).changed;
+  // Left without an article: findExcerptWriteConflict's case.
+  if (!hasBody(candidate) && !hasBody(review)) return [];
   candidate.outletId = candidate.outletId || candidate.outlet || path.basename(filePath).split('--')[0];
   const fields = EXCERPT_FIELDS.filter(f => normalize(review[f]).length >= MIN_CHARS
     && normalize(review[f]) !== normalize((existing || {})[f]));

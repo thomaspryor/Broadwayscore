@@ -254,7 +254,7 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
           }
         } else if (a.field === 'url') copyUrlOwnerFolder(reviewTextsDir, tmp, a.file, copied);
         const res = executeReviewFieldEditIn(tmp, a, { fixId: id, at: new Date().toISOString() },
-          { shows: showsList(), corpusDir: reviewTextsDir, laterActions: actions.slice(actions.indexOf(a) + 1) });
+          { shows: showsList(), corpusDir: reviewTextsDir });
         if (res.ok) ok++;
         else { failed++; log(`  FAIL ${id} ${a.file} ${a.field}: ${res.reason}`); }
       }

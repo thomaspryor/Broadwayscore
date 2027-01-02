@@ -22,10 +22,11 @@ test('advisory: excerpt-only reviews matched to another production', (t) => {
   for (const show of shows) {
     for (const { file, data } of readDir(path.join(rootDir, show.id))) {
       if (data.wrongProduction || data.wrongShow || data.duplicateOf) continue;
-      for (const x of findStoredForeignExcerptFields({ showId: show.id, review: data, rootDir, shows, readDir })) {
+      const excerptOnly = isExcerptOnly(data);
+      if (!excerptOnly) for (const x of findStoredForeignExcerptFields({ showId: show.id, review: data, rootDir, shows, readDir })) {
         quoted.push(`${show.id}/${file} ${x.field} <- ${x.showId}/${x.file}`);
       }
-      if (!isExcerptOnly(data)) continue;
+      if (!excerptOnly) continue;
       const match = findStoredExcerptOtherRun({ showId: show.id, review: data, rootDir, shows, readDir });
       if (match) hits.push(`${show.id}/${file} <- ${match.showId}/${match.file}`);
     }
