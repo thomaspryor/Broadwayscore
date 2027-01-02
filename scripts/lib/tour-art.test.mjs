@@ -206,4 +206,5 @@ test('searchIsConclusive: no stops means wait for a running tour, but not for a 
 
 test('pageImageUrls keeps an apostrophe inside a double-quoted address', () => {
   assert.deepEqual(pageImageUrls('<meta content="https://a.co/Peter\'s.jpg" property="og:image">', 'https://a.co/x'), ["https://a.co/Peter's.jpg"]);
+  assert.deepEqual(pageImageUrls('<meta property="og:image" content="" data-rh="true"><meta name="twitter:image" content="/t.jpg">', 'https://a.co/x'), ['https://a.co/t.jpg']);
 });

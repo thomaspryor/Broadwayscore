@@ -127,7 +127,8 @@ test('official page source: own pages and ATG, never an aggregator, a paper or h
   assert.equal(officialPageSource({ title: 'Aladdin', officialUrl: 'https://www.curveonline.co.uk/whats-on/shows/aladdin/' }).label, 'official page');
   for (const u of ['https://www.whatsonstage.com/shows/aladdin', 'https://www.theguardian.com/stage/x', 'http://curveonline.co.uk/a', 'https://127.0.0.1/a', '', null])
     assert.equal(officialPageSource({ title: 'Aladdin', officialUrl: u }), null, String(u));
-  assert.equal(useHousePageFirst({ category: 'off-west-end', venue: 'Small House', title: 'X', officialUrl: 'https://smallhouse.co.uk/x' }), true);
+  assert.equal(useHousePageFirst({ category: 'off-west-end', venue: 'Small House', title: 'Small Play', officialUrl: 'https://smallhouse.co.uk/x' }), true);
+  assert.equal(useHousePageFirst({ category: 'off-west-end', venue: 'Small House', title: 'Elf', officialUrl: 'https://smallhouse.co.uk/elf' }), false);
 });
 
 test('official page art needs a real yes: an outage, a missing key or an unclear answer is not one', () => {

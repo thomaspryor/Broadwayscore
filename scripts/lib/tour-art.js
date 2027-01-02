@@ -133,7 +133,8 @@ function pageImageUrls(html, pageUrl) {
   const meta = (name) => {
     for (const tag of s.match(/<meta\b[^>]*>/gi) || []) {
       const key = (tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i) || [])[1];
-      if (key && key.toLowerCase() === name) add((tag.match(/\bcontent\s*=\s*(["'])(.+?)\1/i) || [])[2]);
+      const content = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i) || [];
+      if (key && key.toLowerCase() === name) add(content[1] || content[2]);
     }
   };
   meta('og:image');

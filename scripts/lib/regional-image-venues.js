@@ -140,6 +140,7 @@ function officialPageNamesShow(html, show, url) {
 function officialPageSource(show) {
   const url = show && typeof show.officialUrl === 'string' ? show.officialUrl.trim() : '';
   if (!url || !(require('./venue-page-synopsis').isOwnPageUrl(url) || /^https:\/\/(?:www\.)?atgtickets\.com\//i.test(url))) return null;
+  if (require('./venue-page-synopsis').norm(show.title).length < 4) return null; // pageNamesShow refuses a title this short ("Elf")
   return { url, label: 'official page', confirm: true, namesShow: (html) => officialPageNamesShow(html, show, url) };
 }
 
