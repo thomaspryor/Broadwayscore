@@ -73,7 +73,8 @@ function trimOnly({ from, toShow, arg, apply }) {
   const sourcePath = path.join(arg('dir') || path.join(__dirname, '..', 'data', 'review-texts'), from);
   if (!fs.existsSync(sourcePath)) { console.error(`not found: ${from}`); return 1; }
   const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-  if (source.multiShowOwnTrim) { console.log(`ALREADY TRIMMED ${from}`); return 0; }
+  // Only while the trimmed text is still there: a re-collection can put the whole article back.
+  if (source.multiShowOwnTrim && (source.fullText || '').length === source.multiShowSplitTextLength) { console.log(`ALREADY TRIMMED ${from}`); return 0; }
   const plan = planOwnTrim({ source, sourceShowId: from.split('/')[0], ownSection: sectionByMarkers(source.fullText || '', arg('own-start'), arg('own-end')) });
   if (!plan.ok) { console.error(`REFUSED ${from}: ${plan.reason}`); return 1; }
   console.log(`${apply ? 'TRIMMED' : 'WOULD TRIM'} ${from}: ${plan.reason}`);

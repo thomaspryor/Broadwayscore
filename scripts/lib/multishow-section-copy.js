@@ -124,16 +124,22 @@ function isHeldSplitSibling(target, source, sourceShowId) {
 }
 
 /**
- * Retire what was read off the whole article. A bare null is put back from the
- * committed copy by push-review-texts, so clear through the helpers that stamp
- * the clear (originalScoreCleared, staleTextVerdictScoreParked). BRO-10470.
+ * Retire what was read off the whole article: every rating and score, whatever
+ * produced it. A bare null is put back from the committed copy by
+ * push-review-texts, so each clear is stamped (originalScoreCleared,
+ * staleTextVerdictScoreParked). A person-checked rating is refused upstream
+ * (hasCheckedRating). BRO-10470.
  */
 function retireWholeArticleScores(row, now) {
-  if (row.originalScore != null) {
+  if (['originalScore', 'originalScoreNormalized', 'starRating', 'originalRating'].some((k) => row[k] != null)) {
     require('./verified-original-score').applyVerifiedOriginalScore(row, null, 'read off the whole multi-show article (BRO-10470)');
   }
-  require('./stale-automated-text-verdict').parkTextDerivedScore(row, now);
+  for (const k of ['assignedScore', 'bucket', 'scoreSource', 'llmScore', 'ensembleData', 'adjudicatedScore']) if (row[k] != null) row[k] = null;
+  row.staleTextVerdictScoreParked = true;
+  row.staleTextVerdictScoreParkedAt = now;
 }
+
+const hasCheckedRating = (row) => /manual|human|verified/i.test(String(row.originalScoreSource || ''));
 
 function planSectionCopy({ source, sourceShowId, section, target, targetShowId, targetTitle = null, expectStart, expectEnd, method = 'venue-box', ownSection = null, now = new Date().toISOString() }) {
   if (!source || typeof source !== 'object') return { ok: false, reason: 'source row missing' };
@@ -173,6 +179,7 @@ function planSectionCopy({ source, sourceShowId, section, target, targetShowId, 
     // The trim is written with force, which skips the write guard's lock checks.
     const lockedKey = ['_locked', 'manualContentTier'].find((k) => source[k]) || (source.humanReviewScore != null && source.humanReviewScoreProvisional !== true ? 'humanReviewScore' : null);
     if (lockedKey) return { ok: false, reason: `source is ${lockedKey}, will not trim it` };
+    if (hasCheckedRating(source)) return { ok: false, reason: 'source rating was checked by a person, will not trim it' };
     if (!ownSection.ok || typeof ownSection.text !== 'string') return { ok: false, reason: `no unambiguous own section: ${ownSection.reason || 'none'}` };
     if (ownSection.text.length < MIN_OWN_SECTION_CHARS) return { ok: false, reason: `own section is only ${ownSection.text.length} chars` };
     if (normWords(section.text).includes(normWords(ownSection.text).slice(0, 200)) || normWords(ownSection.text).includes(normWords(section.text).slice(0, 200))) {
@@ -255,6 +262,7 @@ function planOwnTrim({ source, sourceShowId, ownSection, now = new Date().toISOS
   if (source.contentTier !== 'complete') return { ok: false, reason: `source contentTier is ${source.contentTier}, not complete` };
   const locked = ['_locked', 'manualContentTier'].find((k) => source[k]) || (source.humanReviewScore != null && source.humanReviewScoreProvisional !== true ? 'humanReviewScore' : null);
   if (locked) return { ok: false, reason: `source is ${locked}, will not trim it` };
+  if (hasCheckedRating(source)) return { ok: false, reason: 'source rating was checked by a person, will not trim it' };
   if (!ownSection || !ownSection.ok || typeof ownSection.text !== 'string') return { ok: false, reason: `no unambiguous own section: ${(ownSection && ownSection.reason) || 'none'}` };
   if (ownSection.text.length < MIN_OWN_SECTION_CHARS) return { ok: false, reason: `own section is only ${ownSection.text.length} chars` };
   const children = Array.isArray(source.multiShowSplitChildShowIds) ? source.multiShowSplitChildShowIds : [];

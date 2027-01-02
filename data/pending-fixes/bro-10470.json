@@ -8,15 +8,11 @@
     "email": null
   },
   "plan": {
-    "summary": "Cut three Sunday Times rows to their own section, clear borrowed star ratings, fix two bylines",
+    "summary": "Cut three Sunday Times rows to their own section and clear borrowed star ratings",
     "steps": [
       "Row holds the whole Sunday column; its 4/5 is another show's rating.",
       "Row holds the whole Sunday page; its 4/5 is the ballet's rating.",
-      "Row opens with another play's review.",
-      "This section is signed DJ.",
-      "review-file-op",
-      "This section is signed PN.",
-      "review-file-op"
+      "Row opens with another play's review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -37,34 +33,6 @@
         "description": "Row opens with another play's review.",
         "script": "copy-multishow-section.js",
         "args": "--from=the-end-of-history-west-end-2019/sunday-times--quentin-letts.json --trim-only --own-start=Jack_Thorne_s_new --own-end=do_that_to_me_nowadays --apply"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
-        "field": "criticName",
-        "oldValue": "Jane Edwardes, Thomas W Hodgkinson",
-        "newValue": "David Jays",
-        "description": "This section is signed DJ."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "move",
-        "sourcePath": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
-        "destPath": "shipwreck-off-west-end-2019/sunday-times--david-jays.json"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "sweat-off-west-end-2018/sunday-times--david-dougill.json",
-        "field": "criticName",
-        "oldValue": "David Dougill",
-        "newValue": "Patricia Nicol",
-        "description": "This section is signed PN."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "move",
-        "sourcePath": "sweat-off-west-end-2018/sunday-times--david-dougill.json",
-        "destPath": "sweat-off-west-end-2018/sunday-times--patricia-nicol.json"
       }
     ]
   }

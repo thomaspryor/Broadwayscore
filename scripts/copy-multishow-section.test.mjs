@@ -189,7 +189,7 @@ test('trim-only: the row keeps its own section, borrowed rating and scores go, r
   const own = `Act One opens on a bare stage. ${ACTONE}The memoir finally ends at midnight.`;
   const file = path.join(fx.root, 'act-one-2014/wsj--terry-teachout.json');
   fs.writeFileSync(file, JSON.stringify({
-    ...column('act-one-2014', `${MICE} ${own}`, '2014-04-18'), originalScore: '4/5 stars', assignedScore: 76, llmScore: { score: 70 },
+    ...column('act-one-2014', `${MICE} ${own}`, '2014-04-18'), originalScore: '4/5 stars', assignedScore: 76, llmScore: { score: 70 }, scoreSource: 'unicode-stars',
   }));
   const args = ['--from=act-one-2014/wsj--terry-teachout.json', '--trim-only', '--own-start=Act_One_opens_on', '--own-end=finally_ends_at_midnight'];
   const dry = run(fx, args);
@@ -203,7 +203,19 @@ test('trim-only: the row keeps its own section, borrowed rating and scores go, r
   assert.ok(!row.originalScore && !row.assignedScore && !row.llmScore);
   // The push restores a bare null from the committed copy; each clear must be stamped.
   const { isIntentionalClear } = createRequire(import.meta.url)('./lib/review-write-guard.js');
-  for (const f of ['originalScore', 'originalScoreNormalized', 'assignedScore', 'llmScore']) assert.equal(isIntentionalClear(f, row, {}), true, f);
+  for (const f of ['originalScore', 'originalScoreNormalized', 'assignedScore', 'llmScore', 'ensembleData']) assert.equal(isIntentionalClear(f, row, {}), true, f);
   assert.equal(row.needsRescore, true);
   assert.match(run(fx, [...args, '--apply']).stdout, /ALREADY TRIMMED/);
+});
+
+test('trim-only: a rating a person checked is never cleared', (t) => {
+  const fx = fixture();
+  t.after(() => fs.rmSync(fx.dir, { recursive: true, force: true }));
+  const own = `Act One opens on a bare stage. ${ACTONE}The memoir finally ends at midnight.`;
+  fs.writeFileSync(path.join(fx.root, 'act-one-2014/wsj--terry-teachout.json'), JSON.stringify({
+    ...column('act-one-2014', `${MICE} ${own}`, '2014-04-18'), originalScore: '4/5 stars', originalScoreSource: 'manual-verified',
+  }));
+  const r = run(fx, ['--from=act-one-2014/wsj--terry-teachout.json', '--trim-only', '--own-start=Act_One_opens_on', '--own-end=finally_ends_at_midnight', '--apply']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /checked by a person/);
 });
