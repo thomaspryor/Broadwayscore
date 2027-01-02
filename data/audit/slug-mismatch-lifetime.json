@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2027-01-02T08:16:45.625Z",
-  "scanned": 6612,
-  "showsWithViolations": 246,
-  "totalViolations": 272,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-02T09:47:22.737Z",
+  "scanned": 6619,
+  "showsWithViolations": 247,
+  "totalViolations": 273,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "hello-dolly-regional-2022::https://www.chicagotheatrereview.com/2022/09/it-takes-a-woman-2/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -248,6 +250,7 @@
     "the-pavilion-regional-2022::https://www.chicagotheatrereview.com/2022/05/time-after-time/",
     "bald-sisters-regional-2022::https://www.chicagotheatrereview.com/2022/12/people-are-bitches/",
     "the-october-storm-regional-2023::https://www.chicagotheatrereview.com/2023/05/searching-for-connection/",
+    "hello-dolly-regional-2022::https://www.chicagotheatrereview.com/2022/09/it-takes-a-woman-2/",
     "galileos-daughter-regional-2023::https://www.chicagotheatrereview.com/2023/04/sleuthing-and-self-discovery/",
     "refuge-regional-2022::https://www.chicagotheatrereview.com/2022/10/alone-and-trying-to-survive/",
     "malapert-love-regional-2022::https://www.chicagotheatrereview.com/2022/11/snappy-spirited-and-saucy/",
@@ -3574,6 +3577,21 @@
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2023/05/searching-for-connection/",
           "urlSlug": "2023 05 searching-for-connection",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "hello-dolly-regional-2022",
+      "title": "Hello, Dolly!",
+      "openingDate": "2022-09-15",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: hello-dolly-regional-2022, hello-dolly, hello-dolly-regional, hello, dolly, hellodolly): https://www.chicagotheatrereview.com/2022/09/it-takes-a-woman-2/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2022/09/it-takes-a-woman-2/",
+          "urlSlug": "2022 09 it-takes-a-woman-2",
           "namesOtherShow": null
         }
       ]
