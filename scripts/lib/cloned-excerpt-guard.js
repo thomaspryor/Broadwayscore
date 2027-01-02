@@ -193,7 +193,13 @@ function sameCritic(a, b) {
 function isFileExcluded(d) {
   if (!d) return true;
   if (d.duplicateOf) return true;
-  return EXCLUSION_FLAGS.some((f) => d[f] === true || (typeof d[f] === 'string' && d[f]));
+  // BRO-10502: wrongFullText is a parked body, not a verdict. A restored review
+  // keeps the old copy beside its live fullText, and that file is still scored.
+  const live = typeof d.fullText === 'string' && d.fullText.trim();
+  return EXCLUSION_FLAGS.some((f) => {
+    if (f === 'wrongFullText' && typeof d[f] === 'string') return !live && d[f] !== '';
+    return d[f] === true || (typeof d[f] === 'string' && d[f]);
+  });
 }
 
 /**

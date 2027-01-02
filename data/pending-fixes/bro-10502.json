@@ -1,0 +1,116 @@
+{
+  "issueNumber": "bro-10502",
+  "planId": "250fff2b-8888-4a39-ac92-f35a74735d66",
+  "status": "pending",
+  "createdAt": "2027-01-02T13:03:24.160Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove duplicate review files and copied excerpts found by the BRO-10502 duplicate check fix",
+    "steps": [
+      "serp copy of times-uk--dominic-maxwell (same article)",
+      "identical text to whatsonstage--alex-wood",
+      "thetimes.com copy of times-uk--clive-davis",
+      "web-search copy of variety--david-rooney (same Variety review)",
+      "tracking-URL copy of i-paper--fiona-mountford",
+      "no text, dead NYT url, same byline as nytimes--ben-brantley",
+      "tracking-URL copy of whatsonstage--daniel-perks",
+      "pointer to the twin being removed",
+      "identical text to whatsonstage--alex-wood",
+      "url-less Theatre Record copy of the Serena Davies review filed as telegraph--dominic-cavendish",
+      "file the Serena Davies review under her name; keeps its url and rating",
+      "proof-2026/nysr--steven-suskin.json: nycTheatreExcerpt",
+      "the-phantom-of-the-opera-west-end-1986/telegraph--unknown.json: stagedoorExcerpt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "baghdaddy-west-end-2022/times-uk--unknown.json",
+        "description": "serp copy of times-uk--dominic-maxwell (same article)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "camp-siegfried-west-end-2021/whatsonstage--unknown.json",
+        "description": "identical text to whatsonstage--alex-wood"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "endgame-west-end-2020/times-uk--unknown.json",
+        "description": "thetimes.com copy of times-uk--clive-davis"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "memphis-2009/variety--charles-isherwood.json",
+        "description": "web-search copy of variety--david-rooney (same Variety review)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "nye-west-end-2024/i-paper--unknown.json",
+        "description": "tracking-URL copy of i-paper--fiona-mountford"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "sweet-smell-of-success-2002/about-entertainment--ben-brantley.json",
+        "description": "no text, dead NYT url, same byline as nytimes--ben-brantley"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-girl-who-fell-west-end-2019/whatsonstage--unknown.json",
+        "description": "tracking-URL copy of whatsonstage--daniel-perks"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-british-bake-off-musical-west-end-2023/whatsonstage--alex-wood.json",
+        "field": "duplicateTextOf",
+        "oldValue": "whatsonstage--unknown.json",
+        "newValue": null,
+        "description": "pointer to the twin being removed"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-great-british-bake-off-musical-west-end-2023/whatsonstage--unknown.json",
+        "description": "identical text to whatsonstage--alex-wood"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-phantom-of-the-opera-west-end-1986/telegraph--serena-davies.json",
+        "description": "url-less Theatre Record copy of the Serena Davies review filed as telegraph--dominic-cavendish"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-phantom-of-the-opera-west-end-1986/telegraph--dominic-cavendish.json",
+        "destPath": "the-phantom-of-the-opera-west-end-1986/telegraph--serena-davies.json",
+        "description": "file the Serena Davies review under her name; keeps its url and rating"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/nysr--steven-suskin.json",
+        "field": "nycTheatreExcerpt",
+        "oldValueHash": "c4540786f6855dfa135be0e89d7eeb7b23d2bdc360f9b40309034a2720a663e5",
+        "newValue": null,
+        "description": "proof-2026/nysr--steven-suskin.json: nycTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-phantom-of-the-opera-west-end-1986/telegraph--unknown.json",
+        "field": "stagedoorExcerpt",
+        "oldValueHash": "70ad6fa667377b76a3484c526832fc60222da86b8e482d2c7ff74236268a5004",
+        "newValue": null,
+        "description": "the-phantom-of-the-opera-west-end-1986/telegraph--unknown.json: stagedoorExcerpt"
+      }
+    ]
+  }
+}
