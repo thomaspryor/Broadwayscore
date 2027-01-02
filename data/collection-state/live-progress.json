@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2027-01-02T09:51:44.110Z",
-  "processed": 12,
+  "updatedAt": "2027-01-02T10:02:13.416Z",
+  "processed": 13,
   "failed": 3,
-  "successRate": "80.0%",
+  "successRate": "81.3%",
   "tierBreakdown": {
-    "playwright": 4,
+    "playwright": 5,
     "amp": 0,
     "browserbase": 6,
     "directCookies": 0,
@@ -14,7 +14,7 @@
     "archiveToday": 0,
     "archive": 3
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2027-01-02T07:34:22.024Z",
@@ -52,6 +52,17 @@
     },
     {
       "t": "2027-01-02T09:49:46.833Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T10:01:26.236Z",
+      "event": "bb-session",
+      "session": "49153c0d",
+      "url": "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-"
+    },
+    {
+      "t": "2027-01-02T10:01:26.921Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }

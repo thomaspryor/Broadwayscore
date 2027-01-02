@@ -11,7 +11,8 @@
     "amazing-grace-2015/huffpost--steven-suskin.json",
     "assassins-off-broadway-2021/nytimes--laura-collins-hughes.json",
     "1984-2017/nytimes--ben-brantley.json",
-    "arlington-off-broadway-2017/nytimes--ben-brantley.json"
+    "arlington-off-broadway-2017/nytimes--ben-brantley.json",
+    "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json"
   ],
   "failed": [
     "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
@@ -24,7 +25,8 @@
       "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
       "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
       "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
-      "amazing-grace-2015/huffpost--steven-suskin.json"
+      "amazing-grace-2015/huffpost--steven-suskin.json",
+      "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -50,7 +52,7 @@
     ]
   },
   "startTime": "2027-01-02T07:12:48.897Z",
-  "lastProcessed": "barnum-1980/nytimes--frank-rich.json",
+  "lastProcessed": "la-fanciulla-del-west-off-broadway-2026/nytimes--unknown.json",
   "log": [
     {
       "t": "2027-01-02T07:34:22.024Z",
@@ -88,6 +90,17 @@
     },
     {
       "t": "2027-01-02T09:49:46.833Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T10:01:26.236Z",
+      "event": "bb-session",
+      "session": "49153c0d",
+      "url": "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-"
+    },
+    {
+      "t": "2027-01-02T10:01:26.921Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
