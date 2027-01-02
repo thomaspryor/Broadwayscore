@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { REPO_ROOT } from './core-data-present.mjs';
 const require = createRequire(import.meta.url);
-const { findStoredExcerptOtherRun, findStoredForeignExcerptFields, isExcerptOnly, readReviewDir } = require('./excerpt-other-run');
+const { scanStoredQuotes, readReviewDir } = require('./excerpt-other-run');
 const { resolveReviewTextsDir } = require('./review-texts-dir');
 
 test('advisory: excerpt-only reviews matched to another production', (t) => {
@@ -17,22 +17,9 @@ test('advisory: excerpt-only reviews matched to another production', (t) => {
   const shows = require('./shows-json-path').readShowsList(showsPath);
   const cache = new Map();
   const readDir = (dir) => cache.get(dir) || cache.set(dir, readReviewDir(dir)).get(dir);
-  const hits = [];
-  const quoted = [];
-  for (const show of shows) {
-    for (const { file, data } of readDir(path.join(rootDir, show.id))) {
-      if (data.wrongProduction || data.wrongShow || data.duplicateOf) continue;
-      const excerptOnly = isExcerptOnly(data);
-      if (!excerptOnly) for (const x of findStoredForeignExcerptFields({ showId: show.id, review: data, rootDir, shows, readDir })) {
-        quoted.push(`${show.id}/${file} ${x.field} <- ${x.showId}/${x.file}`);
-      }
-      if (!excerptOnly) continue;
-      const match = findStoredExcerptOtherRun({ showId: show.id, review: data, rootDir, shows, readDir });
-      if (match) hits.push(`${show.id}/${file} <- ${match.showId}/${match.file}`);
-    }
-  }
-  t.diagnostic(`${hits.length} unflagged excerpt-only review(s) quote another run`);
-  for (const hit of hits) t.diagnostic(hit);
-  t.diagnostic(`${quoted.length} quote(s) from another run on reviews with their own article (clear the field, the review stays)`);
-  for (const hit of quoted) t.diagnostic(hit);
+  const { stubs, quotes } = scanStoredQuotes({ shows, rootDir, readDir });
+  t.diagnostic(`${stubs.length} unflagged excerpt-only review(s) quote another run`);
+  for (const x of stubs) t.diagnostic(`${x.at} <- ${x.showId}/${x.file}`);
+  t.diagnostic(`${quotes.length} quote(s) from another run on reviews that stand on their own (clear the field, the review stays)`);
+  for (const x of quotes) t.diagnostic(`${x.at} ${x.field} <- ${x.showId}/${x.file}`);
 });

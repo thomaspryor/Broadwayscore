@@ -1995,8 +1995,8 @@ function safeWriteReview(filePath, newData, options = {}) {
     console.error(`[review-write-guard] BLOCKED ${path.basename(filePath)}: excerpt from ${excerptConflict.showId}/${excerptConflict.file} (BRO-10328)`);
     return { wrote: false, skipped: 'excerpt-other-run', siblingFile: `${excerptConflict.showId}/${excerptConflict.file}` };
   }
-  // BRO-10536: on a review that has its own article the review is right and only
-  // the new quote is not, so keep the write and put back what the file had.
+  // BRO-10536: on a review that stands on its own (its article, or a link and a date
+  // in this run) the review is right and only the new quote is not, so keep the write and put back what the file had.
   const foreignExcerpts = require('./excerpt-other-run').foreignExcerptsInWrite({ filePath, review: newData, shows: _getShowsList });
   if (foreignExcerpts.length) {
     newData = { ...newData };

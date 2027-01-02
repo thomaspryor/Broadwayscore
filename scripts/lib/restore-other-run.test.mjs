@@ -12,7 +12,7 @@ const { executeReviewFieldEditIn } = require('./review-field-edit');
 const { preflight } = require('./preflight-review-fix-plan');
 const { safeWriteReview, _setShowsCacheForTest } = require('./review-write-guard');
 
-const { foreignExcerptsInWrite } = require('./excerpt-other-run');
+const { foreignExcerptsInWrite, scanStoredQuotes } = require('./excerpt-other-run');
 const { urlCanonicallyChanged } = require('./url-change-invariant');
 const { holdsBodyForSameArticle } = require('./review-normalization');
 
@@ -191,4 +191,28 @@ test('a new spelling of the same url keeps the stored article, so the new quote 
   assert.equal(holdsBodyForSameArticle(clean, url), true, 'fixture: the invariant sees one article');
   const hits = foreignExcerptsInWrite({ filePath: path.join(root, rel), review: { url, showScoreExcerpt: quote }, shows });
   assert.deepEqual(hits.map((h) => [h.field, h.showId]), [['showScoreExcerpt', 'fixture-enemy-2024']]);
+});
+
+test("a linked review dated in its own run, but with no article stored, does not take another run's quote either", (t) => {
+  const clean = { ...hidden, publishDate: '2012-09-28', wrongProduction: false, showScoreExcerpt: null, fullText: null };
+  let root = corpus(t, clean);
+  const res = safeWriteReview(path.join(root, rel), { ...clean, showScoreExcerpt: quote, dtliThumb: 'Up' });
+  assert.notEqual(res.wrote, false, 'only the quote is dropped, never the write');
+  assert.deepEqual([read(root).showScoreExcerpt ?? null, read(root).dtliThumb], [null, 'Up']);
+  // Also on a first write, and a quote already there stays.
+  root = corpus(t, clean);
+  fs.unlinkSync(path.join(root, rel));
+  assert.notEqual(safeWriteReview(path.join(root, rel), { ...clean, showScoreExcerpt: quote }).wrote, false);
+  assert.equal(read(root).showScoreExcerpt ?? null, null);
+  const other = 'Boyd Gaines gives the doctor a stubborn charm that slowly curdles into contempt.';
+  root = corpus(t, { ...clean, showScoreExcerpt: other });
+  safeWriteReview(path.join(root, rel), { ...clean, showScoreExcerpt: quote });
+  assert.equal(read(root).showScoreExcerpt, other);
+});
+
+test('the corpus scan lists that shape too', (t) => {
+  const root = corpus(t, { ...hidden, publishDate: '2012-09-28', wrongProduction: false, fullText: null });
+  const scan = scanStoredQuotes({ shows, rootDir: root });
+  assert.deepEqual(scan.stubs, []);
+  assert.deepEqual(scan.quotes.map((q) => [q.at, q.field, q.showId]), [[rel, 'showScoreExcerpt', 'fixture-enemy-2024']]);
 });

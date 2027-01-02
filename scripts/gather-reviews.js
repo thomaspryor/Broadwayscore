@@ -4015,6 +4015,10 @@ function createReviewFile(showId, reviewData, options = {}) {
             if (require('./lib/excerpt-other-run').findExcerptWriteConflict({
               filePath: path.join(showDir, existingFile), review: replacement, shows: _allShows,
             })) return 'excerpt-other-run';
+            // This raw write skips the write guard, so drop another run's quote here (BRO-10536).
+            for (const x of require('./lib/excerpt-other-run').foreignExcerptsInWrite({
+              filePath: path.join(showDir, existingFile), review: replacement, shows: _allShows,
+            })) replacement[x.field] = x.previous;
             // RAW-WRITE-OK (BRO-5791): deliberately clears wrongShow/wrongProduction, which safeWriteReview would restore.
             fs.writeFileSync(path.join(showDir, existingFile), JSON.stringify(replacement, null, 2) + '\n');
             if (existingFile !== filename) {

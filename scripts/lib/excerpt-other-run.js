@@ -48,13 +48,20 @@ function mostlyQuotes(excerpt, haystack, titleWords) {
     && hit.filter(x => !titleWords.has(x)).join(' ').length >= MIN_CHARS;
 }
 
+/**
+ * A dated, linked review may be correct even if an aggregator attached a bad quote: the quote is no reason to refuse
+ * or flag the review. foreignExcerptsInWrite drops just the quote.
+ */
+function isLinkedOwnRunReview(review, opening) {
+  const ownDate = date(review.publishDate);
+  return !!review.url && Number.isFinite(ownDate) && Math.abs(ownDate - opening) <= YEAR;
+}
+
 /** Find a textless review whose excerpt is mostly a quote of a dated sibling review. */
 function findExcerptOtherRun({ review, openingDate, siblings, title }) {
   const opening = date(openingDate);
   if (!review || !Number.isFinite(opening) || hasBody(review)) return null;
-  // A dated, linked review may be correct even if an aggregator attached a bad quote.
-  const ownDate = date(review.publishDate);
-  if (review.url && Number.isFinite(ownDate) && Math.abs(ownDate - opening) <= YEAR) return null;
+  if (isLinkedOwnRunReview(review, opening)) return null;
   return quotedSibling({ review, excerpts: excerptsOf(review), opening, siblings, title });
 }
 
@@ -215,8 +222,9 @@ function _placeOf(filePath) {
 }
 
 /**
- * BRO-10536: the excerpts a write would newly put on a review that has its own
- * article, although they quote another run's review. The review stays; the writer
+ * BRO-10536: the excerpts a write would newly put on a review that stands on its own
+ * (it has its article, or a link and a date in this run), although they quote another
+ * run's review. The review stays; the writer
  * keeps what the file already had in `previous`. Excerpts already on disk are not
  * a new listing and are left alone, as in findExcerptWriteConflict.
  * @returns {Array<{field: string, showId: string, file: string|null, previous: string|null}>}
@@ -232,15 +240,38 @@ function foreignExcerptsInWrite({ filePath, review, shows }) {
   // ours: it keeps the body for another spelling of the same article and clears it for a different one.
   if (!hasBody(review) && existing) candidate.fullText = existing.fullText;
   const swapped = !!existing && require('./url-change-invariant').applyUrlChangeInvariant(existing, candidate).changed;
-  // Left without an article: findExcerptWriteConflict's case.
-  if (!hasBody(candidate) && !hasBody(review)) return [];
+  const list = typeof shows === 'function' ? shows() : shows;
+  if (!hasBody(candidate) && !hasBody(review)) {
+    // Nothing but the quote vouches for any other review without an article: findExcerptWriteConflict refuses those whole.
+    const { show } = Array.isArray(list) ? _siblingsOf(list, place.showId) : {};
+    if (!show || !isLinkedOwnRunReview(candidate, date(show.openingDate))) return [];
+  }
   candidate.outletId = candidate.outletId || candidate.outlet || path.basename(filePath).split('--')[0];
   const fields = EXCERPT_FIELDS.filter(f => normalize(review[f]).length >= MIN_CHARS
     && normalize(review[f]) !== normalize((existing || {})[f]));
   if (!fields.length) return [];
-  return findStoredForeignExcerptFields({ showId: place.showId, review: candidate, rootDir: place.rootDir,
-    shows: typeof shows === 'function' ? shows() : shows, fields })
+  return findStoredForeignExcerptFields({ showId: place.showId, review: candidate, rootDir: place.rootDir, shows: list, fields })
     .map(hit => ({ ...hit, previous: (existing && !swapped && existing[hit.field]) || null }));
+}
+
+/**
+ * Every unflagged stored review quoting another run: `stubs` rest on that quote alone (the review is in doubt), `quotes`
+ * are single fields on reviews that stand on their own (clear the field, the review stays).
+ */
+function scanStoredQuotes({ shows, rootDir, readDir = readReviewDir }) {
+  const stubs = [];
+  const quotes = [];
+  for (const show of shows) {
+    for (const { file, data } of readDir(path.join(rootDir, show.id))) {
+      if (data.wrongProduction || data.wrongShow || data.duplicateOf) continue;
+      const at = `${show.id}/${file}`;
+      const args = { showId: show.id, review: data, rootDir, shows, readDir };
+      const stub = findStoredExcerptOtherRun(args);
+      if (stub) stubs.push({ at, ...stub });
+      else for (const x of findStoredForeignExcerptFields(args)) quotes.push({ at, ...x });
+    }
+  }
+  return { stubs, quotes };
 }
 
 /** Judge newly arriving excerpts before either a create or an existing-stub merge.
@@ -270,4 +301,4 @@ function findExcerptWriteConflict({ filePath, review, shows }) {
     shows: typeof shows === 'function' ? shows() : shows, allowListedHere: !existing && !pending });
 }
 
-module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, findExcerptWriteConflict, foreignExcerptFields, findStoredForeignExcerptFields, foreignExcerptsInWrite, isExcerptOnly, readReviewDir };
+module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, findExcerptWriteConflict, foreignExcerptFields, findStoredForeignExcerptFields, foreignExcerptsInWrite, scanStoredQuotes, isExcerptOnly, readReviewDir };
