@@ -4,42 +4,40 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseListing, enumerateHtmlListing } = require('./outlet-census-html-listing.js');
+const { parseListing, withListing } = require('./outlet-census-html-listing.js');
 const { SOURCES } = require('./outlet-census-sources.js');
-const { mergeCompositeParts, isIncompleteEnumeration } = require('./outlet-census.js');
+const { censusSourceFor } = require('./outlet-listing-census.js');
+const { isIncompleteEnumeration } = require('./outlet-census.js');
 
-const listing = SOURCES.theatrely.parts.find((p) => p.kind === 'html-listing');
-const card = (slug, title, date) => `<div role="listitem"><a href="/post/${slug}"></a><a href="/category/reviews">Reviews</a>
-  <a href="/post/${slug}"><h2>${title}</h2></a><p class="post-summary">x</p><div><p>By</p><p>on</p><p>${date}</p></div></div>`;
+const src = SOURCES.theatrely;
+const card = (slug, title) => `<div role="listitem"><a href="/post/${slug}"></a><a href="/category/reviews">Reviews</a>
+  <a href="/post/${slug}"><h2>${title}</h2></a><div><p>By</p><p>on</p><p>April 8, 2026</p></div></div>`;
+const OLD = 'https://www.theatrely.com/post/old';
+const sitemap = { items: [{ url: OLD, lastmod: '2026-01-02' }], notes: [] };
 
-test('theatrely census reads the review listing as well as the sitemap', () => {
-  assert.equal(listing.url, 'https://www.theatrely.com/category/reviews');
-  assert.equal(SOURCES.theatrely.parts[0].kind, 'sitemap', 'sitemap dates win; the listing only adds URLs it lacks');
+test('the poller can still read theatrely from its census source', () => {
+  assert.ok(censusSourceFor('theatrely'));
 });
 
-test('a card yields an absolute URL, headline and date', () => {
-  assert.deepEqual(parseListing(card('a-review', 'A Review', 'July 23, 2026'), listing), [
-    { url: 'https://www.theatrely.com/post/a-review', headline: 'A Review', lastmod: '2026-07-23' },
-  ]);
+test('the listing adds URLs the sitemap lacks, undated and marked as reviews; sitemap entries win', async () => {
+  const body = card('old', 'Old') + card('an-astonishing-new-spring-awakening', 'An Astonishing New SPRING AWAKENING') + card('review-refresher', 'Refresh');
+  const got = await withListing(src, Promise.resolve(sitemap), async () => ({ status: 200, body }));
+  assert.deepEqual(got.items.map((i) => i.url), [OLD, 'https://www.theatrely.com/post/an-astonishing-new-spring-awakening']);
+  assert.equal(got.items[0].lastmod, '2026-01-02');
+  assert.equal(got.items[1].lastmod, undefined);
+  assert.equal(got.items[1].publishDate, undefined);
+  assert.equal(got.items[1].partSaysReview, true);
 });
 
-test('a mass-republish day is not taken as a publish date', () => {
-  const html = Array.from({ length: 12 }, (_, i) => card(`old-${i}`, 'Old', 'April 8, 2026')).join('') + card('new', 'New', 'July 30, 2026');
-  const items = parseListing(html, listing);
-  assert.equal(items.length, 13);
-  assert.ok(items.slice(0, 12).every((i) => i.lastmod === null));
-  assert.equal(items[12].lastmod, '2026-07-30');
+test('the printed date (the author\'s join date) is never read', () => {
+  assert.deepEqual(parseListing(card('a-review', 'A Review'), src.listing), [{ url: 'https://www.theatrely.com/post/a-review', headline: 'A Review' }]);
 });
 
 test('a blocked, thrown or empty listing marks the run incomplete and keeps the sitemap items', async () => {
   for (const fetchUrl of [async () => ({ status: 503, body: '' }), async () => { throw new Error('timeout'); }, async () => ({ status: 200, body: '<html></html>' })]) {
-    const got = await enumerateHtmlListing(listing, fetchUrl);
-    const merged = mergeCompositeParts([
-      { part: { kind: 'sitemap' }, got: { items: [{ url: 'https://www.theatrely.com/post/x' }], notes: [] } },
-      { part: { kind: 'html-listing' }, got },
-    ]);
-    assert.equal(merged.items.length, 1);
-    assert.equal(merged.primaryFailed, false);
-    assert.ok(isIncompleteEnumeration(merged.notes), merged.notes.join());
+    const got = await withListing(src, Promise.resolve(sitemap), fetchUrl);
+    assert.equal(got.items.length, 1);
+    assert.equal(got.primaryFailed, false);
+    assert.ok(isIncompleteEnumeration(got.notes), got.notes.join());
   }
 });

@@ -1,14 +1,17 @@
 'use strict';
 
 /**
- * BRO-10462: census source read from an outlet's own review listing page, for sites whose
- * sitemap lags (theatrely: Webflow rebuilds it only on a full publish).
+ * BRO-10462: adds an outlet's own review listing page to a census whose sitemap lags
+ * (theatrely: Webflow rebuilds it only on a full publish).
  */
 
 const cheerio = require('cheerio');
-const { bulkLastmodDays } = require('./outlet-census');
+const { mergeCompositeParts } = require('./outlet-census');
 
-/** PURE. Items on a Webflow-style listing: one per role="listitem" holding a link that passes urlFilter. */
+/**
+ * PURE. Items on a Webflow-style listing: one per role="listitem" holding a link that passes urlFilter.
+ * Items go in undated: theatrely's printed dates are the authors' join dates, not publish dates.
+ */
 function parseListing(html, { url, urlFilter }) {
   const $ = cheerio.load(String(html || ''));
   const items = [];
@@ -20,24 +23,29 @@ function parseListing(html, { url, urlFilter }) {
     if (!link || seen.has(link)) return;
     seen.add(link);
     const headline = $(el).find('h2, h3').first().text().trim();
-    const written = $(el).find('p, div, time').toArray().map((n) => $(n).text().trim())
-      .find((t) => /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d$/.test(t));
-    const day = written ? new Date(`${written} 12:00 UTC`).toISOString().slice(0, 10) : null;
-    items.push({ url: link, ...(headline && { headline }), lastmod: day });
+    items.push({ url: link, ...(headline && { headline }) });
   });
-  // A mass republish stamps one day on most of the page; that day is not a publish date.
-  const bulk = bulkLastmodDays(items, { minCount: 10, minShare: 0.25 });
-  return items.map((i) => (bulk.has(i.lastmod) ? { ...i, lastmod: null } : i));
+  return items;
 }
 
 /** Failure notes use the "page 1: ..." shape so isIncompleteEnumeration() marks the run. */
-async function enumerateHtmlListing(src, fetchUrl) {
+async function enumerateListing(listing, fetchUrl) {
   let res;
-  try { res = await fetchUrl(src.url); } catch (e) { return { items: [], notes: [`page 1: fetch failed (${e.message})`] }; }
+  try { res = await fetchUrl(listing.url); } catch (e) { return { items: [], notes: [`page 1: fetch failed (${e.message})`] }; }
   if (res.status !== 200) return { items: [], notes: [`page 1: HTTP ${res.status}`] };
-  const items = parseListing(res.body, src);
+  const items = parseListing(res.body, listing);
   if (!items.length) return { items, notes: ['page 1: fetch failed (no review links parsed from the listing)'] };
   return { items, notes: [] };
 }
 
-module.exports = { parseListing, enumerateHtmlListing };
+/** The sitemap stays the main route (its entries win); the listing only adds URLs it lacks. */
+async function withListing(src, sitemapRun, fetchUrl) {
+  let got; let threw = null;
+  try { got = await sitemapRun; } catch (e) { threw = e; }
+  return mergeCompositeParts([
+    { part: { kind: 'sitemap', headlineFromSlug: src.headlineFromSlug }, got, threw },
+    { part: { kind: 'listing', sourceSaysReview: src.listing.sourceSaysReview }, got: await enumerateListing(src.listing, fetchUrl) },
+  ]);
+}
+
+module.exports = { parseListing, enumerateListing, withListing };
