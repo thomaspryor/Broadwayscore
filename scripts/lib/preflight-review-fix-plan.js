@@ -37,6 +37,7 @@ const { handoffPlanProblems } = require('./pending-fix-plan-checks');
 const { movePlanWarnings } = require('./move-plan-checks');
 const { criticEditPlanProblems } = require('./critic-edit-plan-checks');
 const { nonReviewClearPlanChecks } = require('./non-review-clear-plan-checks');
+const { releaseUrlPlanProblems } = require('./release-url-plan-checks');
 
 const { followedSource } = require('./review-file-op');
 
@@ -265,6 +266,8 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
       const clears = nonReviewClearPlanChecks(actions, { readAfter, showFor: (sid) => (showsList() || []).find((s) => s.id === sid) || null });
       for (const p of clears.problems) { failed++; log(`  FAIL ${id} ${p}`); }
       for (const w of clears.warnings) log(`  WARN ${id} ${w}`);
+      // BRO-7204: a review put back while its link is still another show's page.
+      for (const p of releaseUrlPlanProblems(actions, { readAfter, shows: showsList(), reviewTextsRoot: tmp, showScorePath: path.join(coreDataDir, 'show-score.json') })) { failed++; log(`  FAIL ${id} ${p}`); }
       // The record rules execute-approved-fix.js runs after the plan and rolls the WHOLE plan back on (BRO-5528).
       if (touchedCommercial.size) {
         const problems = touchedRecordProblems(loadData('commercial.json'), showsList() || [], [...touchedCommercial], priorCommercial);

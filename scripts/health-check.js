@@ -5304,7 +5304,7 @@ function checkUncollectedStrands() {
 // a gap clears for one audit run, so a flapping gap would hide forever.
 // Fail open when unstamped.
 const SILENT_GAP_IN_FLIGHT_HOURS = 24;
-const { isFetchAbandonedAwaitingManual, isAutomationStillWorking } = require('./lib/t1-silent-gap.js');
+const { isFetchAbandonedAwaitingManual, isAutomationStillWorking, gapWaitStart } = require('./lib/t1-silent-gap.js');
 function silentGapBacklogResults(report, now = new Date()) {
   if (!report || !Array.isArray(report.gaps) || report.gaps.length === 0) return [];
   // BRO-6082: gaps with no automated path left (needsManualRecovery, stamped
@@ -5318,7 +5318,7 @@ function silentGapBacklogResults(report, now = new Date()) {
   // BRO-7472: and gaps automation is still retrying (isAutomationStillWorking): not silent yet.
   const automatable = report.gaps.filter((g) => g.needsManualRecovery !== true && !isFetchAbandonedAwaitingManual(g));
   const gaps = automatable.filter((g) => !isAutomationStillWorking(g, now)).filter((g) => {
-    const seen = Date.parse(g.firstSeen || '');
+    const seen = gapWaitStart(g);
     return Number.isNaN(seen) || now.getTime() - seen >= SILENT_GAP_IN_FLIGHT_HOURS * 3600000;
   });
   if (gaps.length === 0) return [];
@@ -5326,7 +5326,9 @@ function silentGapBacklogResults(report, now = new Date()) {
   const t1 = gaps.filter((g) => g.tier === 1).length;
   // Rank by firstSeen (how long the gap has gone unactioned), not openingDate:
   // most back-catalogue shows opened long ago, so show age would page on day one.
-  const { oldest, status } = rankByAge(gaps, 'firstSeen', 21, now);
+  // A released review's wait starts at its release here too, or it would jump straight to error a day later.
+  const aged = gaps.map((g) => { const w = gapWaitStart(g); return Number.isNaN(w) ? g : { ...g, firstSeen: new Date(w).toISOString() }; });
+  const { oldest, status } = rankByAge(aged, 'firstSeen', 21, now);
   return [{
     name: 'Data: T1/T2 silent review gaps',
     status,

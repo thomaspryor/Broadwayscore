@@ -44,6 +44,7 @@ const { isForumLinkRecoverable, isForumThreadUrl, FORUM_RECOVERY_CAP, FORUM_RECO
 // the sweep must not keep dispatching for it (4x/day/show forever at
 // DISPATCH_RETRY_HOURS=6). Same predicate verify-all-scored.js uses.
 const { unscoredSkipReason, UNSCORED_SKIP } = require('./scoring-queue-counts');
+const { isReleaseFix } = require('./approved-fix-flag');
 
 // BRO-7773: is an empty-body file still recoverable by automation? A Talkin' Broadway
 // forum thread only holds a teaser and a "Link" anchor, so re-fetching the thread URL
@@ -596,6 +597,24 @@ function isFetchAbandonedAwaitingManual(entry) {
   return !Number.isNaN(Date.parse(entry.firstSeen || '')) && !Number.isNaN(Date.parse(entry.gapSeenAt || ''));
 }
 
+// BRO-7472 (returned 2027-01-02): a review we held out on purpose was put back by a model vote at 06:31 and scored at
+// 07:49, yet the health row called it a gap older than 24h, because it aged the file from its creation a month before.
+// Nothing could score it while it was held out, so its wait starts at the release. Stamped once per release, so a gap
+// that comes and goes cannot restart this clock. ISO string, or null when the file was never released.
+function gapReleasedAt(file) {
+  const times = ((file && Array.isArray(file.approvedFixes) && file.approvedFixes) || [])
+    .filter(isReleaseFix).map((f) => Date.parse(f.at || '')).filter((t) => !Number.isNaN(t));
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
+}
+
+// When a gap's wait began: the file's creation, or its release from a hold when that is later. NaN when neither is known.
+function gapWaitStart(entry) {
+  const seen = Date.parse((entry && entry.firstSeen) || '');
+  const released = Date.parse((entry && entry.releasedAt) || '');
+  if (Number.isNaN(released)) return seen;
+  return Number.isNaN(seen) ? released : Math.max(seen, released);
+}
+
 // BRO-7472: "T1/T2 silent review gaps" was filed 3 times in 30 days (BRO-5436,
 // BRO-7364, BRO-7453), each time for a tier-2 empty-body stub (theatermania,
 // talkinbroadway forum thread) that automation was still retrying: the forum
@@ -613,8 +632,8 @@ function isAutomationStillWorking(entry, now = new Date()) {
   // scorer fault (BRO-5166) and a missing tier fails open.
   if (entry.tier !== 2 || entry.type !== 'empty-body') return false;
   if (hasNoAutomatedPath(entry)) return false;
-  const fileAt = Date.parse(entry.firstSeen || '');
-  if (Number.isNaN(fileAt)) return false; // fail open: unstamped stays visible
+  if (Number.isNaN(Date.parse(entry.firstSeen || ''))) return false; // fail open: unstamped stays visible
+  const fileAt = gapWaitStart(entry); // retries could not run while it was held out
   return now.getTime() - fileAt < MANUAL_RECOVERY_FILE_DAYS * 86400000;
 }
 
@@ -668,6 +687,8 @@ function staleOpenGapKeys(ledger, { dirExists, fileExists }) {
 }
 
 module.exports = {
+  gapReleasedAt,
+  gapWaitStart,
   hasNoAutomatedPath,
   isFetchAbandonedAwaitingManual,
   isAutomationStillWorking,

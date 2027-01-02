@@ -90,4 +90,10 @@ function votedReviewOfThisRun(record, showId = null) {
   return yes >= 2;
 }
 
-module.exports = { votedReviewOfThisRun, hasApprovedFlag, hasApprovedClear, approvedFixBinding, approvedFixStillBound };
+/** True for a plan action or an approvedFixes entry that puts a held-out review back (wrong show / wrong production cleared). */
+const RELEASE_VALUES = { wrongShow: [false, null], wrongProduction: [false, null], wrongShowManualClear: [true], wrongProductionManualClear: [true] };
+function isReleaseFix(fix) {
+  return !!fix && Object.hasOwn(RELEASE_VALUES, fix.field) && RELEASE_VALUES[fix.field].includes(fix.newValue);
+}
+
+module.exports = { isReleaseFix, votedReviewOfThisRun, hasApprovedFlag, hasApprovedClear, approvedFixBinding, approvedFixStillBound };

@@ -43,7 +43,7 @@ const { execFileSync } = require('child_process');
 
 const {
   classifySilentGap, shouldAlertGap, shouldDispatchScoring, shouldEmailUnscoredGap, MAJOR_TIER_MAX,
-  classifyGapCardState, dedupeGapCards, otherAlertPathKey, GAP_CARD_STATE, needsManualRecovery, isFetchAbandonedAwaitingManual, isAutomationStillWorking, manualRecoveryDigestLine, MANUAL_RECOVERY_CONDITION_KEY,
+  classifyGapCardState, dedupeGapCards, otherAlertPathKey, GAP_CARD_STATE, needsManualRecovery, isFetchAbandonedAwaitingManual, isAutomationStillWorking, manualRecoveryDigestLine, MANUAL_RECOVERY_CONDITION_KEY, gapReleasedAt,
 } = require('./lib/t1-silent-gap');
 const { detectFlagContradiction, contradictionFixCommand, shouldAlertContradiction } = require('./lib/flag-contradiction');
 const { wouldAutoClear, shadowObservation } = require('./lib/autoclear-shadow');
@@ -501,6 +501,7 @@ async function main() {
         // separately below from when the file first became a GAP, not from file
         // creation (a long-lived file that regressed today is not "stuck >24h").
         firstSeen: gapFirstSeen(d),
+        releasedAt: gapReleasedAt(d),
         fileAgeHours: nonTerminalAgeHours(d, new Date()),
       });
       console.log(`  🕳  ${show.id} — ${outletId} (T${tier}) ${gap.type}${recovery && recovery.attempted ? ` [recovery failed: ${recovery.reason || 'still empty'}]` : ''}`);
