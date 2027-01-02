@@ -1,49 +1,21 @@
 {
-  "updatedAt": "2027-01-02T12:43:06.479Z",
-  "processed": 59,
-  "failed": 2,
-  "successRate": "96.7%",
+  "updatedAt": "2027-01-02T12:52:42.625Z",
+  "processed": 108,
+  "failed": 154,
+  "successRate": "41.2%",
   "tierBreakdown": {
-    "playwright": 50,
+    "playwright": 89,
     "amp": 2,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 10,
-    "archive": 3
+    "brightdata": 2,
+    "archiveToday": 18,
+    "archive": 7
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 15,
   "recentActivity": [
-    {
-      "t": "2027-01-02T11:49:20.492Z",
-      "event": "bb-session",
-      "session": "b14b13a9",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9f0ce0df143ff931a25753c1"
-    },
-    {
-      "t": "2027-01-02T11:49:21.213Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T11:50:35.629Z",
-      "event": "bb-session",
-      "session": "67deea53",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9C0CEEDD143FF936A25752C1"
-    },
-    {
-      "t": "2027-01-02T11:50:36.358Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T11:52:05.710Z",
-      "event": "bb-session",
-      "session": "78b25ee5",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431562&html_title="
-    },
     {
       "t": "2027-01-02T11:52:06.446Z",
       "event": "bb-cookie-inject",
@@ -104,6 +76,57 @@
       "event": "bb-session",
       "session": "2678b879",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-02T12:20:56.808Z",
+      "event": "bb-session",
+      "session": "9b698a51",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-02T12:23:24.622Z",
+      "event": "bb-session",
+      "session": "dfcc6908",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T12:23:25.319Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-02T12:23:42.073Z",
+      "event": "bb-session",
+      "session": "f4667d1c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T12:23:42.747Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-02T12:42:35.587Z",
+      "event": "bb-session",
+      "session": "4da0a3b4",
+      "url": "https://www.nytimes.com/article/flock-safety-camera-technology.html"
+    },
+    {
+      "t": "2027-01-02T12:42:36.325Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T12:51:29.895Z",
+      "event": "bb-session",
+      "session": "f80d6f96",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2027-01-02T12:52:22.650Z",
+      "event": "bb-session",
+      "session": "0ce0ac52",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }
