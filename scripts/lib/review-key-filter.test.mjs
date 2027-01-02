@@ -11,7 +11,7 @@ test('absent = no filter; keys parse', () => {
 });
 
 test('an empty, spaced or malformed --review refuses instead of running the whole corpus', () => {
-  for (const argv of [['--review='], ['--review', 'a/b.json'], ['--review=a-2019'], ['--review=,']]) assert.throws(() => parseReviewKeys(argv), /--review needs/);
+  for (const argv of [['--review='], ['--review', 'a/b.json'], ['--review=a-2019'], ['--review=,'], ['--reviews=a/b.json'], ['--review=a/b.json', '--review=']]) assert.throws(() => parseReviewKeys(argv), /--review needs/);
 });
 
 test('keys with no planned candidate are named', () => {
