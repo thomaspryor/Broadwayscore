@@ -1,5 +1,6 @@
 'use strict';
 const { isForumThreadUrl } = require('./talkinbroadway-forum-link');
+const { CROSS_OUTLET_CLEAR_PREFIX } = require('./review-filter');
 /**
  * Pick which file "owns" each content fingerprint within one show, for the
  * duplicateTextOf flag written by scripts/backfill-review-flags.js (1C).
@@ -23,11 +24,16 @@ const { isForumThreadUrl } = require('./talkinbroadway-forum-link');
  * duplicateTextOf so a stale pointer written under the old rule heals in
  * one weekly run.
  *
- * @param {Array<{file:string, fingerprint:string, url?:string, duplicateOf?:string, duplicateTextOf?:string}>} entries
+ * BRO-9183: a file whose text was just read from its own outlet's page (the clear note review-filter.js leaves on a
+ * forced refetch) owns that text outright. Without this the weekly run pointed it back at the sibling holding its words
+ * by mistake: TheaterMania's Water for Elephants review was hidden behind a Deadline file with TheaterMania's text.
+ *
+ * @param {Array<{file:string, fingerprint:string, url?:string, duplicateOf?:string, duplicateTextOf?:string, duplicateClearReason?:string}>} entries
  * @returns {Map<string,string>} fingerprint -> owner file
  */
 function pickFingerprintOwners(entries) {
-  const rank = e => (e.duplicateOf ? 4 : 0) + (isForumThreadUrl(e.url) ? 2 : 0) + (e.duplicateTextOf ? 1 : 0);
+  const readFromOwnPage = e => !e.duplicateOf && String(e.duplicateClearReason || '').startsWith(CROSS_OUTLET_CLEAR_PREFIX);
+  const rank = e => (readFromOwnPage(e) ? -8 : 0) + (e.duplicateOf ? 4 : 0) + (isForumThreadUrl(e.url) ? 2 : 0) + (e.duplicateTextOf ? 1 : 0);
   const best = new Map();
   for (const e of entries) {
     if (!e || !e.fingerprint) continue;

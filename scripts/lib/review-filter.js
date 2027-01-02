@@ -165,4 +165,4 @@ function staleScoreOverridesAfterRefetch({ forcedReplacement, humanReviewScore, 
   };
 }
 
-module.exports = { staleScoreOverridesAfterRefetch, parseReviewFilter, matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, FORCED_REFETCH_TRIM_REASON, skipCrossOutletSelfDemote, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch };
+module.exports = { staleScoreOverridesAfterRefetch, parseReviewFilter, matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, FORCED_REFETCH_TRIM_REASON, CROSS_OUTLET_CLEAR_PREFIX, skipCrossOutletSelfDemote, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch };

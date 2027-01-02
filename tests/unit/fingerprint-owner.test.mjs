@@ -85,3 +85,20 @@ test('stale mutual pair heals in ONE pass: forum file points at the owner even t
   const ownerMeta = { duplicateTextOf: 'talkinbroadway--alix-cohen.json' };
   assert.equal(duplicateTextTarget('talkinbroadway--alix-cohen.json', 'theater-pizzazz--alix-cohen.json', ownerMeta), 'theater-pizzazz--alix-cohen.json');
 });
+
+// BRO-9183: water-for-elephants-2024. TheaterMania's text had just been read from theatermania.com; the Deadline file
+// holding the same words sorts first and took it back every week.
+test('the file whose text was read from its own page owns it, in any order, and keeps it next week', () => {
+  const { applyCrossOutletSkip } = require('../../scripts/lib/review-filter.js');
+  const own = { outletId: 'theatermania', duplicateTextOf: 'deadline--greg-evans.json' };
+  assert.equal(applyCrossOutletSkip(own, 'deadline--greg-evans.json', { outletId: 'deadline' }, { forcedRefetch: true, hostMatches: true }), true);
+  for (const duplicateTextOf of [undefined, 'deadline--greg-evans.json']) {
+    const owners = pickFingerprintOwners([
+      { file: 'deadline--greg-evans.json', fingerprint: 'F' },
+      { file: 'theatermania--david-gordon.json', fingerprint: 'F', duplicateClearReason: own.duplicateClearReason, duplicateTextOf },
+    ]);
+    assert.equal(owners.get('F'), 'theatermania--david-gordon.json');
+  }
+  // A file that is itself a duplicate never owns, whatever its note says.
+  assert.equal(pickFingerprintOwners([{ file: 'a.json', fingerprint: 'F' }, { file: 'b.json', fingerprint: 'F', duplicateOf: 'a.json', duplicateClearReason: own.duplicateClearReason }]).get('F'), 'a.json');
+});
