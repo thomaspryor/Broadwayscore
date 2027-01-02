@@ -27,7 +27,7 @@ const { classifyContentTier } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 if (hasHelpFlag(process.argv)) {
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 15).map(l => l.replace(/^ \* ?/, '')).join('\n'));
+  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 16).map(l => l.replace(/^ \* ?/, '')).join('\n'));
   process.exit(0);
 }
 
