@@ -28,12 +28,17 @@ const { CROSS_OUTLET_CLEAR_PREFIX } = require('./review-filter');
  * forced refetch) owns that text outright. Without this the weekly run pointed it back at the sibling holding its words
  * by mistake: TheaterMania's Water for Elephants review was hidden behind a Deadline file with TheaterMania's text.
  *
- * @param {Array<{file:string, fingerprint:string, url?:string, duplicateOf?:string, duplicateTextOf?:string, duplicateClearReason?:string}>} entries
+ * BRO-10549: a file already ruled out (wrong show, wrong production, not a review) never owns text that a good file also
+ * carries. The caller sets `invalid` from isTargetInvalidated, the same test heal-orphaned-duplicate-pointers.js clears
+ * by. Before, the two undid each other: 21 good reviews (the NYT on The Unknown, Vulture on Once) were hidden behind a
+ * ruled-out copy by every weekly run and released by the next rebuild.
+ *
+ * @param {Array<{file:string, fingerprint:string, url?:string, duplicateOf?:string, duplicateTextOf?:string, duplicateClearReason?:string, invalid?:boolean}>} entries
  * @returns {Map<string,string>} fingerprint -> owner file
  */
 function pickFingerprintOwners(entries) {
   const readFromOwnPage = e => !e.duplicateOf && !isForumThreadUrl(e.url) && String(e.duplicateClearReason || '').startsWith(CROSS_OUTLET_CLEAR_PREFIX);
-  const rank = e => (readFromOwnPage(e) ? -8 : 0) + (e.duplicateOf ? 4 : 0) + (isForumThreadUrl(e.url) ? 2 : 0) + (e.duplicateTextOf ? 1 : 0);
+  const rank = e => (e.invalid ? 16 : 0) + (readFromOwnPage(e) ? -8 : 0) + (e.duplicateOf ? 4 : 0) + (isForumThreadUrl(e.url) ? 2 : 0) + (e.duplicateTextOf ? 1 : 0);
   const best = new Map();
   for (const e of entries) {
     if (!e || !e.fingerprint) continue;
@@ -67,4 +72,13 @@ function duplicateTextTarget(file, owner, ownerData) {
   return owner;
 }
 
-module.exports = { pickFingerprintOwners, duplicateTextTarget };
+/**
+ * True when `data` must not be marked a copy of `sibling`: the sibling is ruled out and this file is not (BRO-10549).
+ * Used by collect-review-texts.js 1C, which compares one file against its siblings instead of picking an owner.
+ */
+function siblingRuledOut(data, sibling) {
+  const { isTargetInvalidated } = require('./orphaned-duplicate-pointer-heal');
+  return isTargetInvalidated(sibling) && !isTargetInvalidated(data);
+}
+
+module.exports = { siblingRuledOut, pickFingerprintOwners, duplicateTextTarget };

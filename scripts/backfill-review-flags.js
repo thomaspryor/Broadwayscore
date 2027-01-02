@@ -23,6 +23,7 @@ const { clearSidebarBylineFlag } = require('./lib/sidebar-byline-flag-repair');
 const { evaluateShowMentionGuard, pickShowTitleForHeuristic } = require('./lib/review-guards');
 
 const { pickFingerprintOwners, duplicateTextTarget } = require('./lib/fingerprint-owner');
+const { isTargetInvalidated } = require('./lib/orphaned-duplicate-pointer-heal');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `backfill-review-flags.js — Backfill Review Quality Flags (1D).
@@ -94,7 +95,7 @@ for (const showId of showDirs) {
       fileMeta.set(file, { duplicateOf: data.duplicateOf, duplicateTextOf: data.duplicateTextOf });
       if (data.fullText && data.fullText.length >= 100) {
         const fp = computeContentFingerprint(data.fullText);
-        if (fp) fpEntries.push({ file, fingerprint: fp, url: data.url, duplicateOf: data.duplicateOf, duplicateTextOf: data.duplicateTextOf, duplicateClearReason: data.duplicateClearReason });
+        if (fp) fpEntries.push({ file, fingerprint: fp, url: data.url, duplicateOf: data.duplicateOf, duplicateTextOf: data.duplicateTextOf, duplicateClearReason: data.duplicateClearReason, invalid: isTargetInvalidated(data) });
       }
     } catch (e) {
       // Skip unreadable files

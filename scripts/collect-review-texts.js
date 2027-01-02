@@ -64,6 +64,7 @@ const { readReviewForUpdate, persistReviewSnapshot, renameReviewSnapshot } = req
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { gotoWithCertFallback, isSignedIn } = require('./lib/cert-fallback');
+const { siblingRuledOut } = require('./lib/fingerprint-owner');
 const { matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch, staleScoreOverridesAfterRefetch } = require('./lib/review-filter');
 const { hostMatchesOutletDomain } = require('./lib/outlet-domain-validation');
 const { loadCookiesForDomain, hasCookiesForUrl, buildCookieHeaderForUrl, COOKIE_DOMAIN_MAP } = require('./lib/cookie-loader');
@@ -5751,6 +5752,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
                 console.log(`    ⚠ Same text as ${sibling} (${siblingData.outletId}); fresh fetch from this outlet's own domain, so not marking this file the copy${data.duplicateOf ? ' (duplicateOf still excludes it)' : ''} (BRO-5254)`);
                 continue;
               }
+              // BRO-10549: a copy already ruled out must not hide this one. (A pointer already on disk is the rebuild heal's to clear.)
+              if (siblingRuledOut(data, siblingData)) continue;
               setDuplicateTextOf(data, sibling);
               console.log(`    ⚠ Duplicate text of ${sibling}`);
               break;

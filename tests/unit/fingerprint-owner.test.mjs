@@ -109,3 +109,27 @@ test('the file whose text was read from its own page owns it, in any order, and 
   // A file that is itself a duplicate never owns, whatever its note says.
   assert.equal(pickFingerprintOwners([{ file: 'a.json', fingerprint: 'F' }, { file: 'b.json', fingerprint: 'F', duplicateOf: 'a.json', duplicateClearReason: own.duplicateClearReason }]).get('F'), 'a.json');
 });
+
+// BRO-10549: replays the-unknown-off-broadway-2026, where the ruled-out Soloski copy sorts before Helen Shaw's review.
+test('a ruled-out copy never owns text a good review also carries', () => {
+  const { isTargetInvalidated } = require('../../scripts/lib/orphaned-duplicate-pointer-heal.js');
+  const { siblingRuledOut } = require('../../scripts/lib/fingerprint-owner.js');
+  const bad = { wrongProduction: true };
+  const good = { duplicateTextOf: 'nytimes--alexis-soloski.json' };
+  const owners = pickFingerprintOwners([
+    { file: 'nytimes--alexis-soloski.json', fingerprint: 'fp', invalid: isTargetInvalidated(bad) },
+    { file: 'nytimes--helen-shaw.json', fingerprint: 'fp', ...good, invalid: isTargetInvalidated(good) },
+  ]);
+  assert.equal(owners.get('fp'), 'nytimes--helen-shaw.json');
+  assert.equal(siblingRuledOut(good, bad), true);
+  assert.equal(siblingRuledOut(bad, good), false);
+  assert.equal(siblingRuledOut(bad, { wrongShow: true }), false);
+});
+
+// Both writers must feed the verdict in, or the weekly run and the rebuild heal undo each other again.
+test('both duplicateTextOf writers pass the ruled-out verdict', () => {
+  const fs = require('fs');
+  const src = f => fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
+  assert.match(src('backfill-review-flags.js'), /invalid: isTargetInvalidated\(data\)/);
+  assert.match(src('collect-review-texts.js'), /siblingRuledOut\(data, siblingData\)/);
+});
