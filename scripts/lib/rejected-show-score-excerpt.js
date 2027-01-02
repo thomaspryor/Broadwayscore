@@ -67,4 +67,4 @@ function rejectedShowScoreExcerptReason(review, show, shows, reviewTextsDir) {
   return null;
 }
 
-module.exports = { isExcerptCandidate, rejectedShowScoreExcerptReason };
+module.exports = { dateCouldBelongToShow, isExcerptCandidate, rejectedShowScoreExcerptReason };

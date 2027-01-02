@@ -10,6 +10,7 @@ const date = value => value ? Date.parse(String(value).replace(/(\d)(st|nd|rd|th
 const normalize = value => String(value || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const MIN_CHARS = 40;
 const excerptsOf = review => EXCERPT_FIELDS.map(f => normalize(review[f])).filter(s => s.length >= MIN_CHARS);
+const hasBody = review => !!review && typeof review.fullText === 'string' && !!review.fullText.trim();
 const outletOf = review => normalizeOutlet(review.outletId || review.outlet || '');
 
 // How much of an excerpt must be in the sibling's text. One shared 40-character
@@ -19,6 +20,15 @@ const MIN_COVERED = 0.8;
 const MIN_RUN_WORDS = 5;
 const words = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[’‘]/g, "'").replace(/[^a-z0-9']+/g, ' ').replace(/(^| )'+|'+(?= |$)/g, '$1').trim().split(' ').filter(Boolean);
+
+const _bodyWords = new WeakMap(); // a corpus scan compares one article with many quotes
+function bodyWords(review) {
+  const hit = _bodyWords.get(review);
+  if (hit && hit.of === review.fullText) return hit.text;
+  const text = ` ${words(review.fullText).join(' ')} `;
+  _bodyWords.set(review, { of: review.fullText, text });
+  return text;
+}
 
 /**
  * True when most of the excerpt is in the text, in runs of MIN_RUN_WORDS or
@@ -41,13 +51,17 @@ function mostlyQuotes(excerpt, haystack, titleWords) {
 /** Find a textless review whose excerpt is mostly a quote of a dated sibling review. */
 function findExcerptOtherRun({ review, openingDate, siblings, title }) {
   const opening = date(openingDate);
-  if (!review || !Number.isFinite(opening) || (typeof review.fullText === 'string' && review.fullText.trim())) return null;
+  if (!review || !Number.isFinite(opening) || hasBody(review)) return null;
   // A dated, linked review may be correct even if an aggregator attached a bad quote.
   const ownDate = date(review.publishDate);
   if (review.url && Number.isFinite(ownDate) && Math.abs(ownDate - opening) <= YEAR) return null;
+  return quotedSibling({ review, excerpts: excerptsOf(review), opening, siblings, title });
+}
+
+/** The dated same-outlet review of another run that most of one of these excerpts quotes, or null. */
+function quotedSibling({ review, excerpts, opening, siblings, title }) {
   const outlet = outletOf(review);
-  if (!outlet) return null;
-  const excerpts = excerptsOf(review);
+  if (!outlet || !excerpts.length) return null;
   const titleWords = new Set(words(title));
   for (const sibling of siblings || []) {
     const siblingOpening = date(sibling.openingDate);
@@ -65,7 +79,7 @@ function findExcerptOtherRun({ review, openingDate, siblings, title }) {
       // (Under a day apart, not equality: "April 29th, 1992" parses as local time.)
       if (siblingOpening < opening && Math.abs(published - siblingOpening) < 86400000
           && /^show-score/.test(other.source || '')) continue;
-      const text = ` ${words(other.fullText).join(' ')} `;
+      const text = bodyWords(other);
       // Aggregators join passages and truncate them, so judge covered runs, not the whole string.
       const matches = excerpts.some(excerpt => mostlyQuotes(excerpt, text, titleWords));
       if (matches) return { showId: sibling.id, file: item.file || null };
@@ -73,10 +87,30 @@ function findExcerptOtherRun({ review, openingDate, siblings, title }) {
   }
   return null;
 }
+
+/**
+ * BRO-10536: a review WITH its own article can still carry another run's quote
+ * (An Enemy of the People 2012 showed the same critic's 2024 Show Score line).
+ * The review itself is right, so name only the bad fields: quoted from a dated
+ * sibling review and not found in this review's own article.
+ * @returns {Array<{field: string, showId: string, file: string|null}>}
+ */
+function foreignExcerptFields({ review, openingDate, siblings, title, fields = EXCERPT_FIELDS }) {
+  const opening = date(openingDate);
+  if (!Number.isFinite(opening) || !hasBody(review)) return [];
+  const out = [];
+  for (const field of fields) {
+    const excerpt = normalize(review[field]);
+    if (excerpt.length < MIN_CHARS) continue;
+    const hit = quotedSibling({ review, excerpts: [excerpt], opening, siblings, title });
+    if (hit && !mostlyQuotes(excerpt, bodyWords(review), new Set())) out.push({ field, ...hit });
+  }
+  return out;
+}
+
 /** True when a record has no body text, only excerpts long enough to judge. */
 function isExcerptOnly(review) {
-  return !!review && !(typeof review.fullText === 'string' && review.fullText.trim())
-    && excerptsOf(review).length > 0;
+  return !!review && !hasBody(review) && excerptsOf(review).length > 0;
 }
 
 const _indexByShows = new WeakMap();
@@ -107,21 +141,38 @@ function _siblingsOf(shows, showId) {
  */
 function findStoredExcerptOtherRun({ showId, review, rootDir, shows, readDir = readReviewDir, allowListedHere = false }) {
   if (!isExcerptOnly(review) || !Array.isArray(shows)) return null;
-  const { show, run, byId } = _siblingsOf(shows, showId);
-  if (!show || !run || !run.siblings || !run.siblings.length) return null;
+  const other = _otherRuns({ showId, rootDir, shows, readDir });
+  if (!other) return null;
   const excerpts = excerptsOf(review);
   const alreadyHere = allowListedHere && readDir(path.join(rootDir, showId)).some(({ data }) =>
     !isWrongRunFlagged(data) && outletOf(data) === outletOf(review)
     && excerptsOf(data).some(e => excerpts.includes(e)));
   if (alreadyHere) return null;
-  const siblings = run.siblings
-    .filter(sib => !isSameRunMovingOn(show, byId.get(sib.id), run))
-    .map(sib => ({
-      id: sib.id,
-      openingDate: (byId.get(sib.id) || {}).openingDate,
-      reviews: readDir(path.join(rootDir, sib.id)),
-    }));
-  return findExcerptOtherRun({ review, openingDate: show.openingDate, siblings, title: show.title });
+  return findExcerptOtherRun({ review, openingDate: other.show.openingDate, siblings: other.siblings(), title: other.show.title });
+}
+
+/** The show and a reader for its other runs, or null when the title has none to compare with. */
+function _otherRuns({ showId, rootDir, shows, readDir = readReviewDir }) {
+  const { show, run, byId } = _siblingsOf(shows, showId);
+  if (!show || !run || !run.siblings || !run.siblings.length) return null;
+  return {
+    show,
+    siblings: () => run.siblings
+      .filter(sib => !isSameRunMovingOn(show, byId.get(sib.id), run))
+      .map(sib => ({
+        id: sib.id,
+        openingDate: (byId.get(sib.id) || {}).openingDate,
+        reviews: readDir(path.join(rootDir, sib.id)),
+      })),
+  };
+}
+
+/** foreignExcerptFields against the review files on disk (same arguments as findStoredExcerptOtherRun). */
+function findStoredForeignExcerptFields({ showId, review, rootDir, shows, readDir = readReviewDir, fields = EXCERPT_FIELDS }) {
+  if (!hasBody(review) || !Array.isArray(shows) || !fields.some(f => normalize(review[f]).length >= MIN_CHARS)) return [];
+  const other = _otherRuns({ showId, rootDir, shows, readDir });
+  if (!other) return [];
+  return foreignExcerptFields({ review, openingDate: other.show.openingDate, siblings: other.siblings(), title: other.show.title, fields });
 }
 
 const VENUE_RUN_MAX_YEARS = 10;
@@ -151,12 +202,8 @@ function readReviewDir(dir) {
   return reviews;
 }
 
-/** Judge newly arriving excerpts before either a create or an existing-stub merge.
- * Unchanged excerpts are not a new listing. Check only the new quotes, so an old
- * bad quote cannot block an unrelated repair. Pending files use the same corpus.
- */
-function findExcerptWriteConflict({ filePath, review, shows }) {
-  if (!isExcerptOnly(review)) return null;
+/** Which show a review path belongs to, and the corpus root; null outside a show folder. */
+function _placeOf(filePath) {
   const dir = path.dirname(path.resolve(filePath));
   const showId = path.basename(dir);
   if (showId.startsWith('_') || showId.startsWith('.')) return null;
@@ -164,6 +211,45 @@ function findExcerptWriteConflict({ filePath, review, shows }) {
   const pending = path.basename(rootDir) === '_pending';
   if (pending) rootDir = path.dirname(rootDir);
   else if (path.basename(rootDir).startsWith('_')) return null;
+  return { showId, rootDir, pending };
+}
+
+/**
+ * BRO-10536: the excerpts a write would newly put on a review that has its own
+ * article, although they quote another run's review. The review stays; the writer
+ * keeps what the file already had in `previous`. Excerpts already on disk are not
+ * a new listing and are left alone, as in findExcerptWriteConflict.
+ * @returns {Array<{field: string, showId: string, file: string|null, previous: string|null}>}
+ */
+function foreignExcerptsInWrite({ filePath, review, shows }) {
+  if (!review || excerptsOf(review).length === 0) return [];
+  const place = _placeOf(filePath);
+  if (!place) return [];
+  let existing = null;
+  try { existing = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new file */ }
+  const candidate = { ...existing, ...review };
+  const swapped = existing && require('./url-change-invariant').urlCanonicallyChanged(existing.url, review.url);
+  // A sparse payload leaves the stored article in place; a new url does not keep the old one's.
+  if (!hasBody(review) && existing && !swapped) candidate.fullText = existing.fullText;
+  if (!hasBody(candidate) || (swapped && !hasBody(review))) return [];
+  candidate.outletId = candidate.outletId || candidate.outlet || path.basename(filePath).split('--')[0];
+  const fields = EXCERPT_FIELDS.filter(f => normalize(review[f]).length >= MIN_CHARS
+    && normalize(review[f]) !== normalize((existing || {})[f]));
+  if (!fields.length) return [];
+  return findStoredForeignExcerptFields({ showId: place.showId, review: candidate, rootDir: place.rootDir,
+    shows: typeof shows === 'function' ? shows() : shows, fields })
+    .map(hit => ({ ...hit, previous: (existing && !swapped && existing[hit.field]) || null }));
+}
+
+/** Judge newly arriving excerpts before either a create or an existing-stub merge.
+ * Unchanged excerpts are not a new listing. Check only the new quotes, so an old
+ * bad quote cannot block an unrelated repair. Pending files use the same corpus.
+ */
+function findExcerptWriteConflict({ filePath, review, shows }) {
+  if (!isExcerptOnly(review)) return null;
+  const place = _placeOf(filePath);
+  if (!place) return null;
+  const { showId, rootDir, pending } = place;
   let existing = null;
   try { existing = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new file */ }
   const { urlCanonicallyChanged, applyUrlChangeInvariant } = require('./url-change-invariant');
@@ -182,4 +268,4 @@ function findExcerptWriteConflict({ filePath, review, shows }) {
     shows: typeof shows === 'function' ? shows() : shows, allowListedHere: !existing && !pending });
 }
 
-module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, findExcerptWriteConflict, isExcerptOnly, readReviewDir };
+module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, findExcerptWriteConflict, foreignExcerptFields, findStoredForeignExcerptFields, foreignExcerptsInWrite, isExcerptOnly, readReviewDir };

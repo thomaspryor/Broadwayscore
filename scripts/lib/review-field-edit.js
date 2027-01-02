@@ -1073,7 +1073,33 @@ function syndicationPrimacyFlipApplies(record, ctx, show) {
     && !getSyndicationPrimaries(record.criticName, outlet, { show }).includes(targetOutlet);
 }
 
-function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
+/**
+ * BRO-10536: does this edit put a hidden review back with another run's date or quote? `laterActions` are the plan's
+ * remaining actions: a date or quote they correct on the same file is judged as corrected. `corpusDir` is where the other
+ * runs' folders are (preflight replays on a copy holding only the touched shows). Returns the refusal text, or null.
+ */
+function restoreProblemFor(action, ctx, next, { shows, corpusDir, laterActions = [] } = {}) {
+  const { isRestoreEdit, restoreOtherRunProblem } = require('./restore-other-run');
+  if (!isRestoreEdit(action)) return null;
+  let list = shows;
+  if (!list) {
+    try {
+      const sd = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+      list = sd.shows || sd;
+    } catch (e) { console.warn(`[review-field-edit] other-run check skipped, shows.json unreadable: ${e.message}`); return null; }
+  }
+  const show = list.find((s) => s && s.id === ctx.folder);
+  if (!show) return null;
+  const judged = { ...next };
+  for (const a of laterActions) {
+    if (a && a.type === 'review-field-edit' && a.file === action.file && (a.field === 'publishDate' || EXCERPT_FIELDS.includes(a.field))) judged[a.field] = a.newValue;
+  }
+  const other = require('./excerpt-other-run');
+  const foreignExcerpts = other.findStoredForeignExcerptFields({ showId: ctx.folder, review: judged, rootDir: corpusDir || ctx.reviewTextsDir, shows: list });
+  return restoreOtherRunProblem(judged, action, { show, shows: list, foreignExcerpts });
+}
+
+function executeReviewFieldEditIn(reviewTextsDir, action, stamp, options = {}) {
   const fs = require('fs');
   const path = require('path');
   const requested = resolveReviewPath(reviewTextsDir, action.file);
@@ -1139,6 +1165,8 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   }
   const res = applyReviewFieldEdit(record, action, stamp, ctx);
   if (!res.ok) return res;
+  const restoreProblem = restoreProblemFor(action, ctx, res.record, options);
+  if (restoreProblem) return { ok: false, reason: restoreProblem };
   // A copy: the guard restores protected fields by mutating what it is handed, which would hide a revert below.
   // The compare-and-set above proves this clear is fresh, even when a prior
   // attempt already stamped its breadcrumb. Only the requested field may

@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { normalizeOutlet, normalizeCritic } = require('./lib/review-normalization');
 const { updateFileUrlWithInvariant } = require('./lib/url-change-invariant');
-const { findExcerptWriteConflict } = require('./lib/excerpt-other-run');
+const { findExcerptWriteConflict, foreignExcerptsInWrite } = require('./lib/excerpt-other-run');
 const { loadShows } = require('./lib/show-matching');
 
 const REVIEW_TEXTS_DIR = 'data/review-texts';
@@ -114,6 +114,10 @@ function main() {
           })) {
             console.log(`  Refused foreign excerpt: ${match.filename}`);
             continue;
+          }
+          // This write does not go through the review write guard, so drop another run's quote here (BRO-10536).
+          if (foreignExcerptsInWrite({ filePath: match.path, review: { ...metadata, url: newUrl }, shows: loadShows }).length) {
+            delete metadata.showScoreExcerpt;
           }
           const written = updateFileUrlWithInvariant(match.path, newUrl, metadata, { stampOnNoop: true });
           if (written) {

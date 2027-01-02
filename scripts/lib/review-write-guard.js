@@ -1995,6 +1995,16 @@ function safeWriteReview(filePath, newData, options = {}) {
     console.error(`[review-write-guard] BLOCKED ${path.basename(filePath)}: excerpt from ${excerptConflict.showId}/${excerptConflict.file} (BRO-10328)`);
     return { wrote: false, skipped: 'excerpt-other-run', siblingFile: `${excerptConflict.showId}/${excerptConflict.file}` };
   }
+  // BRO-10536: on a review that has its own article the review is right and only
+  // the new quote is not, so keep the write and put back what the file had.
+  const foreignExcerpts = require('./excerpt-other-run').foreignExcerptsInWrite({ filePath, review: newData, shows: _getShowsList });
+  if (foreignExcerpts.length) {
+    newData = { ...newData };
+    for (const x of foreignExcerpts) {
+      newData[x.field] = x.previous;
+      console.warn(`[review-write-guard] ${path.basename(filePath)}: dropped ${x.field}, it quotes another run's review ${x.showId}/${x.file} (BRO-10536)`);
+    }
+  }
 
   // BRO-5198: Dow Jones page chrome (WSJ registration interstitial, nav rail,
   // print header) ahead of the review. collect-review-texts cuts it at fetch

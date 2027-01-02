@@ -454,8 +454,8 @@ function executeReviewFileOp(action) {
   return res;
 }
 
-function executeReviewFieldEdit(action, stamp) {
-  return executeReviewFieldEditIn(path.join(ROOT, 'data/review-texts'), action, stamp);
+function executeReviewFieldEdit(action, stamp, laterActions) {
+  return executeReviewFieldEditIn(path.join(ROOT, 'data/review-texts'), action, stamp, { laterActions });
 }
 
 function executeBatchTransform(action) {
@@ -675,7 +675,8 @@ async function main() {
         result = executeCoverageExpectationRedecide(action);
         break;
       case 'review-field-edit':
-        result = executeReviewFieldEdit(action, { fixId: planData.planId || String(issueNumber), at: new Date().toISOString() });
+        result = executeReviewFieldEdit(action, { fixId: planData.planId || String(issueNumber), at: new Date().toISOString() },
+          planData.plan.actions.slice(planData.plan.actions.indexOf(action) + 1));
         break;
       case 'batch-transform':
         result = executeBatchTransform(action);
