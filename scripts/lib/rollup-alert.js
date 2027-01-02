@@ -37,7 +37,7 @@ function snapshotRollupMembers(key, deps = {}) {
   return [...(row.rollupMembers || row.rollupShows || [])];
 }
 
-async function syncRollup({ key, items, itemId, itemBlock, header, priorMembers }, result, deps = {}) {
+async function syncRollup({ key, items, itemId, itemBlock, header, priorMembers, keepMembers = [] }, result, deps = {}) {
   if (!result || !Array.isArray(items) || !items.length) return { commented: 0 };
   const filedNow = result.action && result.action !== 'silent';
   if (!filedNow && !result.linearIdentifier) return { commented: 0 };
@@ -51,7 +51,7 @@ async function syncRollup({ key, items, itemId, itemBlock, header, priorMembers 
     if (!issue || !issue.id) throw new Error(`rollup tracker ${result.linearIdentifier} not found`);
     await client.createComment(issue.id, `${header(added)}\n\n${added.map(itemBlock).join('\n')}`);
   }
-  router.patchCondition(key, { rollupMembers: filedNow ? ids : [...new Set([...known, ...ids])] });
+  router.patchCondition(key, { rollupMembers: filedNow ? [...new Set([...ids, ...keepMembers])] : [...new Set([...known, ...ids])] });
   return { commented: added.length };
 }
 

@@ -372,6 +372,33 @@ function orphanedThumbnailReason(show, format, p) {
   return 'thumbnail with no recorded source left after this row\'s poster was rejected';
 }
 
+/** Theater Diary records by art URL, for diaryOtherProductionReason. */
+function buildDiaryArtIndex(records) {
+  const index = new Map();
+  for (const r of records || []) {
+    const k = sourceBase(r && r.artUrl);
+    if (k) index.set(k, [...(index.get(k) || []), r]);
+  }
+  return index;
+}
+
+/**
+ * Why a picture recorded from Theater Diary belongs to another production, or null. The diary was once matched
+ * on title alone, so a 1970s run got its revival's poster, and pickMezzanineCandidate's venue and date rules only
+ * ran on new fetches. This replays them over what is already on the site (BRO-10530: 121 wrong files).
+ * A tour is skipped: it plays under the Broadway run's own art. `diary` is { index, venueCity }.
+ */
+function diaryOtherProductionReason(show, source, diary) {
+  if (!show || show.category === 'tour') return null;
+  const records = diary && diary.index.get(sourceBase(source));
+  if (!records) return null;
+  const { candidate, reason } = pickMezzanineCandidate(show, records, diary.venueCity);
+  if (candidate) return null;
+  const r = records[0];
+  const at = mezzDateMs(r.openedAt);
+  return `Theater Diary art of another production (${r.theater || 'no venue'}${at ? ` ${new Date(at).getUTCFullYear()}` : ''}: ${reason})`;
+}
+
 /**
  * Local image fields in use whose recorded source is in the row's
  * rejectedImageUrls: either the art is still the rejected production, or a
@@ -379,10 +406,11 @@ function orphanedThumbnailReason(show, format, p) {
  * person (BRO-4901). Also fields whose recorded source is TodayTix catalogue
  * art that cannot be this row's (wrongEraTodayTixReason, BRO-7846), and a
  * thumbnail nobody recorded a source for on a row whose poster was rejected
- * (orphanedThumbnailReason, BRO-10153).
+ * (orphanedThumbnailReason, BRO-10153). With `diary`, also Theater Diary art of
+ * another production (diaryOtherProductionReason, BRO-10530).
  * Returns [{ id, format, path, source, why }].
  */
-function findRejectedSourcesInUse(shows, sources) {
+function findRejectedSourcesInUse(shows, sources, { diary = null } = {}) {
   const out = [];
   const byId = new Map((shows || []).filter(Boolean).map((s) => [s.id, s]));
   for (const show of shows || []) {
@@ -400,7 +428,8 @@ function findRejectedSourcesInUse(shows, sources) {
       // hero). Judge the art by the row that owns the file too: the borrower
       // may be a recent tour, but the art is still the 2007 row's wrong
       // TodayTix match (legally-blonde-tour-2022, BRO-7846).
-      const why = refusedSourceReason(show, source, byId.get(imagePathOwner(p)));
+      const why = refusedSourceReason(show, source, byId.get(imagePathOwner(p)))
+        || diaryOtherProductionReason(show, source, diary);
       if (why) out.push({ id: show.id, format, path: p, source, why });
     }
   }
@@ -540,6 +569,8 @@ module.exports = {
   recordedSourceFor,
   keepExistingImage,
   findRejectedSourcesInUse,
+  buildDiaryArtIndex,
+  diaryOtherProductionReason,
   orphanedThumbnailReason,
   fileSourceUrls,
   recordFileSources,

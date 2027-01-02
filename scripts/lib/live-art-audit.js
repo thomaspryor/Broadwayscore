@@ -45,7 +45,9 @@ const EVENT_NOISE_KINDS = ['generic_image', 'non_theatre_work'];
 // Kinds that mean "art of ANOTHER work" and so raise the alert. generic_image (a title card, a candle, a prop
 // photo) stays in the report and the run summary only: of the 13 generic rows on the 2026-12-28 run none was
 // flagged for another work, yet new ones arrived every week and kept the alert open for two months (BRO-6836).
-const ALERT_KINDS = ['wrong_show', 'non_theatre_work'];
+// other_production only comes from the closed-show check (closed-show-art.js, BRO-10530): a 1975 run showing its
+// 2018 revival's poster. The live check above still ignores that difference on purpose.
+const ALERT_KINDS = ['wrong_show', 'non_theatre_work', 'other_production'];
 
 /** True when a human already confirmed this exact file (by md5) shows the right work (BRO-6836). */
 function isReviewedArt(showId, md5, reviewed = REVIEWED_ART) {
@@ -54,12 +56,34 @@ function isReviewedArt(showId, md5, reviewed = REVIEWED_ART) {
 
 const hasPath = (v) => typeof v === 'string' && v.length > 0;
 
-/** Live shows that carry a thumbnail, poster or hero path, in shows.json order. */
-function selectLiveShows(shows, { statuses = LIVE_STATUSES, showId = null } = {}) {
+/** Show ids on the critics' year-end list pages. Closed shows stay on those pages for good. */
+function collectionShowIds(collectionsData) {
+  const ids = new Set();
+  for (const c of Object.values((collectionsData && collectionsData.collections) || {})) {
+    for (const l of (c && c.lists) || []) for (const e of (l && l.entries) || []) if (e && e.showId) ids.add(e.showId);
+  }
+  return ids;
+}
+
+/**
+ * Shows that carry a thumbnail, poster or hero path, in shows.json order: every live one, plus
+ * any in `alsoIds` whatever its status. Mass (Donmar, closed June 2026) served a Chicago poster
+ * from "Northampton, Mass" on a list page, unseen, because only live shows were checked (BRO-10525).
+ */
+function selectLiveShows(shows, { statuses = LIVE_STATUSES, showId = null, alsoIds = new Set() } = {}) {
   return (Array.isArray(shows) ? shows : []).filter(s =>
-    s && statuses.includes(s.status)
+    s && (statuses.includes(s.status) || alsoIds.has(s.id))
     && s.images && AUDITED_FORMATS.some(f => hasPath(s.images[f]))
     && (!showId || s.id === showId));
+}
+
+/**
+ * What the weekly sweep checks: live shows, every show on a critics' list page (BRO-10525), this week's share
+ * of the other closed shows, and any show the open alert still names (BRO-10530), which a later week's share
+ * would otherwise skip and wrongly count as fixed.
+ */
+function showsToAudit(shows, collectionsData, { showId = null, closedIds = new Set(), openMembers = [] } = {}) {
+  return selectLiveShows(shows, { showId, alsoIds: new Set([...collectionShowIds(collectionsData), ...closedIds, ...openMembers]) });
 }
 
 /**
@@ -186,12 +210,12 @@ function buildLiveArtAlert(flagged) {
     items: alertableRows(flagged),
     itemId: (r) => r.id,
     itemBlock: (r) => `- ${r.title || r.id} (${r.id}) [${r.kind}]${r.formats && r.formats.length ? ` (${r.formats.join(', ')})` : ''}: ${String(r.description || '').slice(0, 140)}`,
-    title: (xs) => `${xs.length} live show(s) carry art of another work`,
-    intro: (xs) => `The weekly vision sweep of served thumbnail, poster and hero art flagged ${xs.length} live show(s), each on two looks. View each image. Wrong: put the production page's own art in place with scripts/apply-verified-key-art.js (or null the field with an approved-fix plan AND git rm the file, or the orphan auto-fix re-attaches it) and add the old file's md5 to data/rejected-images.json. Right: add its md5 to scripts/lib/live-art-reviewed.json.`,
+    title: (xs) => `${xs.length} show(s) carry art of another show or staging`,
+    intro: (xs) => `The weekly vision sweep of served thumbnail, poster and hero art flagged ${xs.length} show(s), each on two looks (other_production: a closed show with a different staging's picture). View each image. Wrong: put the production page's own art in place with scripts/apply-verified-key-art.js (or null the field with an approved-fix plan AND git rm the file, or the orphan auto-fix re-attaches it) and add the old file's md5 to data/rejected-images.json. Right: add its md5 to scripts/lib/live-art-reviewed.json.`,
     hint: () => 'node scripts/audit-live-show-art.js --show=<id> --no-write --no-alert   # re-check one show',
     severity: 'warn',
     cooldownHours: 144,
   });
 }
 
-module.exports = { ALERT_KINDS, confirmVerdict, alertableRows, sweepProvesClean, isReviewedArt, EVENT_TYPES, LIVE_STATUSES, LIVE_ART_ALERT_KEY, AUDITED_FORMATS, selectLiveShows, artFilesToAudit, collapseRowsByShow, classifyResult, buildReport, buildLiveArtAlert };
+module.exports = { ALERT_KINDS, confirmVerdict, alertableRows, sweepProvesClean, isReviewedArt, EVENT_TYPES, LIVE_STATUSES, LIVE_ART_ALERT_KEY, AUDITED_FORMATS, selectLiveShows, collectionShowIds, showsToAudit, artFilesToAudit, collapseRowsByShow, classifyResult, buildReport, buildLiveArtAlert };

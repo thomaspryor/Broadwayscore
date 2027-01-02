@@ -61,3 +61,11 @@ test('a cooldown re-fire that wipes the ledger row does not re-comment known mem
   assert.match(comments[0], /show-2/);
   assert.doesNotMatch(comments[0], /show-0|show-1/);
 });
+
+test('a named show the run could not settle stays on the list when a new card is filed (BRO-10530)', async () => {
+  let row = { rollupMembers: ['old-a', 'old-b'] };
+  const router = { loadLedger: () => ({ conditions: { k: row } }), patchCondition: (key, p) => { row = { ...row, ...p }; } };
+  const args = { key: 'k', items: [{ id: 'new' }], itemId: (s) => s.id, itemBlock: (s) => s.id, header: () => '', priorMembers: ['old-a', 'old-b'], keepMembers: ['old-a'] };
+  await syncRollup(args, { action: 'filed', linearIdentifier: 'BRO-2' }, { router });
+  assert.deepEqual(row.rollupMembers, ['new', 'old-a']);
+});

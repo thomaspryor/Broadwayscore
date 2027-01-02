@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectLiveShows, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt, confirmVerdict, alertableRows, sweepProvesClean } = require('./live-art-audit.js');
+const { selectLiveShows, collectionShowIds, showsToAudit, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt, confirmVerdict, alertableRows, sweepProvesClean } = require('./live-art-audit.js');
 const reviewed = require('./live-art-reviewed.json');
 const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, showIdsWithChangedArt, staleForShows } = require('./live-art-reviewed-stale.js');
 import fs from 'node:fs';
@@ -153,7 +153,7 @@ test('only art of another work raises the alert; generic rows stay in the report
   const wrong = { id: 'w', title: 'W', kind: 'wrong_show', errored: false };
   assert.equal(buildLiveArtAlert([generic]), null);
   const a = buildLiveArtAlert([generic, wrong]);
-  assert.match(a.title, /^1 live show/);
+  assert.match(a.title, /^1 show/);
   assert.doesNotMatch(a.description, /\(g\)/);
   assert.deepEqual(alertableRows([generic, wrong]).map(r => r.id), ['w']);
   const rep = buildReport([generic, wrong], { totalChecked: 10 });
@@ -241,4 +241,76 @@ test('a named show one look still rejects keeps the alert open (BRO-6836)', asyn
   const report = { totalChecked: 100, flagged: [], uncheckedIds: [] };
   assert.equal(proves(report, { openMembers: ['a'] }), true);
   assert.equal(proves(report, { openMembers: ['a'], unconfirmedIds: ['a'] }), false);
+});
+
+test('a closed show on a critics\' list page is still checked (BRO-10525)', () => {
+  const art = { thumbnail: '/t.jpg' };
+  const shows = [{ id: 'mass', status: 'closed', images: art }, { id: 'old', status: 'closed', images: art }, { id: 'bare', status: 'closed', images: {} }];
+  const alsoIds = collectionShowIds({ collections: { x: { lists: [{ entries: [{ showId: 'mass' }, { title: 'No page' }, { showId: 'bare' }] }] } } });
+  assert.deepEqual(selectLiveShows(shows, { alsoIds }).map(s => s.id), ['mass']);
+  assert.deepEqual(selectLiveShows(shows), []);
+});
+
+test('the weekly sweep asks showsToAudit, which keeps closed listed shows (BRO-10525)', () => {
+  const src = require('node:fs').readFileSync(new URL('../audit-live-show-art.js', import.meta.url), 'utf8');
+  assert.match(src, /let shows = showsToAudit\([^\n]*, collections,/);
+  const shows = [{ id: 'mass', status: 'closed', images: { poster: '/p.jpg' } }, { id: 'old', status: 'closed', images: { poster: '/p.jpg' } }];
+  const data = { collections: { x: { lists: [{ entries: [{ showId: 'mass' }] }] } } };
+  assert.deepEqual(showsToAudit(shows, data).map(s => s.id), ['mass']);
+  assert.deepEqual(showsToAudit(shows, data, { showId: 'old' }), []);
+});
+
+test('the weekly sweep covers every closed show once a quarter and keeps re-checking an alerted one (BRO-10530)', () => {
+  const { closedIdsForWeek, CLOSED_SHARE_WEEKS } = require('./closed-show-art');
+  const art = { poster: '/p.jpg' };
+  const shows = Array.from({ length: 400 }, (_, i) => ({ id: `s${i}`, status: i % 10 ? 'closed' : 'open', images: art }));
+  const closed = shows.filter(s => s.status === 'closed');
+  const monday = Date.UTC(2027, 0, 4, 6, 17);
+  const times = new Map();
+  for (let w = 0; w < CLOSED_SHARE_WEEKS; w++) {
+    const closedIds = closedIdsForWeek(shows, { nowMs: monday + w * 7 * 86400000 });
+    assert.ok(closedIds.size < closed.length / 5, `week ${w} took ${closedIds.size} of ${closed.length}`);
+    for (const s of showsToAudit(shows, {}, { closedIds })) if (s.status === 'closed') times.set(s.id, (times.get(s.id) || 0) + 1);
+  }
+  assert.equal(times.size, closed.length, 'every closed show is checked within the quarter');
+  assert.ok([...times.values()].every(n => n === 1), 'and only once');
+  assert.ok(showsToAudit(shows, {}, { openMembers: ['s1'] }).some(s => s.id === 's1'), 'a show the alert names is checked every week');
+  const src = fs.readFileSync(new URL('../audit-live-show-art.js', import.meta.url), 'utf8');
+  assert.match(src, /let shows = showsToAudit\([^\n]*closedIds, openMembers/);
+});
+
+test('a closed show with another staging\'s picture raises the alert; an unsure or unreadable answer does not (BRO-10530)', () => {
+  const { classifyStaging, buildStagingPrompt, otherRuns } = require('./closed-show-art');
+  const wrong = classifyStaging('```json\n{"verdict":"wrong-staging","why":"2018 revival"}\n```');
+  assert.equal(wrong.kind, 'other_production');
+  assert.equal(alertableRows([wrong]).length, 1);
+  assert.equal(classifyStaging('{"verdict":"wrong-work","why":"film"}').kind, 'wrong_show');
+  assert.equal(classifyStaging('{"verdict":"right"}'), null);
+  assert.deepEqual(classifyStaging('{"verdict":"unsure"}'), { kind: 'unsure', errored: false, why: '' });
+  for (const bad of ['', 'no', '{}', '{"verdict":"toString"}']) assert.equal(classifyStaging(bad).errored, true);
+  const show = { id: 'a', title: 'Evita', venue: 'Broadway Theatre', openingDate: '1979-09-25', cast: [{ name: 'Patti LuPone' }] };
+  const runs = otherRuns(show, [show, { id: 'b', title: 'EVITA', venue: 'Marquis Theatre', openingDate: '2012-04-05' }, { id: 'c', title: 'Cats' }]);
+  assert.deepEqual(runs, ['Marquis Theatre 2012-04']);
+  const prompt = buildStagingPrompt(show, runs);
+  for (const part of ['1979-09-25', 'Patti LuPone', 'Marquis Theatre 2012-04']) assert.ok(prompt.includes(part), part);
+});
+
+test('a closed show is flagged only by both models, and one already on the alert is cleared only by the stronger one (BRO-10530)', async () => {
+  const { judgeStaging } = require('./closed-show-art');
+  const wrong = { kind: 'other_production', errored: false }, unsure = { kind: 'unsure', errored: false }, err = { kind: 'error', errored: true };
+  const run = async (answers, opts) => {
+    const asked = [];
+    const out = await judgeStaging(async (n) => { asked.push(n); return answers[n - 1]; }, opts);
+    return { ...out, asked: asked.length };
+  };
+  assert.deepEqual(await run([null]), { row: null, unconfirmed: false, asked: 1 });
+  assert.deepEqual(await run([unsure]), { row: null, unconfirmed: false, asked: 1 });
+  assert.deepEqual(await run([wrong, wrong]), { row: wrong, unconfirmed: false, asked: 2 });
+  assert.deepEqual(await run([wrong, err]), { row: err, unconfirmed: false, asked: 2 });
+  for (const second of [null, unsure]) assert.deepEqual(await run([wrong, second]), { row: null, unconfirmed: true, asked: 2 });
+  const open = { open: true };
+  assert.deepEqual(await run([null, null], open), { row: null, unconfirmed: false, asked: 2 });
+  assert.deepEqual(await run([null, unsure], open), { row: null, unconfirmed: true, asked: 2 });
+  assert.deepEqual(await run([null, wrong], open), { row: wrong, unconfirmed: false, asked: 2 });
+  assert.deepEqual(await run([unsure, err], open), { row: err, unconfirmed: false, asked: 2 });
 });

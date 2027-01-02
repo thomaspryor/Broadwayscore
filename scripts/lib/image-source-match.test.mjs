@@ -504,3 +504,26 @@ test('findRejectedSourcesInUse lists an unrecorded thumbnail left behind by a re
   assert.deepEqual(findRejectedSourcesInUse([{ ...batb, rejectedImageUrls: [] }], {}), []);
   assert.deepEqual(findRejectedSourcesInUse([{ ...batb, images: { ...batb.images, poster: '/images/shows/beauty-and-the-beast-1994/poster.jpg' } }], {}), []);
 });
+
+test('Theater Diary art matched on title alone is caught on shows already on the site (BRO-10530)', () => {
+  const { buildDiaryArtIndex, diaryOtherProductionReason } = require('./image-source-match.js');
+  const art = 'https://www.theaterdiary.com/parse/files/x/evita%202012.jpg';
+  const shows = [
+    { id: 'evita-1979', title: 'Evita', status: 'closed', category: 'broadway', venue: 'Broadway Theatre', openingDate: '1979-09-25', closingDate: '1983-06-26', images: { poster: '/images/shows/evita-1979/poster.jpg' } },
+    { id: 'evita-2012', title: 'Evita', status: 'closed', category: 'broadway', venue: 'Marquis Theatre', openingDate: '2012-04-05', closingDate: '2013-01-26', images: { poster: '/images/shows/evita-2012/poster.jpg' } },
+    { id: 'evita-tour-2016', title: 'Evita', status: 'closed', category: 'tour', venue: 'North American Tour', openingDate: '2016-04-05', images: { poster: '/images/shows/evita-tour-2016/poster.jpg' } },
+  ];
+  const sources = Object.fromEntries(shows.map((s) => [s.id, { poster: `${art}?w=600` }]));
+  const diary = { index: buildDiaryArtIndex([{ name: 'Evita', artUrl: art, theater: 'Marquis Theatre', isBroadway: true, openedAt: at('2012-04-05T04:00:00.000Z') }]), venueCity: buildVenueCityIndex(shows) };
+  const rows = findRejectedSourcesInUse(shows, sources, { diary });
+  assert.deepEqual(rows.map((r) => r.id), ['evita-1979'], 'the 2012 run keeps its own poster, the tour may share it');
+  assert.match(rows[0].why, /another production \(Marquis Theatre 2012/);
+  assert.deepEqual(findRejectedSourcesInUse(shows, sources), [], 'without the diary records nothing is judged');
+  assert.equal(diaryOtherProductionReason(shows[0], 'https://elsewhere.example/x.jpg', diary), null);
+});
+
+test('the source audit replays the Theater Diary rules over the whole site (BRO-10530)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../audit-image-source-rejected.js', import.meta.url), 'utf8');
+  assert.match(src, /findRejectedSourcesInUse\(shows, sources, \{ diary \}\)/);
+});

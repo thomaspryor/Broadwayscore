@@ -1,0 +1,371 @@
+{
+  "issueNumber": "bro-10530",
+  "planId": "c734915b-c6ca-4548-87b0-3c7f918b12e1",
+  "status": "pending",
+  "createdAt": "2027-01-02T01:40:31.478Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10530: clear the picture on four old shows with no right one; give eleven tours their own picture",
+    "steps": [
+      "shows.json: foreplay-1970.images",
+      "shows.json: foreplay-1970.noReliableArt",
+      "shows.json: hms-pinafore-1976.images",
+      "shows.json: hms-pinafore-1976.noReliableArt",
+      "shows.json: into-the-woods-1997.images",
+      "shows.json: into-the-woods-1997.noReliableArt",
+      "shows.json: into-the-woods-1997.rejectedImageUrls",
+      "shows.json: the-philanthropist-1971.images",
+      "shows.json: the-philanthropist-1971.noReliableArt",
+      "shows.json: the-philanthropist-1971.rejectedImageUrls",
+      "shows.json: aladdin-tour-2017.images",
+      "shows.json: aladdin-tour-2022.images",
+      "shows.json: fiddler-on-the-roof-tour-2018.images",
+      "shows.json: funny-girl-tour-2023.images",
+      "shows.json: hello-dolly-tour-2018.images",
+      "shows.json: jesus-christ-superstar-tour-2019.images",
+      "shows.json: legally-blonde-tour-2022.images",
+      "shows.json: rent-tour-2016.images",
+      "shows.json: south-pacific-tour-2022.images",
+      "shows.json: the-addams-family-tour-2025.images",
+      "shows.json: rent-tour-2021.images"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "foreplay-1970",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/foreplay-1970/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "shows.json: foreplay-1970.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "foreplay-1970",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2027-01-02",
+          "reason": "BRO-10530: three searches by title, cast and venue found only other stagings",
+          "key": "foreplay|bijou theatre|1970-12-11"
+        },
+        "description": "shows.json: foreplay-1970.noReliableArt"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hms-pinafore-1976",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/hms-pinafore-1976/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "shows.json: hms-pinafore-1976.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hms-pinafore-1976",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2027-01-02",
+          "reason": "BRO-10530: three searches by title, cast and venue found only other stagings",
+          "key": "h.m.s. pinafore|gershwin theatre|1976-05-16"
+        },
+        "description": "shows.json: hms-pinafore-1976.noReliableArt"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-1997",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/into-the-woods-1997/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "shows.json: into-the-woods-1997.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-1997",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2027-01-02",
+          "reason": "BRO-10530: three searches by title, cast and venue found only other stagings",
+          "key": "into the woods|broadway theatre|1997-11-09"
+        },
+        "description": "shows.json: into-the-woods-1997.noReliableArt"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-1997",
+        "field": "rejectedImageUrls",
+        "oldValue": [
+          "google-images:https://en.wikipedia.org/wiki/Into_the_Woods"
+        ],
+        "newValue": [
+          "google-images:https://en.wikipedia.org/wiki/Into_the_Woods",
+          "google-images:https://www.mtishows.com/print/node/1041"
+        ],
+        "description": "shows.json: into-the-woods-1997.rejectedImageUrls"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-philanthropist-1971",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/the-philanthropist-1971/thumbnail.jpeg",
+          "poster": "/images/shows/the-philanthropist-1971/poster.jpeg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "shows.json: the-philanthropist-1971.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-philanthropist-1971",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2027-01-02",
+          "reason": "BRO-10530: three searches by title, cast and venue found only other stagings",
+          "key": "the philanthropist|ethel barrymore theatre|1971-03-15"
+        },
+        "description": "shows.json: the-philanthropist-1971.noReliableArt"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-philanthropist-1971",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://www.theaterdiary.com/parse/files/C7TsezAg3jnX9jHLsC9KFEteyKePkwLtB46dDpfh/0835e84669e634d5d4ea6ca1812276f7_file.jpeg"
+        ],
+        "description": "shows.json: the-philanthropist-1971.rejectedImageUrls"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "aladdin-tour-2017",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/aladdin-2014/thumbnail.webp",
+          "poster": "/images/shows/aladdin-2014/poster.webp"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/aladdin-tour-2017/thumbnail.webp",
+          "poster": "/images/shows/aladdin-tour-2017/poster.webp",
+          "hero": null
+        },
+        "description": "shows.json: aladdin-tour-2017.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "aladdin-tour-2022",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/aladdin-2014/thumbnail.webp",
+          "poster": "/images/shows/aladdin-2014/poster.webp"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/aladdin-tour-2022/thumbnail.webp",
+          "poster": "/images/shows/aladdin-tour-2022/poster.webp",
+          "hero": null
+        },
+        "description": "shows.json: aladdin-tour-2022.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fiddler-on-the-roof-tour-2018",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/fiddler-on-the-roof-2015/thumbnail.webp",
+          "poster": "/images/shows/fiddler-on-the-roof-2015/poster.webp"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/fiddler-on-the-roof-tour-2018/thumbnail.webp",
+          "poster": "/images/shows/fiddler-on-the-roof-tour-2018/poster.webp",
+          "hero": null
+        },
+        "description": "shows.json: fiddler-on-the-roof-tour-2018.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "funny-girl-tour-2023",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/funny-girl-2022/thumbnail.webp",
+          "poster": "/images/shows/funny-girl-2022/poster.webp"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/funny-girl-tour-2023/thumbnail.webp",
+          "poster": "/images/shows/funny-girl-tour-2023/poster.webp",
+          "hero": null
+        },
+        "description": "shows.json: funny-girl-tour-2023.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hello-dolly-tour-2018",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/hello-dolly-2017/thumbnail.webp",
+          "poster": "/images/shows/hello-dolly-2017/poster.webp"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/hello-dolly-tour-2018/thumbnail.webp",
+          "poster": "/images/shows/hello-dolly-tour-2018/poster.webp",
+          "hero": null
+        },
+        "description": "shows.json: hello-dolly-tour-2018.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jesus-christ-superstar-tour-2019",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/jesus-christ-superstar-2012/thumbnail.jpg",
+          "poster": "/images/shows/jesus-christ-superstar-2012/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/jesus-christ-superstar-tour-2019/thumbnail.jpg",
+          "poster": "/images/shows/jesus-christ-superstar-tour-2019/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: jesus-christ-superstar-tour-2019.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "legally-blonde-tour-2022",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/legally-blonde-2007/thumbnail.jpg",
+          "poster": "/images/shows/legally-blonde-2007/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/legally-blonde-tour-2022/thumbnail.jpg",
+          "poster": "/images/shows/legally-blonde-tour-2022/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: legally-blonde-tour-2022.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "rent-tour-2016",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/rent-1996/thumbnail.jpg",
+          "poster": "/images/shows/rent-1996/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/rent-tour-2016/thumbnail.jpg",
+          "poster": "/images/shows/rent-tour-2016/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: rent-tour-2016.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "south-pacific-tour-2022",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/south-pacific-2008/thumbnail.jpg",
+          "poster": "/images/shows/south-pacific-2008/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/south-pacific-tour-2022/thumbnail.jpg",
+          "poster": "/images/shows/south-pacific-tour-2022/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: south-pacific-tour-2022.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-addams-family-tour-2025",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/the-addams-family-2010/thumbnail.jpg",
+          "poster": "/images/shows/the-addams-family-2010/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/the-addams-family-tour-2025/thumbnail.jpg",
+          "poster": "/images/shows/the-addams-family-tour-2025/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: the-addams-family-tour-2025.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "rent-tour-2021",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/rent-1996/thumbnail.jpg",
+          "poster": "/images/shows/rent-1996/poster.jpg"
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/rent-tour-2021/thumbnail.jpg",
+          "poster": "/images/shows/rent-tour-2021/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: rent-tour-2021.images"
+      }
+    ]
+  }
+}
