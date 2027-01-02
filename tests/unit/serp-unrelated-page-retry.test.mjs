@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { resultsNamingShow } = require('../../scripts/lib/serp-undated-retry');
+const { rowsThatCouldAnswer } = require('../../scripts/lib/serp-undated-retry');
 
 // The real discoverCorrectUrl with the search provider stubbed (no network, no spend).
 const fs = require('node:fs');
@@ -64,10 +64,17 @@ test('a dated answer that names the show is taken without a second search', asyn
   assert.deepEqual(r, { url: REVIEW.link, undatedAsks: 0 });
 });
 
-test('a name is the title, its first part, or the link; a photo page or tag page never counts', () => {
-  const titles = ['The Door Slams, A Glass Trembles'];
-  const short = { link: 'https://x.test/a', title: 'Review: Door Slams at La MaMa' };
-  const slug = { link: 'https://x.test/reviews/door-slams-a-glass-trembles', title: 'Review' };
-  assert.deepEqual(resultsNamingShow([short, slug, PHOTO, OTHER], titles), [short, slug]);
-  assert.deepEqual(resultsNamingShow([OTHER], []), [OTHER]);
+test('a snippet mention, or the show named only off-site, does not stop the retry', async (t) => {
+  const mention = { ...OTHER, snippet: 'Also playing: The Door Slams, A Glass Trembles' };
+  const offsite = { link: 'https://playbill.com/article/the-door-slams-a-glass-trembles-review', title: 'The Door Slams, A Glass Trembles', snippet: '' };
+  for (const dated of [[mention], [OTHER, offsite]]) {
+    const r = await discover(t, { showId: 'door-slams', outletId: 'exeunt-magazine', dated, undated: [REVIEW] });
+    assert.deepEqual(r, { url: REVIEW.link, undatedAsks: 1 });
+  }
+});
+
+test('only a row on the site, named in its address, and not a photo page counts', () => {
+  const fns = { onDomain: (u) => u.includes('exeuntnyc.com'), urlNamesShow: (u) => u.includes('door-slams') || u.includes('moby-dick') };
+  const photo = { link: 'https://exeuntnyc.com/reviews/review-door-slams/attachment/a/' };
+  assert.deepEqual(rowsThatCouldAnswer([REVIEW, photo, { link: 'https://playbill.com/door-slams' }], fns), [REVIEW]);
 });

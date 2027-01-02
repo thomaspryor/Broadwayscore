@@ -22,7 +22,7 @@ const { isScrapingBeeOff } = require('./sb-switch'); // BRO-8330: global SB off 
 const sbSwitchKey = (_env, cand) => (isScrapingBeeOff() ? '' : (cand || process.env.SCRAPINGBEE_API_KEY || ''));
 const { domainMatchesExpected, setRegistryDomainAliases } = scraper;
 const { isUrlYearOutsideWindow, hasTryoutUrlMarker } = require('./content-filters');
-const { shouldRetryUndated, resultsNamingShow, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
+const { shouldRetryUndated, rowsThatCouldAnswer, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
 const { isLondonMarket } = require('./venue-classification');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy');
 const { urlLooksLikeReview, isSluglessReviewUrl } = require('./review-guards');
@@ -1672,8 +1672,12 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
       return [];
     }
     if (!blindRetry || !rs.length) return rs;
-    const named = resultsNamingShow(rs, [serpTitle, ...altTitles]);
-    if (named.length < rs.length) log(`    ↺ Ignoring ${rs.length - named.length} result(s) that do not name the show`);
+    const named = rowsThatCouldAnswer(rs, {
+      onDomain: (u) => { try { return domainMatchesExpected((domain || oldDomain).replace(/^www\./, ''), new URL(u).hostname.replace(/^www\./, '')); } catch { return false; } },
+      urlNamesShow: (u) => [showInfo.title, ...altTitles].some((t) => urlLooksLikeReview(u, t)),
+      isNonReview: (r) => !!nonReviewTerm({ title: (r.title || '').toLowerCase(), url: String(r.url || r.link).toLowerCase(), showTitle: showInfo.title }),
+    });
+    if (named.length < rs.length) log(`    ↺ Ignoring ${rs.length - named.length} result(s) that cannot be this show's review`);
     return named;
   };
   results = _dropOffDomainOnly(query, results);
