@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10544",
   "planId": "481247d3-a8be-4e4d-9040-546ea673da4a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T04:52:40.754Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,19 @@
         "description": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json: url"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T06:59:22.475Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran reclassify-invalid-reviews.js successfully"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json url: \"https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic\" -> \"https://www.theguardian.com/stage/2021/dec/19/cabaret-playhouse-review-eddie-redmayne-jessie-buckley-best-of-enemies-young-vic-james-graham-trouble-in-mind-national-theatre\""
+    }
+  ],
+  "executedIn": "ci"
 }
