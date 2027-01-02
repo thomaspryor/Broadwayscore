@@ -48,7 +48,7 @@ function shouldRetryUndated({ outletId, category, closingDate, startDate, hasDat
 function rowsThatCouldAnswer(results, { onDomain, urlNamesShow, isNonReview = () => false }) {
   return (results || []).filter((r) => {
     const url = String(r.url || r.link || '');
-    if (!url || /\/attachment\/|\/tag\/|\/category\/|\/search\?/i.test(url)) return false;
+    if (!url || /\/attachment\/|\/tag\/|\/category\/|\/search\?|\.(jpe?g|png|gif|webp)(?:$|[?#])/i.test(url)) return false;
     return onDomain(url) && urlNamesShow(url.toLowerCase()) && !isNonReview(r);
   });
 }

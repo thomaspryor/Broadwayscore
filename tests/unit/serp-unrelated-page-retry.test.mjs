@@ -77,4 +77,8 @@ test('only a row on the site, named in its address, and not a photo page counts'
   const fns = { onDomain: (u) => u.includes('exeuntnyc.com'), urlNamesShow: (u) => u.includes('door-slams') || u.includes('moby-dick') };
   const photo = { link: 'https://exeuntnyc.com/reviews/review-door-slams/attachment/a/' };
   assert.deepEqual(rowsThatCouldAnswer([REVIEW, photo, { link: 'https://playbill.com/door-slams' }], fns), [REVIEW]);
+  for (const path of ['tag/door-slams', 'category/door-slams', 'search?q=door-slams', 'uploads/door-slams.jpg']) {
+    assert.deepEqual(rowsThatCouldAnswer([{ link: `https://exeuntnyc.com/${path}` }], fns), [], path);
+  }
+  assert.deepEqual(rowsThatCouldAnswer([REVIEW], { ...fns, isNonReview: () => true }), []);
 });
