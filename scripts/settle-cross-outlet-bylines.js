@@ -125,7 +125,7 @@ async function main() {
     if (!dir.isDirectory() || !shows.has(dir.name)) continue;
     const texts = fs.readdirSync(path.join(REVIEW_DIR, dir.name)).filter((n) => n.endsWith('.json')).map((n) => [n, fs.readFileSync(path.join(REVIEW_DIR, dir.name, n), 'utf8')]);
     const queued = new Set();
-    if (texts.some(([, t]) => /"duplicateOf":\s*"/.test(t))) {
+    if (texts.some(([, t]) => /"duplicate(Text)?Of":\s*"/.test(t))) {
       const records = texts.map(([n, t]) => { try { return [n, JSON.parse(t)]; } catch { return [n, null]; } });
       for (const [n, rec] of B.bothWays(records)) twoWay.push([`${dir.name}/${n}`, rec]);
       for (const n of B.copyDisputes(records)) {
@@ -208,6 +208,10 @@ async function main() {
         continue;
       }
       const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
+      if (!r.applied && r.reason === 'named-file-exists') {
+        const rec = B.nameInPlace(d, name, others);
+        if (rec) { count('corrected'); say(rel, `${d.criticName} -> ${name} (name set, file name kept)`); if (write(rec)) named.add(showId); continue; }
+      }
       if (r.applied) named.add(showId);
       count(r.applied ? 'corrected' : `not corrected (${r.reason})`);
       say(rel, r.applied ? `${d.criticName} -> ${name}` : `the page names ${name}, not applied: ${r.reason}`);

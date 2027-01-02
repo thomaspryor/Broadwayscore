@@ -168,7 +168,9 @@ const loneUnread = (d, showId, keys, nowMs = Date.now()) => !!(d && d.url && d.c
 /**
  * BRO-9183: a shown review whose own copy, same outlet and same link, is credited to someone else. One of the two names is
  * wrong and nothing read the page to say which: 419 shown reviews on 2027-01-01, among them a Times review of Merrily We Roll
- * Along (2023) under Calum Marsh whose copy says Jesse Green. Each earns a free read.
+ * Along (2023) under Calum Marsh whose copy says Jesse Green. Each earns a free read. So does a shown review whose words
+ * another outlet's hidden file carries under someone else's name (New York Theater's All My Sons stood under Raven Snook,
+ * and Jonathan Mandell's own file at DC Theatre Scene held the same text).
  * @param {Array<[string, object]>} files every record of one show  @returns {string[]} the shown files still to read
  */
 function copyDisputes(files, nowMs = Date.now()) {
@@ -176,10 +178,12 @@ function copyDisputes(files, nowMs = Date.now()) {
   const by = new Map(files);
   const out = new Set();
   for (const [, c] of files) {
-    const d = c && c.duplicateOf && by.get(c.duplicateOf);
-    if (!d || d.duplicateOf || !sameArticle(d.url, c.url) || d.outletId !== c.outletId || !person(d) || !person(c)) continue;
+    const kept = c && (c.duplicateOf || c.duplicateTextOf);
+    const d = kept && by.get(kept);
+    if (!d || d.duplicateOf || d.duplicateTextOf || !person(d) || !person(c)) continue;
+    if (c.duplicateOf ? !sameArticle(d.url, c.url) || d.outletId !== c.outletId : d.outletId === c.outletId) continue;
     if (sameCritic(d.criticName, c.criticName) || handSet(d) || readLately(d, nowMs)) continue;
-    out.add(c.duplicateOf);
+    out.add(kept);
   }
   return [...out];
 }
@@ -255,6 +259,19 @@ function takeName(d, file, pageName, siblings, held, now = new Date().toISOStrin
     twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };
 }
 
+/**
+ * The page's name is taken by a file of this outlet that is hidden as another production's review (Cabaret 2014: the slot of
+ * TheaterMania's Zachary Stewart holds his 2024 review). That file says nothing about this one, and a rename is refused
+ * while it exists, so the name goes onto the record where it lies. The same when no other file has the name and this file is
+ * already called by it (The Lost Boys: pete-hempstead.json credited to "Editorial Staff"). Null when a shown or undecided
+ * file holds the name.
+ */
+function nameInPlace(d, pageName, siblings, now = new Date().toISOString()) {
+  const same = (siblings || []).filter(([, s]) => s && s !== d && s.outletId === d.outletId && sameCritic(s.criticName, pageName));
+  if (!same.every(([, s]) => (s.wrongProduction === true || s.wrongShow === true) && !sameArticle(d.url, s.url))) return null;
+  return { ...corrected(d, pageName, now), criticName: pageName };
+}
+
 /** One article by either key: http and https, www and not, are one (Time and the Conways, Deadline). */
 function sameArticle(a, b) {
   if (!a || !b) return false;
@@ -272,4 +289,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, printsCredit, isPersonName, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, retire, bothWays };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, printsCredit, isPersonName, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, nameInPlace, freeKeeper, retire, bothWays };

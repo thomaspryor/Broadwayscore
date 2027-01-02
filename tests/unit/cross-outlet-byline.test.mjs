@@ -317,3 +317,25 @@ test('a label is no critic, and a news story that carries the review further dow
   assert.equal((await read('Charlotte Dean', 'The play opened in London last night.')).only, 'Charlotte Dean');
   assert.equal((await read('Charlotte Dean', 'Patrick Marmion was there for us and gives his verdict.')).only, null);
 });
+
+test('a name held only by another production\'s hidden file goes onto the record in place (Cabaret 2014)', () => {
+  const B = require('../../scripts/lib/cross-outlet-byline.js');
+  const d = { outletId: 'theatermania', criticName: 'Jesse Green', url: 'https://www.theatermania.com/news/cabaret_68370/' };
+  const other = { outletId: 'theatermania', criticName: 'Zachary Stewart', url: 'https://www.theatermania.com/news/review-cabaret-returns_1737827/', wrongProduction: true };
+  const rec = B.nameInPlace(d, 'Zachary Stewart', [['z.json', other]]);
+  assert.equal(rec.criticName, 'Zachary Stewart');
+  assert.equal(rec.crossOutletOriginalCritic, 'Jesse Green');
+  assert.equal(B.nameInPlace(d, 'Zachary Stewart', [['z.json', { ...other, wrongProduction: false }]]), null);
+  assert.equal(B.nameInPlace(d, 'Zachary Stewart', [['z.json', { ...other, url: d.url }]]), null);
+  // The file already has the right file name and only the credit inside is wrong.
+  assert.equal(B.nameInPlace(d, 'Zachary Stewart', [['x.json', { ...other, criticName: 'Jo Bloggs' }]]).criticName, 'Zachary Stewart');
+});
+
+test('a shown review whose words another outlet holds under another name earns a read (All My Sons 2019)', () => {
+  const B = require('../../scripts/lib/cross-outlet-byline.js');
+  const shown = { outletId: 'nyt-theater', criticName: 'Raven Snook', url: 'https://newyorktheater.me/a/' };
+  const held = { outletId: 'dctheatrescene', criticName: 'Jonathan Mandell', url: 'https://dctheatrescene.com/a/', duplicateTextOf: 's.json' };
+  assert.deepEqual(B.copyDisputes([['s.json', shown], ['h.json', held]]), ['s.json']);
+  assert.deepEqual(B.copyDisputes([['s.json', shown], ['h.json', { ...held, criticName: 'Raven Snook' }]]), []);
+  assert.deepEqual(B.copyDisputes([['s.json', shown], ['h.json', { ...held, outletId: 'nyt-theater' }]]), []);
+});
