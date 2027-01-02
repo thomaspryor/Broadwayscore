@@ -38,6 +38,9 @@ const REVIEW_TEXT_EDITABLE_FIELDS = [
   'dateSource',
   // ensemble rejection (not protected; null clears it)
   'rejectedAt', 'rejectedBy', 'rejectionReason', 'rejectionReasoning',
+  // BRO-10380: undo a wrong-byline mismatch a person disproved from the page (headline names the stored critic).
+  // One-way: the flag only to false, the two evidence fields only to null.
+  'misattributedFullText', 'extractedByline', 'expectedCritic',
   // verdict flags and their human-clear markers
   'wrongAttribution', 'wrongAttributionReason',
   // BRO-4695: persist an attribution audit's checked, legitimate byline via
@@ -368,6 +371,10 @@ const FIELD_VALUE_CHECKS = {
     ? null : "manualContentTier may only be set to 'complete', on an unflagged record holding 1000+ chars of text"),
   fullTextWrongAuthor: (v, record) => (v === false && record.fullTextWrongAuthor === true && wrongAuthorFlagEvidenceGone(record)
     ? null : 'fullTextWrongAuthor may only be cleared (false), when the stored fullText (500+ chars) no longer names the author the flag detected'),
+  misattributedFullText: (v, record) => (v === false && record.misattributedFullText === true && record.fullTextWrongAuthor !== true
+    ? null : 'misattributedFullText may only be cleared (false), on a flagged record without fullTextWrongAuthor'),
+  extractedByline: (v, record) => clearBylineEvidence('extractedByline', v, record),
+  expectedCritic: (v, record) => clearBylineEvidence('expectedCritic', v, record),
   crossOutletVerifiedNote: (v) => (typeof v === 'string' && v.trim().length >= 20
     ? null : 'crossOutletVerifiedNote must record the checked byline evidence (20+ chars)'),
   crossOutletVerified: (v, record) => (v === true && record.wrongAttribution !== true
@@ -621,6 +628,11 @@ const URL_EDIT_SIDE_EFFECT_KEYS = ['_urlChangedClear', 'duplicateClearReason', '
 // BRO-5356: the rule lives in stale-wrong-content-tier.js (shared with safeWriteReview).
 function retierAfterFlagClear(record) {
   return require('./stale-wrong-content-tier').retierStaleWrongContentTier(record);
+}
+
+function clearBylineEvidence(field, v, record) {
+  return v === null && record.misattributedFullText !== true && record.fullTextWrongAuthor !== true
+    ? null : `${field} may only be cleared (null), after misattributedFullText is cleared`;
 }
 
 function isScalar(v) {
