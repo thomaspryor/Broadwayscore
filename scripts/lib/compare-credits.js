@@ -12,12 +12,26 @@ function roleParts(role) {
 
 /** Every person credited in any of `roles` (alone or combined), once each, in billing order. */
 function creditsForRoles(creativeTeam, roles) {
-  const seen = new Set();
+  const names = new Set((creativeTeam || []).map((m) => m.name));
+  // "Max Martin and Friends" beside "Max Martin" is one credit written twice.
+  const seen = new Set([...names].filter((n) => names.has(String(n).replace(/ and friends$/i, '')) && / and friends$/i.test(n)));
   return (creativeTeam || []).filter((m) => {
     if (![m.role, ...roleParts(m.role)].some((r) => roles.includes(r)) || seen.has(m.name)) return false;
     seen.add(m.name);
     return true;
   });
+}
+
+/**
+ * Who wrote the script. A musical adapted from a film can carry the film's writers as "Playwright" beside the real
+ * "Book" credit (Moulin Rouge!); on a play, "Book" beside a playwright is the author of the source book (The Lifespan
+ * of a Fact). So each kind of show trusts its own credit first.
+ */
+function writerCredits(creativeTeam, type) {
+  const book = creditsForRoles(creativeTeam, ['Book', 'Written By', 'Writer']);
+  const play = creditsForRoles(creativeTeam, ['Playwright', 'Written By', 'Writer']);
+  const [first, second] = type === 'musical' ? [book, play] : [play, book];
+  return first.length ? first : second;
 }
 
 /**
@@ -34,4 +48,4 @@ function relatedComparisonPairs(pairs, current, limit = 4) {
   return [...others.filter(shares), ...others.filter((p) => !shares(p))].slice(0, limit);
 }
 
-module.exports = { creditsForRoles, relatedComparisonPairs };
+module.exports = { creditsForRoles, writerCredits, relatedComparisonPairs };

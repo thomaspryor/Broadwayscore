@@ -23,7 +23,7 @@ import { sortTicketLinks } from '@/lib/ticket-utils';
 import Breadcrumb from '@/components/Breadcrumb';
 import { showFormatTitle } from '@/lib/show-format';
 import { getBrowseSlug } from '@/lib/browse-slugs';
-import { creditsForRoles, relatedComparisonPairs } from '../../../../scripts/lib/compare-credits';
+import { creditsForRoles, relatedComparisonPairs, writerCredits } from '../../../../scripts/lib/compare-credits';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { jsonLdHtml } from '@/lib/json-ld';
 
@@ -208,8 +208,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
     creditsForRoles(show.creativeTeam, roles);
   const directorA = getCreative(showA, ['Director']);
   const directorB = getCreative(showB, ['Director']);
-  const bookA = getCreative(showA, ['Book', 'Playwright', 'Written By', 'Writer']);
-  const bookB = getCreative(showB, ['Book', 'Playwright', 'Written By', 'Writer']);
+  const bookA = writerCredits(showA.creativeTeam, showA.type);
+  const bookB = writerCredits(showB.creativeTeam, showB.type);
   const musicA = getCreative(showA, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
   const musicB = getCreative(showB, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
 

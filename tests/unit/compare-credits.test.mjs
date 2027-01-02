@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { creditsForRoles, relatedComparisonPairs } = require('../../scripts/lib/compare-credits.js');
+const { creditsForRoles, writerCredits, relatedComparisonPairs } = require('../../scripts/lib/compare-credits.js');
 
 test('every credit for a role is returned, once each (Lion King book)', () => {
   const team = [
@@ -44,4 +44,21 @@ test('compare page and show structured data use the shared helpers', () => {
   assert.match(page, /relatedComparisonPairs\(/);
   const seo = readFileSync(new URL('../../src/lib/seo.ts', import.meta.url), 'utf8');
   assert.match(seo, /creditsForRoles\(show\.creativeTeam, \['Director'\]\)/);
+});
+
+test('a musical trusts its Book credit, a play its Playwright', () => {
+  const names = (team, type) => writerCredits(team, type).map((m) => m.name);
+  // Moulin Rouge!: the film's writers are filed as Playwright.
+  assert.deepEqual(names([{ name: 'Baz Luhrmann', role: 'Playwright' }, { name: 'John Logan', role: 'Book' }], 'musical'), ['John Logan']);
+  // The Lifespan of a Fact: Book is the source book's author.
+  assert.deepEqual(names([{ name: "John D'Agata", role: 'Book' }, { name: 'Jeremy Kareken', role: 'Playwright' }], 'play'), ['Jeremy Kareken']);
+  assert.deepEqual(names([{ name: 'A', role: 'Book' }, { name: 'B', role: 'Writer' }], 'musical'), ['A', 'B']);
+  assert.deepEqual(names([{ name: 'Only Book', role: 'Book' }], 'play'), ['Only Book']);
+  assert.deepEqual(names(undefined, 'play'), []);
+});
+
+test('"X and Friends" is dropped only when X is credited too', () => {
+  const both = [{ name: 'Max Martin and Friends', role: 'Music & Lyrics' }, { name: 'Max Martin', role: 'Music & Lyrics' }];
+  assert.deepEqual(creditsForRoles(both, ['Music']).map((m) => m.name), ['Max Martin']);
+  assert.equal(creditsForRoles(both.slice(0, 1), ['Music']).length, 1);
 });
