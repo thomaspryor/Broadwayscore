@@ -43,7 +43,12 @@ test('run directly off the Mac: every one exits 3 and says nothing was checked',
 });
 
 test('--help still prints usage off the Mac for the scripts that have their own help', () => {
-  for (const f of ['scripts/check-claude-auth-health.js', 'scripts/check-cmux-reachability.js']) {
+  const withHelp = launchdChecks.filter((f) => {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    return src.includes('exitOffMac(module') && /hasHelpFlag\(|'--help'/.test(src);
+  });
+  assert.ok(withHelp.length >= 3, `found ${withHelp.join(', ')}`);
+  for (const f of withHelp) {
     const r = run(f, '--help');
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.stdout.trim(), `${f} prints usage`);
