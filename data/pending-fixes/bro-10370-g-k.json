@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-k",
   "planId": "4c747053-d49d-4d97-a8e2-5a341174af26",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-j",
   "submitter": {
@@ -231,5 +231,136 @@
         "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T01:24:09.545Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json rejectedAt: \"2026-10-25T00:45:12.158Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.theatrely.com/post/critic-roundup-mary-said-what-she-said-sumo-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json rejectionReasoning: \"openai: The review primarily discusses 'Mary Said What She Said' rather than 'Sumo' at the Public Theater.; gemini: The review primarily discusses 'Mary Said What She Said' and only briefly mentions 'Sumo' in a multi-show roundup. The bulk of the text is not about the target show.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sumo-off-broadway-2025/theatrely--joey-sims.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theatrely.com/post/critic-roundup-mary-said-what-she-said-sumo-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json rejectedAt: \"2026-11-01T17:11:33.525Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.theatrely.com/post/harm-reduction-how-to-defend-yourself-the-coast-starlight-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json rejectionReasoning: \"openai: The review primarily discusses 'How to Defend Yourself' rather than 'The Coast Starlight,' which is the target show.; gemini: The review primarily focuses on 'How to Defend Yourself' and only briefly mentions 'The Coast Starlight' in the opening and closing. The bulk of the evaluative content is for the other show, making it a wrong production for the target show 'The Coast Starlight'.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-hunt-off-west-end-2019/observer--susannah-clapp.json rejectedAt: \"2026-12-27T01:54:38.809Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-hunt-off-west-end-2019/observer--susannah-clapp.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-hunt-off-west-end-2019/observer--susannah-clapp.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.theguardian.com/stage/2019/jun/30/the-hunt-almeida-review-present-laughter-old-vic-andrew-scott-the-damned-ivo-van-hove-barbican"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-hunt-off-west-end-2019/observer--susannah-clapp.json rejectionReasoning: \"openai: The review begins with substantial evaluation of The Hunt but then switches to reviewing Present Laughter, the named target of the concluding paragraphs. It does not provide a coherent review solely of The Hunt.; gemini: The review text discusses two entirely different productions: the first half is about The Hunt at Almeida Theatre, and the second half switches to a completely different show, Present Laughter directed by Matthew Warchus. Because the text is a mixed-up syndication or roundup discussing a different show than the specified target (The Hunt), it cannot be reliably scored as a dedicated review of the target production.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-hunt-off-west-end-2019/observer--susannah-clapp.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nap-2018/thestage--nicole-serratore.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nap-2018/thestage--nicole-serratore.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thestage.co.uk/reviews/the-nap-review-at-samuel-j-friedman-theatre-new-york--wacky-snooker-comedy"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json rejectedAt: \"2026-11-13T04:26:58.481Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.huffingtonpost.com/entry/59efab58e4b00a4ce5a22240"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json rejectionReasoning: \"openai: The review discusses both 'The Portuguese Kid' and 'Jesus Hopped the ‘A’ Train', but the portion about 'The Portuguese Kid' is mixed with content about another show, making it difficult to isolate a clear evaluation of the target show.; gemini: The review discusses two different shows, 'The Portuguese Kid' and 'Jesus Hopped the 'A' Train'. While it starts with 'The Portuguese Kid', it dedicates a significant portion to the second show, making it a multi-show roundup. The prompt specifies to score the portion about the target show, but this review is structured as two separate reviews within one article, making it difficult to isolate and score only the target show without losing context. The prompt also states to set confidence to 'low' if less than ~150 words about it, and the second show takes up more than half the review.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.huffingtonpost.com/entry/59efab58e4b00a4ce5a22240"
+    }
+  ],
+  "executedIn": "ci"
 }
