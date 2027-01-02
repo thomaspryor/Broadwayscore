@@ -132,7 +132,9 @@ const LOG_DIR = process.env.CODEX_RUNNER_LOG_DIR || path.join(os.tmpdir(), 'code
 const CODEX_HOME = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 // Landings this runner keeps in flight; one per slot when several run, so three slots do not
 // queue six land refs in front of the Claude lane's.
-const MAX_IN_FLIGHT = RUN_DIR ? 1 : 2;
+// --slot-offset (BRO-10483) means the lane's other slot runs on another machine: one landing each, as before.
+const SPLIT_HOST = process.argv.includes('--slot-offset');
+const MAX_IN_FLIGHT = RUN_DIR || SPLIT_HOST ? 1 : 2;
 const CODEX_VERSION = '0.160.0';
 
 function arg(name, def) {
@@ -2067,7 +2069,7 @@ async function launchSlots() {
   try { authText = fs.readFileSync(path.join(CODEX_HOME, 'auth.json'), 'utf8'); } catch { /* slot 0 reports a missing login */ }
   const runMs = (Number.isFinite(HARD_END_MS) ? HARD_END_MS : RUN_STARTED_MS + OPTS.maxMinutes * 60_000) - Date.now();
   // The lane's slots (R.laneForLogin): a later lane falls back to slot 0 when the login may refresh.
-  const plan = restore.code === 0 ? R.laneForLogin({ lane: OPTS.lane, slots: OPTS.slots, offset: OPTS.slotOffset, authText, nowMs: Date.now(), runMs }) : { lane: 'cloud', base: 0, slots: 1, why: 'the Codex login did not restore' };
+  const plan = restore.code === 0 ? R.laneForLogin({ lane: OPTS.lane, slots: OPTS.slots, offset: OPTS.slotOffset, authText, nowMs: Date.now(), runMs }) : { lane: 'cloud', base: 0, slots: OPTS.slotOffset > 0 ? 0 : 1, why: 'the Codex login did not restore' };
   // A deliberate fallback (the login may refresh) only from a login that restored; the expiry it saw goes in the note.
   const fallback = restore.code === 0 && plan.lane !== OPTS.lane ? { CODEX_LANE_FALLBACK: plan.why || `${OPTS.lane} lane fell back to slot ${plan.base}`, CODEX_LANE_FALLBACK_EXPIRES: R.authAccessExpires(authText) } : {};
   authText = '';
@@ -2094,7 +2096,7 @@ async function launchSlots() {
   for (let k = 0; k < plan.slots; k++) {
     if (k) await sleep(SLOT_STAGGER_MS);
     if (dying || (runDir && fs.existsSync(path.join(runDir, 'STOP')))) break;
-    const args = R.slotArgs(process.argv.slice(2), { slot: plan.base + k, runDir, runStartedMs: RUN_STARTED_MS, limit: Math.ceil(OPTS.limit / plan.slots), checkBudgetUsd: OPTS.checkBudgetUsd / plan.slots, pickList: OPTS.limit + 5 * plan.slots });
+    const args = R.slotArgs(process.argv.slice(2), { slot: plan.base + k, runDir, runStartedMs: RUN_STARTED_MS, limit: Math.ceil(OPTS.limit / plan.slots), checkBudgetUsd: OPTS.checkBudgetUsd / plan.slots, pickList: SPLIT_HOST ? 2 * (OPTS.limit + 5) : OPTS.limit + 5 * plan.slots });
     const child = spawn(process.execPath, [__filename, ...args], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, CODEX_FULL_TREE_BYTES: String(R.FULL_WORKTREE_BYTES), ...(plan.slots < OPTS.slots ? { CODEX_SLOT_SHORTFALL: `${plan.slots} of ${OPTS.slots} requested: ${plan.why || 'disk or lane limit'}` } : {}),
       // A lane that fell back to another lane's slot (the login may refresh) stands down by design if that slot is busy.
       ...fallback } });

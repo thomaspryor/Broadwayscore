@@ -19,6 +19,14 @@ test('the workflow runs one gha slot per job', () => {
   assert.match(read('scripts/codex/daily-runner.js'), /offset: OPTS\.slotOffset/);
 });
 
+test('a split host keeps one landing in flight, a wide pick list, and never borrows slot 0', () => {
+  const src = read('scripts/codex/daily-runner.js');
+  assert.match(src, /MAX_IN_FLIGHT = RUN_DIR \|\| SPLIT_HOST \? 1 : 2/);
+  assert.match(src, /pickList: SPLIT_HOST \? 2 \* \(OPTS\.limit \+ 5\)/);
+  assert.match(src, /slots: OPTS\.slotOffset > 0 \? 0 : 1, why: 'the Codex login did not restore'/);
+  assert.match(read('.github/workflows/codex-runner.yml'), /usage\/codex-check-usage\.jsonl "\$RUNNER_TEMP"\/usage\/\*\//);
+});
+
 test('with a fresh login the two jobs take slots 3 and 4', () => {
   const later = now + 7 * 24 * 3600_000;
   assert.deepEqual([plan(0, later).base, plan(1, later).base], [3, 4]);

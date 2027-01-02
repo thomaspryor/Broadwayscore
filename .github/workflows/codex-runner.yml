@@ -232,8 +232,9 @@ jobs:
             echo "::warning::CODEX_AUTH_KEY secret is not set, so the Codex runner is skipping (see BRO-4745)"
             exit 0
           fi
-          half=$(( (LIMIT + 1) / 2 ))
+          half=$(( (LIMIT + 1 - HOST) / 2 ))  # host 0 takes the odd card
           if [ "$LANE" = gha ]; then
+            if [ "$half" -lt 1 ]; then echo "limit=$LIMIT leaves no card for host $HOST"; exit 0; fi
             args=(--lane gha --slots 1 --slot-offset "$HOST" --limit "$half" --check-budget-usd 5 --max-minutes 240 --hard-stop-minutes 290)
             # Same 2-minute stagger one launcher used, so the two hosts do not pick the same card.
             if [ "$HOST" = 1 ]; then sleep 120; fi
@@ -290,8 +291,9 @@ jobs:
         # One merge for both hosts: the script skips a run id it has already recorded.
         run: |
           shopt -s nullglob
-          files=("$RUNNER_TEMP"/usage/*/codex-check-usage.jsonl)
-          if [ "${#files[@]}" -gt 0 ]; then awk 1 "${files[@]}" > "$RUNNER_TEMP/codex-check-usage.jsonl"; fi
+          # A single matching artifact unpacks straight into usage/, two unpack into one folder each.
+          files=("$RUNNER_TEMP"/usage/codex-check-usage.jsonl "$RUNNER_TEMP"/usage/*/codex-check-usage.jsonl)
+          for f in "${files[@]}"; do if [ -f "$f" ]; then awk 1 "$f" >> "$RUNNER_TEMP/codex-check-usage.jsonl"; fi; done
           node scripts/codex/merge-check-usage.js "$RUNNER_TEMP/codex-check-usage.jsonl"
 
       - name: Commit usage ledger
