@@ -6,10 +6,6 @@
       "cycles": 3,
       "history": [
         {
-          "value": 198,
-          "ts": "2026-12-03T04:26:07.980Z"
-        },
-        {
           "value": 89,
           "ts": "2026-12-04T07:07:51.227Z"
         },
@@ -124,20 +120,24 @@
         {
           "value": 4033,
           "ts": "2027-01-01T13:37:06.292Z"
+        },
+        {
+          "value": 4046,
+          "ts": "2027-01-02T12:19:26.223Z"
         }
       ],
       "stalled": false,
       "reason": "moving",
       "direction": "down",
-      "value": 4033
+      "value": 4046
     }
   },
-  "lastRunAt": "2027-01-01T13:37:06.292Z",
+  "lastRunAt": "2027-01-02T12:19:26.223Z",
   "lastSummary": {
-    "needsRescoreUnblocked": 4033,
-    "needsRescoreRaw": 4097,
-    "needsRescoreNotScoreable": 1,
-    "needsRescoreBlocked": 46,
+    "needsRescoreUnblocked": 4046,
+    "needsRescoreRaw": 4089,
+    "needsRescoreNotScoreable": 5,
+    "needsRescoreBlocked": 21,
     "needsRescoreParked": 17
   },
   "priorLedgerAlert": null
