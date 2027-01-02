@@ -1,77 +1,319 @@
 {
-  "generatedAt": "2027-01-02T10:05:26.974Z",
+  "generatedAt": "2027-01-02T11:00:18.771Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 377,
-  "clean": 374,
-  "defective": 3,
+  "clean": 364,
+  "defective": 13,
   "byType": {
-    "missing-from-prod": 3,
-    "score-drift": 2
+    "missing-from-prod": 13,
+    "score-drift": 10
   },
   "shows": [
     {
-      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
-      "title": "Jesus Christ Superstar",
-      "openingDate": "2026-10-16",
+      "showId": "la-fanciulla-del-west-off-broadway-2026",
+      "title": "La Fanciulla del West",
+      "openingDate": "2026-12-31",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
+          "detail": "1 scored outlet(s) absent from the deployed payload: nytimes"
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 75.75 vs local 76.71 (Δ0.96)"
+          "detail": "deployed cs 75 vs local 74.75 (Δ0.25)"
         }
       ],
       "missingFromProd": [
-        "telegraph"
+        "nytimes"
       ],
-      "localCount": 36,
-      "deployedCount": 35,
-      "firstDefectAt": "2027-01-02T10:05:21.385Z"
+      "localCount": 4,
+      "deployedCount": 3,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
     },
     {
-      "showId": "the-great-gatsby-2024",
-      "title": "The Great Gatsby",
-      "openingDate": "2024-04-25",
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-12-26",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theater-pizzazz"
+          "detail": "2 scored outlet(s) absent from the deployed payload: thestage, west-end-best-friend"
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 56.28 vs local 56.77 (Δ0.49)"
+          "detail": "deployed payload has no numeric cs (local 83.49)"
         }
       ],
       "missingFromProd": [
-        "theater-pizzazz"
+        "thestage",
+        "west-end-best-friend"
       ],
-      "localCount": 34,
-      "deployedCount": 33,
-      "firstDefectAt": "2027-01-02T10:05:21.385Z"
+      "localCount": 3,
+      "deployedCount": 1,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
     },
     {
-      "showId": "the-outsiders-2024",
-      "title": "The Outsiders",
-      "openingDate": "2024-04-11",
+      "showId": "robyn-hood-off-west-end-2026",
+      "title": "Robyn Hood",
+      "openingDate": "2026-12-19",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: deadline"
+          "detail": "3 scored outlet(s) absent from the deployed payload: everything-theatre, pinkprincetheatre, thereviewshub"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 85.81)"
         }
       ],
       "missingFromProd": [
-        "deadline"
+        "everything-theatre",
+        "pinkprincetheatre",
+        "thereviewshub"
       ],
-      "localCount": 33,
-      "deployedCount": 32,
-      "firstDefectAt": "2027-01-02T10:05:21.385Z"
+      "localCount": 3,
+      "deployedCount": 0,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "side-by-side-by-sondheim-off-west-end-2026",
+      "title": "Side by Side by Sondheim",
+      "openingDate": "2026-12-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, everything-theatre, thelivereview, thereviewshub"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 87.69)"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "everything-theatre",
+        "thelivereview",
+        "thereviewshub"
+      ],
+      "localCount": 4,
+      "deployedCount": 0,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "thick-and-tight-camp-as-christmas-off-west-end-2026",
+      "title": "Thick & Tight: Camp as Christmas",
+      "openingDate": "2026-12-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
+        }
+      ],
+      "missingFromProd": [
+        "thereviewshub"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-emerald-off-west-end-2026",
+      "title": "Jack and the Beanstalk",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: attitude, londonbornandbred, north-west-end, the-spy-in-the-stalls"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 89.09)"
+        }
+      ],
+      "missingFromProd": [
+        "attitude",
+        "londonbornandbred",
+        "north-west-end",
+        "the-spy-in-the-stalls"
+      ],
+      "localCount": 6,
+      "deployedCount": 2,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "a-christmas-carol-off-west-end-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "12 scored outlet(s) absent from the deployed payload: beyondthecurtain, british-theatre, everything-theatre, fairypoweredproductions, londonpubtheatres, londontheatre1, plays-to-see, reviewsgate, saltertonartsreview, south-london, theatreandtonic, thereviewshub"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 86.43)"
+        }
+      ],
+      "missingFromProd": [
+        "beyondthecurtain",
+        "british-theatre",
+        "everything-theatre",
+        "fairypoweredproductions",
+        "londonpubtheatres",
+        "londontheatre1",
+        "plays-to-see",
+        "reviewsgate",
+        "saltertonartsreview",
+        "south-london",
+        "theatreandtonic",
+        "thereviewshub"
+      ],
+      "localCount": 12,
+      "deployedCount": 1,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "treasure-island-off-west-end-2026",
+      "title": "Treasure Island",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
+        }
+      ],
+      "missingFromProd": [
+        "thereviewshub"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-richmond-off-west-end-2026",
+      "title": "Jack and the Beanstalk",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: firstnightmagazine, londontheatre1, loureviews, west-end-best-friend"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.71 vs local 77.77 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [
+        "firstnightmagazine",
+        "londontheatre1",
+        "loureviews",
+        "west-end-best-friend"
+      ],
+      "localCount": 8,
+      "deployedCount": 4,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "sleeping-beauty-off-west-end-2026",
+      "title": "Sleeping Beauty",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: harry-theatre-life, west-end-best-friend"
+        }
+      ],
+      "missingFromProd": [
+        "harry-theatre-life",
+        "west-end-best-friend"
+      ],
+      "localCount": 4,
+      "deployedCount": 2,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "peter-pan-new-wimbledon-off-west-end-2026",
+      "title": "Peter Pan",
+      "openingDate": "2026-12-09",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: londontheatre1, loureviews, musicaltheatremusings, north-west-end"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.71 vs local 78.9 (Δ5.19)"
+        }
+      ],
+      "missingFromProd": [
+        "londontheatre1",
+        "loureviews",
+        "musicaltheatremusings",
+        "north-west-end"
+      ],
+      "localCount": 8,
+      "deployedCount": 4,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-greenwich-off-west-end-2026",
+      "title": "Jack and the Beanstalk",
+      "openingDate": "2026-12-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: thestage, west-end-best-friend"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 97.04 vs local 88.55 (Δ8.49)"
+        }
+      ],
+      "missingFromProd": [
+        "thestage",
+        "west-end-best-friend"
+      ],
+      "localCount": 5,
+      "deployedCount": 3,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
+    },
+    {
+      "showId": "sherlock-holmes-and-the-twelve-days-of-christmas-off-west-end-2026",
+      "title": "Sherlock Holmes and the Twelve Days of Christmas",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: theatre-weekly, theatreandtonic, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 85.16)"
+        }
+      ],
+      "missingFromProd": [
+        "theatre-weekly",
+        "theatreandtonic",
+        "whatsonstage"
+      ],
+      "localCount": 3,
+      "deployedCount": 0,
+      "firstDefectAt": "2027-01-02T11:00:14.949Z"
     }
   ],
   "persistentDefective": 0,

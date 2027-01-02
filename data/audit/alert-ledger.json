@@ -19570,7 +19570,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2027-01-02T10:03:11.081Z",
+      "lastSeen": "2027-01-02T10:55:36.173Z",
       "lastNotifiedAt": "2027-01-02T10:03:11.081Z",
       "lastSurfacedAt": null,
       "notifyCount": 125,
@@ -19578,7 +19578,8 @@
       "linearIdentifier": "BRO-10565",
       "rollupMembers": [
         "la-fanciulla-del-west-off-broadway-2026"
-      ]
+      ],
+      "silentRefires": 1
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -70318,13 +70319,13 @@
       "title": "Review gap — \"La Fanciulla del West\" missing 1 cited review(s)",
       "firstSeen": "2027-01-02T06:20:37.038Z",
       "incidentOpenedAt": "2027-01-02T06:20:37.038Z",
-      "lastSeen": "2027-01-02T10:03:10.926Z",
+      "lastSeen": "2027-01-02T10:55:35.981Z",
       "lastNotifiedAt": "2027-01-02T06:20:37.038Z",
       "lastSurfacedAt": "2027-01-02T06:20:37.038Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-10515-roundups": {
       "status": "open",
@@ -70374,12 +70375,13 @@
       "title": "Review gap — \"Cinderella\" missing 1 cited review(s)",
       "firstSeen": "2027-01-02T10:03:10.897Z",
       "incidentOpenedAt": "2027-01-02T10:03:10.897Z",
-      "lastSeen": "2027-01-02T10:03:10.897Z",
+      "lastSeen": "2027-01-02T10:55:35.947Z",
       "lastNotifiedAt": "2027-01-02T10:03:10.897Z",
       "lastSurfacedAt": "2027-01-02T10:03:10.897Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "review-gap:opening-window:robyn-hood-off-west-end-2026": {
       "status": "open",
@@ -70387,12 +70389,13 @@
       "title": "Review gap — \"Robyn Hood\" missing 3 cited review(s)",
       "firstSeen": "2027-01-02T10:03:10.956Z",
       "incidentOpenedAt": "2027-01-02T10:03:10.956Z",
-      "lastSeen": "2027-01-02T10:03:10.956Z",
+      "lastSeen": "2027-01-02T10:55:36.016Z",
       "lastNotifiedAt": "2027-01-02T10:03:10.956Z",
       "lastSurfacedAt": "2027-01-02T10:03:10.956Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "review-gap:opening-window:side-by-side-by-sondheim-off-west-end-2026": {
       "status": "open",
@@ -70400,12 +70403,13 @@
       "title": "Review gap — \"Side by Side by Sondheim\" missing 9 cited review(s)",
       "firstSeen": "2027-01-02T10:03:10.987Z",
       "incidentOpenedAt": "2027-01-02T10:03:10.987Z",
-      "lastSeen": "2027-01-02T10:03:10.987Z",
+      "lastSeen": "2027-01-02T10:55:36.055Z",
       "lastNotifiedAt": "2027-01-02T10:03:10.987Z",
       "lastSurfacedAt": "2027-01-02T10:03:10.987Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-10517-shallow-refresh": {
       "status": "open",
@@ -70432,6 +70436,45 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-10566"
+    },
+    "outlet-ground-truth:cinderella-off-west-end-2026:https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: cinderella-off-west-end-2026 — whatsonstage",
+      "firstSeen": "2027-01-02T10:59:07.911Z",
+      "incidentOpenedAt": "2027-01-02T10:59:07.911Z",
+      "lastSeen": "2027-01-02T10:59:07.911Z",
+      "lastNotifiedAt": "2027-01-02T10:59:07.911Z",
+      "lastSurfacedAt": "2027-01-02T10:59:07.911Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "outlet-ground-truth:cinderella-off-west-end-2026:https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: cinderella-off-west-end-2026 — whatsonstage",
+      "firstSeen": "2027-01-02T10:59:07.953Z",
+      "incidentOpenedAt": "2027-01-02T10:59:07.953Z",
+      "lastSeen": "2027-01-02T10:59:07.953Z",
+      "lastNotifiedAt": "2027-01-02T10:59:07.953Z",
+      "lastSurfacedAt": "2027-01-02T10:59:07.953Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "outlet-ground-truth:jack-and-the-beanstalk-emerald-off-west-end-2026:https://www.whatsonstage.com/news/jack-and-the-beanstalk-pantomime-at-hackney-empire-review_1738871/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: jack-and-the-beanstalk-emerald-off-west-end-2026 — whatsonstage",
+      "firstSeen": "2027-01-02T10:59:07.992Z",
+      "incidentOpenedAt": "2027-01-02T10:59:07.992Z",
+      "lastSeen": "2027-01-02T10:59:07.992Z",
+      "lastNotifiedAt": "2027-01-02T10:59:07.992Z",
+      "lastSurfacedAt": "2027-01-02T10:59:07.992Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

@@ -1,31 +1,8 @@
 {
-  "generatedAt": "2027-01-02T10:04:29.570Z",
+  "generatedAt": "2027-01-02T10:56:27.477Z",
   "windowDays": 45,
   "showsScanned": 288,
   "gaps": [
-    {
-      "showId": "christmas-carol-shakespeare-north-regional-2026",
-      "title": "Christmas Carol",
-      "openingDate": "2026-11-25",
-      "file": "thestage--matt-barton.json",
-      "outletId": "thestage",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.thestage.co.uk/reviews/christmas-carol-review-shakespeare-north-stephen-fletcher",
-      "recovery": {
-        "attempted": false,
-        "reason": "circuit-breaker:daily-global-cap"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=christmas-carol-shakespeare-north-regional-2026 --url=https://www.thestage.co.uk/reviews/christmas-carol-review-shakespeare-north-stephen-fletcher --outlet=thestage --critic=\"Matt Barton\"   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2027-01-02T06:50:43.203Z",
-      "fileAgeHours": 3.2295255555555555,
-      "gapSeenAt": "2027-01-02T07:41:52.427Z",
-      "nonTerminalAgeHours": 2.3769841666666665,
-      "needsManualRecovery": false
-    },
     {
       "showId": "sleeping-beauty-corn-exchange-newbury-regional-2026",
       "title": "Sleeping Beauty",
@@ -44,9 +21,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-corn-exchange-newbury-regional-2026 --url=https://www.timeout.com/johannesburg/theatre/sleeping-beauty-the-musical --outlet=timeout   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T05:02:27.232Z",
-      "fileAgeHours": 5.033966111111111,
+      "fileAgeHours": 5.900035277777778,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 4.521373333333333,
+      "nonTerminalAgeHours": 5.387458333333333,
       "needsManualRecovery": false
     },
     {
@@ -67,31 +44,54 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=jack-and-the-beanstalk-richmond-off-west-end-2026 --url=https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-richmond-london-basil-brush-bonnie-langford --outlet=thestage --critic=\"Paul Vale\"   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T09:40:16.402Z",
-      "fileAgeHours": 0.40365,
+      "fileAgeHours": 1.2697238888888889,
       "gapSeenAt": "2027-01-02T10:04:29.570Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.866085,
       "needsManualRecovery": false
     },
     {
-      "showId": "sleeping-beauty-off-west-end-2026",
-      "title": "Sleeping Beauty",
-      "openingDate": "2026-12-10",
-      "file": "thestage--paul-vale.json",
+      "showId": "the-inquest-off-west-end-2026",
+      "title": "The Inquest",
+      "openingDate": "2026-12-02",
+      "file": "thestage--dave-fargnoli.json",
       "outletId": "thestage",
       "tier": 1,
       "type": "empty-body",
       "recoverable": true,
-      "url": "https://www.thestage.co.uk/reviews/sleeping-beauty-review-2026-churchill-theatre-bromley-vernon-kay",
+      "url": "https://www.thestage.co.uk/reviews/the-inquest-review-the-big-house-london-james-meteyard-maggie-norris",
       "recovery": {
         "attempted": false,
         "reason": "circuit-breaker:daily-global-cap"
       },
       "recoveryCount": 0,
       "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-off-west-end-2026 --url=https://www.thestage.co.uk/reviews/sleeping-beauty-review-2026-churchill-theatre-bromley-vernon-kay --outlet=thestage --critic=\"Paul Vale\"   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2027-01-02T09:44:13.112Z",
-      "fileAgeHours": 0.3379027777777778,
-      "gapSeenAt": "2027-01-02T10:04:29.570Z",
+      "fix": "node scripts/ingest-review-from-url.js --show=the-inquest-off-west-end-2026 --url=https://www.thestage.co.uk/reviews/the-inquest-review-the-big-house-london-james-meteyard-maggie-norris --outlet=thestage --critic=\"Dave Fargnoli\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2027-01-02T10:33:38.978Z",
+      "fileAgeHours": 0.3801352777777778,
+      "gapSeenAt": "2027-01-02T10:56:27.476Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    },
+    {
+      "showId": "thick-and-tight-camp-as-christmas-off-west-end-2026",
+      "title": "Thick & Tight: Camp as Christmas",
+      "openingDate": "2026-12-17",
+      "file": "thestage--siobhan-murphy.json",
+      "outletId": "thestage",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.thestage.co.uk/reviews/thick--tight-camp-as-christmas-review",
+      "recovery": {
+        "attempted": false,
+        "reason": "circuit-breaker:daily-global-cap"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=thick-and-tight-camp-as-christmas-off-west-end-2026 --url=https://www.thestage.co.uk/reviews/thick--tight-camp-as-christmas-review --outlet=thestage --critic=\"Siobhan Murphy\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2027-01-02T10:39:15.646Z",
+      "fileAgeHours": 0.2866194444444444,
+      "gapSeenAt": "2027-01-02T10:56:27.476Z",
       "nonTerminalAgeHours": 0,
       "needsManualRecovery": false
     }

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-02T10:03:10.034Z",
+  "generatedAt": "2027-01-02T10:55:35.161Z",
   "windowDays": 1095,
-  "targets": 40,
-  "auditedThisRun": 39,
-  "carriedForward": 3671,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3705,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 69,
     "automatedExcluded": 909,
     "automatedExcludedListed": 712,
-    "priorProductionCitations": 11353
+    "priorProductionCitations": 11326
   },
   "results": [
     {
@@ -74115,7 +74115,7 @@
       "showId": "arias-with-a-twist-off-broadway-2026",
       "title": "Arias with a Twist",
       "openingDate": "2026-09-23",
-      "status": "open",
+      "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-09-17",
       "aggregatorArticles": [
@@ -74136,12 +74136,16 @@
         "https://nitelifeexchange.com/arias-with-a-twist-joey-arias-and-basil-twist-perform-at-here-arts-center-from-thursday-september-17-sunday-november-1/"
       ],
       "dirFiles": 21,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirClean": 13,
+      "inReviewsJson": 13,
       "missing": [],
       "dirOnly": [
         {
           "host": "blogcritics.org",
+          "count": 1
+        },
+        {
+          "host": "playsinternational.org.uk",
           "count": 1
         },
         {
@@ -74222,16 +74226,17 @@
       "candidatesRejected": {
         "count": 291,
         "byReason": {
-          "not-http-url": 50,
-          "aggregator-internal-nav": 209,
+          "not-http-url": 49,
+          "aggregator-internal-nav": 211,
           "aggregator-section-root": 4,
-          "non-review-host": 26,
+          "non-review-host": 25,
           "roundup-page": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -74332,7 +74337,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "aristocrats-off-broadway-2024",
@@ -104742,7 +104747,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -298786,79 +298791,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jacob Mosley: One Night\" review reverie",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 8,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -298873,7 +298811,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -329072,6 +329010,207 @@
         "candidateCount": 0
       },
       "computedAt": "2026-10-31T18:47:32.823Z"
+    },
+    {
+      "showId": "krapps-last-tape-off-west-end-2026",
+      "title": "Krapp's Last Tape",
+      "openingDate": "2026-09-02",
+      "status": "closed",
+      "category": "off-west-end",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.theguardian.com/stage/2025/apr/26/krapps-last-tape-review-gary-oldman-york-theatre-royal",
+        "https://www.nytimes.com/2025/04/28/theater/gary-oldman-krapps-last-tape-york.html",
+        "https://www.thetimes.com/culture/theatre-dance/article/krapps-last-tape-review-gary-oldman-tdcsr8n02",
+        "https://www.yorkpress.co.uk/news/25116756.review-gary-oldman-krapps-last-tape-york-theatre-royal/",
+        "https://www.allthatdazzles.co.uk/post/review-krapp-s-last-tape-york-theatre-royal"
+      ],
+      "dirFiles": 9,
+      "dirClean": 9,
+      "inReviewsJson": 3,
+      "missing": [
+        {
+          "url": "https://www.theguardian.com/stage/2025/apr/26/krapps-last-tape-review-gary-oldman-york-theatre-royal",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2025/04/28/theater/gary-oldman-krapps-last-tape-york.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/krapps-last-tape-review-gary-oldman-tdcsr8n02",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.yorkpress.co.uk/news/25116756.review-gary-oldman-krapps-last-tape-york-theatre-royal/",
+          "host": "yorkpress.co.uk",
+          "knownOutletId": "york-press",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+            }
+          ]
+        },
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-krapp-s-last-tape-york-theatre-royal",
+          "host": "allthatdazzles.co.uk",
+          "knownOutletId": "all-that-dazzles-uk",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "everything-theatre.co.uk",
+          "count": 1
+        },
+        {
+          "host": "londonpubtheatres.com",
+          "count": 1
+        },
+        {
+          "host": "northwestend.com",
+          "count": 1
+        },
+        {
+          "host": "number9reviews.blogspot.com",
+          "count": 1
+        },
+        {
+          "host": "playsinternational.org.uk",
+          "count": 1
+        },
+        {
+          "host": "playstosee.com",
+          "count": 1
+        },
+        {
+          "host": "saltertonartsreview.com",
+          "count": 1
+        },
+        {
+          "host": "thereviewshub.com",
+          "count": 1
+        },
+        {
+          "host": "westendbestfriend.co.uk",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 270,
+        "byReason": {
+          "not-http-url": 34,
+          "aggregator-internal-nav": 208,
+          "aggregator-section-root": 4,
+          "non-review-host": 24
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-KRAPPS-LAST-TAPE-Starring-Gary-Oldman-20250428",
+          "publishDate": "2025-04-28"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.theguardian.com/stage/2025/apr/26/krapps-last-tape-review-gary-oldman-york-theatre-royal",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2025/04/28/theater/gary-oldman-krapps-last-tape-york.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/krapps-last-tape-review-gary-oldman-tdcsr8n02",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.yorkpress.co.uk/news/25116756.review-gary-oldman-krapps-last-tape-york-theatre-royal/",
+          "host": "yorkpress.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-krapp-s-last-tape-york-theatre-royal",
+          "host": "allthatdazzles.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "krapps-last-tape-york-royal-regional-2025",
@@ -512479,80 +512618,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Standing On the Corner\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Standing On the Corner\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Standing On the Corner\" review cherry",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null,
-            "hidden": 3
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 6,
-          "non-stage-review": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -512609,7 +512680,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -656360,9 +656431,7 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival",
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417",
-        "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
       ],
       "aggregatorListedUrls": [
         "https://www.amny.com/entertainment/theater/review-the-wiz-revival/",
@@ -656387,43 +656456,11 @@
         "https://www.vulture.com/article/theater-review-the-wiz-broadway-revival.html",
         "https://www.washingtonpost.com/entertainment/theater/2024/04/17/wiz-broadway-review/",
         "https://www.thewrap.com/the-wiz-broadway-review-funniest-lion-scarecrow-tin-man/",
-        "https://www.washingtonpost.com/entertainment/theater/2023/10/26/wiz-broadway-tryout-dc-national/",
-        "https://mdtheatreguide.com/2023/09/theatre-news-the-wiz-at-the-hippodrome-theatre/",
-        "https://www.masslive.com/westfieldnews/2025/03/review-the-wiz-eases-on-into-the-bushnell.html",
-        "https://www.baltimoresun.com/entertainment/bs-fe-the-wiz-review-20230928-62r6a5azyzcvne6tala5gl5gnm-story.html",
-        "https://www.houstonchronicle.com/entertainment/theater/article/the-wiz-houston-tickets-broadway-hobby-center-home-20289228.php",
-        "https://www.clevescene.com/arts/touring-revival-of-the-wiz-now-at-playhouse-square-is-a-feast-of-voices-42903887",
-        "https://www.houstonpress.com/arts/review-the-wiz-at-broadway-at-the-hobby-20371439",
-        "https://www.thejewishnews.com/culture/the-wiz-returns-to-detroit-with-high-energy-revival-at-the-fisher-theatre/article_59bc82ab-b7d9-4f02-876c-d6f48db7f319.html",
-        "https://www.cleveland.com/entertainment/2023/10/the-wiz-brings-the-magic-spectacle-and-power-of-the-classic-musical-to-playhouse-square-on-its-way-to-broadway.html",
-        "https://www.theoaklandpress.com/2025/06/19/the-wiz-comes-home-slightly-but-successful-changed-at-the-fisher-theatre/",
-        "https://pittnews.com/article/184236/arts-and-entertainment/the-wiz-takes-audiences-on-a-soulful-journey-at-the-benedum-center/",
-        "https://qcitymetro.com/2023/11/09/blackness-takes-center-stage-in-the-wiz-revival-an-honest-review/",
-        "https://www.capecodtimes.com/story/entertainment/2025/08/16/review-good-performances-boston-the-wiz-hurt-by-tech-problems/85674721007/",
-        "https://www.morgancountycitizen.com/entertainment/review-the-wiz-conjures-fun-for-the-entire-family-at-the-fox-theatre/article_e8ecf4d2-5238-5ed6-b72d-ad91abdecfee.html",
-        "https://www.bostonglobe.com/2025/08/14/arts/the-wiz-boston/",
-        "https://www.clevelandjewishnews.com/columnists/sheri_gross/despite-missing-some-magic-the-wiz-shouldn-t-be-missed/article_1c480f08-6872-11ee-9403-7fbb782d603b.html",
-        "https://www.daytonlocal.com/news/entertainment/ease-on-down-the-road-a-new-found-appreciation-for-the-wiz/",
-        "https://www.stlamerican.com/arts-and-entertainment/living-it-arts-and-entertainment/the-wiz-brings-black-brilliance-to-the-fabulous-fox/",
-        "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-wiz-tour-chicago-review-20231130-p32g5ryxf5hdnifohf2tfubb4e-story.html",
-        "https://www.conversationswithedtracy.com/picksinsix/2023/11/30/picksinsix-review-the-wiz-broadway-in-chicago",
-        "https://www.minnesotamonthly.com/general/review-a-modern-reimagining-of-the-wiz/",
-        "https://hotchka.com/the-wiz-tour-review-baltimore-hippodrome",
-        "https://www.newcitystage.com/2023/12/05/revival-meeting-revival-a-review-of-the-wiz-at-broadway-in-chicago/",
-        "https://www.dailyuw.com/article/review-the-wiz-glitters-at-the-paramount-theatre-on-first-stop-on-national-tour-20260213",
-        "https://www.mercurynews.com/2024/01/22/review-new-take-on-the-wiz-brings-more-heat-than-heart/",
-        "https://www.sfchronicle.com/entertainment/article/wiz-review-golden-gate-theatre-18602807.php",
-        "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-wiz/article_ec0ead2f-639e-4583-8687-91cf7b1b91b4.html",
-        "https://www.latimes.com/entertainment-arts/story/2024-02-15/review-the-wiz-revival-musical-wayne-brady-pantages-broadway",
-        "https://shepherdexpress.com/culture/theater/the-wonderful-wiz-at-the-marcus-pac/",
-        "https://mdtheatreguide.com/2026/04/theatre-review-the-wiz-at-the-national-theatre/",
-        "https://www.tulsapeople.com/about-town/review-the-wiz-is-vibrant-vivacious-and-vocally-versatile/article_04998456-d7ad-41ba-b875-f1d2e5dd44ee.html",
-        "https://freepressokc.com/the-wiz-a-magical-musical-cultural-celebration-at-civic-center/",
         "https://ctxlivetheatre.com/reviews/20260517-review-the-wiz-by-touring-company/"
       ],
-      "dirFiles": 13,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 17,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [
         {
           "url": "https://www.amny.com/entertainment/theater/review-the-wiz-revival/",
@@ -656435,10 +656472,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656463,10 +656496,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ],
           "priorRun": true,
@@ -656480,10 +656509,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ],
           "priorRun": true,
@@ -656499,10 +656524,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656516,10 +656537,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656533,10 +656550,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656550,10 +656563,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656567,10 +656576,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656584,10 +656589,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656601,10 +656602,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656616,10 +656613,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ],
           "priorRun": true,
@@ -656635,10 +656628,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656665,10 +656654,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656682,10 +656667,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656699,10 +656680,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656716,10 +656693,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656733,10 +656706,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
         },
@@ -656750,428 +656719,8 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ]
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2023/10/26/wiz-broadway-tryout-dc-national/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2023/09/theatre-news-the-wiz-at-the-hippodrome-theatre/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.masslive.com/westfieldnews/2025/03/review-the-wiz-eases-on-into-the-bushnell.html",
-          "host": "masslive.com",
-          "knownOutletId": "masslive",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.baltimoresun.com/entertainment/bs-fe-the-wiz-review-20230928-62r6a5azyzcvne6tala5gl5gnm-story.html",
-          "host": "baltimoresun.com",
-          "knownOutletId": "baltimoresun",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-wiz-houston-tickets-broadway-hobby-center-home-20289228.php",
-          "host": "houstonchronicle.com",
-          "knownOutletId": "houston-chronicle",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.clevescene.com/arts/touring-revival-of-the-wiz-now-at-playhouse-square-is-a-feast-of-voices-42903887",
-          "host": "clevescene.com",
-          "knownOutletId": "clevescene",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.houstonpress.com/arts/review-the-wiz-at-broadway-at-the-hobby-20371439",
-          "host": "houstonpress.com",
-          "knownOutletId": "houston-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thejewishnews.com/culture/the-wiz-returns-to-detroit-with-high-energy-revival-at-the-fisher-theatre/article_59bc82ab-b7d9-4f02-876c-d6f48db7f319.html",
-          "host": "thejewishnews.com",
-          "knownOutletId": "the-detroit-jewish-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cleveland.com/entertainment/2023/10/the-wiz-brings-the-magic-spectacle-and-power-of-the-classic-musical-to-playhouse-square-on-its-way-to-broadway.html",
-          "host": "cleveland.com",
-          "knownOutletId": "cleveland-plain-dealer",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theoaklandpress.com/2025/06/19/the-wiz-comes-home-slightly-but-successful-changed-at-the-fisher-theatre/",
-          "host": "theoaklandpress.com",
-          "knownOutletId": "the-oakland-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://pittnews.com/article/184236/arts-and-entertainment/the-wiz-takes-audiences-on-a-soulful-journey-at-the-benedum-center/",
-          "host": "pittnews.com",
-          "knownOutletId": "pittnews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://qcitymetro.com/2023/11/09/blackness-takes-center-stage-in-the-wiz-revival-an-honest-review/",
-          "host": "qcitymetro.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.capecodtimes.com/story/entertainment/2025/08/16/review-good-performances-boston-the-wiz-hurt-by-tech-problems/85674721007/",
-          "host": "capecodtimes.com",
-          "knownOutletId": "cape-cod-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.morgancountycitizen.com/entertainment/review-the-wiz-conjures-fun-for-the-entire-family-at-the-fox-theatre/article_e8ecf4d2-5238-5ed6-b72d-ad91abdecfee.html",
-          "host": "morgancountycitizen.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.bostonglobe.com/2025/08/14/arts/the-wiz-boston/",
-          "host": "bostonglobe.com",
-          "knownOutletId": "boston-globe",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.clevelandjewishnews.com/columnists/sheri_gross/despite-missing-some-magic-the-wiz-shouldn-t-be-missed/article_1c480f08-6872-11ee-9403-7fbb782d603b.html",
-          "host": "clevelandjewishnews.com",
-          "knownOutletId": "cleveland-jewish-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.daytonlocal.com/news/entertainment/ease-on-down-the-road-a-new-found-appreciation-for-the-wiz/",
-          "host": "daytonlocal.com",
-          "knownOutletId": "dayton-local",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.stlamerican.com/arts-and-entertainment/living-it-arts-and-entertainment/the-wiz-brings-black-brilliance-to-the-fabulous-fox/",
-          "host": "stlamerican.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-wiz-tour-chicago-review-20231130-p32g5ryxf5hdnifohf2tfubb4e-story.html",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.conversationswithedtracy.com/picksinsix/2023/11/30/picksinsix-review-the-wiz-broadway-in-chicago",
-          "host": "conversationswithedtracy.com",
-          "knownOutletId": "picksinsix",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.minnesotamonthly.com/general/review-a-modern-reimagining-of-the-wiz/",
-          "host": "minnesotamonthly.com",
-          "knownOutletId": "minnesota-monthly",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://hotchka.com/the-wiz-tour-review-baltimore-hippodrome",
-          "host": "hotchka.com",
-          "knownOutletId": "hotchka",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newcitystage.com/2023/12/05/revival-meeting-revival-a-review-of-the-wiz-at-broadway-in-chicago/",
-          "host": "newcitystage.com",
-          "knownOutletId": "new-city-stage",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.dailyuw.com/article/review-the-wiz-glitters-at-the-paramount-theatre-on-first-stop-on-national-tour-20260213",
-          "host": "dailyuw.com",
-          "knownOutletId": "the-daily",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.mercurynews.com/2024/01/22/review-new-take-on-the-wiz-brings-more-heat-than-heart/",
-          "host": "mercurynews.com",
-          "knownOutletId": "san-jose-mercury-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.sfchronicle.com/entertainment/article/wiz-review-golden-gate-theatre-18602807.php",
-          "host": "sfchronicle.com",
-          "knownOutletId": "san-francisco-chronicle",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-wiz/article_ec0ead2f-639e-4583-8687-91cf7b1b91b4.html",
-          "host": "nuvo.net",
-          "knownOutletId": "nuvo",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2024-02-15/review-the-wiz-revival-musical-wayne-brady-pantages-broadway",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://shepherdexpress.com/culture/theater/the-wonderful-wiz-at-the-marcus-pac/",
-          "host": "shepherdexpress.com",
-          "knownOutletId": "shepherd-express",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2026/04/theatre-review-the-wiz-at-the-national-theatre/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.tulsapeople.com/about-town/review-the-wiz-is-vibrant-vivacious-and-vocally-versatile/article_04998456-d7ad-41ba-b875-f1d2e5dd44ee.html",
-          "host": "tulsapeople.com",
-          "knownOutletId": "tulsa-people",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://freepressokc.com/the-wiz-a-magical-musical-cultural-celebration-at-civic-center/",
-          "host": "freepressokc.com",
-          "knownOutletId": "oklahoma-city-free-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
         }
       ],
       "dirOnly": [
@@ -657181,6 +656730,10 @@
         },
         {
           "host": "pstribune.com",
+          "count": 1
+        },
+        {
+          "host": "captimes.com",
           "count": 1
         }
       ],
@@ -657211,10 +656764,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ],
           "reverify": false
@@ -657245,10 +656794,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417"
             }
           ],
           "reverify": false
@@ -657290,15 +656835,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 718,
+        "count": 113,
         "byReason": {
-          "non-review-host": 77,
+          "not-http-url": 6,
+          "aggregator-internal-nav": 67,
+          "aggregator-section-root": 4,
+          "non-review-host": 21,
           "bare-host": 1,
-          "not-http-url": 118,
-          "aggregator-internal-nav": 494,
-          "aggregator-section-root": 12,
           "production-database-listing": 11,
-          "non-stage-review": 5
+          "non-stage-review": 3
         }
       },
       "dedupedVariants": [],
@@ -657306,14 +656851,6 @@
         {
           "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-wiz-broadway-revival",
           "publishDate": "2024-04-17"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-WIZ-Returns-To-Broadway-20240417",
-          "publishDate": "2024-04-17"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Pre-Broadway-THE-WIZ-Tour-Launches-What-Are-the-Critics-Saying-20231004",
-          "publishDate": "2023-10-04"
         }
       ],
       "automatedExcludedListed": 1,
@@ -657458,230 +656995,6 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2023/10/26/wiz-broadway-tryout-dc-national/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mdtheatreguide.com/2023/09/theatre-news-the-wiz-at-the-hippodrome-theatre/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.masslive.com/westfieldnews/2025/03/review-the-wiz-eases-on-into-the-bushnell.html",
-          "host": "masslive.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.baltimoresun.com/entertainment/bs-fe-the-wiz-review-20230928-62r6a5azyzcvne6tala5gl5gnm-story.html",
-          "host": "baltimoresun.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-wiz-houston-tickets-broadway-hobby-center-home-20289228.php",
-          "host": "houstonchronicle.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.clevescene.com/arts/touring-revival-of-the-wiz-now-at-playhouse-square-is-a-feast-of-voices-42903887",
-          "host": "clevescene.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.houstonpress.com/arts/review-the-wiz-at-broadway-at-the-hobby-20371439",
-          "host": "houstonpress.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thejewishnews.com/culture/the-wiz-returns-to-detroit-with-high-energy-revival-at-the-fisher-theatre/article_59bc82ab-b7d9-4f02-876c-d6f48db7f319.html",
-          "host": "thejewishnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.cleveland.com/entertainment/2023/10/the-wiz-brings-the-magic-spectacle-and-power-of-the-classic-musical-to-playhouse-square-on-its-way-to-broadway.html",
-          "host": "cleveland.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theoaklandpress.com/2025/06/19/the-wiz-comes-home-slightly-but-successful-changed-at-the-fisher-theatre/",
-          "host": "theoaklandpress.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://pittnews.com/article/184236/arts-and-entertainment/the-wiz-takes-audiences-on-a-soulful-journey-at-the-benedum-center/",
-          "host": "pittnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://qcitymetro.com/2023/11/09/blackness-takes-center-stage-in-the-wiz-revival-an-honest-review/",
-          "host": "qcitymetro.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.capecodtimes.com/story/entertainment/2025/08/16/review-good-performances-boston-the-wiz-hurt-by-tech-problems/85674721007/",
-          "host": "capecodtimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.morgancountycitizen.com/entertainment/review-the-wiz-conjures-fun-for-the-entire-family-at-the-fox-theatre/article_e8ecf4d2-5238-5ed6-b72d-ad91abdecfee.html",
-          "host": "morgancountycitizen.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.bostonglobe.com/2025/08/14/arts/the-wiz-boston/",
-          "host": "bostonglobe.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.clevelandjewishnews.com/columnists/sheri_gross/despite-missing-some-magic-the-wiz-shouldn-t-be-missed/article_1c480f08-6872-11ee-9403-7fbb782d603b.html",
-          "host": "clevelandjewishnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.daytonlocal.com/news/entertainment/ease-on-down-the-road-a-new-found-appreciation-for-the-wiz/",
-          "host": "daytonlocal.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.stlamerican.com/arts-and-entertainment/living-it-arts-and-entertainment/the-wiz-brings-black-brilliance-to-the-fabulous-fox/",
-          "host": "stlamerican.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-wiz-tour-chicago-review-20231130-p32g5ryxf5hdnifohf2tfubb4e-story.html",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.conversationswithedtracy.com/picksinsix/2023/11/30/picksinsix-review-the-wiz-broadway-in-chicago",
-          "host": "conversationswithedtracy.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.minnesotamonthly.com/general/review-a-modern-reimagining-of-the-wiz/",
-          "host": "minnesotamonthly.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://hotchka.com/the-wiz-tour-review-baltimore-hippodrome",
-          "host": "hotchka.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newcitystage.com/2023/12/05/revival-meeting-revival-a-review-of-the-wiz-at-broadway-in-chicago/",
-          "host": "newcitystage.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.dailyuw.com/article/review-the-wiz-glitters-at-the-paramount-theatre-on-first-stop-on-national-tour-20260213",
-          "host": "dailyuw.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.mercurynews.com/2024/01/22/review-new-take-on-the-wiz-brings-more-heat-than-heart/",
-          "host": "mercurynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.sfchronicle.com/entertainment/article/wiz-review-golden-gate-theatre-18602807.php",
-          "host": "sfchronicle.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-wiz/article_ec0ead2f-639e-4583-8687-91cf7b1b91b4.html",
-          "host": "nuvo.net",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2024-02-15/review-the-wiz-revival-musical-wayne-brady-pantages-broadway",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://shepherdexpress.com/culture/theater/the-wonderful-wiz-at-the-marcus-pac/",
-          "host": "shepherdexpress.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mdtheatreguide.com/2026/04/theatre-review-the-wiz-at-the-national-theatre/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.tulsapeople.com/about-town/review-the-wiz-is-vibrant-vivacious-and-vocally-versatile/article_04998456-d7ad-41ba-b875-f1d2e5dd44ee.html",
-          "host": "tulsapeople.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://freepressokc.com/the-wiz-a-magical-musical-cultural-celebration-at-civic-center/",
-          "host": "freepressokc.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -657713,7 +657026,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-26T10:54:13.002Z"
+      "computedAt": "2027-01-02T10:55:35.161Z"
     },
     {
       "showId": "the-wizard-of-oz-west-end-2024",
@@ -713523,22 +712836,20 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-02T10:03:10.034Z",
+    "at": "2027-01-02T10:55:35.161Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "oh-mary-west-end-2025",
-      "inspecting-carol-regional-2026",
-      "a-christmas-carol-regional-2026-olney-theatre-center"
+      "arias-with-a-twist-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "beetlejuice-west-end-2026"
+      "the-wiz-tour-2026"
     ],
-    "neverAuditedDueAtStart": 35,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "oh-mary-west-end-2025",
-      "computedAt": "2026-12-26T09:18:57.000Z",
-      "ageHours": 168.3
+      "showId": "arias-with-a-twist-off-broadway-2026",
+      "computedAt": "2026-12-19T10:45:09.987Z",
+      "ageHours": 336.2
     },
     "oldestDueRowAfterRun": null
   }
