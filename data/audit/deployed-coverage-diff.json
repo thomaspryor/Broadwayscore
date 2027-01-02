@@ -1,13 +1,73 @@
 {
-  "generatedAt": "2027-01-02T00:44:39.892Z",
+  "generatedAt": "2027-01-02T01:44:33.040Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 344,
-  "clean": 344,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 341,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 3
+  },
+  "shows": [
+    {
+      "showId": "the-three-musketeers-rsc-regional-2026",
+      "title": "The Three Musketeers",
+      "openingDate": "2026-12-09",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: artsdesk, thereviewshub, whatsonstage"
+        }
+      ],
+      "missingFromProd": [
+        "artsdesk",
+        "thereviewshub",
+        "whatsonstage"
+      ],
+      "localCount": 6,
+      "deployedCount": 3,
+      "firstDefectAt": "2027-01-02T01:44:29.335Z"
+    },
+    {
+      "showId": "dr-seusss-how-the-grinch-stole-christmas-the-musical-leeds-playhouse-regional-2026",
+      "title": "Dr. Seuss's How the Grinch Stole Christmas! The Musical",
+      "openingDate": "2026-11-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thereviewshub"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "thereviewshub"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2027-01-02T01:44:29.335Z"
+    },
+    {
+      "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+      "title": "Heated Rivalry: The Unauthorized Musical Parody",
+      "openingDate": "2026-05-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: front-row-center"
+        }
+      ],
+      "missingFromProd": [
+        "front-row-center"
+      ],
+      "localCount": 17,
+      "deployedCount": 16,
+      "firstDefectAt": "2027-01-02T01:44:29.335Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

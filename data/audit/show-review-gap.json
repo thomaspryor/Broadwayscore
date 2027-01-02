@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-02T00:40:43.258Z",
+  "generatedAt": "2027-01-02T01:41:37.473Z",
   "windowDays": 1095,
-  "targets": 7,
-  "auditedThisRun": 7,
-  "carriedForward": 3630,
+  "targets": 0,
+  "auditedThisRun": 0,
+  "carriedForward": 3637,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -696539,21 +696539,13 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-02T00:40:43.258Z",
+    "at": "2027-01-02T01:41:37.473Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "a-room-with-a-view-regional-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "olga-koch-fat-tom-cruise-off-broadway-2027"
-    ],
-    "neverAuditedDueAtStart": 3,
-    "oldestDueRowAtStart": {
-      "showId": "a-room-with-a-view-regional-2026",
-      "computedAt": "2026-12-18T23:18:04.098Z",
-      "ageHours": 337.3
-    },
+    "catalogueAttempted": [],
+    "neverAuditedDueAtStart": 0,
+    "oldestDueRowAtStart": null,
     "oldestDueRowAfterRun": null
   }
 }
