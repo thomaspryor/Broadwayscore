@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # BRO-10325: held on purpose, so a PR that can only be half landed stops coming back (security updates still open).
+      # Playwright changes the browser the screenshot baselines were made with: bump it by hand with new baselines.
+      - dependency-name: "playwright"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "@playwright/test"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      # tsx 4.23.16 loads a second React in component tests (BRO-9888). Later versions are offered again.
+      - dependency-name: "tsx"
+        versions: ["4.23.16"]
+    groups:
+      all-updates:
+        update-types: ["patch", "minor"]
+
+  - package-ecosystem: "github-actions"
+    # "/" covers .github/workflows; the composite actions hold their own
+    # SHA-pinned `uses:` lines (BRO-6398), so Dependabot scans them as well.
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      actions-updates:
+        patterns: ["*"]
