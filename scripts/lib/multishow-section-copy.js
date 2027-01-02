@@ -134,7 +134,7 @@ function retireWholeArticleScores(row, now) {
   if (['originalScore', 'originalScoreNormalized', 'starRating', 'originalRating'].some((k) => row[k] != null)) {
     require('./verified-original-score').applyVerifiedOriginalScore(row, null, 'read off the whole multi-show article (BRO-10470)');
   }
-  for (const k of ['assignedScore', 'bucket', 'scoreSource', 'llmScore', 'ensembleData', 'adjudicatedScore']) if (row[k] != null) row[k] = null;
+  for (const k of ['assignedScore', 'bucket', 'scoreSource', 'llmScore', 'llmMetadata', 'ensembleData', 'adjudicatedScore']) if (row[k] != null) row[k] = null;
   row.staleTextVerdictScoreParked = true;
   row.staleTextVerdictScoreParkedAt = now;
 }
