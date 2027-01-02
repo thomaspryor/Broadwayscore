@@ -1,57 +1,72 @@
 {
-  "generatedAt": "2027-01-02T03:56:29.470Z",
+  "generatedAt": "2027-01-02T07:50:24.612Z",
   "shadow": true,
-  "checkoutSha": "13231ea5f907e0d7608f751ef13d49173c755294",
-  "totalCandidates": 163,
-  "eligibleCandidates": 88,
+  "checkoutSha": "9dd7a5310cd08d8996e89f8a11602d2f37b99e9e",
+  "totalCandidates": 165,
+  "eligibleCandidates": 83,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 3,
-    "fail": 2,
-    "unverifiable": 25,
+    "pass": 2,
+    "fail": 0,
+    "unverifiable": 28,
     "generic": 0,
-    "prepassed": 3
+    "prepassed": 2
   },
   "genericVerify": [],
   "prepassed": [
     {
+      "id": "BRO-10545"
+    },
+    {
       "id": "BRO-10526"
-    },
-    {
-      "id": "BRO-10474"
-    },
-    {
-      "id": "BRO-10470"
     }
   ],
   "alreadyDone": [
     {
+      "id": "BRO-10545",
+      "verifyCmd": "node --test tests/unit/nameless-own-site-copy.test.mjs",
+      "detail": null
+    },
+    {
       "id": "BRO-10526",
       "verifyCmd": "node --test scripts/lib/show-takes.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-10474",
-      "verifyCmd": "node --test tests/unit/link-only-url-edit.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10470",
-      "verifyCmd": "node --test tests/unit/sunday-times-backfill.test.mjs",
-      "detail": null
     }
   ],
-  "failing": [
-    {
-      "id": "BRO-10537"
-    },
-    {
-      "id": "BRO-10481"
-    }
-  ],
+  "failing": [],
   "unverifiable": [
+    {
+      "id": "BRO-10557"
+    },
+    {
+      "id": "BRO-10556"
+    },
+    {
+      "id": "BRO-10555"
+    },
+    {
+      "id": "BRO-10554"
+    },
+    {
+      "id": "BRO-10552"
+    },
+    {
+      "id": "BRO-10550"
+    },
+    {
+      "id": "BRO-10548"
+    },
+    {
+      "id": "BRO-10547"
+    },
+    {
+      "id": "BRO-10546"
+    },
+    {
+      "id": "BRO-10541"
+    },
     {
       "id": "BRO-10539"
     },
@@ -105,27 +120,6 @@
     },
     {
       "id": "BRO-10492"
-    },
-    {
-      "id": "BRO-10491"
-    },
-    {
-      "id": "BRO-10483"
-    },
-    {
-      "id": "BRO-10477"
-    },
-    {
-      "id": "BRO-10476"
-    },
-    {
-      "id": "BRO-10473"
-    },
-    {
-      "id": "BRO-10472"
-    },
-    {
-      "id": "BRO-10471"
     }
   ],
   "landedButOpen": []
