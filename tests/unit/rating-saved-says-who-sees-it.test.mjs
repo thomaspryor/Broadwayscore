@@ -21,7 +21,7 @@ test('every place that saves a rating says who can see it', () => {
   for (const f of writers) {
     const src = readFileSync(f, 'utf8');
     if (OWN_WORDING[f]) { assert.match(src, OWN_WORDING[f], f); continue; }
-    const news = /saveNewReview\(\{|supabaseRestInsert\(\s*'reviews'/.test(src);
+    const news = /saveNewReview\(\{|supabaseRestInsert(?:<[^>]*>)?\(\s*'reviews'/.test(src);
     const edits = /supabaseRestUpdate(?:<[^>]*>)?\(\s*'reviews'/.test(src);
     if (news) assert.match(src, /<RatingSavedMessage(?: \/>| updated=\{| count=\{)/, `${f}: a new rating is saved without saying who can see it`);
     if (edits) assert.match(src, /<RatingSavedMessage updated/, `${f}: an edited rating is saved without saying who can see it`);
