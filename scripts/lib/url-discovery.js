@@ -22,7 +22,7 @@ const { isScrapingBeeOff } = require('./sb-switch'); // BRO-8330: global SB off 
 const sbSwitchKey = (_env, cand) => (isScrapingBeeOff() ? '' : (cand || process.env.SCRAPINGBEE_API_KEY || ''));
 const { domainMatchesExpected, setRegistryDomainAliases } = scraper;
 const { isUrlYearOutsideWindow, hasTryoutUrlMarker } = require('./content-filters');
-const { shouldRetryUndated, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
+const { shouldRetryUndated, resultsNamingShow, isEarlierStagingUrl, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
 const { isLondonMarket } = require('./venue-classification');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy');
 const { urlLooksLikeReview, isSluglessReviewUrl } = require('./review-guards');
@@ -1655,10 +1655,26 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   // gate below rejects every row), so let the fallback queries run on it too.
   // They used to run only on a literally empty answer, which skipped the
   // alternate-title / no-site / no-date retries whenever the filter was ignored.
+  const undatedRetryInput = {
+    outletId, category: showInfo.category, closingDate: showInfo.closingDate,
+    // No opening date means no year term in the query: do not retry.
+    startDate: showInfo.openingDate && (showInfo.previewsStartDate || showInfo.openingDate),
+    hasPriorRuns: !!(showInfo.priorRuns && showInfo.priorRuns.length),
+    hasDateRange: !!dateRange, callerDateRange: !!options.dateRange,
+    hasSameTitleShow: hasSameTitleShow(review.showId),
+  };
+  // BRO-10471: when a date-blind outlet can still be asked without the date filter,
+  // a page that does not name the show is no answer either.
+  const blindRetry = DATE_FILTER_BLIND_OUTLETS.includes(outletId) && shouldRetryUndated(undatedRetryInput);
   const _dropOffDomainOnly = (q, rs) => {
-    if (!isOffDomainOnlyAnswer(q, rs, domainMatchesExpected)) return rs;
-    log('    ↺ No on-domain result for the site: query — treating as empty so the fallback searches run');
-    return [];
+    if (isOffDomainOnlyAnswer(q, rs, domainMatchesExpected)) {
+      log('    ↺ No on-domain result for the site: query — treating as empty so the fallback searches run');
+      return [];
+    }
+    if (!blindRetry || !rs.length) return rs;
+    const named = resultsNamingShow(rs, [serpTitle, ...altTitles]);
+    if (named.length < rs.length) log(`    ↺ Ignoring ${rs.length - named.length} result(s) that do not name the show`);
+    return named;
   };
   results = _dropOffDomainOnly(query, results);
 
@@ -1711,14 +1727,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     // The year keyword in the query is then the disambiguator. Rule:
     // lib/serp-undated-retry.js.
     if (!results || !results.length) {
-      if (shouldRetryUndated({
-        outletId, category: showInfo.category, closingDate: showInfo.closingDate,
-        // No opening date means no year term in the query: do not retry.
-        startDate: showInfo.openingDate && (showInfo.previewsStartDate || showInfo.openingDate),
-        hasPriorRuns: !!(showInfo.priorRuns && showInfo.priorRuns.length),
-        hasDateRange: !!dateRange, callerDateRange: !!options.dateRange,
-        hasSameTitleShow: hasSameTitleShow(review.showId),
-      })) {
+      if (shouldRetryUndated(undatedRetryInput)) {
         const noDateQuery = domain
           ? `${buildSiteClause(domain)} "${serpTitle}" ${marketTerm}${yearClause}${criticClause}`
           : `"${serpTitle}" ${marketTerm}${yearClause} "${outletName}"${criticClause}`;
