@@ -1,5 +1,6 @@
 // SEO Utilities - Structured Data Schemas for Rich Search Results
 
+import { creditsForRoles } from '../../scripts/lib/compare-credits';
 import { labelRepeatsVenue, whereQuestionLabel } from '../../scripts/lib/reader-wording';
 import { ComputedShow } from './engine';
 import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel } from './venue-classification';
@@ -393,7 +394,10 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
   const director = show.creativeTeam?.find(m =>
     m.role.toLowerCase().includes('director') && !m.role.toLowerCase().includes('music')
   );
-  if (director) {
+  const coDirectors = creditsForRoles(show.creativeTeam, ['Director']);
+  if (coDirectors.length > 1) {
+    schema.director = coDirectors.map((d: { name: string }) => ({ '@type': 'Person', name: d.name }));
+  } else if (director) {
     schema.director = {
       '@type': 'Person',
       name: director.name,
