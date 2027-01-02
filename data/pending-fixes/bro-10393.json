@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10393",
   "planId": "f1c2eca8-937d-4b65-99b0-621c0f191a29",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T23:37:59.132Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "oh-mary-2024/talkinbroadway--matthew-murray.json: publishDate"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T01:05:22.917Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-2011/talkinbroadway--matthew-murray.json publishDate: \"November 14, 2011\" -> \"2011-10-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-pitmen-painters-2010/talkinbroadway--matthew-murray.json publishDate: \"December 7, 2010\" -> \"2010-09-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oh-mary-2024/talkinbroadway--matthew-murray.json publishDate: \"August 15, 2024\" -> \"2024-07-11\""
+    }
+  ],
+  "executedIn": "ci"
 }
