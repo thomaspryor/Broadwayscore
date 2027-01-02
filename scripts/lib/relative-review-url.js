@@ -11,6 +11,8 @@
  *   typo          leading space, "hhttp://", "ttps://": strip back to the real scheme
  *   schemeless    "www.x.com/..." or "variety.com/...": prefix https://
  *   doubled       an absolute url repeated after itself: keep the first copy (BRO-6981)
+ *   trailing-junk an absolute url with a stray quote, bracket, "%20" or glued outlet name after
+ *                 its .htm(l) or final slash: cut it off (BRO-10558)
  *   people        /people/<critic> profile page, not an article: needs a per-review lookup
  *   dotdot        ../reviews/... saved-page path: needs a per-review lookup
  *   other         a text fragment or path with no recoverable url: needs a per-review lookup
@@ -42,10 +44,27 @@ function collapseRepeatedUrl(url) {
   return sawRepeat ? parts[0] : null;
 }
 
+/**
+ * BRO-10558: an absolute url that ended up with text from the page it was copied from stuck to
+ * its end (".../09BOHE.html)", "...-story.html'", "...review.html%20", "...delightful.htmlGuardian").
+ * Returns the url without it, else null. Spaces and an unpaired quote are cut from any ending; a bracket,
+ * comma or glued capitalised word only right after .htm(l) or a final slash, so a real
+ * "Show_(film)" path or a query is never touched. Scan of all stored reviews: 13 hits, all junk.
+ */
+function trimTrailingUrlJunk(url) {
+  if (typeof url !== 'string' || !/^https?:\/\/[^\s/]+\/./i.test(url)) return null;
+  let t = url.replace(/(?:%20|\s)+$/, '').replace(/^([^'"]+)['"]+,?$/, '$1');
+  const m = t.match(/^([^?#()]+(?:\.html?|\/))(?:[)\],]+|(?<=\.html?)[A-Z][a-z]+)$/);
+  if (m) t = m[1];
+  return t !== url ? t : null;
+}
+
 function classifyRelativeUrl(url, outletId) {
   if (typeof url !== 'string' || !url.trim()) return { category: 'ok' };
   const doubled = collapseRepeatedUrl(url);
   if (doubled) return { category: 'doubled', fixedUrl: doubled };
+  const trimmed = trimTrailingUrlJunk(url);
+  if (trimmed) return { category: 'trailing-junk', fixedUrl: trimmed };
   if (/^https?:\/\//i.test(url)) return { category: 'ok' };
   const t = url.trim();
   if (/^https?:\/\//i.test(t)) return { category: 'typo', fixedUrl: t };
@@ -58,4 +77,4 @@ function classifyRelativeUrl(url, outletId) {
   return { category: 'other' };
 }
 
-module.exports = { classifyRelativeUrl, collapseRepeatedUrl, BWW_HOST };
+module.exports = { classifyRelativeUrl, collapseRepeatedUrl, trimTrailingUrlJunk, BWW_HOST };

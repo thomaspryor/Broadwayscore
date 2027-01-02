@@ -3205,6 +3205,8 @@ function holdsBodyForSameArticle(record, newUrl) {
  *   preserving prior behavior.
  */
 function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
+  // BRO-10558: a source page that still serves a link with text stuck to its end must not undo its repair.
+  newUrl = require('./relative-review-url').trimTrailingUrlJunk(newUrl) || newUrl;
   if (!newUrl || existingData.url === newUrl) return false;
   // Reject invalid replacement URLs (relative paths, profile pages)
   if (!newUrl.startsWith('http://') && !newUrl.startsWith('https://')) return false;

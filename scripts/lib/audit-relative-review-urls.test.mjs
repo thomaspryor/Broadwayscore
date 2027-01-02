@@ -116,3 +116,39 @@ test('invariant: collapsing a self-repeated url keeps the article; another url i
   assert.equal(urlCanonicallyChanged(`${g}${g}`, g), false);
   assert.equal(urlCanonicallyChanged(`${g}${g}`, 'https://nystagereview.com/2026/07/10/other/'), true);
 });
+
+// BRO-10558: page text stuck to the end of a link made it unopenable on the show page.
+test('classifier + invariant: text stuck to the end of a url is cut off and keeps the article', () => {
+  const { urlCanonicallyChanged } = require('./url-change-invariant.js');
+  const base = 'https://www.example.com/2002/12/09/arts/theater/09XXXX.html';
+  for (const junk of [')', "'", '%20', '%20%20', 'Guardian', '",']) {
+    assert.deepEqual(classifyRelativeUrl(base + junk, 'x'), { category: 'trailing-junk', fixedUrl: base }, junk);
+    assert.equal(urlCanonicallyChanged(base + junk, base), false, junk);
+    assert.equal(urlCanonicallyChanged(base + junk, 'https://www.example.com/2003/other.html'), true, junk);
+  }
+  // the other direction: the junk form arriving again is not a move, and must not be adopted
+  const { maybeUpgradeUrl } = require('./review-normalization.js');
+  for (const junk of [')', "'", '%20', 'Guardian']) {
+    assert.equal(urlCanonicallyChanged(base, base + junk), false, junk);
+    const rec = { outletId: 'x', url: base, assignedScore: 80, needsRefetch: true };
+    assert.equal(maybeUpgradeUrl(rec, base + junk, 'bww'), false, junk);
+    assert.equal(rec.url, base); assert.equal(rec.assignedScore, 80);
+  }
+  for (const [bad, good] of [['https://example.com/a?id=1&page=1%20%20', 'https://example.com/a?id=1&page=1'], ["https://example.com/a.html?page=all'", 'https://example.com/a.html?page=all'],
+    ['https://example.com/blog-1.18%20', 'https://example.com/blog-1.18'], ['https://example.com/a?b=rss ', 'https://example.com/a?b=rss']]) {
+    assert.equal(classifyRelativeUrl(bad, 'x').fixedUrl, good);
+  }
+  assert.equal(classifyRelativeUrl('https://www.example.com/reviews/a-show/%20', 'x').fixedUrl, 'https://www.example.com/reviews/a-show/');
+  for (const ok of [base, `${base}?ref=theater`, `${base}?x=(a)`, `${base}#:~:text=a)`, 'https://example.com/wiki/Show_(film)', 'https://example.com/a/Show_(film)/', "https://example.com/in%20Sizzling%20'Six'",
+    'https://example.com/reviews/Guardian', 'https://example.com/a.html/print', 'https://example.com/']) {
+    assert.equal(classifyRelativeUrl(ok, 'x').category, 'ok', ok);
+  }
+});
+
+test('field edit: cutting the stuck text off is accepted without proof the link is wrong', () => {
+  const { applyReviewFieldEdit } = require('./review-field-edit.js');
+  const bad = 'https://www.nytimes.com/2002/12/09/arts/theater/09XXXX.html)';
+  const res = applyReviewFieldEdit({ outletId: 'nytimes', url: bad, assignedScore: 80 }, { field: 'url', oldValue: bad, newValue: bad.slice(0, -1) }, { fixId: 'bro-10558', at: '2027-01-02T00:00:00Z' });
+  assert.equal(res.ok, true, res.reason);
+  assert.equal(res.record.assignedScore, 80);
+});

@@ -1,0 +1,126 @@
+{
+  "issueNumber": "bro-10558-c",
+  "planId": "5774d8cc-3a96-4a5f-82d5-0bfa5c34c25b",
+  "status": "pending",
+  "createdAt": "2027-01-02T12:57:36.523Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Twelve review links carry stray text at the end, so some do not open. Same articles, corrected address.",
+    "steps": [
+      "a-little-night-music-1973/nytimes--ben-brantley.json: url",
+      "all-the-way-2014/ap--unknown.json: url",
+      "an-ark-off-broadway-2026/ap--mark-kennedy.json: url",
+      "an-ark-off-broadway-2026/usatoday--elysa-gardner.json: url",
+      "book-of-mormon-2011/nytimes--ben-brantley.json: url",
+      "cabaret-1987/nypost--elisabeth-vincentelli.json: url",
+      "cymbeline-2007/nbcny--robert-kahn.json: url",
+      "funny-girl-2022/chicagotribune--chris-jones.json: url",
+      "la-boheme-2002/nytimes--ben-brantley.json: url",
+      "the-maids-off-broadway-2026/thewrap--robert-hofler.json: url",
+      "the-play-that-goes-wrong-west-end-2021/telegraph--claire-allfree.json: url",
+      "the-winslow-boy-2013/northjerseycom--robert-feldberg.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-little-night-music-1973/nytimes--ben-brantley.json",
+        "field": "url",
+        "oldValue": "http://theater.nytimes.com/2009/12/14/theater/reviews/14little.html?pagewanted=2&partner=rss&emc=rss ",
+        "newValue": "http://theater.nytimes.com/2009/12/14/theater/reviews/14little.html?pagewanted=2&partner=rss&emc=rss",
+        "description": "a-little-night-music-1973/nytimes--ben-brantley.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "all-the-way-2014/ap--unknown.json",
+        "field": "url",
+        "oldValue": "https://abcnews.go.com/Entertainment/wireStory/review-bryan-cranston-superb-22811530%20%20",
+        "newValue": "https://abcnews.go.com/Entertainment/wireStory/review-bryan-cranston-superb-22811530",
+        "description": "all-the-way-2014/ap--unknown.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-ark-off-broadway-2026/ap--mark-kennedy.json",
+        "field": "url",
+        "oldValue": "https://abcnews.go.com/Entertainment/wirestory?id=11999698&page=1%20%20",
+        "newValue": "https://abcnews.go.com/Entertainment/wirestory?id=11999698&page=1",
+        "description": "an-ark-off-broadway-2026/ap--mark-kennedy.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-ark-off-broadway-2026/usatoday--elysa-gardner.json",
+        "field": "url",
+        "oldValue": "https://www.usatoday.com/life/theater/reviews/2010-10-29-angels29_ST_N.htm%20%20",
+        "newValue": "https://www.usatoday.com/life/theater/reviews/2010-10-29-angels29_ST_N.htm",
+        "description": "an-ark-off-broadway-2026/usatoday--elysa-gardner.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-2011/nytimes--ben-brantley.json",
+        "field": "url",
+        "oldValue": "http://theater.nytimes.com/2011/03/25/theater/reviews/the-book-of-mormon-at-eugene-oneill-theater-review.html%20",
+        "newValue": "http://theater.nytimes.com/2011/03/25/theater/reviews/the-book-of-mormon-at-eugene-oneill-theater-review.html",
+        "description": "book-of-mormon-2011/nytimes--ben-brantley.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-1987/nypost--elisabeth-vincentelli.json",
+        "field": "url",
+        "oldValue": "http://nypost.com/2014/04/25/cumming-again-makes-cabaret-revival-hottest-broadway-show/\n",
+        "newValue": "http://nypost.com/2014/04/25/cumming-again-makes-cabaret-revival-hottest-broadway-show/",
+        "description": "cabaret-1987/nypost--elisabeth-vincentelli.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-2007/nbcny--robert-kahn.json",
+        "field": "url",
+        "oldValue": "http://www.nbcnewyork.com/entertainment/the-scene/cymbeline-review-sitp-rabe-321255011.html%20",
+        "newValue": "http://www.nbcnewyork.com/entertainment/the-scene/cymbeline-review-sitp-rabe-321255011.html",
+        "description": "cymbeline-2007/nbcny--robert-kahn.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-2022/chicagotribune--chris-jones.json",
+        "field": "url",
+        "oldValue": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-broadway-funny-girl-review-beanie-feldstein-20220425-tj7qdbxx7jbcnf2yrz5hzhckwm-story.html'",
+        "newValue": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-broadway-funny-girl-review-beanie-feldstein-20220425-tj7qdbxx7jbcnf2yrz5hzhckwm-story.html",
+        "description": "funny-girl-2022/chicagotribune--chris-jones.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "la-boheme-2002/nytimes--ben-brantley.json",
+        "field": "url",
+        "oldValue": "https://www.nytimes.com/2002/12/09/arts/theater/09BOHE.html)",
+        "newValue": "https://www.nytimes.com/2002/12/09/arts/theater/09BOHE.html",
+        "description": "la-boheme-2002/nytimes--ben-brantley.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-maids-off-broadway-2026/thewrap--robert-hofler.json",
+        "field": "url",
+        "oldValue": "http://www.thewrap.com/the-maids-theater-review-cate-blanchett-enters-the-camp-pantheon-wearing-alexander-mcqueen/%20",
+        "newValue": "http://www.thewrap.com/the-maids-theater-review-cate-blanchett-enters-the-camp-pantheon-wearing-alexander-mcqueen/",
+        "description": "the-maids-off-broadway-2026/thewrap--robert-hofler.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-west-end-2021/telegraph--claire-allfree.json",
+        "field": "url",
+        "oldValue": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/11106181/The-Play-That-Goes-Wrong-Duchess-Theatre-review-delightful.htmlGuardian",
+        "newValue": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/11106181/The-Play-That-Goes-Wrong-Duchess-Theatre-review-delightful.html",
+        "description": "the-play-that-goes-wrong-west-end-2021/telegraph--claire-allfree.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-winslow-boy-2013/northjerseycom--robert-feldberg.json",
+        "field": "url",
+        "oldValue": "http://www.northjersey.com/arts_entertainment/theater/228290251_Theater_review___The_Winslow_Boy__to_an_old_legal_battle.html?page=all'",
+        "newValue": "http://www.northjersey.com/arts_entertainment/theater/228290251_Theater_review___The_Winslow_Boy__to_an_old_legal_battle.html?page=all",
+        "description": "the-winslow-boy-2013/northjerseycom--robert-feldberg.json: url"
+      }
+    ]
+  }
+}

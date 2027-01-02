@@ -230,7 +230,10 @@ function urlCanonicallyChanged(existingUrl, newUrl) {
   // Lazy require — review-normalization lazy-requires this module back.
   const { normalizeUrl } = require('./review-normalization');
   if (isMalformedUrlRepair(existingUrl, newUrl, normalizeUrl)) return false;
-  return normalizeUrl(existingUrl) !== normalizeUrl(newUrl);
+  // BRO-10558: a stray quote, bracket or word stuck to the end of either url is not an article move.
+  const { trimTrailingUrlJunk } = require('./relative-review-url');
+  const clean = (u) => normalizeUrl(trimTrailingUrlJunk(u) || u);
+  return clean(existingUrl) !== clean(newUrl);
 }
 
 /**
