@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10473-b",
+  "planId": "470e4e64-d94a-4a53-936c-274f000d30fd",
+  "status": "pending",
+  "createdAt": "2027-01-02T12:55:49.852Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "red-2010 Hollywood Reporter review counted twice: credit the full-text file to Frank Scheck, mark the excerpt-only file as its duplicate",
+    "steps": [
+      "red-2010/hollywood-reporter--david-rooney.json: criticName",
+      "red-2010/hollywood-reporter--frank-scheck.json: duplicateOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "red-2010/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": null,
+        "newValue": "Frank Scheck",
+        "description": "red-2010/hollywood-reporter--david-rooney.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "red-2010/hollywood-reporter--frank-scheck.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "hollywood-reporter--david-rooney.json",
+        "description": "red-2010/hollywood-reporter--frank-scheck.json: duplicateOf"
+      }
+    ]
+  }
+}

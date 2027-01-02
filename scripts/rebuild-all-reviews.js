@@ -84,6 +84,7 @@ const {
   REVIEW_SENTENCE_SPLIT_RE, repairAbbreviationCut,
 } = require('./lib/pull-quote-guards');
 const { isRefusedQuote } = require('./lib/pull-quote-show-check'); // BRO-10401
+const { quoteContradictsVerdict } = require('./lib/quote-direction'); // BRO-10473
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpeningNight } = require('./lib/stage-latency');
 const emitExcludedStage = createExcludedStageEmitter();
@@ -795,8 +796,11 @@ const VERBOSE_EXCERPTS = process.argv.includes('--verbose');
 // isGenericQuote, trimToCompleteSentence — imported from ./lib/rebuild-helpers
 
 const NOT_A_WHOLE_SENTENCE = new Set(['parenthetical-aside', 'lowercase-fragment', 'starts-inside-quotation', 'page-chrome']);
-function selectBestExcerpt(data, showTitle) {
+function selectBestExcerpt(data, showTitle, opts = {}) {
   const showId = data.showId;
+  // BRO-10473: the score the row ships with. An automated quote saying the opposite of it is not used.
+  const verdictScore = opts.score ?? data.assignedScore ?? data.llmScore?.score ?? null;
+  const contradictsVerdict = (quote) => quoteContradictsVerdict(decodeHtmlEntities(quote), verdictScore);
 
   // Bug #10: Manually-set pullQuote always wins — human editors set this
   // deliberately and it must not be overridden by LLM or aggregator sources.
@@ -883,7 +887,7 @@ function selectBestExcerpt(data, showTitle) {
    * soft-rejected curated quote beats a raw-fullText slice.
    */
   function finish(accepted) {
-    const picked = pickExcerptCandidate({ accepted, deferred: deferred.filter((d) => !isRefusedQuote(d.excerpt, data)) });
+    const picked = pickExcerptCandidate({ accepted, deferred: deferred.filter((d) => !isRefusedQuote(d.excerpt, data) && !contradictsVerdict(d.excerpt)) });
     if (picked && (!accepted || picked !== accepted.excerpt)) {
       stats.deferredExcerptsUsed = (stats.deferredExcerptsUsed || 0) + 1;
     }
@@ -900,6 +904,12 @@ function selectBestExcerpt(data, showTitle) {
    */
   function validateExcerpt(excerpt, source, rank, abbreviationChecked = false) {
     const passed = screenExcerpt(excerpt, source, rank, abbreviationChecked);
+    const contradiction = passed && contradictsVerdict(passed);
+    if (contradiction) {
+      stats.contradictingQuotesRejected = (stats.contradictingQuotesRejected || 0) + 1;
+      console.log(`  🚫 [quote-direction] ${showId}: "${source}" ${contradiction.direction} ("${contradiction.word}", score ${verdictScore})`);
+      return null;
+    }
     // BRO-10401: the models already read this very quote and it is about another show; the next source wins.
     if (!passed || !isRefusedQuote(passed, data)) return passed;
     stats.refusedOtherShowQuotes = (stats.refusedOtherShowQuotes || 0) + 1;
@@ -1548,7 +1558,7 @@ function finalizePullQuote(data, showTitle, showStatus, opts = {}) {
   // this record (markPullQuoteSettled), so the copy + migrate + re-tier below would repeat the costliest work of
   // the rebuild. The shortcut holds only while every field is the value it had at that tier step: a later heal that
   // puts fullText back or sets a tier (showNotMentioned clears, wrong-author stubs) sends the record down the full path.
-  if (opts.settled === true && isPullQuoteSettled(data)) { stats.pullQuoteSettled = (stats.pullQuoteSettled || 0) + 1; return finishPullQuote(selectBestExcerpt({ ...data }, showTitle)); }
+  if (opts.settled === true && isPullQuoteSettled(data)) { stats.pullQuoteSettled = (stats.pullQuoteSettled || 0) + 1; return finishPullQuote(selectBestExcerpt({ ...data }, showTitle, opts)); }
   if (opts.settled === true) stats.pullQuoteResettled = (stats.pullQuoteResettled || 0) + 1;
   // BRO-7505: the rebuild migrates a file (applyScoreRelevantMigrations: garbageFullText recovery etc.) BEFORE it
   // reaches here. Applied here too, on a copy, so callers holding an un-migrated file (backfill, live-data test)
@@ -1558,7 +1568,7 @@ function finalizePullQuote(data, showTitle, showStatus, opts = {}) {
   // garbageFullText here would put that text back into the quote.
   const migrated = { ...data };
   pullQuotePrelude(migrated);
-  return finishPullQuote(selectBestExcerpt(migrated, showTitle));
+  return finishPullQuote(selectBestExcerpt(migrated, showTitle, opts));
 }
 
 /**
@@ -6472,7 +6482,7 @@ const processShowBody = (showId) => {
         })(),
         // The critic's rating, only when it drove or anchored the score (never when it wasn't used for scoring).
         originalRating: displayedOriginalRating(source, data),
-        pullQuote: finalizePullQuote(data, showTitleMap[showId], showStatusMap[showId], { settled: true }),
+        pullQuote: finalizePullQuote(data, showTitleMap[showId], showStatusMap[showId], { settled: true, score }),
         dtliThumb: data.dtliThumb || null,
         bwwThumb: data.bwwThumb || null,
         contentTier: data.contentTier || 'none',
