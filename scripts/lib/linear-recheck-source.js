@@ -35,6 +35,7 @@
 'use strict';
 
 const { sortedCommentRecords } = require('./linear-dispatch.js');
+const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 // The one place that names Linear's terminal state TYPES (BRO-2466) — see
 // that file's header for why re-hardcoding this list is the drift trap it
 // exists to prevent (a past incident: a terminal type added there and missed
@@ -82,10 +83,26 @@ const EXCLUDED_STATE_TYPES = TERMINAL_STATE_TYPES;
 // raises. No recency filter, for the same reason: a stamp stays due forever.
 const STAMP_KEYWORD = 'RECHECK-AFTER';
 
+// BRO-10394: the board archives Done cards after 48h and issues() hides them,
+// so a stamp dated further out never came due. The stamped pass includes
+// archived cards, bounded two ways: Linear only returns cards completed in the
+// last STAMPED_LOOKBACK (the page cap holds), and an archived card is kept only
+// while its date is ahead or at most ARCHIVED_DUE_DAYS old, so a backlog of
+// ~800 long-past stamps cannot crowd newly due ones out of the nightly limit.
+const STAMPED_LOOKBACK = '-P120D';
+const ARCHIVED_DUE_DAYS = 14;
+
+function keepStampedDone(node, card, now) {
+  if (!node.archivedAt) return true;
+  const due = parseRecheckAfterFromCard(card);
+  return due != null && due >= now - ARCHIVED_DUE_DAYS * 86400000;
+}
+
 function buildRecheckCandidatesQuery(mode) {
   const stamped = mode === 'stamped-done';
   const stateFilter = stamped
     ? `state: { type: { eq: "completed" } }
+        completedAt: { gte: "${STAMPED_LOOKBACK}" }
         or: [
           { description: { contains: ${JSON.stringify(STAMP_KEYWORD)} } }
           { comments: { some: { body: { contains: ${JSON.stringify(STAMP_KEYWORD)} } } } }
@@ -102,7 +119,7 @@ function buildRecheckCandidatesQuery(mode) {
   return `query($teamKey: String!, $after: String) {
     issues(
       first: ${PAGE_SIZE}
-      after: $after
+      after: $after${stamped ? '\n      includeArchived: true' : ''}
       filter: { team: { key: { eq: $teamKey } }, ${stateFilter} }
     ) {
       nodes {
@@ -111,6 +128,7 @@ function buildRecheckCandidatesQuery(mode) {
         description
         updatedAt
         completedAt
+        archivedAt
         state { name type }
         # 50, matching linear-dispatch.js's buildIssueQuery cap (BRO-2543) —
         # not unlimited: a card with more comments than this can still lose an
@@ -240,7 +258,7 @@ async function fetchCandidatePages(client, opts, mode) {
     if (!conn) break;
     for (const node of conn.nodes || []) {
       const card = mapIssueToCard(node);
-      if (card) cards.push(card);
+      if (card && (mode !== 'stamped-done' || keepStampedDone(node, card, now()))) cards.push(card);
     }
     if (!conn.pageInfo || !conn.pageInfo.hasNextPage) break;
     after = conn.pageInfo.endCursor;
@@ -389,6 +407,8 @@ module.exports = {
   fetchLinearIssuesByIdentifier,
   EXCLUDED_STATE_TYPES,
   STAMP_KEYWORD,
+  STAMPED_LOOKBACK,
+  ARCHIVED_DUE_DAYS,
   ATTEMPT_TIMEOUT_MS,
   MAX_ATTEMPTS,
   DEADLINE_MS,
