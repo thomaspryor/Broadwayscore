@@ -279,7 +279,8 @@ const NYT_OPINION_TEASER_OPENERS = [
   'Richard White on why high-speed rail',
 ];
 // Every paragraph after the opener must be a one-liner too, so prose that quotes one of these is never cut.
-const NYT_OPINION_TEASER_TAIL_RE = new RegExp(`\\n\\s*\\n(?:${NYT_OPINION_TEASER_OPENERS.join('|')})[^\\n]{0,220}(?:\\n\\s*\\n[^\\n]{1,260}){0,3}\\s*$`);
+// The lookbehind starts the match once per blank run, so a page full of empty lines stays fast.
+const NYT_OPINION_TEASER_TAIL_RE = new RegExp(`(?<=\\S)(?=[^\\S\\n]*\\n[^\\S\\n]*\\n)\\s+(?:${NYT_OPINION_TEASER_OPENERS.join('|')})[^\\n]{0,220}(?:\\n\\s*\\n[^\\n]{1,260}){0,3}\\s*$`);
 
 // Site footers that follow the article on one outlet (BRO-5859). Also in
 // HIGH_CONFIDENCE_JUNK_PATTERNS; stripSiteChrome applies only these.
