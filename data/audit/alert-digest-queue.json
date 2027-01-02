@@ -374,5 +374,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-02T13:22:32.099Z"
+  },
+  {
+    "conditionKey": "land:land/stalled-jan2",
+    "title": "Landing blocked: scripts-lib-tests red on land/stalled-jan2",
+    "description": "land.yml did not land land/stalled-jan2: the scripts-lib-tests gate went red at e0a7d43e2b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53303688659",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/stalled-jan2"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "e0a7d43e2b5c30164308251bba474aa5b9eb489c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53303688659"
+      }
+    ],
+    "queuedAt": "2027-01-02T14:19:37.202Z"
   }
 ]
