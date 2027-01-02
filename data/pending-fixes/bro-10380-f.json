@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10380-f",
   "planId": "313eb0f9-74a1-4735-bc6c-c026d6899106",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T02:41:14.725Z",
   "afterPlan": "bro-10380-e",
   "submitter": {
@@ -123,5 +123,69 @@
         "description": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json: expectedCritic"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T06:22:23.847Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-totality-of-all-things-regional-2024/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-totality-of-all-things-regional-2024/around-the-town-chicago--frank-meccia.json extractedByline: \"Jacob Davis\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-totality-of-all-things-regional-2024/around-the-town-chicago--frank-meccia.json expectedCritic: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "viva-la-mort-regional-2024/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "viva-la-mort-regional-2024/around-the-town-chicago--frank-meccia.json extractedByline: \"Jacob Davis\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "viva-la-mort-regional-2024/around-the-town-chicago--frank-meccia.json expectedCritic: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-bitter-earth-regional-2023/around-the-town-chicago--julia-w-rath.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-bitter-earth-regional-2023/around-the-town-chicago--julia-w-rath.json extractedByline: \"Jacob Davis\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-bitter-earth-regional-2023/around-the-town-chicago--julia-w-rath.json expectedCritic: \"Julia W. Rath\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json misattributedFullText: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json extractedByline: \"Frank Meccia\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jersey-boys-tour-2026/around-the-town-chicago--frank-meccia.json expectedCritic: \"Unknown\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
