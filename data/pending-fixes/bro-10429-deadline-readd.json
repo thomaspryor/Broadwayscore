@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-10429-deadline-readd",
+  "planId": "2a602d15-49b1-45f4-a4f3-b15e5844d8d6",
+  "status": "pending",
+  "createdAt": "2027-01-02T07:59:15.442Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove five Deadline files carrying page-wide verdicts so each review can be added again clean",
+    "steps": [
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "uncle-vanya-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "patriots-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-outsiders-2024/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "purpose-2025/deadline--greg-evans.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "redwood-2025/deadline--greg-evans.json"
+      }
+    ]
+  }
+}
