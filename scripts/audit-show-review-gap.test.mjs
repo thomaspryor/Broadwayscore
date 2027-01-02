@@ -1453,7 +1453,7 @@ test('BRO-7116 alertUncollected ignores census-tagged rows and keeps aggregator-
 test('BRO-7116 the opening-window alert loop counts through alertUncollected, never the census-aware count', () => {
   const src = fs.readFileSync(new URL('./audit-show-review-gap.js', import.meta.url), 'utf8');
   const loop = src.slice(src.indexOf('openingWindowConditionKey(r.showId);\n'));
-  assert.match(loop.slice(0, 600), /const uncollected = alertUncollected\(r\)/);
+  assert.match(loop.slice(0, 600), /const uncollected = alertUncollected\(withoutCollected\(r, holdsLiveUrl\)\)/);
 });
 
 // BRO-9124: a roundup auditShow skips as another show's (BRO-8524, >=80% of >=2 URLs live there)

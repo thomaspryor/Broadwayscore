@@ -7,9 +7,14 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // tests pass their own shows
+process.env.REVIEW_TEXTS_DIR = mkdtempSync(path.join(tmpdir(), 'roundup-gap-')); // read when the script loads
 const { planRoundupGapAlerts, showCoversUrl, openingWindowClearedKeys, isInVerdictWindow } = require('../../scripts/audit-show-review-gap.js');
 
 const NOW = Date.parse('2026-09-29T06:40:00Z');
@@ -90,7 +95,7 @@ test('Verdict lookup window: opened within 30 days (or opening tomorrow)', () =>
 // BRO-10565: La Fanciulla del West alerted on the NYT review the site already showed, from a row
 // computed a minute after another pipeline saved it and then carried into the next run.
 test('a listed review the show now holds live is not a gap; a flagged, empty or missing one still is', () => {
-  const show = { id: result().showId, category: 'broadway', openingDate: '2026-09-28', status: 'open' };
+  const show = { id: 'gap-held-fixture-2026', category: 'broadway', openingDate: '2026-09-28', status: 'open' };
   const url = (n) => `https://www.nytimes.com/2026/09/28/theater/${n}.html`;
   const file = (n, extra) => ({
     showId: show.id, outletId: 'nytimes', outlet: 'The New York Times', criticName: 'A Critic', publishDate: '2026-09-28',
@@ -98,7 +103,7 @@ test('a listed review the show now holds live is not a gap; a flagged, empty or 
   });
   const files = [file('held'), file('flagged', { wrongProduction: true }), { showId: show.id, outletId: 'nytimes', url: url('empty') }];
   const holdsLiveUrl = (_id, u) => showCoversUrl(show, u, [show], { loadFiles: () => files });
-  const row = (n) => result({ aggregatorArticles: ['https://playbill.com/a'], missing: [{ url: url(n), host: 'nytimes.com' }] });
+  const row = (n) => result({ showId: show.id, aggregatorArticles: ['https://playbill.com/a'], missing: [{ url: url(n), host: 'nytimes.com' }] });
   const plan = (n, opts) => planRoundupGapAlerts([row(n)], false, NOW, opts);
   assert.equal(plan('held').alert.length, 1, 'without the check the stale row alerts');
   assert.deepEqual(plan('held', { holdsLiveUrl }), { alert: [], resolve: [show.id] });
