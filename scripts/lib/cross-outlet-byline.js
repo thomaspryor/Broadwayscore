@@ -47,7 +47,7 @@ function namesOnPage(read, dataAuthors, team = []) {
   if (read.criticName && ['outlet-rule', 'printed-credit'].includes(read.source)) return { names: [read.criticName], only: read.criticName };
   const seen = read.bylineConflict && read.bylineConflict.visible; // printed on the page, and not who its data names
   const names = [read.criticName, seen, ...data].filter(Boolean);
-  return { names, only: seen ? null : read.criticName || (data.length === 1 ? data[0] : null) };
+  return { names, only: seen || data.length > 1 ? null : read.criticName || (data.length === 1 ? data[0] : null) };
 }
 
 /** Tried within the last 20 h: the next run must be another day's page, not the same failure again. A page that was read but
@@ -69,6 +69,17 @@ function shortForm(short, full) {
 /** A house name never replaces a person, and a page printing it does not prove it is the writer: The Reviews Hub signs some pages "The Reviews Hub - London" and names the writer below. */
 const GROUP_NAME = /^the\s/i;
 
+/** A label ("Posted By:"), an initial or a site's own name is no critic. The same tests applyPageByline makes, for every way a name is written here. */
+function isPersonName(name) {
+  const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
+  return !isJunkCriticName(name) && isPlausiblePersonName(name) && require('./content-quality').isValidAuthorName(name)
+    && !require('./review-file-writer').isOutletRegistryName(name);
+}
+
+/** The article itself prints the credited name: a news story that carries the review further down has other authors
+ *  (Patrick Marmion's Slave Play review in the Daily Mail, under a showbiz report). Such a page confirms nobody else. */
+const printsCredit = (d, pageText) => isPersonName(d.criticName) && flat(d.criticName).trim().includes(' ') && flat(pageText).includes(flat(d.criticName));
+
 /**
  * @param {object} d the review record
  * @param {{names: string[], only: string|null}|null} page what namesOnPage read, null when the page gave nothing
@@ -79,7 +90,7 @@ const GROUP_NAME = /^the\s/i;
  */
 function decide(d, page, suspect) {
   if (page && !GROUP_NAME.test(d.criticName || '') && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
-  if (page && page.only && !shortForm(page.only, d.criticName) && !GROUP_NAME.test(page.only)) return 'correct';
+  if (page && page.only && isPersonName(page.only) && !shortForm(page.only, d.criticName) && !GROUP_NAME.test(page.only)) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
   return sameSubject(d) && ['unread', 'unverifiable'].includes(before.result) ? 'unverifiable' : 'retry';
@@ -261,4 +272,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, retire, bothWays };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, printsCredit, isPersonName, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, retire, bothWays };

@@ -85,6 +85,7 @@ async function readPage(d, show, { paid = false, fetchPage = require('./lib/scra
   const read = require('./lib/page-byline-for-show').readPageBylineForShow({ html, text, url: d.url, outletId: d.outletId, excludeNames: team, publishDate: d.publishDate });
   const page = B.namesOnPage(read, require('./lib/page-critic-mismatch').pageAuthors(html), team);
   if (!page.names.length) return none('the page names nobody');
+  if (page.only && !['outlet-rule', 'printed-credit'].includes(read.source) && B.printsCredit(d, text)) return { page: { ...page, only: null }, why: 'the article prints the credited name too' };
   const mayCorrect = match === 'text' && own === true;
   return { page: mayCorrect ? page : { ...page, only: null }, why: mayCorrect ? 'the page names several people' : `the page names ${page.names[0]}, and ${match === 'text' ? 'the outlet has no known site' : 'no stored text proves it is this review'}` };
 }

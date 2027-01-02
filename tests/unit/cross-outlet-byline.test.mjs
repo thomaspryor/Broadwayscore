@@ -177,8 +177,8 @@ test('a critic\'s stray review for an outlet in a year spent at another is liste
 
 test("a page that shortens the credited name settles nothing and never replaces it (Mildly Bitter's 'Nicole S')", () => {
   const d = review({ criticName: 'Nicole Serratore' });
-  for (const n of ['Nicole S', 'Nicole S.', 'Nicole', 'Serratore']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'retry', n);
-  for (const n of ['Nicole T', 'Nick S', 'Nicole Smith', 'S']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'correct', n);
+  for (const n of ['Nicole S', 'Nicole S.', 'Nicole', 'Serratore', 'S']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'retry', n);
+  for (const n of ['Nicole T', 'Nick S', 'Nicole Smith']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'correct', n);
 });
 
 test('a doubt the page already settled is not read again', () => {
@@ -303,4 +303,17 @@ test('a name held by a second file is tried again in the next run, a page that f
   const stamped = (why) => B.apply(d, 'refused', at, why);
   assert.equal(B.tooSoon(stamped('the page names Jackson McHenry: named-file-exists'), now), false);
   assert.equal(B.tooSoon(stamped('the page names Ltr: implausible-name'), now), true);
+});
+
+test('a label is no critic, and a news story that carries the review further down names nobody else (Maryland Theatre Guide, Daily Mail)', async () => {
+  const d = review({ criticName: 'Teniola Ayoola' });
+  for (const n of ['Posted By', 'Staff', 'Time Out']) assert.equal(B.decide(d, { names: [n], only: n }, false), 'keep', n);
+  assert.equal(B.namesOnPage({ criticName: 'Charlotte Dean', source: 'json-ld' }, ['Charlotte Dean', 'Adam Levy']).only, null);
+  assert.equal(B.namesOnPage({ criticName: 'Linda Emmanuel', source: 'printed-credit' }, ['Michael Holland', 'Staff Reporter']).only, 'Linda Emmanuel');
+  const body = 'Slave Play is a long and troubling evening about three couples and their weekend of therapy. '.repeat(12);
+  const read = async (author, extra) => (await readPage(
+    review({ outletId: 'vulture', criticName: 'Patrick Marmion', url: 'https://www.vulture.com/2024/07/slave-play.html', fullText: body }), { title: 'Slave Play' },
+    { registry: { outlets: { vulture: { domain: 'vulture.com' } } }, fetchPage: async () => ({ content: `<html><head><script type="application/ld+json">{"@type":"NewsArticle","author":{"@type":"Person","name":"${author}"}}</script></head><body><article><p>${extra}</p><p>${body}</p></article></body></html>` }) })).page;
+  assert.equal((await read('Charlotte Dean', 'The play opened in London last night.')).only, 'Charlotte Dean');
+  assert.equal((await read('Charlotte Dean', 'Patrick Marmion was there for us and gives his verdict.')).only, null);
 });

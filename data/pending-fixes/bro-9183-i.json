@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9183-i",
+  "planId": "d7b167a1-7e5f-463c-906a-c044ea2d4630",
+  "status": "pending",
+  "createdAt": "2027-01-02T01:29:15.337Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two reviews get their critic back: The Sound of Music tour (Maryland Theatre Guide) is Teniola Ayoola's and Slave Play (Daily Mail) is Patrick Marmion's",
+    "steps": [
+      "the-sound-of-music-tour-2025/maryland-theatre-guide--teniola-ayoola.json: criticName",
+      "slave-play-west-end-2024/daily-mail--patrick-marmion.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/maryland-theatre-guide--teniola-ayoola.json",
+        "field": "criticName",
+        "oldValue": "Posted By",
+        "newValue": "Teniola Ayoola",
+        "description": "the-sound-of-music-tour-2025/maryland-theatre-guide--teniola-ayoola.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "slave-play-west-end-2024/daily-mail--patrick-marmion.json",
+        "field": "criticName",
+        "oldValue": "Charlotte Dean",
+        "newValue": "Patrick Marmion",
+        "description": "slave-play-west-end-2024/daily-mail--patrick-marmion.json: criticName"
+      }
+    ]
+  }
+}
