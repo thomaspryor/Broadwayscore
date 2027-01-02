@@ -70,6 +70,10 @@ function readAppTestLease(directory, leaseFile = path.join(os.homedir(), '.bsc-m
   } catch { return null; } // missing or corrupt budget: retain normal alert behavior
 }
 
+// BRO-9661: 11.3 GiB of loose git objects hid behind a cleanup that failed every
+// night, and neither script the cards name looks inside .git.
+const GIT_STEP = '`git -C ~/Broadwayscore count-objects -vH`: `size` is what the nightly git cleanup has not packed yet. Over about 4 GiB, read `node scripts/mac-resilience-guard.js --gc-health`, then run `node scripts/mac-resilience-guard.js --gc-now`.';
+
 const filedRecently = (state, nowMs) => {
   const ms = Date.parse(state && state.filedAt);
   return Number.isFinite(ms) && nowMs - ms < REFILE_MS;
@@ -116,7 +120,8 @@ function cardArgs({ free, floorGb, swapNote = '' }) {
     'Find what grew and fix the cause:',
     '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
     '2. `node scripts/lib/reap-stale-tmp.js --dry-run` does the same for /private/tmp.',
-    '3. Free space only through those two scripts. If one keeps something it should not, fix its rule. Never delete uncommitted or unpushed work.',
+    `3. ${GIT_STEP}`,
+    '4. Free space only through those scripts. If one keeps something it should not, fix its rule. Never delete uncommitted or unpushed work.',
     '',
     'Background and past causes: BRO-9646, BRO-9627, BRO-8526, BRO-8178.',
     '',
@@ -136,8 +141,9 @@ function blockedCardArgs({ free, since, swapNote = '' }) {
     ...(swapNote ? ['', swapNote] : []),
     '',
     '1. The newest skipped run logs what it needed and who held it: `gh run list -R ' + APP_REPO + ' -w mac-runner-heartbeat.yml`, then `gh run view <id> -R ' + APP_REPO + ' --log`.',
-    '2. If free space is the problem: `bash scripts/gc-merged-worktrees.sh --dry-run` and `node scripts/lib/reap-stale-tmp.js --dry-run` list what is kept and why. Free space only through those scripts.',
-    '3. If the leases are the problem, too many Mac jobs run at once. Do not lower the build budget or the floors without a measured peak.',
+    '2. If free space is the problem: `bash scripts/gc-merged-worktrees.sh --dry-run` and `node scripts/lib/reap-stale-tmp.js --dry-run` list what is kept and why. Free space only through those scripts and the next one.',
+    `3. ${GIT_STEP}`,
+    '4. If the leases are the problem, too many Mac jobs run at once. Do not lower the build budget or the floors without a measured peak.',
     '',
     'Background and past causes: BRO-9649, BRO-9627.',
     '',

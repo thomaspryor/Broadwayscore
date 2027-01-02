@@ -2,6 +2,11 @@
 // process shapes from the 2026-11-29 20:2x storm on the Mac Studio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const lib = require('./mac-resilience.js');
@@ -146,4 +151,67 @@ test('planStaleLockRemovals: only empty *.lock files >=24h old', () => {
   assert.deepEqual(lib.planStaleLockRemovals(c, now).map((x) => x.path),
     ['.git/logs/refs/remotes/origin/land/x.lock', '.git/worktrees/wt/index.lock']);
   assert.deepEqual(lib.planStaleLockRemovals(null, now), []);
+});
+
+// BRO-9661: the nightly gc was killed at the memory cap four nights running and nobody was told.
+test('gcArgs: the pack mapping is bounded, well under the memory cap', () => {
+  const args = lib.gcArgs('/r');
+  const mb = (key) => {
+    const v = args.find((a) => a.startsWith(`${key}=`));
+    assert.ok(v, `${key} is set (unset means git maps the whole pack)`);
+    const m = /=(\d+)m$/.exec(v);
+    assert.ok(m, `${v} is in megabytes`);
+    return +m[1];
+  };
+  assert.ok(mb('core.packedGitLimit') <= 1024);
+  assert.ok(mb('core.packedGitWindowSize') <= mb('core.packedGitLimit'));
+  assert.deepEqual(args.slice(-2), ['gc', '--quiet']);
+  assert.ok(lib.isRepackish(`/usr/bin/git ${args.join(' ')}`), 'the storm reaper still recognises and counts it');
+});
+
+test('a gc failing two nights in a row is filed once; a success clears it', () => {
+  const T = Date.parse('2026-12-30T08:00:00Z');
+  const DAY = 24 * 3600 * 1000;
+  const fail = (prev, nowMs) => lib.gcRecord(prev, { ok: false, error: 'memory 7.18 GB > 6.00 GB cap', nowMs });
+  let rec = lib.gcRecord(null, { ok: true, nowMs: T - DAY });
+  rec = fail(rec, T);
+  assert.deepEqual(lib.gcReposToFile({ '/r': rec }, T), [], 'one bad night is not filed');
+  rec = fail(rec, T + DAY);
+  assert.deepEqual(lib.gcReposToFile({ '/r': rec, '/ok': { failures: 0 } }, T + DAY), ['/r']);
+  const filed = { ...rec, filedAt: new Date(T + DAY).toISOString() };
+  assert.deepEqual(lib.gcReposToFile({ '/r': fail(filed, T + 2 * DAY) }, T + 2 * DAY), [], 'not again the next night');
+  assert.deepEqual(lib.gcReposToFile({ '/r': filed }, T + 9 * DAY), ['/r'], 'again after a week');
+  const cleared = lib.gcRecord(filed, { ok: true, nowMs: T + 3 * DAY });
+  assert.deepEqual(cleared, { lastOkAt: new Date(T + 3 * DAY).toISOString(), failures: 0 });
+  const notes = lib.gcCardArgs({ '/r': rec }, ['/r']).at(-1);
+  assert.match(notes, /\/r: failed 2 nights in a row, last success 2026-12-29.*7\.18 GB/);
+  assert.match(notes, /^VERIFY: node scripts\/mac-resilience-guard\.js --gc-health$/m);
+});
+
+test('the worker runs gcArgs, records the result and files: a killed gc ends in exit 1 from --gc-health', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-health-'));
+  try {
+    const guard = fileURLToPath(new URL('../mac-resilience-guard.js', import.meta.url));
+    const run = (arg, repos) => spawnSync(process.execPath, [guard, arg],
+      { env: { PATH: process.env.PATH, HOME: home, MAC_RESILIENCE_REPOS: repos }, encoding: 'utf8', timeout: 60000 });
+    const repo = path.join(home, 'repo');
+    assert.equal(spawnSync('git', ['init', '-q', repo]).status, 0);
+    const bad = path.join(home, 'not-a-repo');
+    fs.mkdirSync(bad);
+    assert.equal(run('--gc-health', repo).status, 3);
+    if (!fs.existsSync('/usr/bin/nice')) return;
+    const first = run('--gc-worker', `${repo}:${bad}`);
+    assert.equal(first.status, 0, first.stderr);
+    const health = run('--gc-health', repo);
+    assert.equal(health.status, 0, health.stdout);
+    assert.match(health.stdout, /ok .*not-a-repo.*failures in a row 1 \(.*not a git repository/);
+    assert.match(health.stdout, /ok .*\/repo: last success 20/);
+    // The second failure is the one that files: stop before the network by marking it filed.
+    const file = path.join(home, 'Library', 'Application Support', 'broadwayscore', 'mac-resilience-gc-results.json');
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    saved[bad].filedAt = new Date().toISOString();
+    fs.writeFileSync(file, JSON.stringify(saved));
+    run('--gc-worker', bad);
+    assert.equal(run('--gc-health', repo).status, 1);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });

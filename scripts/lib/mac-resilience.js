@@ -196,6 +196,62 @@ function gcDue({ lastGcMs, nowMs, localHour, minGapMs = 20 * HOUR }) {
   return nowMs - lastGcMs >= minGapMs;
 }
 
+/**
+ * Arguments for the nightly gc of one repo. BRO-9661: git maps whole pack files
+ * into memory by default, and mapped pages count as RSS. Once the main repo's
+ * pack reached 4.6 GiB the gc crossed the guard's 6 GB cap and was killed every
+ * night from 2026-12-29, leaving 11.3 GiB of loose objects. The two packedGit
+ * limits bound the mapping: same repo, 4.7 GB peak instead of 7.5 and it finishes.
+ */
+function gcArgs(repo) {
+  return ['-C', repo,
+    '-c', 'gc.auto=0', '-c', 'pack.threads=2', '-c', 'pack.windowMemory=512m',
+    '-c', 'pack.deltaCacheSize=128m',
+    '-c', 'core.packedGitWindowSize=32m', '-c', 'core.packedGitLimit=512m',
+    'gc', '--quiet'];
+}
+
+const GC_FAILURES_TO_FILE = 2; // one bad night can be a busy Mac; two in a row is not
+const GC_REFILE_MS = 7 * 24 * HOUR;
+
+/** Record of one repo after a gc ({lastOkAt?, failures, lastError?, filedAt?}). */
+function gcRecord(prev, { ok, error, nowMs }) {
+  const at = new Date(nowMs).toISOString();
+  if (ok) return { lastOkAt: at, failures: 0 };
+  return { ...(prev || {}), failures: ((prev && prev.failures) || 0) + 1, lastError: String(error || 'failed').slice(0, 300), lastFailedAt: at };
+}
+
+const gcFailing = (rec) => Boolean(rec) && rec.failures >= GC_FAILURES_TO_FILE;
+
+/** Repos whose gc failed GC_FAILURES_TO_FILE times in a row and have no recent card. */
+function gcReposToFile(records, nowMs) {
+  return Object.keys(records || {}).filter((repo) => {
+    const rec = records[repo];
+    const filed = Date.parse(rec && rec.filedAt);
+    return gcFailing(rec) && !(Number.isFinite(filed) && nowMs - filed < GC_REFILE_MS);
+  });
+}
+
+/** linear-brain.js arguments for the card about repos whose gc keeps failing. */
+function gcCardArgs(records, repos) {
+  const notes = [
+    'The nightly git cleanup on the Mac Studio keeps failing, so loose git objects pile up (2 to 3 GiB a day in the main repo) until app simulator tests are refused for lack of disk:',
+    ...repos.map((r) => `- ${r}: failed ${records[r].failures} nights in a row, last success ${records[r].lastOkAt || 'not recorded'}, last error: ${records[r].lastError}`),
+    '',
+    '1. `~/Library/Logs/mac-resilience-gc.log` has every run. `git -C <repo> count-objects -vH` shows what is waiting (`size`).',
+    '2. Fix the cause in `gcArgs` (scripts/lib/mac-resilience.js) or `runCappedGc` (scripts/mac-resilience-guard.js). Do not raise the memory cap without a measured peak.',
+    '3. Then run it: `node scripts/mac-resilience-guard.js --gc-now`.',
+    '',
+    'Background: BRO-9661, BRO-8530.',
+    '',
+    '## Acceptance criteria',
+    'VERIFY: node scripts/mac-resilience-guard.js --gc-health',
+  ].join('\n');
+  return ['create', 'Nightly git cleanup keeps failing on the Mac Studio', '--priority', '2', '--dispatch',
+    '--mac-only', 'git repositories and disk on the Mac Studio: only a session there can see or clean them',
+    '--condition-key', 'mac-git-gc-failing', '--source', 'mac-resilience-guard', '--notes', notes];
+}
+
 const STALE_LOCK_MIN_AGE_MS = 24 * HOUR;
 
 /** BRO-8617: which git *.lock candidates ({path,size,mtimeMs}) are stale: empty and >=24h old. Caller still checks lsof. */
@@ -217,4 +273,9 @@ module.exports = {
   latestSlotInWindow,
   catchUpPlan,
   gcDue,
+  gcArgs,
+  gcRecord,
+  gcFailing,
+  gcReposToFile,
+  gcCardArgs,
 };
