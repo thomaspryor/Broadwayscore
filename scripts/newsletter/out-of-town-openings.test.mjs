@@ -62,25 +62,42 @@ function runGenerator(weekStart, extraEnv = {}) {
   return { meta, html };
 }
 
+// The section lists at most five shows, best score first, and counts the rest in a "See N more out-of-town
+// openings" link (BEYOND_NYC_MAX). Which shows make the five changes whenever a regional review is added for
+// that week, so no test here may expect one named show in the list (BRO-10537: 15 shows by January 2027).
+const outOfTownShows = (meta) => meta.openingShows.filter((s) => s.category === 'regional');
+const moreCount = (html) => Number(html.match(/See (\d+) more out-of-town opening/)?.[1] ?? 0);
+
 test('broadway edition renders Out of Town section for the week a regional show is first reviewed', () => {
   const { meta, html } = runGenerator(FIRST_REVIEW_WEEK);
 
   const section = meta.sections.find((s) => s.name === 'out-of-town-openings');
   assert.ok(section, 'expected an out-of-town-openings section entry');
   assert.equal(section.fired, true, `expected out-of-town-openings to fire; skipReason=${section.skipReason}`);
-
   assert.ok(html.includes('Out of Town'), 'expected the "Out of Town" section heading in the rendered HTML');
-  assert.ok(html.includes(SHOW_TITLE), `expected ${SHOW_TITLE} to render in the body`);
 
-  const openingRef = meta.openingShows.find((s) => s.id === SHOW_ID);
-  assert.ok(openingRef, `expected ${SHOW_ID} in meta.openingShows (lede/completeness gates read this list)`);
+  // meta.openingShows is the list the lede/completeness gates read: every show in it must be on the page.
+  const listed = outOfTownShows(meta);
+  assert.ok(listed.length > 0, 'expected regional shows in meta.openingShows');
+  for (const show of listed) assert.ok(html.includes(`/show/${show.slug}`), `expected ${show.id} to render in the body`);
+
+  // The pinned show is a candidate that week: leaving it out must shorten the section by exactly one.
+  const without = runGenerator(FIRST_REVIEW_WEEK, { NEWSLETTER_EXCLUDE_SHOWS: SHOW_ID });
+  assert.equal(listed.length + moreCount(html), outOfTownShows(without.meta).length + moreCount(without.html) + 1,
+    `expected ${SHOW_ID} to count as an out-of-town opening this week`);
+  const named = listed.some((s) => s.id === SHOW_ID);
+  assert.ok(named || (listed.length === 5 && moreCount(html) > 0),
+    `expected ${SHOW_ID} to be listed, or the list to be full with a "See N more" link (listed ${listed.length}, more ${moreCount(html)})`);
 });
 
-test('broadway edition does not repeat an out-of-town show the week after its first review', () => {
+test('broadway edition does not repeat out-of-town shows the week after their first review', () => {
+  const firstWeek = outOfTownShows(runGenerator(FIRST_REVIEW_WEEK).meta);
   const { meta, html } = runGenerator(FOLLOWING_WEEK);
   assert.ok(!html.includes(SHOW_TITLE), `expected ${SHOW_TITLE} not to render again the following week`);
-  const openingRef = meta.openingShows.find((s) => s.id === SHOW_ID);
-  assert.ok(!openingRef, `expected ${SHOW_ID} not to reappear in meta.openingShows the following week`);
+  const again = new Set(outOfTownShows(meta).map((s) => s.id));
+  for (const id of [SHOW_ID, ...firstWeek.map((s) => s.id)]) {
+    assert.ok(!again.has(id), `expected ${id} not to reappear in meta.openingShows the following week`);
+  }
 });
 
 test('west-end edition never renders an Out of Town section', () => {
