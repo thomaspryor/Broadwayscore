@@ -20,6 +20,7 @@ const { cleanText, stripTrailingJunk } = require('./text-cleaning');
 const { stripExemptedChrome } = require('./content-quality');
 const { stripLeakedImgMarkup } = require('./leaked-img-markup');
 const { cleanStoredText } = require('./leaked-html-tags');
+const { saveStripOutletId } = require('./trailer-signatures');
 const { isolateMultiShowSection } = require('./multi-show-section-extract');
 
 /** Leaked <img> markup (BRO-9418), entity decode, whitespace and banner chrome: the save path's first step. */
@@ -52,7 +53,7 @@ function storedTextForm(raw, { url = null, showTitle = '', showId = null, outlet
     if (iso.action === 'refuse') return { text: null, refused: true };
     if (iso.action === 'isolated') pre = iso.text;
   }
-  return { text: stripTrailingJunk(pre, outletId === 'thestage' ? outletId : undefined) || pre, refused: false };
+  return { text: stripTrailingJunk(pre, saveStripOutletId(outletId)) || pre, refused: false };
 }
 
 module.exports = { preCleanForStorage, textAsStored, storedTextForm };

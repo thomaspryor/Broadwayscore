@@ -760,6 +760,11 @@ const OUTLET_TRAILER_STRIPPERS = Object.freeze({
 // The Telegraph footer is classify-only too: the saved text stays as fetched.
 const CLASSIFY_ONLY_OUTLETS = Object.freeze(new Set(['times-uk', 'sunday-times', 'telegraph', 'sunday-telegraph']));
 
+// Outlets whose trailer is cut from the text as it is SAVED. Save paths pass stripTrailingJunk an outlet id
+// only through here (BRO-10380: they passed it for The Stage alone, so the Around the Town cut never ran).
+const SAVE_STRIP_OUTLETS = Object.freeze(new Set(['thestage', 'around-the-town-chicago']));
+const saveStripOutletId = (outletId) => (SAVE_STRIP_OUTLETS.has(outletId) ? outletId : undefined);
+
 /**
  * Strip the trailer known for this outlet; unknown outlet returns text unchanged.
  * @param {{forClassify?: boolean}} [opts] forClassify also runs the classify-only
@@ -867,6 +872,7 @@ function trailerSafeBody(fullText, outletId) {
 }
 
 module.exports = {
+  saveStripOutletId,
   TRAILER_ONLY_SIGNALS,
   PAYWALL_PROMPT_TAIL_RE,
   isTrailerOnlyTruncation,

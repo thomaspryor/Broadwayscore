@@ -64,7 +64,7 @@ async function prefetchDiscoveredArticle(url, opts = {}) {
   let sectionOfPage = false; // the page then carries other shows' stars too (BRO-10032)
   let sectionCritic = { creditsSection: false, criticName: null };
   try {
-    text = stripTrailingJunk(extractArticleTextFromUrl(html, url, opts.criticName || null) || '', opts.outletId === 'thestage' ? opts.outletId : undefined) || '';
+    text = stripTrailingJunk(extractArticleTextFromUrl(html, url, opts.criticName || null) || '', require('./trailer-signatures').saveStripOutletId(opts.outletId)) || '';
     if (text && opts.showId) {
       const iso = isolateMultiShowSectionForShowId(url, text, opts.showId);
       sectionOfPage = iso.action === 'isolated' || iso.action === 'refuse';

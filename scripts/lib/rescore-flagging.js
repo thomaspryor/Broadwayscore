@@ -75,7 +75,8 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // stripKnownTrailers without an outlet id, so selection is unchanged: repinned without a CHANGED_AT bump.
 // BRO-10533: the picker no longer reads a made-up excerpt; repinned without a CHANGED_AT bump: isInventedTextScore re-queues those files.
 // BRO-10380: Around the Town navigation strip is keyed on outlet id; the selector supplies none: repinned, no CHANGED_AT bump.
-const TEXT_SELECTOR_SOURCE_SHA256 = '4e7a62d3fd2ba0c897cc19be8cb420e8bbeb1cd8c63261127c014434b45d69c8';
+// BRO-10380: save-path outlet list added; the selector passes no outlet id: repinned, no CHANGED_AT bump.
+const TEXT_SELECTOR_SOURCE_SHA256 = '0b5f8fa1508f455570b7300c3a04ba1de7d5e132b3f3c51c54a76ff98914d2fb';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks

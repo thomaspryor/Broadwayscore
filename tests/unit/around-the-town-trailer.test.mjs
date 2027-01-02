@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { stripOutletTrailer } = require('../../scripts/lib/trailer-signatures');
 
@@ -16,4 +17,14 @@ test('prose mentioning post navigation, short bodies and other outlets are left 
   assert.equal(stripOutletTrailer(prose, 'around-the-town-chicago'), prose);
   assert.equal(stripOutletTrailer(`Short.${tail}`, 'around-the-town-chicago'), `Short.${tail}`);
   assert.equal(stripOutletTrailer(body + tail, 'chicagotheaterandarts'), body + tail);
+});
+
+test('BRO-10380: the save path cuts it too, not only a direct stripper call', () => {
+  const { storedTextForm } = require('../../scripts/lib/stored-text-form');
+  const out = storedTextForm(body + tail, { outletId: 'around-the-town-chicago' }).text;
+  assert.doesNotMatch(out, /Post navigation|More Stories/);
+  assert.match(out, /its performers\.$/);
+  for (const f of ['collect-review-texts.js', 'ingest-review-from-url.js', 'lib/discovery-prefetch.js', 'lib/gap-acceptance.js', 'lib/stored-text-form.js']) {
+    assert.match(readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8'), /saveStripOutletId\(/, f);
+  }
 });

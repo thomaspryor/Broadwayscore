@@ -4779,8 +4779,9 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   }
 
   // Text quality classification with truncation detection (also strips trailing junk)
-  if ((data.outletId || review.outletId) === 'thestage') {
-    preCleanedText = stripTrailingJunk(preCleanedText, 'thestage');
+  const saveStripId = require('./lib/trailer-signatures').saveStripOutletId(data.outletId || review.outletId);
+  if (saveStripId) {
+    preCleanedText = stripTrailingJunk(preCleanedText, saveStripId);
   }
   const qualityResult = classifyTextQuality(preCleanedText, review.showId || data.showId, validation.wordCount, excerptLength);
 

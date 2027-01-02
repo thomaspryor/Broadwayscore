@@ -100,7 +100,7 @@ const { sectionRecordKind } = require('./section-record-kind');
 function cleanCandidateText(rawText, { url, showId, outletId }) {
   const { cleanText, stripTrailingJunk } = require('./text-cleaning');
   const { isolateMultiShowSectionForShowId, sectionCriticFor } = require('./multi-show-section-extract');
-  const stageId = outletId === 'thestage' ? outletId : undefined;
+  const stageId = require('./trailer-signatures').saveStripOutletId(outletId);
   let text = stripTrailingJunk(cleanText(String(rawText || ''), stageId), stageId);
   const iso = isolateMultiShowSectionForShowId(url || '', text, showId);
   if (iso.action === 'refuse') return { refused: true };
@@ -121,7 +121,7 @@ const { novelProseChars, novelProseVerdict, MIN_NOVEL_PROSE_CHARS, MIN_NOVEL_PRO
 function cleanedLength(text, outletId) {
   if (typeof text !== 'string' || !text) return 0;
   const { cleanText, stripTrailingJunk } = require('./text-cleaning');
-  const stageId = outletId === 'thestage' ? outletId : undefined;
+  const stageId = require('./trailer-signatures').saveStripOutletId(outletId);
   return stripTrailingJunk(cleanText(text, stageId), stageId).length;
 }
 
