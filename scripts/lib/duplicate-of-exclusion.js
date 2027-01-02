@@ -72,17 +72,20 @@ function duplicateOfExclusion(data, filePath, { readSibling, fileCount, referenc
  * rebuild gathered about this file and its reference. Returns the exclusion
  * reason, or null to let the file through.
  *  - staleFlag: texts no longer match (or this copy lost its text) → through.
+ *  - refTextDisowned: the reference's text was another critic's (fullTextWrongAuthor), so it is not the
+ *    original of anything → through. Jitney 2017 (BRO-10370): StageZine's own review left the site as a
+ *    "copy" of the Labor Press file that had wrongly held StageZine's text.
  *  - a plain one-way duplicate of an includable, non-duplicate reference → skippedDuplicateText.
  *  - a same-text cycle, one-hop (isCircular) or longer (nCycle), keeps exactly
  *    one member: the rest get skippedCircularDuplicateTiebreak. Before BRO-5907
  *    the longer cycle fell into the plain-duplicate branch for every member.
- * @param {{staleFlag:boolean, refAlsoDupe:boolean, refExcluded:boolean, isCircular:boolean,
+ * @param {{staleFlag:boolean, refTextDisowned?:boolean, refAlsoDupe:boolean, refExcluded:boolean, isCircular:boolean,
  *   circularSameText:boolean, refInheritedFlag:string|null, file:string, target:string,
  *   nCycle:{inCycle:boolean, sameText:boolean, exclude:boolean}|null}} f   nCycle from cycleTiebreakFor
  * @returns {null|'skippedDuplicateText'|'skippedDuplicateTextInheritedFlag'|'skippedCircularDuplicateTiebreak'}
  */
 function duplicateTextOfDecision(f) {
-  if (f.staleFlag) return null;
+  if (f.staleFlag || f.refTextDisowned) return null;
   const nCycle = f.nCycle && f.nCycle.inCycle ? f.nCycle : null; // a tail stays a plain duplicate
   const inSameTextCycle = (f.isCircular && f.circularSameText) || !!(nCycle && nCycle.sameText);
   if (!f.refAlsoDupe && !f.refExcluded && !inSameTextCycle) return 'skippedDuplicateText';

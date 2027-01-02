@@ -3713,6 +3713,7 @@ const processShowBody = (showId) => {
         let refAlsoDupe = false;
         let refWouldBeExcluded = false;
         let staleFlag = false;
+        let refTextDisowned = false;
         let isCircular = false;
         let circularSameText = false;
         let nCycle = null; // BRO-5907: a longer cycle entered through duplicateTextOf
@@ -3728,6 +3729,7 @@ const processShowBody = (showId) => {
           // checks ONLY refData.duplicateOf, never refData.duplicateTextOf — see
           // that block's comment for the full incident.
           refAlsoDupe = !!refData.duplicateOf;
+          refTextDisowned = refData.fullTextWrongAuthor === true;
           isCircular = refData.duplicateTextOf === file || refData.duplicateOf === file;
           // Same-URL is a strictly stronger same-article signal than the fingerprint
           // and must count as circularSameText too — mirrors the duplicateOf block
@@ -3783,7 +3785,7 @@ const processShowBody = (showId) => {
         // distinction as the duplicateOf block above; staleFlag already
         // handles "content genuinely diverged".
         const dtoReason = duplicateTextOfDecision({
-          staleFlag, refAlsoDupe, refExcluded: refWouldBeExcluded, isCircular, circularSameText,
+          staleFlag, refTextDisowned, refAlsoDupe, refExcluded: refWouldBeExcluded, isCircular, circularSameText,
           refInheritedFlag, file, target: data.duplicateTextOf, nCycle,
         });
         if (staleFlag) {

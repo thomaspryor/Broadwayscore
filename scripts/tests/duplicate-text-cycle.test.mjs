@@ -116,6 +116,27 @@ function mkTree(files) {
 const showsJson = path.join(ROOT, 'data', 'shows.json');
 const haveShow = fs.existsSync(showsJson) && fs.readFileSync(showsJson, 'utf8').includes(`"${SHOW}"`);
 
+test('rebuild: the owner of a text ships although it points at a file that had wrongly held that text (BRO-10370)', { skip: !haveShow && 'data/shows.json lacks the fixture show' }, () => {
+  const owner = rec('betareview', 'Beta Review', 'Bob Beta', 'alphareview--ann-alpha.json');
+  const holder = { ...rec('alphareview', 'Alpha Review', 'Ann Alpha', undefined), source: 'show-score-playwright', showScoreExcerpt: 'Ann Alpha found Paranormal Activity a gripping, superbly staged night of theatre with real scares.' };
+  delete holder.duplicateTextOf;
+  const run = (ref) => {
+    const { root, texts } = mkTree({ 'alphareview--ann-alpha.json': ref, 'betareview--bob-beta.json': owner });
+    const out = execFileSync('node', [path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), `--show=${SHOW}`], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, REBUILD_REVIEW_TEXTS_DIR: texts, REBUILD_EXCLUSION_AUDIT_DIR: path.join(root, 'audit') },
+    });
+    return (out.match(/\[EXCLUSION\] (\{.*\})/g) || []).map(l => JSON.parse(l.slice(12))).map(e => [e.file, e.reason]);
+  };
+  // The reference still owns the text: the copy stays off.
+  assert.deepEqual(run(holder), [['betareview--bob-beta.json', 'skippedDuplicateText']]);
+  // The text was found to be someone else's and taken away: both ship, each on its own words.
+  assert.deepEqual(run({
+    ...holder, fullText: null, fullTextWrongAuthor: true, scoreSource: 'llm-v6',
+    llmMetadata: { model: 'ensemble', scoredAt: '2027-01-02T02:35:33.538Z', textSource: { type: 'excerpt', status: 'excerpt-only' } },
+  }), []);
+});
+
 test('rebuild: a pure duplicateTextOf 3-cycle ships exactly one review', { skip: !haveShow && 'data/shows.json lacks the fixture show' }, () => {
   const { root, texts } = mkTree(CYCLE3);
   const out = execFileSync('node', [path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), `--show=${SHOW}`], {

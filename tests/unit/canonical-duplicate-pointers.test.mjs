@@ -159,6 +159,17 @@ test('rebuild lets a mutual same-text duplicateTextOf pair reach the circular ti
   assert.equal(duplicateTextOfDecision({ ...pair, isCircular: false, circularSameText: false, file: 'b--y.json', target: 'a--x.json' }), 'skippedDuplicateText');
 });
 
+// BRO-10370: Labor Press had wrongly held StageZine's Jitney review. Once that text was taken away and
+// Labor Press scored on its own quote, StageZine's real review left the site as its "copy".
+test('a text pointer at a file whose text was another critic\'s is not a copy', async () => {
+  const { duplicateTextOfDecision } = (await import('../../scripts/lib/duplicate-of-exclusion.js')).default;
+  const plain = { staleFlag: false, refAlsoDupe: false, refExcluded: false, isCircular: false, circularSameText: false, refInheritedFlag: null, nCycle: null, file: 'stagezine--b.json', target: 'labor-press--a.json' };
+  assert.equal(duplicateTextOfDecision({ ...plain, refTextDisowned: false }), 'skippedDuplicateText');
+  assert.equal(duplicateTextOfDecision({ ...plain, refTextDisowned: true }), null);
+  const src = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'scripts', 'rebuild-all-reviews.js'), 'utf8');
+  assert.match(src, /refTextDisowned = refData\.fullTextWrongAuthor === true;/, 'the rebuild feeds the fact in');
+});
+
 test('collector drops its own stale back-pointer at a sibling that points at it', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'scripts', 'collect-review-texts.js'), 'utf8');
   const at = src.indexOf('if (pointsAtFile(siblingData, currentFile)) {');
