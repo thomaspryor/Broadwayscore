@@ -31,18 +31,46 @@
     "queuedAt": "2027-01-02T08:47:16.000Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
+    "conditionKey": "review-gap:opening-window:cinderella-off-west-end-2026",
+    "title": "Review gap — \"Cinderella\" missing 1 cited review(s)",
+    "description": "Cinderella (cinderella-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=cinderella-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
     "url": null,
     "decision": false,
-    "info": true,
+    "info": false,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2027-01-02T09:46:11.360Z"
+    "queuedAt": "2027-01-02T10:03:10.897Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:robyn-hood-off-west-end-2026",
+    "title": "Review gap — \"Robyn Hood\" missing 3 cited review(s)",
+    "description": "Robyn Hood (robyn-hood-off-west-end-2026): 3 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robyn-hood-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T10:03:10.956Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:side-by-side-by-sondheim-off-west-end-2026",
+    "title": "Review gap — \"Side by Side by Sondheim\" missing 9 cited review(s)",
+    "description": "Side by Side by Sondheim (side-by-side-by-sondheim-off-west-end-2026): 9 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=side-by-side-by-sondheim-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T10:03:10.987Z"
   },
   {
     "conditionKey": "land-preexisting:scripts/newsletter/closing-line-cards.test.mjs::west-end roundup: every opening shows its closing date [testCodeFailure]",

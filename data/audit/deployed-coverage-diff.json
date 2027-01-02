@@ -1,274 +1,77 @@
 {
-  "generatedAt": "2027-01-02T08:42:34.345Z",
+  "generatedAt": "2027-01-02T10:05:26.974Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 365,
-  "clean": 351,
-  "defective": 14,
+  "checked": 377,
+  "clean": 374,
+  "defective": 3,
   "byType": {
-    "missing-from-prod": 13,
+    "missing-from-prod": 3,
     "score-drift": 2
   },
   "shows": [
     {
-      "showId": "la-fanciulla-del-west-off-broadway-2026",
-      "title": "La Fanciulla del West",
-      "openingDate": "2026-12-31",
+      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+      "title": "Jesus Christ Superstar",
+      "openingDate": "2026-10-16",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-classical-review"
-        }
-      ],
-      "missingFromProd": [
-        "new-york-classical-review"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "a-christmas-carol-lowry-regional-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-12-18",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 7,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026",
-      "title": "The Further Adventures of Peter Pan: The Return of Captain Hook",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026",
-      "title": "Snow White and the Seven Dwarfs",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 6,
-      "deployedCount": 5,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "goldilocks-and-the-three-bears-new-victoria-woking-regional-2026",
-      "title": "Goldilocks and the Three Bears",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: british-theatre, west-end-best-friend"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre",
-        "west-end-best-friend"
-      ],
-      "localCount": 3,
-      "deployedCount": 1,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "the-wind-in-the-willows-hull-truck-regional-2026",
-      "title": "The Wind in the Willows",
-      "openingDate": "2026-12-02",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: british-theatre, fairypoweredproductions"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre",
-        "fairypoweredproductions"
-      ],
-      "localCount": 5,
-      "deployedCount": 3,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "cinderella-lyceum-sheffield-regional-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-12-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: british-theatre, theatre-news"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre",
-        "theatre-news"
-      ],
-      "localCount": 13,
-      "deployedCount": 11,
-      "firstDefectAt": "2027-01-02T07:42:49.231Z"
-    },
-    {
-      "showId": "pinocchio-watermill-regional-2026",
-      "title": "Pinocchio",
-      "openingDate": "2026-11-29",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: west-end-best-friend"
-        }
-      ],
-      "missingFromProd": [
-        "west-end-best-friend"
-      ],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-mercury-colchester-regional-2026",
-      "title": "Jack and the Beanstalk",
-      "openingDate": "2026-11-29",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: west-end-best-friend"
+          "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
         },
         {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 90.32)"
+          "detail": "deployed cs 75.75 vs local 76.71 (Δ0.96)"
         }
       ],
       "missingFromProd": [
-        "west-end-best-friend"
+        "telegraph"
       ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
+      "localCount": 36,
+      "deployedCount": 35,
+      "firstDefectAt": "2027-01-02T10:05:21.385Z"
     },
     {
-      "showId": "cinderella-a-fairytale-octagon-regional-2026",
-      "title": "Cinderella: A Fairytale",
-      "openingDate": "2026-11-28",
+      "showId": "the-great-gatsby-2024",
+      "title": "The Great Gatsby",
+      "openingDate": "2024-04-25",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 4,
-      "deployedCount": 3,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026",
-      "title": "Jack and the Beanstalk",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 4,
-      "deployedCount": 3,
-      "firstDefectAt": "2027-01-02T08:42:29.421Z"
-    },
-    {
-      "showId": "by-royal-appointment-uk-tour-regional-2026",
-      "title": "By Royal Appointment",
-      "openingDate": "2026-09-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: british-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "british-theatre"
-      ],
-      "localCount": 6,
-      "deployedCount": 5,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "paranormal-activity-uk-tour-regional-2026",
-      "title": "Paranormal Activity",
-      "openingDate": "2026-09-15",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: allabouttheatreuk, british-theatre, fringereview"
-        }
-      ],
-      "missingFromProd": [
-        "allabouttheatreuk",
-        "british-theatre",
-        "fringereview"
-      ],
-      "localCount": 14,
-      "deployedCount": 12,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
-    },
-    {
-      "showId": "sleeping-beauty-corn-exchange-newbury-regional-2026",
-      "title": "Sleeping Beauty",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
+          "detail": "1 scored outlet(s) absent from the deployed payload: theater-pizzazz"
+        },
         {
           "type": "score-drift",
-          "detail": "deployed cs 74.17 vs local 68.34 (Δ5.83)"
+          "detail": "deployed cs 56.28 vs local 56.77 (Δ0.49)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-02T06:22:02.329Z"
+      "missingFromProd": [
+        "theater-pizzazz"
+      ],
+      "localCount": 34,
+      "deployedCount": 33,
+      "firstDefectAt": "2027-01-02T10:05:21.385Z"
+    },
+    {
+      "showId": "the-outsiders-2024",
+      "title": "The Outsiders",
+      "openingDate": "2024-04-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: deadline"
+        }
+      ],
+      "missingFromProd": [
+        "deadline"
+      ],
+      "localCount": 33,
+      "deployedCount": 32,
+      "firstDefectAt": "2027-01-02T10:05:21.385Z"
     }
   ],
   "persistentDefective": 0,
