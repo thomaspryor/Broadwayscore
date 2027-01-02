@@ -1,43 +1,21 @@
 {
-  "updatedAt": "2027-01-02T02:48:16.212Z",
-  "processed": 188,
-  "failed": 169,
-  "successRate": "52.7%",
+  "updatedAt": "2027-01-02T03:08:07.202Z",
+  "processed": 241,
+  "failed": 212,
+  "successRate": "53.2%",
   "tierBreakdown": {
-    "playwright": 151,
+    "playwright": 178,
     "amp": 2,
-    "browserbase": 0,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 16,
-    "archiveToday": 24,
-    "archive": 2
+    "brightdata": 17,
+    "archiveToday": 29,
+    "archive": 23
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2027-01-02T01:08:56.597Z",
-      "event": "bb-session",
-      "session": "92cba4b7",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2027-01-02T01:08:56.706Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2027-01-02T01:14:22.071Z",
-      "event": "bb-session",
-      "session": "db07aca2",
-      "url": "https://www.newyorker.com/2027/01/04/my-eliot-donald-antrim-book-review"
-    },
-    {
-      "t": "2027-01-02T01:14:22.196Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
     {
       "t": "2027-01-02T01:26:42.120Z",
       "event": "bb-session",
@@ -128,6 +106,29 @@
       "t": "2027-01-02T02:25:10.547Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-02T02:40:22.978Z",
+      "event": "bb-session",
+      "session": "45283542",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2027-01-02T02:42:08.745Z",
+      "event": "bb-session",
+      "session": "745f35ad",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2027-01-02T02:42:09.451Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T02:58:52.234Z",
+      "event": "bb-session",
+      "session": "451c96d4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
     }
   ]
 }
