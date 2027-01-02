@@ -365,7 +365,8 @@ const MID_TEXT_CHROME_BLOCKS = [
 // two-part marker matches and a review of at least MID_TEXT_CHROME_MIN_BODY chars precedes it.
 const TAIL_CHROME_CUTS = [
   // BRO-8012: hint = a literal the regex cannot match without; a cheap test skips the full-text scan.
-  { name: 'bristol247-footer', hint: /Become a member of Bristol24\/7/i, re: /Become a member of Bristol24\/7\s+Share\s+Share on Facebook[\s\S]*$/i },
+  // BRO-10544: the cut starts at "Read next:", a list of other stories' headlines that read as a cut-off ending. Case-sensitive: "a book to read next:" is prose.
+  { name: 'bristol247-footer', hint: /Become a member of Bristol24\/7/, re: /(?:\bRead next:(?:(?!\bRead next:)[\s\S]){0,900}?)?Become a member of Bristol24\/7\s+Share\s+Share on Facebook[\s\S]*$/ },
   // National World article footer: "... Until October 26. Continue Reading Related topics: Chichester
   // summer Devon". The tag list hid the review's real last sentence, so Portsmouth News reviews
   // read as truncated. Only a short, sentence-free tag list at the very end is cut.

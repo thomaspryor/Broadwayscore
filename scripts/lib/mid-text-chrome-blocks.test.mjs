@@ -195,3 +195,15 @@ test('a Bristol24/7 teaser that stops at the advert keeps it, so it is still see
   const t = `Review: Treasure Island ${PROSE} ${B247_BUSINESS}`;
   assert.equal(stripMidTextChromeBlocks(t), t);
 });
+
+// Jan 2 2027: Sleeping Beauty (Bristol Hippodrome) was marked `truncated` / paywall, because the trimmed text ended on these headlines.
+test('the Bristol24/7 "Read next:" headlines before the footer go with it', () => {
+  const foot = 'Read next: Bristol’s best Christmas shows 2026 Joe Sims joins cast for 2026 Bristol Hippodrome panto Become a member of Bristol24/7 Share Share on Facebook Share on Twitter Tags: Reviews Our newsletters emailed directly to you';
+  const review = `Review: Sleeping Beauty ${PROSE} Visit atgtickets.com for tickets.`;
+  assert.equal(stripMidTextChromeBlocks(`${review} ${foot}`), review);
+  assert.equal(classifyContentTier({ fullText: `${review} ${foot}`, url: 'https://www.bristol247.com/a' }).contentTier, 'complete');
+  const prose = `${PROSE} The book to read next: it is wonderful. Five stars.`;
+  assert.equal(stripMidTextChromeBlocks(`${prose} ${foot.slice(foot.indexOf('Become a member'))}`), prose);
+  // An earlier "Read next:" inside the article is kept.
+  assert.match(stripMidTextChromeBlocks(`${PROSE} Read next: one. ${PROSE} ${foot}`), /Read next: one\./);
+});
