@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10559-c",
+  "planId": "e58bccc4-7771-4f04-95db-bdb9a7fc5025",
+  "status": "pending",
+  "createdAt": "2027-01-02T13:04:19.924Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Release two real London reviews hidden by mistake",
+    "steps": [
+      "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json: wrongProduction",
+      "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json: wrongProductionManualClear",
+      "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json: wrongProduction",
+      "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json: wrongProductionManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "skodespelet-the-play-off-west-end-2026/londontheatre1--will-holmes.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jack-and-the-beanstalk-richmond-off-west-end-2026/thestage--paul-vale.json: wrongProductionManualClear"
+      }
+    ]
+  }
+}

@@ -637,3 +637,11 @@ test('BRO-5790: the URL-path guard treats a UK regional show as UK, a US regiona
   assert.equal(uk('broadway', 'Royal Shakespeare Theatre'), false);
   assert.equal(uk('regional', null), false);
 });
+
+test('BRO-10559: a registered .uk outlet with no region is not hidden as a "US outlet" on a London show; a US one still is', () => {
+  const run = (rawOutlet, url) => evaluateForwardCrossMarketGuard({
+    outletRegionMap: {}, registeredOutletIds: new Set([rawOutlet]), canonicalOutlet: rawOutlet, rawOutlet, url,
+  }).shouldFlag;
+  assert.equal(run('corrblimey', 'https://corrblimey.uk/2026/11/30/review-skodespelet-the-play'), false);
+  assert.equal(run('someusblog', 'https://someusblog.com/review'), true);
+});

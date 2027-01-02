@@ -378,11 +378,12 @@ function buildRegisteredOutletIds(outletRegistry) {
  * URL-domain fallback: used when an outlet has no region in the registry,
  * so unknown UK outlets (blogs, small reviewers) aren't flagged as US.
  */
+const { isUkHost } = require('./venue-classification');
 function isUkUrl(url) {
   if (!url) return false;
   try {
     const hostname = new URL(url).hostname || '';
-    return hostname.endsWith('.co.uk') || hostname.endsWith('.org.uk')
+    return isUkHost(hostname)
       || hostname.includes('london') || (hostname.includes('theatre') && !hostname.includes('newyork'));
   } catch (e) {
     return false;

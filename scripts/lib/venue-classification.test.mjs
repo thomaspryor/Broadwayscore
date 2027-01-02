@@ -23,6 +23,13 @@ test('real UK outlets still read as UK', () => {
   ]) assert.strictEqual(isUkOutletUrl(u), true, u);
 });
 
+test('BRO-10559: every UK web ending reads as UK, and a US look-alike does not', () => {
+  for (const u of ['https://corrblimey.uk/x', 'https://northernsoul.me.uk/x', 'https://www.thenational.scot/x', 'https://getthechance.wales/x', 'https://nation.cymru/x']) {
+    assert.strictEqual(isUkOutletUrl(u), true, u);
+  }
+  for (const u of ['https://uk.example.com/x', 'https://dukeblog.com/x', 'https://notuk/x']) assert.strictEqual(isUkOutletUrl(u), false, u);
+});
+
 test('theatrely and empty input stay false', () => {
   assert.strictEqual(isUkOutletUrl('https://www.theatrely.com/x'), false);
   assert.strictEqual(isUkOutletUrl(''), false);

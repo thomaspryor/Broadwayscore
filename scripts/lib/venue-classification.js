@@ -475,6 +475,12 @@ const US_OUTLET_DOMAINS = new Set([
   'theatrereviewskurahashi.wordpress.com', 'aussietheatre.com.au', 'rachelsreviewstheatre.com',
 ]);
 
+// A UK web address: every .uk name (corrblimey.uk, not only .co.uk and .org.uk) and the UK's own endings.
+// Read by both checks that decide whether a review on a London show is from the UK (BRO-10559: a Scottish .uk blog was
+// hidden as a "US outlet"). The Broadway-side checks keep their own narrower list on purpose: widening those hides reviews.
+const UK_HOST_RE = /\.(uk|scot|wales|cymru|london)$/;
+const isUkHost = (host) => UK_HOST_RE.test(String(host || '').toLowerCase());
+
 function isUkOutletUrl(url) {
   if (!url) return false;
   try {
@@ -485,7 +491,7 @@ function isUkOutletUrl(url) {
     // Only match genuinely UK-specific outlet hostnames.
     // DO NOT include global/US outlets like variety, nytimes, timeout here —
     // they review both Broadway and West End shows.
-    return hostname.endsWith('.co.uk') || hostname.endsWith('.org.uk')
+    return isUkHost(hostname)
       || /london|theatre|whatsonstage|thestage|theguardian|telegraph|thetimes|independent|standard|inews/.test(hostname);
   } catch {
     return false;
@@ -590,4 +596,4 @@ function venueSlug(venue) {
   return cleaned;
 }
 
-module.exports = { commaVariants, isOffWestEndProducingHouse, isOffWestEndVenue, isWestEndVenue, isKnownOffBroadwayVenue, isNonNycVenue, isNonNycLocale, NON_NYC_VENUE_RE, NON_THEATRE_VENUE_RE, isNonTheatreVenue, LONDON_RECEIVING_HOUSE_RE, isLondonReceivingHouse, isTheatreHouse, isUnreviewedNonTheatreRow, isSpecialEngagementVenue, isLondonMarket, getMarketPool, getShowMarketPool, marketForCategory, isUkOutletUrl, isBroadwayUrl, isBroadwayCategory, isOffBroadwayCategory, isMisCategorisedNonNycRow, sanitizeVenueForWrite, BROADWAY_URL_PATTERNS, US_ONLY_OUTLET_IDS, normalizeVenueName, WEST_END_VENUES, OFF_BROADWAY_VENUES, GENERIC_VENUE_SLUGS, venueSlug };
+module.exports = { commaVariants, isOffWestEndProducingHouse, isOffWestEndVenue, isWestEndVenue, isKnownOffBroadwayVenue, isNonNycVenue, isNonNycLocale, NON_NYC_VENUE_RE, NON_THEATRE_VENUE_RE, isNonTheatreVenue, LONDON_RECEIVING_HOUSE_RE, isLondonReceivingHouse, isTheatreHouse, isUnreviewedNonTheatreRow, isSpecialEngagementVenue, isLondonMarket, getMarketPool, getShowMarketPool, marketForCategory, isUkHost, isUkOutletUrl, isBroadwayUrl, isBroadwayCategory, isOffBroadwayCategory, isMisCategorisedNonNycRow, sanitizeVenueForWrite, BROADWAY_URL_PATTERNS, US_ONLY_OUTLET_IDS, normalizeVenueName, WEST_END_VENUES, OFF_BROADWAY_VENUES, GENERIC_VENUE_SLUGS, venueSlug };
