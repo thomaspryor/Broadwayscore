@@ -1,8 +1,8 @@
 {
   "issueNumber": "bro-10502",
-  "planId": "250fff2b-8888-4a39-ac92-f35a74735d66",
+  "planId": "ab00a5c0-3d2e-446c-a109-5b3e2b9914af",
   "status": "pending",
-  "createdAt": "2027-01-02T13:03:24.160Z",
+  "createdAt": "2027-01-02T13:10:43.549Z",
   "submitter": {
     "name": null,
     "email": null
@@ -19,6 +19,9 @@
       "tracking-URL copy of whatsonstage--daniel-perks",
       "pointer to the twin being removed",
       "identical text to whatsonstage--alex-wood",
+      "quote belongs to a different show",
+      "quote belongs to a different show",
+      "quote belongs to a different show",
       "url-less Theatre Record copy of the Serena Davies review filed as telegraph--dominic-cavendish",
       "file the Serena Davies review under her name; keeps its url and rating",
       "proof-2026/nysr--steven-suskin.json: nycTheatreExcerpt",
@@ -81,6 +84,30 @@
         "operation": "delete",
         "sourcePath": "the-great-british-bake-off-musical-west-end-2023/whatsonstage--unknown.json",
         "description": "identical text to whatsonstage--alex-wood"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-phantom-of-the-opera-west-end-1986/telegraph--dominic-cavendish.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "7a99d2adfe8d9506726abbb96b39753ab63b420467d4be938de3f7315fde7e10",
+        "newValue": null,
+        "description": "quote belongs to a different show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-phantom-of-the-opera-west-end-1986/telegraph--dominic-cavendish.json",
+        "field": "theatreReviewsExcerpt",
+        "oldValueHash": "fbdced604e8141dc591265e1e43b97b6a8097948bbe8ae3d68a01b70c15cc952",
+        "newValue": null,
+        "description": "quote belongs to a different show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-phantom-of-the-opera-west-end-1986/telegraph--dominic-cavendish.json",
+        "field": "theStageExcerpt",
+        "oldValueHash": "e528c16ba1ad73fa44aba731139ead2e5612cba5a7df86b5e56c2acbf419f857",
+        "newValue": null,
+        "description": "quote belongs to a different show"
       },
       {
         "type": "review-file-op",
