@@ -88,6 +88,7 @@ const INVARIANT_TESTS = [
   'tests/unit/guidance-refs.test.mjs', // 0.14s, refused BRO-9948 after 28 min (run 51885430634)
   'tests/unit/llm-usage-install-coverage.test.mjs', // 1.7s; scans scripts/ for unmetered model calls; refused BRO-10228's land after a CLEAN local check (run 52514847754)
   'tests/unit/morning-digest-quiet.test.mjs',
+  'tests/unit/needs-rescore-chokepoint.test.mjs', // 7s; scans all of scripts/; refused BRO-9183's land after a CLEAN local check (run 53293430233)
   'tests/unit/opening-night-lane-flaggers.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/sanitize-venue-guard.test.mjs',
   'tests/unit/sibling-matchers-diacritics.test.mjs',
@@ -147,7 +148,6 @@ const SLOW_SCANNERS = new Set([
   'tests/unit/image-optimizer-exposure.test.mjs',
   'tests/unit/junk-page-split-vote.test.mjs',
   'tests/unit/model-table-single-source.test.mjs',
-  'tests/unit/needs-rescore-chokepoint.test.mjs',
   'tests/unit/push-review-texts-owed-commits.test.mjs',
   'tests/unit/run-budget-coverage-dispatch-graph.test.mjs',
   'tests/unit/trace-excludes-data-dirs.test.mjs',

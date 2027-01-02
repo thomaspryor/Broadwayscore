@@ -9,7 +9,7 @@
  */
 const { sameCritic } = require('./printed-byline-conflict');
 const { EXCERPT_FIELDS } = require('./excerpt-fields');
-const { markRescoreFlagged } = require('./rescore-lifecycle');
+const { markRescoreNeeded } = require('./rescore-flagging');
 const { sixWordRuns } = require('./same-text-across-outlets');
 
 const SERP_METHOD = /^(google-serp|scrapingdog|wrongUrl-serp)/;
@@ -96,10 +96,8 @@ function undoStamp(d, hit, now = new Date().toISOString()) {
     serpRejectedUrls: [...new Set([...(d.serpRejectedUrls || []), d.url])],
     urlRevertedAt: now,
     urlRevertReason: `reprint of ${hit.twin}`,
-    needsRescore: true,
-    rescoreReason: 'reprint-undone',
   };
-  return markRescoreFlagged(stamp, now);
+  return markRescoreNeeded(stamp, 'reprint-undone', now, { requeue: true });
 }
 
 module.exports = { undoStamp, findReprintAdoptions, creditCounts, linkHolders, credited, freedCopies };
