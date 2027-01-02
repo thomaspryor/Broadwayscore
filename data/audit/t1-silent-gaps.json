@@ -1,54 +1,8 @@
 {
-  "generatedAt": "2027-01-02T05:33:12.626Z",
+  "generatedAt": "2027-01-02T06:21:13.621Z",
   "windowDays": 45,
   "showsScanned": 268,
   "gaps": [
-    {
-      "showId": "christmas-carol-shakespeare-north-regional-2026",
-      "title": "Christmas Carol",
-      "openingDate": "2026-11-25",
-      "file": "financialtimes--unknown.json",
-      "outletId": "financialtimes",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.ft.com/content/721f754c-94b6-4bd8-b246-a59472e14fe6",
-      "recovery": {
-        "attempted": false,
-        "reason": "circuit-breaker:daily-global-cap"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=christmas-carol-shakespeare-north-regional-2026 --url=https://www.ft.com/content/721f754c-94b6-4bd8-b246-a59472e14fe6 --outlet=financialtimes   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2027-01-02T04:48:35.852Z",
-      "fileAgeHours": 0.7435422222222222,
-      "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
-    {
-      "showId": "christmas-carol-shakespeare-north-regional-2026",
-      "title": "Christmas Carol",
-      "openingDate": "2026-11-25",
-      "file": "wsj--unknown.json",
-      "outletId": "wsj",
-      "tier": 1,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-ebenezer-scrooge-0b209914",
-      "recovery": {
-        "attempted": false,
-        "reason": "circuit-breaker:daily-global-cap"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=christmas-carol-shakespeare-north-regional-2026 --url=https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-ebenezer-scrooge-0b209914 --outlet=wsj   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2027-01-02T04:48:34.990Z",
-      "fileAgeHours": 0.7437819444444445,
-      "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
     {
       "showId": "pinocchio-watermill-regional-2026",
       "title": "Pinocchio",
@@ -67,9 +21,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=pinocchio-watermill-regional-2026 --url=https://www.nytimes.com/2026/11/20/books/review/pinocchio-carlo-collodi-200th-birthday.html --outlet=nytimes   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T04:17:47.279Z",
-      "fileAgeHours": 1.257036388888889,
+      "fileAgeHours": 2.0573122222222224,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     },
     {
@@ -90,9 +44,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=pinocchio-watermill-regional-2026 --url=https://www.thestage.co.uk/reviews/the-peoples-panto-2026-pinocchio-review-belfast-st-comgalls-colm-mccready-fergus-wachala-kelly --outlet=thestage --critic=\"Jane Coyle\"   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T04:18:02.306Z",
-      "fileAgeHours": 1.2528622222222223,
+      "fileAgeHours": 2.0531383333333335,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     },
     {
@@ -113,9 +67,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-corn-exchange-newbury-regional-2026 --url=https://www.broadwayworld.com/scotland/article/Review-SLEEPING-BEAUTY-Paisley-Arts-Centre-20261128 --outlet=broadwayworld   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T05:02:28.527Z",
-      "fileAgeHours": 0.5122461111111111,
+      "fileAgeHours": 1.3125222222222221,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     },
     {
@@ -136,9 +90,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-corn-exchange-newbury-regional-2026 --url=https://www.theguardian.com/stage/2026/dec/08/panto-land-pantomimes-sleeping-beauty-and-the-beast --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T05:02:27.977Z",
-      "fileAgeHours": 0.5123988888888888,
+      "fileAgeHours": 1.312675,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     },
     {
@@ -159,9 +113,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=sleeping-beauty-corn-exchange-newbury-regional-2026 --url=https://www.timeout.com/johannesburg/theatre/sleeping-beauty-the-musical --outlet=timeout   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T05:02:27.232Z",
-      "fileAgeHours": 0.5126061111111111,
+      "fileAgeHours": 1.3128819444444444,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     },
     {
@@ -182,9 +136,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=a-christmas-carol-lowry-regional-2026 --url=https://www.usatoday.com/story/entertainment/royals/2026/12/11/princess-kate-carol-service-2026-prince-william-together-at-christmas/92857041007/ --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2027-01-02T04:50:43.217Z",
-      "fileAgeHours": 0.7081688888888888,
+      "fileAgeHours": 1.508445,
       "gapSeenAt": "2027-01-02T05:33:12.626Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 0.8002761111111111,
       "needsManualRecovery": false
     }
   ],
