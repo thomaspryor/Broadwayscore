@@ -174,6 +174,20 @@
     "queuedAt": "2027-01-02T10:03:35.492Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T12:02:31.141Z"
+  },
+  {
     "conditionKey": "land:land/bro-10517-shallow-refresh",
     "title": "Landing blocked: unit-tests-node red on land/bro-10517-shallow-refresh",
     "description": "land.yml did not land land/bro-10517-shallow-refresh: the unit-tests-node gate went red at f859368b13. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53282526364",
@@ -290,17 +304,17 @@
     "queuedAt": "2027-01-02T11:21:24.304Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
+    "conditionKey": "pending-drain-growth",
+    "title": "_pending grew by 94 files over 4 sweeps",
+    "description": "The _pending backlog rose on every one of the last 4 sweeps (now 7890): intake is outrunning the drain, or a discovery path is writing junk.",
+    "severity": "warning",
     "url": null,
     "decision": false,
-    "info": true,
+    "info": false,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2027-01-02T12:02:31.141Z"
+    "queuedAt": "2027-01-02T12:23:01.737Z"
   }
 ]
