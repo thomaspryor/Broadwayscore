@@ -66,7 +66,10 @@ const untrackedData = require('node:child_process')
   .map((entry) => path.join(REPO_ROOT, entry))
   // A symlinked directory (worktree setup links data/review-texts) is listed
   // without a trailing separator, so match every entry as a prefix too.
-  .map((entry) => entry.replace(/[/\\]+$/, ''));
+  .map((entry) => entry.replace(/[/\\]+$/, ''))
+  // The dispatch ledger stays visible: it is small, and without it
+  // checkDispatchOutcomes returns before its dryRun-guarded state write.
+  .filter((entry) => path.basename(entry) !== 'dispatch-ledger.jsonl');
 const isUntrackedData = (file) => typeof file === 'string'
   && untrackedData.some((entry) => file === entry || file.startsWith(entry + path.sep));
 
