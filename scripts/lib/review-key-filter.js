@@ -7,11 +7,12 @@ const KEY_RE = /^[^/\s]+\/[^/\s]+\.json$/;
 
 /** @param {string[]} argv @returns {Set<string>|null} null when the flag is absent */
 function parseReviewKeys(argv) {
-  const hits = (argv || []).filter((a) => a === '--review' || a.startsWith('--review='));
+  const hits = (argv || []).filter((a) => /^--reviews?(=|$)/.test(a));
   if (!hits.length) return null;
-  const keys = hits.flatMap((a) => a.slice('--review='.length).split(',')).map((s) => s.trim()).filter(Boolean);
+  const lists = hits.map((a) => (a.startsWith('--review=') ? a.slice('--review='.length).split(',').map((s) => s.trim()).filter(Boolean) : []));
+  const keys = lists.flat();
   const bad = keys.filter((k) => !KEY_RE.test(k));
-  if (hits.includes('--review') || !keys.length || bad.length) throw new Error(`--review needs =SHOW/FILE.json[,...]${bad.length ? `; not a review key: ${bad.join(', ')}` : ''}`);
+  if (lists.some((l) => !l.length) || bad.length) throw new Error(`--review needs =SHOW/FILE.json[,...]${bad.length ? `; not a review key: ${bad.join(', ')}` : ''}`);
   return new Set(keys);
 }
 

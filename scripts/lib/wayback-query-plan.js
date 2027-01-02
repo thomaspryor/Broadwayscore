@@ -15,7 +15,7 @@ const PACING_ALLOWANCE_MS = 60000;
 const WAYBACK_BUDGET_MS = PREFIX_QUERIES_PER_REVIEW * PREFIX_QUERY_MS + PACING_ALLOWANCE_MS;
 const EXACT_LOOKUPS_PER_REVIEW = 6;
 const EXACT_QUERY_MS = 20000; // an exact url= lookup answers in 0.4-2s (live 2026-12-06)
-const LANE_QUERIES_PER_REVIEW = 6; // NEW prefix queries one review may queue for the slow lane per pass (the rest wait for its next pass)
+const LANE_QUERIES_PER_REVIEW = 6; // unanswered prefix queries one review may have waiting on the slow lane at once (the rest follow as those are answered or parked)
 
 function isPrefixQuery(q) { return AC.isArchiveIndexUrl(q) && /[?&]matchType=prefix(?:&|$)/.test(String(q)); }
 function queryTarget(q) { try { return new URL(q).searchParams.get('url') || ''; } catch { return ''; } }

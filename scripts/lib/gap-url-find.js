@@ -1233,7 +1233,7 @@ function methodNotApplicable(method, r, ctx) {
   const t = (r.tried || []).join(' | ');
   if (method === 'OUTLET_SITEMAP') return /no sitemap adapter/.test(t);
   if (method === 'SLUG_GUESS') return !(ctx.templates || []).length;
-  if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') return /no outlet host known|no date to anchor the search|no crawl covers|nothing narrow enough to ask/.test(t);
+  if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') return /no outlet host known|no date to anchor the search|no crawl covers|no title token to search|nothing narrow enough to ask/.test(t);
   return false;
 }
 
