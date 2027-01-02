@@ -66002,13 +66002,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T07:33:10.576Z",
+      "lastSeen": "2027-01-02T08:27:26.994Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70293,7 +70293,7 @@
       "resolvedAt": "2027-01-02T05:27:57.431Z"
     },
     "live-data-test:tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: possessives that are part of the title stay whole (tests/unit/gap-audit-title-variants.test.mjs)",
       "firstSeen": "2027-01-02T04:38:23.505Z",
@@ -70305,7 +70305,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2027-01-02T08:27:27.028Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10540-settled-reader-reports": {
       "status": "resolved",
