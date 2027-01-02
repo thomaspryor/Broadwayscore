@@ -58,7 +58,7 @@ function store(file, r, f, dryRun) {
  * stored once whatever blocked it is gone; only the models' own "no" is remembered.
  */
 async function settle({ root, voters, castVote, apply = false, limit = 60, log = console.log }) {
-  const n = { open: 0, asked: 0, credited: 0, kept: 0, unanswered: 0, refused: 0, errors: 0 };
+  const n = { open: 0, asked: 0, credited: 0, kept: 0, unanswered: 0, refused: 0, errors: 0, shows: new Set() };
   const read = (f) => JSON.parse(fs.readFileSync(path.join(root, f.show, f.file), 'utf8'));
   const label = (f) => `${f.show}/${f.file}: ${f.credited || 'nobody'} -> ${f.printed}`;
   const refuse = (f, why) => { n.refused++; log(`REFUSED    ${label(f)} (${why})`); };
@@ -82,6 +82,7 @@ async function settle({ root, voters, castVote, apply = false, limit = 60, log =
     }
     const why = apply ? store(file, r, f, false) : null;
     if (why) { refuse(f, why); return; }
+    n.shows.add(f.show);
     n.credited++; log(`${apply ? 'CREDITED  ' : 'WOULD     '} ${label(f)}`);
   });
   results.forEach((r, i) => { if (r && r.error) { n.errors++; log(`ERROR      ${label(work[i])} (${r.error})`); } });
@@ -95,6 +96,7 @@ async function main() {
   if (voters.length < 2) { console.error('fewer than two models available: nothing was asked'); process.exitCode = 1; return; }
   const n = await settle({ root: resolveReviewTextsDir(), voters, castVote, apply, limit: Number(arg('limit', 60)) });
   console.log(`${apply ? 'applied' : 'dry run'}: ${n.open} open, ${n.credited} credited, ${n.kept} kept, ${n.unanswered} unanswered, ${n.refused} refused, ${n.errors} errors, $${totalUsd().toFixed(2)}`);
+  if (apply) require('./lib/flag-copies-after-naming').flagCopiesAfterNaming(n.shows);
   if (n.errors || n.unanswered > n.asked / 2) process.exitCode = 1;
 }
 

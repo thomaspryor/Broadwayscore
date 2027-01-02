@@ -204,6 +204,7 @@ async function main() {
   for (const r of report.slice(0, 400)) {
     console.log(`${r.refused ? 'REFUSED ' + r.refused : (apply ? 'NAMED' : 'WOULD NAME')} [${r.kind}] ${r.show}/${r.file}: ${r.from} -> ${r.to}`);
   }
+  if (apply) require('./lib/flag-copies-after-naming').flagCopiesAfterNaming(report.filter((r) => !r.refused).map((r) => r.show));
   console.log(`\n${apply ? 'APPLIED' : 'DRY RUN'}: override ${counts.override}, page-override ${counts['page-override']}, fill ${counts.fill}, page ${counts.page}, refused ${counts.refused} ${JSON.stringify(refusals)}, untouched ${counts.noop}`);
 }
 

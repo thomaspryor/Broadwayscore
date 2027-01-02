@@ -14,7 +14,7 @@
  *
  * Options:
  *   --dry-run       Log what would change without writing files
- *   --show=SLUG     Only process one show
+ *   --show=A,B      Only process these shows
  *   --threshold=N   Similarity threshold 0-100 (default: 50)
  *   --containment-threshold=N  Truncated-copy containment threshold (default: 90, BRO-7391)
  *   --no-containment           Jaccard only (pre-BRO-7391 behaviour)
@@ -36,6 +36,8 @@ const DRY_RUN = args.includes('--dry-run') || args.includes('--report');
 const REPORT = args.includes('--report');
 const VERBOSE = args.includes('--verbose');
 const SHOW_FILTER = (args.find(a => a.startsWith('--show=')) || '').split('=')[1] || '';
+const SHOW_SET = new Set(SHOW_FILTER.split(',').filter(Boolean));
+const outsideFilter = (id) => SHOW_SET.size > 0 && !SHOW_SET.has(id);
 const THRESHOLD = parseInt((args.find(a => a.startsWith('--threshold=')) || '').split('=')[1]) || 50;
 
 const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
@@ -108,7 +110,7 @@ const reviews = reviewsData.reviews;
 const criticShowGroups = {};
 reviews.forEach(r => {
   if (!r.criticName || r.criticName === 'Unknown') return;
-  if (SHOW_FILTER && r.showId !== SHOW_FILTER) return;
+  if (outsideFilter(r.showId)) return;
   const key = `${r.criticName.toLowerCase()}|${r.showId}`;
   if (!criticShowGroups[key]) criticShowGroups[key] = [];
   criticShowGroups[key].push(r);
@@ -283,7 +285,7 @@ console.log('\n--- Unknown-Critic Outlet-Pair Scan ---');
 const unknownByShow = {};
 reviews.forEach(r => {
   if (r.criticName !== 'Unknown') return;
-  if (SHOW_FILTER && r.showId !== SHOW_FILTER) return;
+  if (outsideFilter(r.showId)) return;
   if (!unknownByShow[r.showId]) unknownByShow[r.showId] = [];
   unknownByShow[r.showId].push(r);
 });
@@ -371,7 +373,7 @@ for (const r of reviews) { if (!rowsByShow.has(r.showId)) rowsByShow.set(r.showI
 const flaggedAbove = new Set(flagged.map((f) => `${f.showId}/${f.secondaryFile}`)); // a dry run leaves them unmarked on disk
 let sameTextFlagged = 0;
 for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
-  if (SHOW_FILTER && showId !== SHOW_FILTER) continue;
+  if (outsideFilter(showId)) continue;
   if ((rowsByShow.get(showId) || []).length < 2) continue;
   const showDir = path.join(REVIEW_TEXTS_DIR, showId);
   const counted = [];
@@ -436,7 +438,7 @@ function isLiveApPrimary(showDir, f) {
   } catch { return false; }
 }
 const showDirs = listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true }).filter(d => {
-  if (SHOW_FILTER && d !== SHOW_FILTER) return false;
+  if (outsideFilter(d)) return false;
   return true;
 });
 
@@ -648,7 +650,10 @@ const report = {
 
 if (!fs.existsSync(AUDIT_DIR)) fs.mkdirSync(AUDIT_DIR, { recursive: true });
 const reportPath = path.join(AUDIT_DIR, 'syndicated-duplicates.json');
-fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
-console.log(`\nAudit report: ${reportPath}`);
+// A one-show run must not replace the whole-site report that apply-audit-flags reads.
+if (!SHOW_FILTER) {
+  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+  console.log(`\nAudit report: ${reportPath}`);
+}
 console.log(`[LOCKED-SKIP-COUNT] detect-syndicated-duplicates: ${lockedSkipCount}`);
 console.log('\nDone.');
