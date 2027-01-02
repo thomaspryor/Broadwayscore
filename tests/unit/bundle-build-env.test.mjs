@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
-const { bundleBuildEnv } = require('../../scripts/lib/bundle-build-env');
+const { bundleBuildEnv, buildFailureMessage, BUNDLE_BUILD_TIMEOUT_MS } = require('../../scripts/lib/bundle-build-env');
 const { BUILD_ENV } = require('../../scripts/lib/autonomous-checks');
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -67,4 +67,17 @@ process.exit(1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// BRO-10574: a build killed at the 10-minute limit read as a page breaching its size cap.
+test('a build stopped by its own time limit says so, a broken build does not', () => {
+  const run = (cmd, timeout) => { try { execSync(cmd, { timeout, stdio: 'pipe' }); } catch (e) { return buildFailureMessage(e); } return null; };
+  assert.match(run('sleep 5', 100), /15-minute limit.*not a size breach/);
+  assert.equal(run('exit 1', 5000), 'Build failed without producing size output.');
+});
+
+test('the job leaves room for the whole build limit plus setup', () => {
+  const wf = readFileSync(path.join(root, '.github/workflows/check-performance.yml'), 'utf8');
+  const jobMinutes = Number(wf.match(/\n {2}bundle-size:[\s\S]*?timeout-minutes: (\d+)/)[1]);
+  assert.ok(jobMinutes * 60_000 >= BUNDLE_BUILD_TIMEOUT_MS + 8 * 60_000);
 });

@@ -32,7 +32,7 @@ jobs:
   bundle-size:
     name: Bundle Size Check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # the build alone may take BUNDLE_BUILD_TIMEOUT_MS (15 min), after about 5 min of setup
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

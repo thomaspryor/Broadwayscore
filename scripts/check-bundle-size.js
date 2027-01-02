@@ -29,7 +29,7 @@ const BASELINE_PATH = path.join(__dirname, '../data/audit/bundle-size-baseline.j
 const HISTORY_PATH = path.join(__dirname, '../data/audit/bundle-size-history.json');
 const { foldHistoryByDay } = require('./lib/history-fold-by-day');
 const { findCapBreaches } = require('./lib/bundle-size-preland-verdict');
-const { bundleBuildEnv } = require('./lib/bundle-build-env');
+const { bundleBuildEnv, BUNDLE_BUILD_TIMEOUT_MS, buildFailureMessage } = require('./lib/bundle-build-env');
 const { computeStaleBaselineKeys, reportStaleBaseline, runStaleModes } = require('./lib/stale-baseline');
 
 const APP_DIR = path.join(__dirname, '..', 'src', 'app');
@@ -102,14 +102,14 @@ function parseBuildOutput() {
       cwd: path.join(__dirname, '..'),
       env: bundleBuildEnv(),
       encoding: 'utf8',
-      timeout: 600_000, // 10 min
+      timeout: BUNDLE_BUILD_TIMEOUT_MS,
       maxBuffer: 50 * 1024 * 1024,
     });
   } catch (e) {
     // Build might "fail" with warnings but still produce size output
     output = e.stdout || '';
     if (!output.includes('First Load JS')) {
-      console.error('Build failed without producing size output.');
+      console.error(buildFailureMessage(e));
       // execSync buffers the build log. Preserve the failure details so CI
       // reports the cause instead of only a misleading performance alert.
       console.error(output.trim().split('\n').slice(-30).join('\n'));

@@ -122,6 +122,7 @@ function buildAlert(kind, env = {}, readFile = (f) => fs.readFileSync(f, 'utf8')
         ...base,
         title: 'Bundle Size Check is red on main',
         description: 'check-performance.yml (Bundle Size Check) failed on a main push: a page exceeded its first-load JS cap or an HTML/img budget (scripts/check-bundle-size.js, scripts/lib/page-weight.js). '
+          + 'If the log says the build stopped at its time limit, no size was measured: look at why the build was slow instead. '
           + 'Open the run log for the page and number, find the commit that grew it (git log on the shared component), then lazy-load / dynamic-import or trim the payload. Do not raise the cap without showing the growth is needed.' + runLine,
         hint: 'Read the failing check-bundle-size.js lines in the run log.',
         disposition: 'auto',
