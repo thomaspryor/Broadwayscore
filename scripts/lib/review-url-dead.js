@@ -10,6 +10,7 @@
  */
 
 const { isGoogleHostedWireArticle } = require('./domain-filters');
+const { fixVarietyUrl } = require('./variety-old-links');
 
 const DEAD_STATUSES = new Set([404, 410]);
 const RECHECK_WINDOW_HOURS = 72;
@@ -28,7 +29,8 @@ function isRetiredPageUrl(url) {
 
 /** The url the rebuild should publish for a record (null when withheld). */
 function publishedUrl(rec, fallbackUrl) {
-  const live = (u) => (u && !isRetiredPageUrl(u) ? u : null); // a retired own link gives way to a duplicate's live one
+  // A retired or known-wrong own link gives way to a duplicate's live one; old shapes are rewritten (BRO-10507).
+  const live = (u) => (u && !isRetiredPageUrl(u) ? fixVarietyUrl(u) : null);
   const url = live(rec && rec.url) || live(fallbackUrl);
   if (rec && urlDeadActive(rec)) return null;
   return url;
