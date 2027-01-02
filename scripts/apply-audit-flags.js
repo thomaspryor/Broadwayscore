@@ -10,6 +10,9 @@
  *   node scripts/apply-audit-flags.js                    # apply high-confidence findings
  *   node scripts/apply-audit-flags.js --dry-run           # preview what would change
  *   node scripts/apply-audit-flags.js --confidence=all    # apply all confidence levels
+ *   node scripts/apply-audit-flags.js --files=<show>/<file>.json,... --expect=N [--apply]
+ *       BRO-10429: only these records, which hold a colleague's article and whose own page can't be read again. Each
+ *       one is checked against the show's other reviews first; all N must pass or nothing is written. Dry run without --apply.
  */
 
 const fs = require('fs');
@@ -18,7 +21,9 @@ const path = require('path');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { markRescoreFlagged } = require('./lib/rescore-lifecycle');
+const { markRescoreNeeded } = require('./lib/rescore-flagging');
+const { findTextOwner } = require('./lib/wrong-author-text');
+const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasApprovedClear } = require('./lib/approved-fix-flag');
 
 const USAGE = `apply-audit-flags.js — Reads audit reports and applies flags to review-text source files.
@@ -31,7 +36,7 @@ Usage:
 // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
 if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); process.exit(0); }
 const AUDIT_PATH = path.join(__dirname, '..', 'data', 'audit', 'syndicated-duplicates.json');
-const REVIEW_TEXTS_BASE = path.join(__dirname, '..', 'data', 'review-texts');
+const REVIEW_TEXTS_BASE = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 
 // Known false positives from manual review — byline detector picks up non-critic names
 const FALSE_POSITIVES = new Set([
@@ -42,6 +47,61 @@ const FALSE_POSITIVES = new Set([
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const confidenceFilter = (args.find(a => a.startsWith('--confidence=')) || '--confidence=high').split('=')[1];
+
+/** Drop another writer's text and every score read from it; the record keeps its own excerpts. */
+function setAsideWrongAuthorText(filePath, data, mismatch) {
+  const hasExcerpt = hasAnyExcerpt(data);
+  data.fullTextWrongAuthor = true;
+  // Freshness stamp for review-write-guard.js's CLEAR_BREADCRUMBS (task
+  // #1237) — without it, the SAME job's later push-review-texts restore
+  // step sees committed HEAD (checked out before this ran) still carrying
+  // the wrong-author fullText/assignedScore/ensembleData and resurrects
+  // them, silently undoing the contamination removal below.
+  data.fullTextWrongAuthorAt = new Date().toISOString();
+  data._authorMismatch = mismatch;
+  delete data.fullText;
+  // Clear scores computed from wrong fullText
+  delete data.assignedScore;
+  delete data.ensembleData;
+  delete data.scoringModel;
+  delete data.scoringTimestamp;
+  delete data.llmPullQuote; // the other writer's line
+  // `true`, never a label: the scorer's queue takes only needsRescore === true (BRO-10429, 21 records waited for good).
+  markRescoreNeeded(data, 'fullTextWrongAuthor-applied', undefined, { requeue: true });
+  data.contentTier = hasExcerpt ? 'excerpt' : 'stub';
+  safeWriteReview(filePath, data, { force: true });
+}
+
+/** --files mode: set aside a colleague's article on named records. Returns the exit code. */
+function applyNamedFiles(list, { expect, apply }) {
+  const plan = [];
+  for (const rel of list) {
+    const [showId, file] = rel.split('/');
+    const dir = path.join(REVIEW_TEXTS_BASE, showId);
+    const read = (f) => ({ file: f, data: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) });
+    if (!file || path.basename(file) !== file || !fs.existsSync(path.join(dir, file))) { console.log(`  ✗ ${rel}: no such record`); continue; }
+    const target = read(file);
+    const owner = hasApprovedClear(target.data, 'fullTextWrongAuthor') ? { ok: false, reason: 'a person cleared this flag' }
+      : findTextOwner(target, fs.readdirSync(dir).filter((f) => isReviewTextFile(f) && f !== file).map(read));
+    console.log(owner.ok ? `  ${apply ? '✓' : '·'} ${rel}: ${Math.round(owner.shared * 100)}% of its text is in ${owner.file}` : `  ✗ ${rel}: ${owner.reason}`);
+    if (owner.ok) plan.push({ rel, filePath: path.join(dir, file), data: target.data, owner });
+  }
+  if (plan.length !== list.length || plan.length !== expect) { console.log(`✗ ${plan.length} of ${list.length} record(s) passed, --expect=${expect}; nothing written`); return 1; }
+  let failed = 0;
+  for (const { rel, filePath, data, owner } of apply ? plan : []) {
+    setAsideWrongAuthorText(filePath, data, `Byline says ${owner.critic}, file says ${data.criticName}`);
+    const after = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (after.fullText || after.fullTextWrongAuthor !== true) { failed++; console.log(`  ✗ ${rel}: write did not stick`); }
+  }
+  console.log(apply ? `applied: ${plan.length - failed} record(s), ${failed} failed` : `dry run: ${plan.length} record(s)`);
+  return failed ? 1 : 0;
+}
+
+const filesArg = args.find((a) => a.startsWith('--files='));
+if (filesArg) {
+  const expect = Number((args.find((a) => a.startsWith('--expect=')) || '').split('=')[1]);
+  process.exit(applyNamedFiles(filesArg.slice(8).split(',').filter(Boolean), { expect, apply: args.includes('--apply') }));
+}
 
 if (!fs.existsSync(AUDIT_PATH)) {
   console.log('No audit report found at', AUDIT_PATH);
@@ -103,25 +163,7 @@ if (audit.authorMismatches && audit.authorMismatches.length > 0) {
     console.log(`    Action: ${action}`);
 
     if (!dryRun) {
-      data.fullTextWrongAuthor = true;
-      // Freshness stamp for review-write-guard.js's CLEAR_BREADCRUMBS (task
-      // #1237) — without it, the SAME job's later push-review-texts restore
-      // step sees committed HEAD (checked out before this ran) still carrying
-      // the wrong-author fullText/assignedScore/ensembleData and resurrects
-      // them, silently undoing the contamination removal below.
-      data.fullTextWrongAuthorAt = new Date().toISOString();
-      data._authorMismatch = `Byline says ${m.detectedAuthor}, file says ${m.fileCritic}`;
-      delete data.fullText;
-      // Clear scores computed from wrong fullText
-      delete data.assignedScore;
-      delete data.ensembleData;
-      delete data.scoringModel;
-      delete data.scoringTimestamp;
-      data.needsRescore = 'fullTextWrongAuthor-applied';
-      markRescoreFlagged(data);
-      data.contentTier = hasExcerpt ? 'excerpt' : 'stub';
-
-      safeWriteReview(filePath, data, { force: true });
+      setAsideWrongAuthorText(filePath, data, `Byline says ${m.detectedAuthor}, file says ${m.fileCritic}`);
     }
     applied++;
   }
@@ -186,8 +228,7 @@ if (audit.apContentDetections && audit.apContentDetections.length > 0) {
     if (!dryRun) {
       data.fullTextWrongAuthor = true;
       data._authorMismatch = `AP wire content detected in non-AP file: ${det.signal}`;
-      data.needsRescore = 'ap-content-detected';
-      markRescoreFlagged(data);
+      markRescoreNeeded(data, 'ap-content-detected', undefined, { requeue: true });
 
       safeWriteReview(filePath, data);
     }

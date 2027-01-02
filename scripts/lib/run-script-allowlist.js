@@ -134,6 +134,9 @@ const ALLOWED_SCRIPTS = [
   // (rules: scripts/lib/bare-cv-repair.js; accusing verdicts are held). Plans pass
   // --manifest=data/audit/bare-cv-repair-manifest.json --apply --max=N.
   'repair-bare-cv-verdicts.js',
+  // BRO-10429: set aside a colleague's article saved on named records whose own page is gone (rules:
+  // scripts/lib/wrong-author-text.js). Plans pass --files=<show>/<file>.json,... --expect=N --apply.
+  'apply-audit-flags.js',
 ];
 
 /** Why the executor would refuse this run-script name, or null. */
