@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { normalizeTitle, stripBilling } = require('./lib/collection-tally');
+const { collectionMarket } = require('./lib/collection-market');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { rematchEntries, findEntryArt, geminiVerify } = require('./lib/collection-entry-art');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -71,7 +72,7 @@ function titleVariants(title) {
 
 /**
  * Match a list entry to one show. Returns the show id only when exactly one
- * New York show of the collection's year carries that title; two productions
+ * show of the collection's city (market, default New York) and year carries that title; two productions
  * of "Othello" stay unmatched rather than guessed.
  */
 /**
@@ -79,19 +80,22 @@ function titleVariants(title) {
  * begun performances by then cannot be on the list. BRO-9069: a TodayTix stub for a later
  * Degenerates run (previews Dec 22) made every critic's Dec Degenerates ambiguous.
  */
-function matchShowId(title, shows, year, asOf) {
+function matchShowId(title, shows, year, asOf, market) {
   const want = new Set(titleVariants(title));
   const to = `${year}-12-31`;
-  const nyc = new Set(['broadway', 'off-broadway']);
-  const hits = shows.filter(s => {
-    if (!nyc.has(s.category)) return false;
+  const { categories, inFallback } = collectionMarket(market);
+  const titled = shows.filter(s => {
     const d = s.openingDate || s.previewsStartDate || '';
     const closing = s.closingDate || '9999';
     // Played at some point in the list's year (opened by Dec 31, still running on Jan 1).
     if (!(d && d <= to && closing >= `${year}-01-01`)) return false;
     return titleVariants(s.title).some(v => want.has(v));
   });
-  if (hits.length === 0) return typoMatch(title, shows, year, asOf);
+  const hits = titled.filter(s => categories.includes(s.category));
+  // London critics also pick shows elsewhere in the UK. Only when no London show has the title, and
+  // only a run that opened in the list's year (a 2024 RSC run may still look open): BRO-10525.
+  if (hits.length === 0 && inFallback) hits.push(...titled.filter(s => inFallback(s) && (s.openingDate || s.previewsStartDate) >= `${year}-01-01`));
+  if (hits.length === 0) return typoMatch(title, shows, year, asOf, market);
   if (hits.length === 1) return hits[0].id;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf || '')) return null;
   const begun = hits.filter(s => (s.previewsStartDate || s.openingDate) <= asOf);
@@ -108,16 +112,16 @@ function matchShowId(title, shows, year, asOf) {
  * show as its own row. When no title matches exactly, accept a title within two
  * letters of exactly one show of the year (one letter for shorter titles, see maxEdits).
  */
-function typoMatch(title, shows, year, asOf) {
+function typoMatch(title, shows, year, asOf, market) {
   const want = normalizeTitle(title);
   // Two letters off only for long titles (20+ characters); one letter for 15-19; never shorter,
   // so "Dog Day Afternoon" never becomes "Doll Day Afternoon".
   const maxEdits = want.length >= 20 ? 2 : want.length >= 15 ? 1 : 0;
   if (!maxEdits) return null;
-  const nyc = new Set(['broadway', 'off-broadway']);
+  const inMarket = new Set(collectionMarket(market).categories);
   const ids = new Set();
   for (const s of shows) {
-    if (!nyc.has(s.category)) continue;
+    if (!inMarket.has(s.category)) continue;
     const d = s.openingDate || s.previewsStartDate || '';
     if (!(d && d <= `${year}-12-31` && (s.closingDate || '9999') >= `${year}-01-01`)) continue;
     if (/^\d{4}-\d{2}-\d{2}$/.test(asOf || '') && (s.previewsStartDate || s.openingDate) > asOf) continue;
@@ -289,7 +293,7 @@ function invalidReason(list, pageText) {
 function shortOutlet(outlet) {
   const known = {
     'the new york times': 'NYT', 'new york times': 'NYT', 'the wall street journal': 'WSJ', 'wall street journal': 'WSJ',
-    vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
+    vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO', 'time out london': 'TO',
     'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
     'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'theatremania': 'TMAN', 'theater mania': 'TMAN', 'broadwayworld': 'BWW',
     'new york theater': 'NYTH', 'new york theatre': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
@@ -353,9 +357,9 @@ function mergeExtracted(collection, extracted, shows, today) {
       if (seen.has(k)) continue;
       seen.add(k);
       const asOf = /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : today;
-      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year, asOf) });
+      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year, asOf, collection.market) });
     }
-    // Mostly-unknown shows means a wrong year, a non-NYC list, or a bad read: keep it off the page.
+    // Mostly-unknown shows means a wrong year, another city's list, or a bad read: keep it off the page.
     if (entries.filter(e => e.showId).length / entries.length < MIN_MATCHED_SHOWS) {
       skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'most shows not found on the site' });
       continue;
@@ -444,12 +448,13 @@ function htmlToText(html) {
 }
 
 function buildPrompt(collection, pageUrl, text) {
+  const { listScope, skipScope } = collectionMarket(collection);
   return `You read a web page and report the critics' year-end "best theater of ${collection.year}" lists it contains or summarizes.
 
 Page URL: ${pageUrl}
 
 Rules:
-- Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, unsigned lists with no names at all, London-only or regional-only lists, and lists from earlier years.
+- Only lists of the best ${listScope} of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, unsigned lists with no names at all, ${skipScope}, and lists from earlier years.
 - The list must rank or name shows. Skip articles about the best performances, performers, moments, songs, albums or designs, even though they name shows.
 - One entry per critic. If a publication has two critics with separate lists, report two lists.
 - When one pick names two separate shows ("Dad Don't Read This/Indian Princesses"), report each show as its own title, in that order. A single show whose title contains a slash ("Kramer/Fauci") stays one title.
@@ -494,9 +499,9 @@ async function askLlm(prompt) {
   return finalResponseText(JSON.parse(body).content);
 }
 
-/** Is this page about a New York run of the show in that year? Used before trusting a non-Playbill page's art. */
-async function isNycRunPage(text, title, year) {
-  const answer = await askLlm(`Below is the text of a web page. Is this page about a production of "${title}" performed in New York City (any borough) during ${year}? A page about a run in another city, or a page listing many shows, is NO. Answer with one word: YES or NO.\n\n---\n${text}`);
+/** Is this page about a run of the show in the collection's city in that year? Used before trusting a non-Playbill page's art. */
+async function isCityRunPage(text, title, year, market) {
+  const answer = await askLlm(`Below is the text of a web page. Is this page about a production of "${title}" performed in ${collectionMarket(market).runScope} during ${year}? A page about a run in another city, or a page listing many shows, is NO. Answer with one word: YES or NO.\n\n---\n${text}`);
   return /^\s*yes\b/i.test(String(answer || ''));
 }
 
@@ -565,8 +570,14 @@ async function readFollowingMove(url, read = readPage) {
  * search pages loaded: Dec 2026, the BroadwayWorld roundup failed every day for a
  * week while the run stayed green. Returns an error message or null.
  */
-function runFailure({ attempted, failures, roundupFailures }) {
+function runFailure({ attempted, failures, roundupFailures, searchOnly = false }) {
   if (roundupFailures && roundupFailures.length) return `roundup page(s) could not be read: ${roundupFailures.join(' | ')}`;
+  if (searchOnly) {
+    // No roundup to lean on (London), so a dead search is the whole source. One or two bad hits are not a broken run.
+    const dead = failures.find(f => /^every search query failed/.test(f));
+    if (dead) return dead;
+    if (attempted < 3) return null;
+  }
   if (attempted > 0 && failures.length >= attempted) return `every page failed (${failures.length}): ${failures.slice(0, 3).join(' | ')}`;
   return null;
 }
@@ -605,7 +616,7 @@ function cleanUrl(u) {
 function blockedHost(url) {
   let host = '';
   try { host = new URL(url).hostname.toLowerCase(); } catch { return true; }
-  return /(^|\.)(broadwayscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host);
+  return /(^|\.)(broadwayscorecard\.com|westendscorecard\.com|reddit\.com|facebook\.com|twitter\.com|x\.com|threads\.net|wikipedia\.org|youtube\.com|tiktok\.com|instagram\.com)$|^forum\./.test(host);
 }
 
 function isListCandidate(url, text, year) {
@@ -615,11 +626,11 @@ function isListCandidate(url, text, year) {
   return /\bbest\b|top[ -]?10|top ten/.test(hay);
 }
 
-/** Do two or more of our New York shows of that year carry this title? Then matchShowId left it unmatched on purpose. */
-function ambiguousTitle(title, shows, year) {
+/** Do two or more of our shows of that city and year carry this title? Then matchShowId left it unmatched on purpose. */
+function ambiguousTitle(title, shows, year, market) {
   const want = new Set(titleVariants(title));
-  const nyc = new Set(['broadway', 'off-broadway']);
-  return shows.filter(s => nyc.has(s.category)
+  const inMarket = new Set(collectionMarket(market).categories);
+  return shows.filter(s => inMarket.has(s.category)
     && (s.openingDate || s.previewsStartDate) // undated shows are ignored, as in matchShowId
     && (s.openingDate || s.previewsStartDate) <= `${year}-12-31`
     && (s.closingDate || '9999') >= `${year}-01-01`
@@ -652,7 +663,6 @@ function loadShows() {
 }
 
 async function main() {
-  const budget = createRunBudget(RUN_BUDGET_MIN);
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
     console.log('Usage: node scripts/discover-collection-lists.js [--dry-run] [--no-search] [--no-art] [--collection=<slug>]\nFinds new year-end lists for active collections and adds them to data/collections.json.');
@@ -668,15 +678,25 @@ async function main() {
   let totalAdded = 0;
   let changed = false;
   let entriesChanged = false;
-  let artTries = 0;
-  const failures = [];
-  const roundupFailures = [];
-  let attempted = 0;
 
-  for (const [slug, collection] of Object.entries(data.collections)) {
-    if (only && slug !== only) continue;
-    if (!only && !isActive(collection, today)) { console.log(`[${slug}] not active today, skipped`); continue; }
-    if (!process.env.ANTHROPIC_API_KEY && !arg('page-file')) throw new Error('ANTHROPIC_API_KEY not set; cannot read lists');
+  const active = Object.entries(data.collections).filter(([slug, collection]) => {
+    if (only) return slug === only;
+    if (isActive(collection, today)) return true;
+    console.log(`[${slug}] not active today, skipped`);
+    return false;
+  });
+  if (active.length && !process.env.ANTHROPIC_API_KEY && !arg('page-file')) throw new Error('ANTHROPIC_API_KEY not set; cannot read lists');
+  const maxArt = Math.floor(MAX_ART_PER_RUN / Math.max(1, active.length));
+
+  // Collections run side by side, each with its own time budget and failure count (BRO-10525): New York
+  // alone uses most of the 15 minutes, so in a row London would pay for its searches and read nothing,
+  // and a London run where every page failed would hide behind New York's good ones.
+  const runOne = async ([slug, collection]) => {
+    const budget = createRunBudget(RUN_BUDGET_MIN);
+    let artTries = 0;
+    let attempted = 0;
+    const failures = [];
+    const roundupFailures = [];
     const auto = collection.autoDiscover || {};
     const checked = { ...(state[slug] || {}) };
 
@@ -790,7 +810,7 @@ async function main() {
     }
     // Every run, not only when a list is added: a show added to the site later
     // links its entries, and rows still unmatched get poster art.
-    const linked = rematchEntries(merged.lists, matchShowId, shows, merged.year);
+    const linked = rematchEntries(merged.lists, (t, all, y, asOf) => matchShowId(t, all, y, asOf, merged.market), shows, merged.year);
     if (linked) { console.log(`[${slug}] linked ${linked} entr${linked === 1 ? 'y' : 'ies'} to show pages`); entriesChanged = true; }
     // --no-search skips art too: art lookups are paid searches. Only with an image
     // check configured; without one every lookup would be a wasted miss.
@@ -799,8 +819,8 @@ async function main() {
       const tried = { ...(state[artKey] || {}) };
       const due = artDue(merged.lists, tried, today, ART_RETRY_DAYS)
         // Two of our shows share this title (two Othellos): the critic's one is unknown, so no art.
-        .filter(e => !ambiguousTitle(e.title, shows, merged.year))
-        .slice(0, Math.max(0, MAX_ART_PER_RUN - artTries));
+        .filter(e => !ambiguousTitle(e.title, shows, merged.year, merged.market))
+        .slice(0, Math.max(0, maxArt - artTries));
       for (const e of due) {
         if (!budget.canStartItem(MIN_REMAINING_MS_FOR_ART)) break;
         artTries++;
@@ -809,7 +829,7 @@ async function main() {
           const { fetchPage } = require('./lib/scraper');
           // A dry run does the real lookup but saves into a scratch folder and changes nothing.
           const root = dryRun ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'collection-art-')) : ROOT;
-          const got = await findEntryArt({ title: e.title, year: merged.year, slug, root, serpQuery, fetchPage, verify: geminiVerify, checkPage: isNycRunPage });
+          const got = await findEntryArt({ title: e.title, year: merged.year, slug, root, serpQuery, fetchPage, market: merged.market, verify: geminiVerify, checkPage: (text, title, year) => isCityRunPage(text, title, year, merged.market) });
           if (dryRun) { console.log(`[${slug}] [dry-run] art for ${e.title}: ${got.image ? `found at ${got.imageSource}` : got.reason || got.error}`); continue; }
           if (got.image) {
             for (const l of merged.lists) for (const x of l.entries || []) if (!x.showId && !x.image && normalizeTitle(x.title) === normalizeTitle(e.title)) { x.image = got.image; x.imageSource = got.imageSource; }
@@ -837,7 +857,11 @@ async function main() {
     data.collections[slug] = merged;
     state[slug] = checked;
     totalAdded += added.length;
-  }
+    return runFailure({ attempted, failures, roundupFailures, searchOnly: !(auto.roundupUrls || []).length && !arg('page-file') });
+  };
+  const verdicts = (await Promise.allSettled(active.map(runOne)))
+    .map((r, i) => [active[i][0], r.status === 'rejected' ? String((r.reason && r.reason.stack) || r.reason) : r.value])
+    .filter(([, why]) => why);
 
   if ((totalAdded || entriesChanged) && !dryRun) {
     data._meta.lastUpdated = today;
@@ -846,8 +870,7 @@ async function main() {
   if (changed && !dryRun) fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
   console.log(`${dryRun ? '[dry-run] ' : ''}${totalAdded} new list(s)`);
   // A roundup failed, or every page failed: a source or the LLM is broken. Go red so cron health sees it.
-  const failure = runFailure({ attempted, failures, roundupFailures });
-  if (failure) throw new Error(failure);
+  if (verdicts.length) throw new Error(verdicts.map(([slug, why]) => `[${slug}] ${why}`).join('\n'));
 }
 
 if (require.main === module) {

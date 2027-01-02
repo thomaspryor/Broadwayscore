@@ -10,6 +10,7 @@ import { localImageToDataUri } from '@/lib/og-image';
 import { pngToOgJpegResponse } from '@/lib/og-jpeg';
 import { interFontOption } from '@/lib/og-fonts';
 import { getScoreTier } from '@/components/show-cards';
+import { MARKET_BRAND } from '@/config/branding';
 import { getBestOfLists, MARKETS, MODES, listHeading, type BestOfMarket, type BestOfMode } from './BestOfYear';
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -46,7 +47,9 @@ export async function renderBestOfOgImage(market: BestOfMarket, mode?: BestOfMod
             <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: '#d1d5db', marginTop: 24, lineHeight: 1.3 }}>{mode ? MODES[mode].tagline : 'Critics, audiences and the overall Top 5'}</div>
           </div>
           <div style={{ display: 'flex', fontSize: 30, fontWeight: 800 }}>
-            <span style={{ color: '#d4a84b' }}>Broadway</span><span>Scorecard</span>
+            {market === 'west-end'
+              ? <><span>{MARKET_BRAND['west-end'].logoPrefix}</span><span style={{ color: MARKET_BRAND['west-end'].emailColor, marginLeft: 8 }}>{MARKET_BRAND['west-end'].logoSuffix}</span></>
+              : <><span style={{ color: '#d4a84b' }}>Broadway</span><span>Scorecard</span></>}
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>

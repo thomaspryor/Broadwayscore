@@ -314,3 +314,9 @@ test('a closed show is flagged only by both models, and one already on the alert
   assert.deepEqual(await run([null, wrong], open), { row: wrong, unconfirmed: false, asked: 2 });
   assert.deepEqual(await run([unsure, err], open), { row: err, unconfirmed: false, asked: 2 });
 });
+
+test('the real list pages feed the check with their closed shows (BRO-10525)', () => {
+  const ids = collectionShowIds(require('../../data/collections.json'));
+  assert.ok(ids.has('mass-off-west-end-2026'));
+  assert.ok(ids.size > 100);
+});

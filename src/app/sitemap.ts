@@ -634,8 +634,14 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
+    {
+      url: `${BASE_URL}/best-of-2026/west-end`,
+      lastModified: ctx.latestDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    },
     // One page per list so each can be shared on its own (BRO-9211).
-    ...['', '/off-broadway'].flatMap(market => ['critics', 'audiences', 'overall'].map(list => ({
+    ...['', '/off-broadway', '/west-end'].flatMap(market => ['critics', 'audiences', 'overall'].map(list => ({
       url: `${BASE_URL}/best-of-2026${market}/${list}`,
       lastModified: ctx.latestDate,
       changeFrequency: 'weekly' as const,

@@ -1,6 +1,6 @@
 import { renderBestOfOgImage, OG_SIZE } from '@/components/best-of/bestOfOgImage';
 
-export const alt = "Broadway Scorecard's Best of 2026, broadway audiences Top 5";
+export const alt = "Broadway Scorecard's Best of 2026, Broadway audiences Top 5";
 export const size = OG_SIZE;
 export const contentType = 'image/jpeg';
 

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-31"
+    "lastUpdated": "2027-01-01"
   },
   "collections": {
     "best-of-2026": {
@@ -1662,6 +1662,911 @@
             {
               "title": "Degenerates",
               "showId": "degenerates-off-broadway-2026"
+            }
+          ]
+        }
+      ]
+    },
+    "best-of-2026-london": {
+      "title": "Best London Theatre of 2026",
+      "kicker": "According to the critics",
+      "kind": "critic-lists",
+      "market": "london",
+      "year": 2026,
+      "description": "We put London critics' year-end lists in one place and added them up: who picked what, and how those picks compare with our scores. A few critics also picked shows elsewhere in the UK.",
+      "published": "2027-01-01",
+      "autoDiscover": {
+        "activeFrom": "2026-12-31",
+        "activeUntil": "2027-01-31",
+        "roundupUrls": [],
+        "searchQueries": [
+          "best London theatre of 2026 critic",
+          "best theatre of 2026 UK critic",
+          "best West End shows of 2026 critic",
+          "best plays and musicals of 2026 London",
+          "The Telegraph best theatre of 2026",
+          "The Times best theatre of 2026",
+          "Financial Times best theatre of 2026",
+          "Evening Standard best theatre of 2026",
+          "The Independent best theatre of 2026",
+          "The Observer best theatre of 2026",
+          "The Stage best shows of 2026",
+          "BroadwayWorld UK best theatre of 2026",
+          "Daily Mail best theatre of 2026",
+          "theatre blogger favourite shows of 2026 London",
+          "Substack best theatre of 2026 London critic"
+        ],
+        "removedLists": []
+      },
+      "lists": [
+        {
+          "id": "to-andrzej-lukowski",
+          "outlet": "Time Out London",
+          "outletShort": "TO",
+          "critic": "Andrzej Lukowski",
+          "url": "https://www.timeout.com/london/news/best-theatre-shows-2026-121826",
+          "publishedDate": "2026-12-18",
+          "ranked": true,
+          "rankingNote": "Numbered on the page.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "John Proctor Is the Villain",
+              "showId": "john-proctor-is-the-villain-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "Bloodsport: After Helen of Troy",
+              "showId": "bloodsport-after-helen-of-troy-off-west-end-2026"
+            },
+            {
+              "title": "Man and Boy",
+              "showId": "man-and-boy-west-end-2026"
+            },
+            {
+              "title": "Cyrano de Bergerac",
+              "showId": "cyrano-de-bergerac-west-end-2026"
+            },
+            {
+              "title": "Golden Boy",
+              "showId": "golden-boy-off-west-end-2026"
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Kimberly Akimbo",
+              "showId": "kimberly-akimbo-off-west-end-2026"
+            },
+            {
+              "title": "The Guilty",
+              "showId": "the-guilty-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "guar-arifa-akbar",
+          "outlet": "The Guardian",
+          "outletShort": "GUAR",
+          "critic": "Arifa Akbar",
+          "url": "https://www.theguardian.com/stage/2026/dec/23/the-best-theatre-comedy-and-dance-of-2026",
+          "publishedDate": "2026-12-23",
+          "ranked": true,
+          "rankingNote": "Numbered on the page. The theatre section only; comedy and dance are separate lists.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "The World Is Full of Married Men",
+              "showId": "the-world-is-full-of-married-men-off-west-end-2026"
+            },
+            {
+              "title": "Kohlhaas",
+              "showId": null,
+              "image": "/images/collections/best-of-2026-london/kohlhaas.jpg",
+              "imageSource": "https://www.broadwayworld.com/shows/Kohlhaas-336596.html"
+            },
+            {
+              "title": "Here There Are Blueberries",
+              "showId": "here-there-are-blueberries-theatre-royal-stratford-east-off-west-end-2026"
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "I Do",
+              "showId": null
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "QFWFQ",
+              "showId": null
+            },
+            {
+              "title": "The Manningtree Witches",
+              "showId": null
+            },
+            {
+              "title": "Balloon Girl",
+              "showId": null
+            },
+            {
+              "title": "The Guilty",
+              "showId": "the-guilty-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "wos-sarah-crompton",
+          "outlet": "WhatsOnStage",
+          "outletShort": "WOS",
+          "critic": "Sarah Crompton",
+          "url": "https://www.whatsonstage.com/news/critics-pick-sarah-cromptons-top-shows-of-2026_1740373/",
+          "publishedDate": "2026-12-22",
+          "ranked": true,
+          "rankingNote": "Numbered on the page.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Care",
+              "showId": "care-off-west-end-2026"
+            },
+            {
+              "title": "John Proctor Is the Villain",
+              "showId": "john-proctor-is-the-villain-west-end-2026"
+            },
+            {
+              "title": "Blood of My Blood",
+              "showId": "blood-of-my-blood-west-end-2026"
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Game of Thrones: The Mad King",
+              "showId": "game-of-thrones-the-mad-king-regional-2026",
+              "matchNote": "Matched by hand: RSC, Stratford-upon-Avon."
+            },
+            {
+              "title": "The Lives of Others",
+              "showId": "the-lives-of-others-west-end-2026"
+            },
+            {
+              "title": "Golden Boy",
+              "showId": "golden-boy-off-west-end-2026"
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "Fun Home",
+              "showId": "fun-home-royal-exchange-regional-2026",
+              "matchNote": "Matched by hand: Royal Exchange, Manchester."
+            },
+            {
+              "title": "Bloodsport",
+              "showId": "bloodsport-after-helen-of-troy-off-west-end-2026",
+              "matchNote": "Matched by hand: short title of Bloodsport: After Helen of Troy."
+            },
+            {
+              "title": "Cloud Nine",
+              "showId": "cloud-9-west-end-2026",
+              "matchNote": "Matched by hand: listed on the site as Cloud 9."
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "A Month in the Country",
+              "showId": "a-month-in-the-country-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "ipap-fiona-mountford",
+          "outlet": "The i Paper",
+          "outletShort": "IPAP",
+          "critic": "Fiona Mountford",
+          "url": "https://inews.co.uk/culture/arts/theatre-critic-10-best-plays-2026-4925372",
+          "publishedDate": "2026-12-25",
+          "ranked": true,
+          "rankingNote": "Numbered on the page.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "Guess How Much I Love You?",
+              "showId": "guess-how-much-i-love-you-west-end-2026"
+            },
+            {
+              "title": "Quartet in Autumn",
+              "showId": "quartet-in-autumn-off-west-end-2026"
+            },
+            {
+              "title": "Summerfolk",
+              "showId": "summerfolk-west-end-2026"
+            },
+            {
+              "title": "The Guilty",
+              "showId": "the-guilty-off-west-end-2026"
+            },
+            {
+              "title": "Hay Fever",
+              "showId": "hay-fever-west-end-2026"
+            },
+            {
+              "title": "John Proctor Is the Villain",
+              "showId": "john-proctor-is-the-villain-west-end-2026"
+            },
+            {
+              "title": "A Midsummer Night's Dream",
+              "showId": "a-midsummer-nights-dream-chichester-festival-regional-2026",
+              "matchNote": "Matched by hand: the critic names the Chichester production."
+            },
+            {
+              "title": "Broken Glass",
+              "showId": "broken-glass-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "cam-steve-dinneen-adam-bloodworth",
+          "outlet": "City AM",
+          "outletShort": "CAM",
+          "critic": "Steve Dinneen and Adam Bloodworth",
+          "url": "https://www.cityam.com/best-london-theatre/",
+          "publishedDate": "2026-12-29",
+          "ranked": true,
+          "rankingNote": "Numbered on the page.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Golden Boy",
+              "showId": "golden-boy-off-west-end-2026"
+            },
+            {
+              "title": "Les Liaisons Dangereuses",
+              "showId": "les-liaisons-dangereuses-west-end-2026"
+            },
+            {
+              "title": "End of the Rainbow",
+              "showId": "end-of-the-rainbow-off-west-end-2026"
+            },
+            {
+              "title": "The Lives of Others",
+              "showId": "the-lives-of-others-west-end-2026"
+            },
+            {
+              "title": "A Doll's House",
+              "showId": "a-dolls-house-off-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "Arcadia",
+              "showId": "arcadia-west-end-2026",
+              "matchNote": "Matched by hand: one production, first at the Old Vic and then at the Duke of York’s."
+            },
+            {
+              "title": "Cleansed",
+              "showId": "cleansed-off-west-end-2026"
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "Equus",
+              "showId": "equus-off-west-end-2026"
+            },
+            {
+              "title": "Hay Fever",
+              "showId": "hay-fever-west-end-2026"
+            },
+            {
+              "title": "Archduke",
+              "showId": "archduke-west-end-2026"
+            },
+            {
+              "title": "A Christmas Carol",
+              "showId": "a-christmas-carol-west-end-2026",
+              "matchNote": "Matched by hand: the list names the Old Vic production."
+            },
+            {
+              "title": "Cats",
+              "showId": "cats-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "tad-matt-wolf",
+          "outlet": "The Arts Desk",
+          "outletShort": "TAD",
+          "critic": "Matt Wolf",
+          "url": "https://theartsdesk.com/theatre/best-2026-theatre",
+          "publishedDate": "2026-12-31",
+          "ranked": false,
+          "rankingNote": "Listed alphabetically. The one Broadway entry (Death of a Salesman and Ragtime) is left out.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Abigail's Party",
+              "showId": "abigails-party-west-end-2026",
+              "matchNote": "Matched by hand: the Harold Pinter run."
+            },
+            {
+              "title": "Arcadia",
+              "showId": "arcadia-west-end-2026",
+              "matchNote": "Matched by hand: one production, first at the Old Vic and then at the Duke of York’s."
+            },
+            {
+              "title": "As You Like It",
+              "showId": "all-male-as-you-like-it-regional-2026",
+              "matchNote": "Matched by hand: the critic describes the all-male RSC production."
+            },
+            {
+              "title": "Blood of My Blood",
+              "showId": "blood-of-my-blood-west-end-2026"
+            },
+            {
+              "title": "The Cherry Orchard",
+              "showId": "the-cherry-orchard-west-end-2026",
+              "matchNote": "Matched by hand: the Harold Pinter production with Kristin Scott Thomas."
+            },
+            {
+              "title": "Into the Woods",
+              "showId": "into-the-woods-noel-coward-west-end-2026",
+              "matchNote": "Matched by hand: the 2026 West End transfer of the Bridge production."
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Rent",
+              "showId": "rent-west-end-2026"
+            },
+            {
+              "title": "The Standard of Living",
+              "showId": "the-standard-of-living-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "tw-greg-stewart",
+          "outlet": "Theatre Weekly",
+          "outletShort": "TW",
+          "critic": "Greg Stewart",
+          "url": "https://theatreweekly.com/best-of-2026-theatre-weeklys-15-theatre-shows-of-the-year/",
+          "publishedDate": "2026-12-23",
+          "ranked": false,
+          "rankingNote": "Listed by month.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "The Rivals",
+              "showId": "the-rivals-off-west-end-2025"
+            },
+            {
+              "title": "Maggots",
+              "showId": "maggots-off-west-end-2026"
+            },
+            {
+              "title": "Avenue Q",
+              "showId": "avenue-q-west-end-2026"
+            },
+            {
+              "title": "The Price",
+              "showId": "the-price-off-west-end-2026"
+            },
+            {
+              "title": "Redcliffe",
+              "showId": "redcliffe-off-west-end-2026"
+            },
+            {
+              "title": "Equus",
+              "showId": "equus-off-west-end-2026"
+            },
+            {
+              "title": "The Harder They Come",
+              "showId": "the-harder-they-come-return-off-west-end-2026"
+            },
+            {
+              "title": "The Guilty",
+              "showId": "the-guilty-off-west-end-2026"
+            },
+            {
+              "title": "Midnight at the Never Get",
+              "showId": "midnight-at-the-never-get-off-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "Murder in the Cathedral",
+              "showId": "murder-cathedral-off-west-end-2026"
+            },
+            {
+              "title": "High School Musical",
+              "showId": "high-school-musical-off-west-end-2026"
+            },
+            {
+              "title": "Tosca",
+              "showId": "tosca-english-national-opera-west-end-2026",
+              "matchNote": "Matched by hand: English National Opera at the London Coliseum."
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Private Jones",
+              "showId": "private-jones-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "atd-daz-gale",
+          "outlet": "All That Dazzles",
+          "outletShort": "ATD",
+          "critic": "Daz Gale",
+          "url": "https://www.allthatdazzles.co.uk/post/top-40-of-2026-all-that-dazzles-favourite-shows-this-year",
+          "publishedDate": "2026-12-28",
+          "ranked": false,
+          "pageNote": "Ranks 20 plays and 20 musicals separately. The top 10 of each count here.",
+          "alsoNamed": [
+            "Golden Boy",
+            "To Kill a Mockingbird",
+            "Feeling Afraid As If Something Terrible Is Going to Happen",
+            "Abigail’s Party",
+            "Garry Starr: Classic Penguins",
+            "Garry Starr Classic Penguins",
+            "Lear",
+            "Table 17",
+            "Equus",
+            "1536",
+            "A Ghost in Your Ear",
+            "Legally Blonde",
+            "Cats",
+            "Ceilidh",
+            "Sunny Afternoon",
+            "Anything Goes",
+            "Beetlejuice",
+            "Into the Woods",
+            "A Little Night Music",
+            "Midnight at the Never Get",
+            "Redcliffe"
+          ],
+          "rankingNote": "Separate countdowns of 20 plays and 20 musicals with no single order. The top 10 of each, counted as unranked.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "The Oresteia",
+              "showId": "the-oresteia-off-west-end-2026"
+            },
+            {
+              "title": "Guess How Much I Love You?",
+              "showId": "guess-how-much-i-love-you-west-end-2026"
+            },
+            {
+              "title": "John Proctor Is the Villain",
+              "showId": "john-proctor-is-the-villain-west-end-2026"
+            },
+            {
+              "title": "Care",
+              "showId": "care-off-west-end-2026"
+            },
+            {
+              "title": "Cyrano de Bergerac",
+              "showId": "cyrano-de-bergerac-west-end-2026"
+            },
+            {
+              "title": "Mass",
+              "showId": "mass-off-west-end-2026"
+            },
+            {
+              "title": "Eurotrash",
+              "showId": "eurotrash-off-west-end-2026"
+            },
+            {
+              "title": "The Guilty",
+              "showId": "the-guilty-off-west-end-2026"
+            },
+            {
+              "title": "The Resistible Rise of Arturo Ui",
+              "showId": "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026",
+              "matchNote": "Matched by hand: RSC, Stratford-upon-Avon."
+            },
+            {
+              "title": "Some Woman",
+              "showId": "some-woman-west-end-2026"
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "Rent",
+              "showId": "rent-west-end-2026"
+            },
+            {
+              "title": "Charlie and the Chocolate Factory",
+              "showId": "charlie-and-the-chocolate-factory-curve-regional-2026",
+              "matchNote": "Matched by hand: the critic names Curve, Leicester."
+            },
+            {
+              "title": "Kimberly Akimbo",
+              "showId": "kimberly-akimbo-off-west-end-2026"
+            },
+            {
+              "title": "Private Jones",
+              "showId": "private-jones-off-west-end-2026"
+            },
+            {
+              "title": "The Unlikely Pilgrimage of Harold Fry",
+              "showId": "the-unlikely-pilgrimage-of-harold-fry-west-end-2026"
+            },
+            {
+              "title": "Avenue Q",
+              "showId": "avenue-q-west-end-2026"
+            },
+            {
+              "title": "Death Note",
+              "showId": "death-note-the-musical-off-west-end-2026"
+            },
+            {
+              "title": "The Boy Who Harnessed the Wind",
+              "showId": "the-boy-who-harnessed-the-wind-west-end-2026"
+            },
+            {
+              "title": "Waitress",
+              "showId": "waitress-uk-tour-regional-2026",
+              "matchNote": "Matched by hand: the critic names the UK tour."
+            }
+          ]
+        },
+        {
+          "id": "ras-dan-english",
+          "outlet": "Read About Stuff",
+          "outletShort": "RAS",
+          "critic": "Dan English",
+          "url": "https://readaboutstuff.com/2026/12/31/read-about-stuffs-favourite-shows-of-2026/",
+          "publishedDate": "2026-12-31",
+          "ranked": true,
+          "pageNote": "A top 40. The top 30 count here.",
+          "alsoNamed": [
+            "Franz & Marie",
+            "Succubus",
+            "The Guilty",
+            "The Afronauts",
+            "The P Word",
+            "Mother Russia",
+            "Relics",
+            "The Urmetazoan",
+            "Heart Wall",
+            "A Tale of Two Cities"
+          ],
+          "rankingNote": "Counted down from 40; the top 30 are kept, our limit for one list.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Here There Are Blueberries",
+              "showId": "here-there-are-blueberries-theatre-royal-stratford-east-off-west-end-2026"
+            },
+            {
+              "title": "The Unlikely Pilgrimage of Harold Fry",
+              "showId": "the-unlikely-pilgrimage-of-harold-fry-west-end-2026"
+            },
+            {
+              "title": "Welcome to Pemfort",
+              "showId": "welcome-to-pemfort-off-west-end-2026"
+            },
+            {
+              "title": "Mass",
+              "showId": "mass-off-west-end-2026"
+            },
+            {
+              "title": "1536",
+              "showId": "1536-west-end-2026"
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
+            },
+            {
+              "title": "Choir Boy",
+              "showId": "choir-boy-off-west-end-2026"
+            },
+            {
+              "title": "The Rise and Fall of Little Voice",
+              "showId": "the-rise-and-fall-of-little-voice-west-end-2026"
+            },
+            {
+              "title": "Redcliffe",
+              "showId": "redcliffe-off-west-end-2026"
+            },
+            {
+              "title": "Care",
+              "showId": "care-off-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            },
+            {
+              "title": "Blood of My Blood",
+              "showId": "blood-of-my-blood-west-end-2026"
+            },
+            {
+              "title": "Memoriam",
+              "showId": "memoriam-off-west-end-2026"
+            },
+            {
+              "title": "Firebird",
+              "showId": null
+            },
+            {
+              "title": "How the Other Half Loves",
+              "showId": "how-the-other-half-loves-west-end-2026"
+            },
+            {
+              "title": "The Price",
+              "showId": "the-price-off-west-end-2026"
+            },
+            {
+              "title": "Eurotrash",
+              "showId": "eurotrash-off-west-end-2026"
+            },
+            {
+              "title": "The Oresteia",
+              "showId": "the-oresteia-off-west-end-2026"
+            },
+            {
+              "title": "The Revlon Girl",
+              "showId": "the-revlon-girl-off-west-end-2026"
+            },
+            {
+              "title": "Bury the Hatchet",
+              "showId": null
+            },
+            {
+              "title": "Hot Mess",
+              "showId": "hot-mess-a-new-musical-off-west-end-2026"
+            },
+            {
+              "title": "American Psycho",
+              "showId": "american-psycho-off-west-end-2026"
+            },
+            {
+              "title": "Cranford",
+              "showId": "cranford-off-west-end-2026"
+            },
+            {
+              "title": "The Hungry Ghost",
+              "showId": "the-hungry-ghost-off-west-end-2026"
+            },
+            {
+              "title": "The Pianist",
+              "showId": "the-pianist-off-west-end-2026"
+            },
+            {
+              "title": "One Flew Over the Cuckoo's Nest",
+              "showId": "one-flew-over-the-cuckoos-nest-west-end-2026"
+            },
+            {
+              "title": "Dogstar",
+              "showId": "dogstar-off-west-end-2026"
+            },
+            {
+              "title": "Are You Watching?",
+              "showId": "are-you-watching-west-end-2026"
+            },
+            {
+              "title": "Darking",
+              "showId": null
+            },
+            {
+              "title": "Tru",
+              "showId": "tru-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "lod-liam-odell",
+          "outlet": "liamodell.com",
+          "outletShort": "LOD",
+          "critic": "Liam O'Dell",
+          "url": "https://liamodell.com/2026/12/19/best-uk-theatre-shows-2026-uk-london-theatre-west-end/",
+          "publishedDate": "2026-12-19",
+          "ranked": true,
+          "rankingNote": "Numbered on the page.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Private Jones",
+              "showId": "private-jones-off-west-end-2026"
+            },
+            {
+              "title": "A Ghost in Your Ear",
+              "showId": "a-ghost-in-your-ear-off-west-end-2026"
+            },
+            {
+              "title": "Some Woman",
+              "showId": "some-woman-west-end-2026"
+            },
+            {
+              "title": "Mass",
+              "showId": "mass-off-west-end-2026"
+            },
+            {
+              "title": "The Curious Incident of the Dog in the Night-Time",
+              "showId": "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
+              "matchNote": "Matched by hand: the critic names the UK tour."
+            },
+            {
+              "title": "The Silence and the Noise",
+              "showId": "the-silence-and-the-noise-off-west-end-2026"
+            },
+            {
+              "title": "Tao of Glass",
+              "showId": "tao-of-glass-west-end-2026"
+            },
+            {
+              "title": "Care",
+              "showId": "care-off-west-end-2026"
+            },
+            {
+              "title": "The Only Brown Deaf Man in England",
+              "showId": null
+            },
+            {
+              "title": "Ceilidh",
+              "showId": "ceilidh-the-musical-off-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "lt-staff",
+          "outlet": "LondonTheatre.co.uk",
+          "outletShort": "LT",
+          "critic": "LondonTheatre.co.uk staff",
+          "url": "https://www.londontheatre.co.uk/theatre-news/news/the-best-london-theatre-of-2026",
+          "publishedDate": "2026-12-21",
+          "ranked": false,
+          "staff": true,
+          "rankingNote": "Staff list: each pick is one contributor's choice, listed alphabetically. Counts half.",
+          "source": "original",
+          "addedAt": "2027-01-01",
+          "entries": [
+            {
+              "title": "Abigail's Party",
+              "showId": "abigails-party-west-end-2026",
+              "matchNote": "Matched by hand: the Harold Pinter run."
+            },
+            {
+              "title": "Alcina",
+              "showId": null
+            },
+            {
+              "title": "Arcadia",
+              "showId": "arcadia-west-end-2026",
+              "matchNote": "Matched by hand: one production, first at the Old Vic and then at the Duke of York’s."
+            },
+            {
+              "title": "Bloodsport",
+              "showId": "bloodsport-after-helen-of-troy-off-west-end-2026",
+              "matchNote": "Matched by hand: short title of Bloodsport: After Helen of Troy."
+            },
+            {
+              "title": "Care",
+              "showId": "care-off-west-end-2026"
+            },
+            {
+              "title": "Cats",
+              "showId": "cats-off-west-end-2026"
+            },
+            {
+              "title": "Cyrano de Bergerac",
+              "showId": "cyrano-de-bergerac-west-end-2026"
+            },
+            {
+              "title": "Equus",
+              "showId": "equus-off-west-end-2026"
+            },
+            {
+              "title": "Fences",
+              "showId": "fences-off-west-end-2026"
+            },
+            {
+              "title": "Into the Woods",
+              "showId": "into-the-woods-noel-coward-west-end-2026",
+              "matchNote": "Matched by hand: the 2026 West End transfer of the Bridge production."
+            },
+            {
+              "title": "Jesus Christ Superstar",
+              "showId": "jesus-christ-superstar-west-end-2026"
+            },
+            {
+              "title": "John Proctor Is the Villain",
+              "showId": "john-proctor-is-the-villain-west-end-2026"
+            },
+            {
+              "title": "Kimberly Akimbo",
+              "showId": "kimberly-akimbo-off-west-end-2026"
+            },
+            {
+              "title": "Lear",
+              "showId": "lear-off-west-end-2026"
+            },
+            {
+              "title": "Mother Courage and Her Children",
+              "showId": "mother-courage-and-her-children-globe-off-west-end-2026"
+            },
+            {
+              "title": "Redcliffe",
+              "showId": "redcliffe-off-west-end-2026"
+            },
+            {
+              "title": "Rent",
+              "showId": "rent-west-end-2026"
+            },
+            {
+              "title": "The Oresteia",
+              "showId": "the-oresteia-off-west-end-2026"
+            },
+            {
+              "title": "The Pelicot Trial",
+              "showId": null
+            },
+            {
+              "title": "The Rat Trap",
+              "showId": "the-rat-trap-off-west-end-2026"
+            },
+            {
+              "title": "Welcome to Pemfort",
+              "showId": "welcome-to-pemfort-off-west-end-2026"
+            },
+            {
+              "title": "Who's Afraid of Virginia Woolf?",
+              "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
             }
           ]
         }

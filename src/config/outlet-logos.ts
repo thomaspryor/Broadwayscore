@@ -175,6 +175,16 @@ export const OUTLET_LOGOS: Record<string, OutletLogoConfig> = {
   'The Stage': { domain: 'thestage.co.uk', color: '#000080', abbrev: 'TS' },
   'The Stage (UK)': { domain: 'thestage.co.uk', color: '#000080', abbrev: 'TS' },
 
+  'Time Out London': { domain: 'timeout.com', color: '#e31b23', abbrev: 'TO' },
+  'The i Paper': { domain: 'inews.co.uk', color: '#d5001c', abbrev: 'i' },
+  'City AM': { domain: 'cityam.com', color: '#1a1a1a', abbrev: 'CAM' },
+  'The Arts Desk': { domain: 'theartsdesk.com', color: '#b3202a', abbrev: 'TAD' },
+  'Theatre Weekly': { domain: 'theatreweekly.com', color: '#1d3557', abbrev: 'TW' },
+  'All That Dazzles': { domain: 'allthatdazzles.co.uk', color: '#7c3aed', abbrev: 'ATD' },
+  'Read About Stuff': { domain: 'readaboutstuff.com', color: '#0f766e', abbrev: 'RAS' },
+  'liamodell.com': { domain: 'liamodell.com', color: '#334155', abbrev: 'LOD' },
+  'LondonTheatre.co.uk': { domain: 'londontheatre.co.uk', color: '#c2185b', abbrev: 'LT' },
+
   'WhatsOnStage': { domain: 'whatsonstage.com', color: '#0066cc', abbrev: 'WOS' },
 
   'Evening Standard': { domain: 'standard.co.uk', color: '#000000', abbrev: 'ES' },

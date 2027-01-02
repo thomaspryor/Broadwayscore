@@ -106,4 +106,14 @@ function tallyCollection(lists) {
   return { rows, tiedAtTop, listCount: (lists || []).length, criticListCount: (lists || []).length - staffListCount, staffListCount, outletCount: outlets.size, showCount: rows.length };
 }
 
-module.exports = { tallyCollection, normalizeTitle, stripBilling, entryKey, pickPoints, UNRANKED_POINTS, STAFF_POINTS };
+/**
+ * Is this title on any of the lists? Includes `alsoNamed`, the shows a long list names
+ * below the part we count, and reads "Pride - Bridge Theatre" as the Pride a critic named, so the
+ * page never says "On no list" about a show that is on one (BRO-10525).
+ */
+function namedOnAnyList(lists) {
+  const named = new Set((lists || []).flatMap(l => [...(l.entries || []).map(e => e.title), ...(l.alsoNamed || [])]).map(normalizeTitle));
+  return title => named.has(normalizeTitle(title)) || named.has(normalizeTitle(String(title || '').split(/\s+[-–]\s+/)[0]));
+}
+
+module.exports = { namedOnAnyList, tallyCollection, normalizeTitle, stripBilling, entryKey, pickPoints, UNRANKED_POINTS, STAFF_POINTS };
