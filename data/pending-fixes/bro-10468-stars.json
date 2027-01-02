@@ -1,0 +1,63 @@
+{
+  "issueNumber": "bro-10468-stars",
+  "planId": "d9ea2bfe-36d0-4827-a295-5d7d410a426d",
+  "status": "pending",
+  "createdAt": "2027-01-02T03:21:53.263Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put right four La Voce stars taken from another show in the same column (BRO-10468)",
+    "steps": [
+      "art-2025/la-voce-di-new-york--jk-clarke.json: originalScore",
+      "art-2025/la-voce-di-new-york--jk-clarke.json: humanReviewScoreProvisional",
+      "archduke-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json: originalScore",
+      "not-ready-for-prime-time-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json: originalScore",
+      "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "art-2025/la-voce-di-new-york--jk-clarke.json",
+        "field": "originalScore",
+        "oldValue": 90,
+        "newValue": "3.5/5 stars",
+        "description": "art-2025/la-voce-di-new-york--jk-clarke.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "art-2025/la-voce-di-new-york--jk-clarke.json",
+        "field": "humanReviewScoreProvisional",
+        "oldValue": null,
+        "newValue": true,
+        "description": "art-2025/la-voce-di-new-york--jk-clarke.json: humanReviewScoreProvisional"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "archduke-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json",
+        "field": "originalScore",
+        "oldValue": 100,
+        "newValue": "3.5/5 stars",
+        "description": "archduke-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "not-ready-for-prime-time-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json",
+        "field": "originalScore",
+        "oldValue": 100,
+        "newValue": "3/5 stars",
+        "description": "not-ready-for-prime-time-off-broadway-2025/la-voce-di-new-york--elise-nussbaum.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "3.5/5 stars",
+        "description": "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json: originalScore"
+      }
+    ]
+  }
+}
