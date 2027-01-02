@@ -559,6 +559,7 @@ async function enumerateOutlet(outletId, src, o) {
   if (src.kind === 'guardian-api') return enumerateGuardian(src, o.since, o.until);
   if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since, o.until);
   if (src.kind === 'committed-file') return enumerateCommittedFile(src);
+  if (src.kind === 'html-listing') return require('./lib/outlet-census-html-listing').enumerateHtmlListing(src, get);
   if (src.kind === 'unreadable') return { items: [], notes: [`unreadable: ${src.reason}`] };
   if (src.kind === 'cdx') return enumerateCdx(src, o.since, o.until);
   if (src.kind === 'serp') return enumerateSerp(src, o.since, o);

@@ -18,6 +18,7 @@ const { WP_SEARCH_SOURCES } = require('./outlet-ground-truth');
  *   sitemap        one sitemap (or index) with a URL filter; needsMeta.
  *   serp           site-scoped Google per quarter (paid, ScrapingDog first); title, snippet
  *                  and a URL/snippet/window date. For sites that refuse the census client.
+ *   html-listing   an outlet's own review listing page (BRO-10462: fills the gap until theatrely's sitemap is rebuilt).
  *   lsa-listing    Lighting & Sound America's paged Theatre in Review listing (BRO-9575).
  *   unreadable     no listing this census can read; the report records why.
  */
@@ -149,8 +150,13 @@ const SOURCES = {
     // the sitemaps (probed 2026-11-21: 200, a valid sitemapindex), so this source opts those tiers back in.
     ignoreDomainSkips: ['brightdata', 'scrapingbee'], directTimeoutMs: 15000, childConcurrency: 6,
   },
-  // Theatrely: one flat sitemap (2.9k URLs back to 2021-05), reviews under /post/. Reads direct.
-  theatrely: { kind: 'sitemap', url: 'https://www.theatrely.com/sitemap.xml', urlFilter: /theatrely\.com\/post\/[^/]+$/, headlineFromSlug: true },
+  // Theatrely (BRO-10462): the flat sitemap holds the archive (2.9k URLs back to 2021-05) but Webflow rebuilds it only
+  // on a full publish, so the review listing (newest 100) adds what has been published since. The sitemap goes first:
+  // the listing's dates were mass-restamped (80 of 100 read April 8, 2026), so it only contributes URLs the sitemap lacks.
+  theatrely: { kind: 'composite', parts: [
+    { kind: 'sitemap', url: 'https://www.theatrely.com/sitemap.xml', urlFilter: /theatrely\.com\/post\/[^/]+$/, headlineFromSlug: true },
+    { kind: 'html-listing', url: 'https://www.theatrely.com/category/reviews', urlFilter: /theatrely\.com\/post\/[^/]+$/ },
+  ] },
   // Broadway & Me: a Blogger review blog; its two sitemap pages list every post back to 2012. Reads direct.
   'broadway-and-me': { kind: 'sitemap', url: 'https://broadwayandme.blogspot.com/sitemap.xml', urlFilter: /broadwayandme\.blogspot\.com\/20\d\d\/\d\d\/[^/]+\.html$/, headlineFromSlug: true, sourceSaysReview: true },
   // Front Row Center (BRO-9595): the old sitemap-index-1.xml now answers 404 (the site moved to Yoast sitemaps), and
