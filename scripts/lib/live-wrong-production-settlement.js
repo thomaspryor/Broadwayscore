@@ -357,7 +357,8 @@ function planVote(d, { tally = null, pageKind = null, round = 1, venueRow = fals
       return { action: 'thin-copy-kept', refetch: true, stamp: stamped({ verdict: 'thin-copy', votes, recheckAfter: recheck(now, KEEP_RECHECK_DAYS), ...(pageKind ? { pageKind: pageKind.counts } : {}), reason: 'too little of the page was saved to judge it; kept live and fetched again' }) };
     }
   }
-  const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && doubted && !badCopy && String(d.fullText || '').length <= MAX_TEXT_CHARS;
+  const readWhole = String(d.fullText || '').length <= MAX_TEXT_CHARS;
+  const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && doubted && !badCopy && readWhole;
   if (!nobodyKeeps && round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
   if (!nobodyKeeps && tally.outcome === 'split') {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'models still disagreed after seeing each other\'s reasons; kept live (final for this text)' }) };
@@ -367,6 +368,11 @@ function planVote(d, { tally = null, pageKind = null, round = 1, venueRow = fals
   // of 19 hand-flagged reviews flagged, 2 of 30 hand-cleared ones flagged.
   if (!nobodyKeeps && tally.verdict === 'other_production' && votes.other_production !== tally.answered) {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
+  }
+  // BRO-10370: Deadline's season pages (47,000 to 70,000 characters) hold Purpose, Redwood and The Outsiders in full past
+  // the cut, and three models that saw only the top took all three down.
+  if (articleDoubt && allNotReview && !readWhole) {
+    return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: `models read only the first ${MAX_TEXT_CHARS} characters; kept live (final for this text)` }) };
   }
   if (articleDoubt && !badCopy && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {

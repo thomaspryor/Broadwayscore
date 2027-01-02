@@ -1,0 +1,72 @@
+{
+  "issueNumber": "bro-10370-deadline",
+  "planId": "38aa3024-a8c8-4d3d-b4d0-08cc09dadb90",
+  "status": "pending",
+  "createdAt": "2027-01-02T01:34:39.190Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear a wrong 'not a review' on three Deadline season-page reviews the models read only partly",
+    "steps": [
+      "purpose-2025/deadline--greg-evans.json: isNonReview",
+      "purpose-2025/deadline--greg-evans.json: nonReviewManualClear",
+      "redwood-2025/deadline--greg-evans.json: isNonReview",
+      "redwood-2025/deadline--greg-evans.json: nonReviewManualClear",
+      "the-outsiders-2024/deadline--greg-evans.json: isNonReview",
+      "the-outsiders-2024/deadline--greg-evans.json: nonReviewManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "purpose-2025/deadline--greg-evans.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "purpose-2025/deadline--greg-evans.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-2025/deadline--greg-evans.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "purpose-2025/deadline--greg-evans.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "redwood-2025/deadline--greg-evans.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "redwood-2025/deadline--greg-evans.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "redwood-2025/deadline--greg-evans.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "redwood-2025/deadline--greg-evans.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-2024/deadline--greg-evans.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-outsiders-2024/deadline--greg-evans.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-2024/deadline--greg-evans.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-outsiders-2024/deadline--greg-evans.json: nonReviewManualClear"
+      }
+    ]
+  }
+}

@@ -385,6 +385,16 @@ test('a rating the page prints shields a paywalled teaser from a "not a review" 
   assert.equal(act({ originalScore: '4/5 stars', originalScoreSource: 'page-rating-vote', originalScoreCleared: true }), 'flag-not-a-review');
 });
 
+// BRO-10370: Deadline prints a season of reviews on one page. The models read the top, which is about other shows.
+test('a page longer than the models read is never hidden as "not a review"', () => {
+  const d = { ...base(), url: 'https://deadline.com/feature/broadway-shows-2024-2025-season-1/', outletId: 'deadline', contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false, articleType: 'listing', confidence: 'high' } };
+  const act = (length) => S.planRow({ ...d, fullText: 'Deadline looks back at a season of openings. '.repeat(600).slice(0, length) }, { tally: unanimous('not_review'), articleDoubt: true, doubted: false, now: NOW });
+  assert.equal(act(24000).action, 'flag-not-a-review');
+  const cut = act(24001);
+  assert.equal(cut.action, 'split-kept-live');
+  assert.equal(cut.edits, undefined);
+});
+
 test('a review a person confirmed is never asked again whether it is one', () => {
   const d = { ...base(), url: 'https://example.com/p/jack', contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false }, nonReviewManualClear: true };
   assert.equal(S.whyNotRow(d, { live: true, promotion: null, articleDoubt: true, now: NOW }), 'hand-cleared');
