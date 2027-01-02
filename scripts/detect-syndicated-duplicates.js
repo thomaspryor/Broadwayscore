@@ -446,7 +446,7 @@ console.log(`Round-up pages filed as a review: ${roundupPages}`);
 console.log('\n--- Same-Outlet Twin Scan ---');
 const { scanSameOutletTwins, readTwinPageAuthor } = require('./lib/same-outlet-twin-scan');
 const twinScan = await scanSameOutletTwins({
-  rows: reviewsData.reviews.filter((r) => !outsideFilter(r.showId)), loadFiles: countedFiles, dryRun: DRY_RUN,
+  rows: reviews.filter((r) => !outsideFilter(r.showId)), loadFiles: countedFiles, dryRun: DRY_RUN,
   readPageAuthor: readTwinPageAuthor,
   canFlag: (data) => !shouldSkipLockedEnrichment(data).skip && !data.wrongArticleManualClear &&
     data.humanReviewedWrongArticle !== false && canChangeApprovedField(data, 'wrongAttribution', true),

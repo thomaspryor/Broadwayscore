@@ -1,18 +1,19 @@
 'use strict';
 
-const { findSameOutletTwins, settleSameOutletTwin, matchPublishedFiles } = require('./same-text-across-outlets');
+const { findSameOutletTwins, settleSameOutletTwin, matchPublishedFiles, criticOf } = require('./same-text-across-outlets');
 
 /** Resolve every published row in its actual source folder, retaining unmatched rows for quote-only alerts. */
 function publishedTwinFiles(rows, loadFiles) {
-  const credits = new Map();
+  // Prefilter by row count only: published names can be stale or still Unknown.
+  // Compare current credits after resolving the files, including inherited ones.
+  const counts = new Map();
   const slot = (row) => JSON.stringify([row.showId, row.outletId]);
   for (const row of rows) {
-    if (!credits.has(slot(row))) credits.set(slot(row), new Set());
-    credits.get(slot(row)).add(String(row.criticName || '').trim().toLowerCase());
+    counts.set(slot(row), (counts.get(slot(row)) || 0) + 1);
   }
   const groups = new Map();
   for (const row of rows) {
-    if (credits.get(slot(row)).size < 2) continue;
+    if (counts.get(slot(row)) < 2) continue;
     const source = row.inheritedFromShowId || row.showId;
     const key = JSON.stringify([row.showId, source]);
     if (!groups.has(key)) groups.set(key, { source, rows: [] });
@@ -50,7 +51,7 @@ async function scanSameOutletTwins({ rows, loadFiles, dryRun = true, readPageAut
     for (const f of files) sourceFiles.set(f.file, f);
     for (const pair of findSameOutletTwins(files)) {
       const a = byFile.get(pair.a), b = byFile.get(pair.b);
-      let verdict = settleSameOutletTwin(a, b, { allowBlank: false });
+      let verdict = settleSameOutletTwin(a, b, { overlap: pair.overlap, allowBlank: false });
       if (verdict.reason === 'no-byline-evidence') {
         const authors = [];
         for (const f of [a, b]) {
@@ -66,11 +67,11 @@ async function scanSameOutletTwins({ rows, loadFiles, dryRun = true, readPageAut
             if (author) authors.push(author);
           }
         }
-        verdict = settleSameOutletTwin(a, b, { pageAuthors: authors });
+        verdict = settleSameOutletTwin(a, b, { overlap: pair.overlap, pageAuthors: authors });
       }
       if (verdict.copy && [a, b].some((f) => f.unmatched)) verdict = { copy: null, keep: null, reason: 'source-file-unmatched' };
       if (verdict.copy && !canFlag(byFile.get(verdict.copy).data)) verdict = { copy: null, keep: null, reason: 'protected-review' };
-      plans.push({ showId, outletId: a.outletId, critics: [a.row.criticName || 'Unknown', b.row.criticName || 'Unknown'], ...pair, ...verdict });
+      plans.push({ showId, outletId: a.outletId, critics: [criticOf(a) || 'Unknown', criticOf(b) || 'Unknown'], ...pair, ...verdict });
     }
   }
   // Include inherited rows in this check: a source file must not be kept on one show and hidden on another.

@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 // Name normalization must not depend on the half-hourly critic registry.
 require('../../scripts/lib/critic-registry-reads')._internal.setRaw({ critics: {} });
-const { findSameOutletTwins, settleSameOutletTwin } = require('../../scripts/lib/same-text-across-outlets');
+const { findSameOutletTwins, settleSameOutletTwin, rowsAsFiledNow } = require('../../scripts/lib/same-text-across-outlets');
 const { publishedTwinFiles, scanSameOutletTwins: scanTwins } = require('../../scripts/lib/same-outlet-twin-scan');
 const { routeSameOutletTwinReport } = require('../../scripts/lib/same-outlet-twin-scan');
 
@@ -117,6 +117,88 @@ function fixture(filesByShow, rows) {
     cleanup: () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }),
   };
 }
+
+// RULE21: a quote is an alert signal, never proof against two distinct full texts.
+for (const evidence of ['printed-byline', 'page-author', 'blank-byline']) {
+  test(`RULE21: distinct texts sharing a quote cannot hide a review via ${evidence}`, async () => {
+    const a = file('Ann Able', evidence === 'printed-byline' ? `By Ann Able\n${story()}` : story());
+    const b = file(evidence === 'blank-byline' ? null : 'Ben Baker', story('independent'));
+    for (const files of [[a, b], [b, a]]) {
+      const f = fixture({ demo: files }, files.map((v) => row(v, { pullQuote: quote })));
+      try {
+        const result = await scanSameOutletTwins({ ...f.options,
+          readPageAuthor: async ({ url }) => url === a.data.url ? 'Ann Able' : null });
+        assert.equal(result.findings.length, 1);
+        assert.equal(result.findings[0].signal, 'published-quote');
+        assert.ok(result.findings[0].overlap !== null && result.findings[0].overlap < 0.8);
+        assert.equal(result.findings[0].copy, null);
+        assert.equal(result.written, 0);
+        assert.deepEqual(f.writes, []);
+        assert.equal(f.alerts.length, 1);
+        assert.equal(result.pageReads, 0, 'contradictory full texts need no author fetch');
+      } finally { f.cleanup(); }
+    }
+  });
+}
+
+test('RULE21: quote-only pairs with missing or short text still settle on evidence', async () => {
+  for (const text of ['', 'A short excerpt.']) {
+    const a = file('Ann Able', `By Ann Able\n${story()}`), b = file('Ben Baker', text);
+    const f = fixture({ demo: [a, b] }, [row(a, { pullQuote: quote }), row(b, { pullQuote: quote })]);
+    try {
+      const result = await scanSameOutletTwins(f.options);
+      assert.equal(result.findings[0].overlap, null);
+      assert.equal(result.findings[0].reason, 'printed-byline');
+      assert.deepEqual(f.writes, ['demo/ben-baker.json']);
+    } finally { f.cleanup(); }
+  }
+});
+
+for (const inherited of [false, true]) {
+  for (const scenario of ['different current names', 'same current name', 'same published names']) {
+    test(`RULE21: current file credits govern ${scenario}, inherited=${inherited}`, async () => {
+      const a = file('Ann Able'), b = file('Ben Baker');
+      // Keep the old filename and URL when a naming job updates the credit in place.
+      if (scenario === 'same current name') b.data.criticName = 'Ann Able';
+      const rows = [row(a, { criticName: 'Unknown' }), row(b, {
+        criticName: scenario === 'same published names' ? 'Unknown' : 'Ben Baker',
+        ...(inherited ? { inheritedFromShowId: 'earlier' } : {}),
+      })];
+      const f = fixture(inherited ? { demo: [a], earlier: [b] } : { demo: [a, b] }, rows);
+      try {
+        const result = await scanSameOutletTwins(f.options);
+        assert.equal(result.written, 0);
+        assert.deepEqual(f.writes, []);
+        if (scenario === 'same current name') {
+          assert.deepEqual(result.findings, []);
+          assert.deepEqual(f.alerts, []);
+        } else {
+          assert.equal(result.findings.length, 1);
+          assert.equal(result.findings[0].copy, null);
+          assert.deepEqual(result.findings[0].critics, ['Ann Able', 'Ben Baker']);
+          assert.match(f.alerts[0].description, /Ann Able[\s\S]*Ben Baker/);
+          assert.doesNotMatch(f.alerts[0].description, /Unknown/);
+          if (inherited) assert.equal(result.findings[0].b, 'earlier/ben-baker.json');
+        }
+      } finally { f.cleanup(); }
+    });
+  }
+}
+
+test('RULE21: settlement uses the current name and falls back only for a placeholder file credit', async () => {
+  for (const current of ['Ann Able', 'Staff', null]) {
+    const a = file(current, `By Ann Able\n${story()}`), b = file('Ben Baker');
+    const f = fixture({ demo: [a, b] }, [row(a, { criticName: current === 'Ann Able' ? 'Old Name' : 'Ann Able' }), row(b)]);
+    try {
+      const refreshedRows = rowsAsFiledNow([a, b], f.options.rows);
+      assert.equal(refreshedRows[0].criticName, 'Ann Able');
+      const result = await scanSameOutletTwins({ ...f.options, rows: refreshedRows });
+      assert.equal(result.findings[0].reason, 'printed-byline');
+      assert.deepEqual(result.findings[0].critics, ['Ann Able', 'Ben Baker']);
+      assert.deepEqual(f.writes, ['demo/ben-baker.json']);
+    } finally { f.cleanup(); }
+  }
+});
 
 test('the writer marks only the loser wrongAttribution and keeps all other fields', async () => {
   const a = file('Ann Able', `By Ann Able\n${story()}`), b = file('Ben Baker', story(), { assignedScore: 71 });
@@ -346,6 +428,7 @@ test('RULE21: detector report reaches the credentialed post-rebuild caller even 
     fs.writeFileSync(preload, `
       const fs = require('fs');
       require(${JSON.stringify(path.join(repo, 'scripts/lib/critic-registry-reads.js'))})._internal.setRaw({ critics: {} });
+      require(${JSON.stringify(path.join(repo, 'scripts/lib/same-outlet-twin-scan.js'))}).readTwinPageAuthor = async () => null;
       const log = event => fs.appendFileSync(${JSON.stringify(events)}, JSON.stringify(event) + '\\n');
       const id = require.resolve(${JSON.stringify(path.join(repo, 'scripts/lib/owner-alert-router.js'))});
       require.cache[id] = { exports: {
@@ -380,5 +463,21 @@ test('RULE21: detector report reaches the credentialed post-rebuild caller even 
     run('analyze-rebuild-drops.js');
     logged = fs.readFileSync(events, 'utf8').trim().split('\n').map(JSON.parse);
     assert.deepEqual(logged[1], { resolve: key });
+    // The naming caller runs --show before the published list is rebuilt. Exercise
+    // both that path and the full scan with the stale row still saying Unknown.
+    for (const sameName of [false, true]) {
+      const named = files.map((f) => ({ ...f, data: { ...f.data,
+        showId: 'demo', outletId: 'paper', criticName: sameName ? 'Ann Able' : f.data.criticName,
+        fullText: story(), assignedScore: 70, llmScore: { score: 70 }, contentTier: 'complete',
+      } }));
+      const staleRows = named.map((f, i) => row(f, { criticName: i === 0 ? 'Unknown' : 'Ben Baker', assignedScore: 70 }));
+      fs.writeFileSync(path.join(dataDir, 'reviews.json'), JSON.stringify({ reviews: staleRows }));
+      for (const args of [[], ['--show=demo']]) {
+        for (const f of named) fs.writeFileSync(path.join(showDir, f.file), JSON.stringify(f.data));
+        const result = run('detect-syndicated-duplicates.js', args);
+        assert.match(result.stdout, new RegExp(`Same-outlet twins: ${sameName ? 0 : 1}; flagged: 0;`));
+        for (const f of named) assert.notEqual(JSON.parse(fs.readFileSync(path.join(showDir, f.file))).wrongAttribution, true);
+      }
+    }
   } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

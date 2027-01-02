@@ -172,13 +172,15 @@ function matchPublishedFiles(files, rows) {
  * @param {Array<{file:string,outletId:string,data:object}>} files counted files of the show
  */
 function rowsAsFiledNow(files, rows) {
-  const named = (n) => !!n && !/^unknown$/i.test(String(n).trim());
+  const named = (n) => !isPlaceholderCritic(n);
   const rowOf = matchPublishedFiles(files, rows || []);
   const fileOf = new Map([...rowOf].map(([file, row]) => [row, files.find((f) => f.file === file)]));
   return (rows || []).map((r) => (fileOf.has(r) && named(fileOf.get(r).data.criticName) ? { ...r, criticName: fileOf.get(r).data.criticName } : r));
 }
 
-const criticOf = (f) => f.row ? f.row.criticName : f.data.criticName;
+// Naming jobs update the source file before the published rows are rebuilt.
+const criticOf = (f) => !isPlaceholderCritic(f.data.criticName)
+  ? f.data.criticName : (f.row && f.row.criticName) || f.data.criticName;
 
 /** BRO-10455: compare published rows, including inherited ones, without choosing a name by score or file order. */
 function findSameOutletTwins(files) {
@@ -217,7 +219,11 @@ function printedTwinBylines(text, candidates) {
 }
 
 /** Evidence hierarchy: printed byline, fetched page author, then a blank credit. Conflicts never hide either row. */
-function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true } = {}) {
+function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true,
+  overlap = runOverlap(sixWordRuns(a.data.fullText), sixWordRuns(b.data.fullText)) } = {}) {
+  // A copied pull quote can identify a pair to check, but a byline on one distinct
+  // article says nothing about the other. Missing/short text remains quote-only.
+  if (overlap !== null && overlap < OTHER_MIN) return { copy: null, keep: null, reason: 'distinct-texts' };
   const decision = (names, reason) => {
     const keys = [...new Set(names.filter(Boolean).map(normalizeWords))];
     if (!keys.length) return null;
@@ -238,4 +244,4 @@ function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true } = {}
 }
 
 module.exports = { rowsAsFiledNow, findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS,
-  findSameOutletTwins, settleSameOutletTwin };
+  findSameOutletTwins, settleSameOutletTwin, criticOf };
