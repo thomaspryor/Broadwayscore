@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const lib = require('./mac-resilience.js');
+const { evaluateVerifiability } = require('./verify-gate.js');
 
 const XGIT = '/Applications/Xcode.app/Contents/Developer/usr/libexec/git-core/git';
 const PS = `
@@ -185,33 +186,46 @@ test('a gc failing two nights in a row is filed once; a success clears it', () =
   assert.deepEqual(cleared, { lastOkAt: new Date(T + 3 * DAY).toISOString(), failures: 0 });
   const notes = lib.gcCardArgs({ '/r': rec }, ['/r']).at(-1);
   assert.match(notes, /\/r: failed 2 nights in a row, last success 2026-12-29.*7\.18 GB/);
-  assert.match(notes, /^VERIFY: node scripts\/mac-resilience-guard\.js --gc-health$/m);
+  // linear-brain.js refuses a Mac-only card whose VERIFY is not a safe form, so it would never be filed.
+  assert.equal(evaluateVerifiability(notes, []).cmd, 'node scripts/check-mac-git-gc.js');
 });
 
-test('the worker runs gcArgs, records the result and files: a killed gc ends in exit 1 from --gc-health', () => {
+test('gcHealthState: a last success over 3 days old is overdue, whatever the failure count', () => {
+  const T = Date.parse('2027-01-10T08:00:00Z');
+  const ok = (h) => ({ failures: 0, lastOkAt: new Date(T - h * 3600 * 1000).toISOString() });
+  assert.equal(lib.gcHealthState(ok(30), T), 'ok');
+  assert.equal(lib.gcHealthState(ok(73), T), 'OVERDUE');
+  assert.equal(lib.gcHealthState({ failures: 0 }, T), 'OVERDUE');
+  assert.equal(lib.gcHealthState({ ...ok(30), failures: 2 }, T), 'FAILING');
+});
+
+test('the worker records each gc, drops repos it no longer covers, and the check reports them', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-health-'));
   try {
-    const guard = fileURLToPath(new URL('../mac-resilience-guard.js', import.meta.url));
-    const file = path.join(home, 'results.json');
-    const run = (arg, repos) => spawnSync(process.execPath, [guard, arg],
-      { env: { PATH: process.env.PATH, HOME: home, MAC_RESILIENCE_GC_RECORDS: file, MAC_RESILIENCE_REPOS: repos }, encoding: 'utf8', timeout: 60000 });
+    const results = path.join(home, 'new-dir', 'results.json');
+    const run = (script, repos, ...args) => spawnSync(process.execPath, [fileURLToPath(new URL(`../${script}`, import.meta.url)), ...args],
+      { env: { PATH: process.env.PATH, HOME: home, MAC_RESILIENCE_GC_RECORDS: results, MAC_RESILIENCE_REPOS: repos }, encoding: 'utf8', timeout: 60000 });
+    const worker = (repos) => run('mac-resilience-guard.js', repos, '--gc-worker');
+    const check = (repos) => run('check-mac-git-gc.js', repos);
     const repo = path.join(home, 'repo');
     assert.equal(spawnSync('git', ['init', '-q', repo]).status, 0);
     const bad = path.join(home, 'not-a-repo');
     fs.mkdirSync(bad);
-    assert.equal(run('--gc-health', repo).status, 3);
+    assert.equal(check(repo).status, 3, 'nothing recorded');
     if (!fs.existsSync('/usr/bin/nice')) return;
-    const first = run('--gc-worker', `${repo}:${bad}`);
+    const first = worker(`${repo}:${bad}`);
     assert.equal(first.status, 0, first.stderr);
-    const health = run('--gc-health', repo);
-    assert.equal(health.status, 0, health.stdout);
-    assert.match(health.stdout, /ok .*not-a-repo.*failures in a row 1 \(.*not a git repository/);
-    assert.match(health.stdout, /ok .*\/repo: last success 20/);
-    // The second failure is the one that files: stop before the network by marking it filed.
-    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(check(repo).status, 0, check(repo).stdout);
+    const saved = JSON.parse(fs.readFileSync(results, 'utf8'));
+    assert.equal(saved[bad].failures, 1);
+    assert.match(saved[bad].lastError, /not a git repository/);
+    // Marked as filed, so the second failure stops short of the network.
     saved[bad].filedAt = new Date().toISOString();
-    fs.writeFileSync(file, JSON.stringify(saved));
-    run('--gc-worker', bad);
-    assert.equal(run('--gc-health', repo).status, 1);
+    fs.writeFileSync(results, JSON.stringify(saved));
+    worker(bad);
+    const failing = check(bad);
+    assert.equal(failing.status, 1);
+    assert.match(failing.stdout, /^FAILING .*failures in a row 2/);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(results, 'utf8'))), [bad], 'repo is no longer covered');
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });

@@ -12,10 +12,10 @@
  *   4. 03:00-05:59: one detached, niced, memory-capped `git gc` pass over the
  *      repos, and removes tmp_* pack garbage left by interrupted repacks.
  *      A repo whose gc fails two nights in a row gets a Linear card (BRO-9661).
+ *      `node scripts/check-mac-git-gc.js` says whether it is working.
  * Decisions live in scripts/lib/mac-resilience.js (pure, tested).
  *
  * Usage: node scripts/mac-resilience-guard.js [--dry-run] [--gc-now]
- *        node scripts/mac-resilience-guard.js --gc-health   (read-only: exit 1 if a repo's gc keeps failing, 3 if nothing is recorded)
  *        node scripts/mac-resilience-guard.js --gc-worker   (internal: the detached gc pass)
  * Off switch: touch ~/.claude/state/mac-resilience-off
  * State: ~/Library/Application Support/broadwayscore/mac-resilience-state.json
@@ -35,19 +35,9 @@ const HOME = os.homedir();
 const STATE_DIR = path.join(HOME, 'Library', 'Application Support', 'broadwayscore');
 const STATE_FILE = path.join(STATE_DIR, 'mac-resilience-state.json');
 const GC_LOCK = path.join(STATE_DIR, 'mac-resilience-gc.pid');
-// Written only by the gc worker (the tick owns STATE_FILE), keyed by repo path.
-// From the account's home, not $HOME: the Done gate runs --gc-health with an
-// empty HOME. MAC_RESILIENCE_GC_RECORDS overrides it, for tests.
-const GC_RECORDS = process.env.MAC_RESILIENCE_GC_RECORDS
-  || path.join(os.userInfo().homedir, 'Library', 'Application Support', 'broadwayscore', 'mac-resilience-gc-results.json');
+const GC_RECORDS = lib.gcRecordsPath(); // written only by the gc worker (the tick owns STATE_FILE)
 const OFF_SWITCH = path.join(HOME, '.claude', 'state', 'mac-resilience-off');
-// MAC_RESILIENCE_REPOS (colon-separated) overrides the list, for testing on a small repo.
-const REPOS = process.env.MAC_RESILIENCE_REPOS ? process.env.MAC_RESILIENCE_REPOS.split(':') : [
-  path.join(HOME, 'Broadwayscore'),
-  path.join(HOME, 'Broadwayscore', 'data', 'review-texts'),
-  path.join(HOME, 'broadway-scorecard-data'),
-  path.join(HOME, 'BroadwayScorecard-app'),
-];
+const REPOS = lib.gcRepos();
 const GIT = fs.existsSync('/usr/bin/git') ? '/usr/bin/git' : 'git';
 const TMP_GARBAGE_MIN_AGE_MS = 6 * 3600 * 1000;
 
@@ -262,7 +252,7 @@ function runCappedGc(repo) {
       strikes = bytes > GC_MEM_CAP_BYTES ? strikes + 1 : 0;
       if (strikes >= 2) stop(`memory ${(bytes / 1024 ** 3).toFixed(2)} GB > ${(GC_MEM_CAP_BYTES / 1024 ** 3).toFixed(2)} GB cap`);
     }, 30000);
-    child.on('exit', (code, signal) => {
+    child.on('close', (code, signal) => { // not 'exit': stderr can still be arriving then
       clearInterval(timer);
       log(`gc ${repo}: exit=${code} signal=${signal || ''} ${((Date.now() - t0) / 1000).toFixed(0)}s${why ? ` stopped: ${why}` : ''} ${stderr.trim().slice(0, 300)}`);
       resolve({ ok: code === 0, offSwitch: why === 'off switch', error: why || stderr.trim() || `exit=${code} signal=${signal || ''}` });
@@ -270,12 +260,12 @@ function runCappedGc(repo) {
   });
 }
 
-function readGcRecords() {
-  try { return JSON.parse(fs.readFileSync(GC_RECORDS, 'utf8')); } catch { return {}; }
-}
 function writeGcRecords(records) {
   const tmp = `${GC_RECORDS}.${process.pid}.tmp`;
-  try { fs.writeFileSync(tmp, JSON.stringify(records, null, 2)); fs.renameSync(tmp, GC_RECORDS); } catch (e) { log(`gc results not saved (${e.message})`); }
+  try { fs.mkdirSync(path.dirname(GC_RECORDS), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify(records, null, 2)); fs.renameSync(tmp, GC_RECORDS); } catch (e) {
+    log(`gc results not saved (${e.message})`);
+    try { fs.unlinkSync(tmp); } catch { /* never created */ }
+  }
 }
 
 /** File one card for repos whose gc keeps failing. A failed filing is retried after the next gc. */
@@ -290,40 +280,38 @@ function fileFailingGc(records) {
   log(`gc card filed: ${(/BRO-\d+/.exec(r.stdout) || ['(no id in output)'])[0]}`);
 }
 
-/** Read-only: 0 = no repo's gc keeps failing, 1 = one does, 3 = nothing recorded yet. */
-function gcHealth() {
-  const records = readGcRecords();
-  const repos = Object.keys(records);
-  if (!repos.length) { console.log(`no gc results in ${GC_RECORDS}`); return 3; }
-  for (const r of repos) console.log(`${lib.gcFailing(records[r]) ? 'FAILING' : 'ok'} ${r}: last success ${records[r].lastOkAt || 'not recorded'}, failures in a row ${records[r].failures}${records[r].lastError ? ` (${records[r].lastError})` : ''}`);
-  return repos.some((r) => lib.gcFailing(records[r])) ? 1 : 0;
-}
-
 async function gcWorker() {
   const release = acquireGcLock();
   if (!release) { log('gc worker: another worker holds the lock; exiting'); return; }
   try {
+    // Held in memory: a full disk refuses the save, and that is when the card matters.
+    const records = lib.readGcRecords();
+    for (const repo of Object.keys(records)) if (!REPOS.includes(repo) || !fs.existsSync(repo)) delete records[repo];
     for (const repo of REPOS) {
-      if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch; stopping'); break; }
+      if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch; stopping'); return; }
       if (!fs.existsSync(repo)) continue;
       const removed = removeTmpGarbage(repo, Date.now());
       if (removed) log(`gc ${repo}: removed ${removed} stale tmp file(s)`);
       const locks = removeStaleGitLocks(repo, Date.now());
       if (locks) log(`gc ${repo}: swept ${locks} stale git lock file(s)`);
+      // Counted as a failure until it ends: a worker killed mid-gc (reboot, out of memory) leaves this.
+      const before = records[repo];
+      records[repo] = lib.gcRecord(before, { ok: false, error: 'started, never finished', nowMs: Date.now() });
+      writeGcRecords(records);
       const result = await runCappedGc(repo);
-      if (result.offSwitch) continue; // the owner stopped it: not a failure
-      const records = readGcRecords();
-      records[repo] = lib.gcRecord(records[repo], { ...result, nowMs: Date.now() });
+      // The off switch is the owner stopping it: not a failure.
+      if (!result.offSwitch) records[repo] = lib.gcRecord(before, { ...result, nowMs: Date.now() });
+      else if (before) records[repo] = before;
+      else delete records[repo];
       writeGcRecords(records);
     }
-    fileFailingGc(readGcRecords());
+    fileFailingGc(records);
   } finally {
     release(); // removes the lock only while it still holds our body
   }
 }
 
 function main() {
-  if (argv.includes('--gc-health')) { process.exitCode = gcHealth(); return; }
   if (argv.includes('--gc-worker')) {
     if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch present; exiting'); return; }
     return gcWorker();

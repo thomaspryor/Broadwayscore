@@ -18,6 +18,10 @@
  *   3. gcDue: one controlled, niced, memory-capped gc per night instead.
  */
 
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
 const HOUR = 3600 * 1000;
 
 // Daily/weekly launchd jobs that are safe to run late (idempotent, no
@@ -211,6 +215,23 @@ function gcArgs(repo) {
     'gc', '--quiet'];
 }
 
+/** The repos the nightly gc covers. MAC_RESILIENCE_REPOS (colon-separated) overrides the
+ *  list, for testing on a small repo. The account's home, not $HOME: the Done gate runs
+ *  check-mac-git-gc.js with an empty HOME. */
+function gcRepos() {
+  if (process.env.MAC_RESILIENCE_REPOS) return process.env.MAC_RESILIENCE_REPOS.split(':');
+  const home = os.userInfo().homedir;
+  return ['Broadwayscore', 'Broadwayscore/data/review-texts', 'broadway-scorecard-data', 'BroadwayScorecard-app'].map((r) => path.join(home, r));
+}
+
+/** Results file, keyed by repo path. MAC_RESILIENCE_GC_RECORDS overrides it, for tests. */
+const gcRecordsPath = () => process.env.MAC_RESILIENCE_GC_RECORDS
+  || path.join(os.userInfo().homedir, 'Library', 'Application Support', 'broadwayscore', 'mac-resilience-gc-results.json');
+
+function readGcRecords() {
+  try { return JSON.parse(fs.readFileSync(gcRecordsPath(), 'utf8')) || {}; } catch { return {}; }
+}
+
 const GC_FAILURES_TO_FILE = 2; // one bad night can be a busy Mac; two in a row is not
 const GC_REFILE_MS = 7 * 24 * HOUR;
 
@@ -222,6 +243,14 @@ function gcRecord(prev, { ok, error, nowMs }) {
 }
 
 const gcFailing = (rec) => Boolean(rec) && rec.failures >= GC_FAILURES_TO_FILE;
+
+const GC_OVERDUE_MS = 72 * HOUR;
+
+/** 'ok', 'FAILING' or 'OVERDUE' (no success in 3 days: the worker may not be running at all). */
+function gcHealthState(rec, nowMs) {
+  if (gcFailing(rec)) return 'FAILING';
+  return nowMs - Date.parse(rec && rec.lastOkAt) < GC_OVERDUE_MS ? 'ok' : 'OVERDUE';
+}
 
 /** Repos whose gc failed GC_FAILURES_TO_FILE times in a row and have no recent card. */
 function gcReposToFile(records, nowMs) {
@@ -240,12 +269,12 @@ function gcCardArgs(records, repos) {
     '',
     '1. `~/Library/Logs/mac-resilience-gc.log` has every run. `git -C <repo> count-objects -vH` shows what is waiting (`size`).',
     '2. Fix the cause in `gcArgs` (scripts/lib/mac-resilience.js) or `runCappedGc` (scripts/mac-resilience-guard.js). Do not raise the memory cap without a measured peak.',
-    '3. Then run it: `node scripts/mac-resilience-guard.js --gc-now`.',
+    '3. Then run it: `node scripts/mac-resilience-guard.js --gc-now`. It works in the background for about 15 minutes; the check below passes once the log shows every repo with exit=0.',
     '',
     'Background: BRO-9661, BRO-8530.',
     '',
     '## Acceptance criteria',
-    'VERIFY: node scripts/mac-resilience-guard.js --gc-health',
+    'VERIFY: node scripts/check-mac-git-gc.js',
   ].join('\n');
   return ['create', 'Nightly git cleanup keeps failing on the Mac Studio', '--priority', '2', '--dispatch',
     '--mac-only', 'git repositories and disk on the Mac Studio: only a session there can see or clean them',
@@ -274,8 +303,12 @@ module.exports = {
   catchUpPlan,
   gcDue,
   gcArgs,
+  gcRepos,
+  gcRecordsPath,
+  readGcRecords,
   gcRecord,
   gcFailing,
+  gcHealthState,
   gcReposToFile,
   gcCardArgs,
 };

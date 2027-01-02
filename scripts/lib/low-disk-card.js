@@ -72,7 +72,7 @@ function readAppTestLease(directory, leaseFile = path.join(os.homedir(), '.bsc-m
 
 // BRO-9661: 11.3 GiB of loose git objects hid behind a cleanup that failed every
 // night, and neither script the cards name looks inside .git.
-const GIT_STEP = '`git -C ~/Broadwayscore count-objects -vH`: `size` is what the nightly git cleanup has not packed yet. Over about 4 GiB, read `node scripts/mac-resilience-guard.js --gc-health`, then run `node scripts/mac-resilience-guard.js --gc-now`.';
+const GIT_STEP = '`git -C ~/Broadwayscore count-objects -vH`: `size` is what the nightly git cleanup has not packed yet. Over about 4 GiB, read `node scripts/check-mac-git-gc.js`, then run `node scripts/mac-resilience-guard.js --gc-now`.';
 
 const filedRecently = (state, nowMs) => {
   const ms = Date.parse(state && state.filedAt);
