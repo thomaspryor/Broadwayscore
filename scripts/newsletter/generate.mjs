@@ -52,7 +52,7 @@ const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js'
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
 const { buildAppStoreBadgeHtml } = cjsRequire(path.join(repo, 'scripts/lib/app-store-email'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
-const { closingLine, closingLineHtml, hasFinalClosingDate, CLOSING_COLOR } = cjsRequire(path.join(repo, 'scripts/lib/closing-line'));
+const { closingLine, closingLineHtml, CLOSING_COLOR } = cjsRequire(path.join(repo, 'scripts/lib/closing-line'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
 // Same predicate pre-send-check uses to flag a featured quote (BRO-9685).
 const { quoteProblems } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-editorial-checks'));
@@ -1447,7 +1447,7 @@ function awardScoreMoversSection(market) {
     // claim it via markFeatured() and bump it out of Closing This Week
     // (same window closingSection() itself gates on). Independent Claude
     // review, BRO-3531.
-    .filter((m) => !(hasFinalClosingDate(m.show) && m.show.closingDate > weekEndStr && m.show.closingDate <= horizon7Str));
+    .filter((m) => !(m.show.closingDate && m.show.closingDate > weekEndStr && m.show.closingDate <= horizon7Str));
   const top = candidates.slice(0, 3);
   if (!top.length) return null;
   top.forEach((m) => markFeatured(m.show.id));
@@ -1780,7 +1780,6 @@ function announcedClosingsSection() {
     if (closures.length === 0) return;
     const show = shows.find(s => s.id === showId);
     if (!show || show.category !== 'broadway' || isOperaShow(show) || show.status !== 'open' || !show.closingDate) return;
-    if (!hasFinalClosingDate(show)) return;
     if (show.closingDate <= weekEndStr) return; // already passed
     if (!notFeatured(show.id) || recentAnnouncedIds.has(show.id)) return; // shown above, or already announced in a recent issue
     announcements.push({ show, closingDate: show.closingDate });
@@ -1873,7 +1872,6 @@ function commercialSection() {
 // SECTION: closing (next 7d from weekEnd)
 function closingSection() {
   const list = shows.filter(s => {
-    if (!hasFinalClosingDate(s)) return false;
     if (!s.closingDate || s.closingDate <= weekEndStr || s.closingDate > horizon7Str) return false;
     if (s.status !== 'open') return false;
     if (!isPrimaryMarket(s)) return false; // primary market only
@@ -3591,7 +3589,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     if (d < weekEndStr) return ` It has already closed: its final performance was ${DAY(d)}.${NOT_ON}`;
     // The email body treats a run ending on the send day as over (closingDate <= weekEndStr).
     if (d === weekEndStr) return ` Its final performance is ${DAY(d)}, the day this email goes out. Do not mention when it closes.${NOT_ON}`;
-    return hasFinalClosingDate(s) ? ` Final performance ${DAY(d)}.` : ` Extended through ${DAY(d)}.`;
+    return ` Final performance ${DAY(d)}.`;
   };
   const scoreBit = (s, a) => `Critic Score ${Math.round(a.raw ?? a.avg)}/100 from ${a.count} critics`;
   lines.push(`The email covers the week of ${DAY(weekStartStr)} to ${DAY(weekEndStr)}.`);
@@ -3626,7 +3624,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     const fame = isWeekNews(s) && (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) && !isOperaShow(s) && a.count >= 10 ? earlierProductionsLine(s) : null;
     if (fame) lines.push(fame);
   }
-  const closing = shows.filter(s => isPrimaryMarket(s) && !isOperaShow(s) && s.status === 'open' && hasFinalClosingDate(s) && s.closingDate > weekEndStr && s.closingDate <= horizon7Str && !seen.has(s.id))
+  const closing = shows.filter(s => isPrimaryMarket(s) && !isOperaShow(s) && s.status === 'open' && s.closingDate && s.closingDate > weekEndStr && s.closingDate <= horizon7Str && !seen.has(s.id))
     .map(s => ({ s, a: aggregateScore(s.id) }))
     .filter(x => x.a && x.a.count >= minReviews(x.s) && x.a.avg >= 70 && inBody(x.s.title))
     .sort((x, y) => y.a.avg - x.a.avg).slice(0, 6);

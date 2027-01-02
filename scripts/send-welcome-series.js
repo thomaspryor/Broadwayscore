@@ -56,7 +56,6 @@ const { buildFromAddress, buildReplyToAddress, sleep } = require('./lib/email-te
 const { applyUtm } = require('./lib/email-utm');
 const db = require('./lib/supabase-service-rest');
 const { anyRush } = require('./lib/special-lottery');
-const { hasFinalClosingDate } = require('./lib/closing-line');
 const series = require('./lib/welcome-series');
 const tpl = require('./lib/welcome-series-templates');
 const { getTierMarket } = require('./lib/market-label');
@@ -125,7 +124,6 @@ async function loadCatalog() {
       criticScore: typeof s.cs === 'number' && s.cr && s.cr.pq === 1 ? s.cs : null,
       audienceGrade: (s.ag && s.ag.g) || null,
       opening: s.od || null, closing: s.cd || null,
-      closingExtensionCount: s.closingExtensionCount ?? 0,
       lottery: lr.lottery && lr.lottery.price ? lr.lottery.price : null,
       rush: anyRush(lr)?.price || null,
     };
@@ -341,7 +339,7 @@ function timeLeft(days) {
 function newsFor(ids, catalog, createdAt, now) {
   const items = [];
   for (const s of rowsFor(ids, catalog)) {
-    if (hasFinalClosingDate({ closingDate: s.closing, closingExtensionCount: s.closingExtensionCount })) {
+    if (s.closing) {
       const days = (new Date(s.closing).getTime() - now.getTime()) / 864e5;
       if (days >= 0 && days <= 45) {
         const dateText = new Date(s.closing + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });

@@ -8,8 +8,6 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { require: tsxRequire } = require('tsx/cjs/api');
 const { pickWantShows, welcomeClosesLabel } = tsxRequire('../../src/lib/welcome-onboarding.ts', import.meta.url);
-const { hasFinalClosingDate } = require('../../scripts/lib/closing-line');
-const { newsFor } = require('../../scripts/send-welcome-series');
 const { getClosingExtensionCount } = require('../../src/lib/closing-extensions');
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const end = '2027-02-28';
@@ -36,31 +34,9 @@ test('welcome picker and poster label retain effective counts, including final a
   }
 });
 
-test('closing notifications exclude extensions but retain genuine final dates', () => {
-  assert.equal(hasFinalClosingDate({}), false);
-  assert.deepEqual(fixtures.filter(hasFinalClosingDate).map(s => s.id), ['ordinary', 'final-extension', 'cut-short']);
-  const catalog = { byId: Object.fromEntries(fixtures.map(s => [s.id, {
-    id: s.id, title: s.id, closing: s.closingDate, closingExtensionCount: getClosingExtensionCount(s),
-  }])) };
-  const news = newsFor(fixtures.map(s => s.id), catalog, '2026-01-01', new Date('2027-02-01T12:00:00Z'));
-  assert.deepEqual(news.map(n => n.show.id), ['ordinary', 'final-extension', 'cut-short']);
-});
-
-test('welcome route, UI and email catalog carry the count to their actual readers', () => {
+test('the welcome route and UI carry the count to the label', () => {
   assert.ok(/closingExtensionCount:\s*s\.closingExtensionCount/.test(read('src/app/welcome-shows.json/route.ts')));
   assert.ok(/welcomeClosesLabel\(show\.closingDate, show\.closingExtensionCount\)/.test(read('src/components/onboarding/WelcomeSheet.tsx')));
-  assert.ok(/closingExtensionCount:\s*s\.closingExtensionCount/.test(read('scripts/send-welcome-series.js')));
-});
-
-test('weekly roundup closing sections and writer facts use the final-date rule', () => {
-  const source = read('scripts/newsletter/generate.mjs');
-  for (const name of ['announcedClosingsSection', 'closingSection', 'buildSubjectFacts']) {
-    const start = source.indexOf(`function ${name}(`);
-    assert.ok(start >= 0, name);
-    const end = source.indexOf('\nfunction ', start + 1);
-    const body = source.slice(start, end < 0 ? undefined : end);
-    assert.ok(body.includes('hasFinalClosingDate('), `${name} must not call an extension a final performance`);
-  }
 });
 
 test('BRO-10460: the welcome poster label wraps, so the extension date is never cut off', () => {
