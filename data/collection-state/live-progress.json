@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-02T06:13:23.455Z",
-  "processed": 31,
+  "updatedAt": "2027-01-02T06:22:47.252Z",
+  "processed": 1,
   "failed": 0,
   "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 2,
     "scrapingbee": 0,
@@ -14,27 +14,16 @@
     "archiveToday": 0,
     "archive": 2
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2027-01-02T05:48:30.389Z",
+      "t": "2027-01-02T06:22:22.945Z",
       "event": "bb-session",
-      "session": "118921da",
-      "url": "https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-e"
+      "session": "da1d0c88",
+      "url": "https://www.nytimes.com/2017/02/23/theater/review-sunday-in-the-park-with-george"
     },
     {
-      "t": "2027-01-02T05:48:31.366Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2027-01-02T05:52:38.334Z",
-      "event": "bb-session",
-      "session": "3a5b31a9",
-      "url": "https://www.nytimes.com/2026/10/30/theater/little-shop-of-horrors-texas-lawsuit-"
-    },
-    {
-      "t": "2027-01-02T05:52:39.203Z",
+      "t": "2027-01-02T06:22:23.932Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
