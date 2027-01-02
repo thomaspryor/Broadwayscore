@@ -381,11 +381,12 @@ function decideClearedFalseDate({ review, show }) {
   const none = { action: 'none' };
   const day = review && show ? dayOf(review.publishDate) : null;
   if (!day || !show.closingDate || review._locked === true) return none;
-  if (review.wrongProductionManualClear !== true || review.wrongProduction || review.wrongShow || review.wrongArticle) return none;
+  // Scripts set the clear too, from a guess the date itself may refute: only an approved fix is a ruling.
+  if (!require('./approved-fix-flag').hasApprovedFlag(review, 'wrongProductionManualClear') || review.wrongProductionManualClear !== true || review.wrongProduction || review.wrongShow || review.wrongArticle) return none;
   if (!(Date.parse(day) > Date.parse(show.closingDate) + CLEARED_LATE_DAYS * DAY)) return none;
   const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
   if (isWithinPriorRun(new Date(day), show.priorRuns) || isWithinTourLeg(new Date(day), show.tourLegs)) return none;
-  return { action: 'release', why: 'a ruling that outranks the date' };
+  return { action: 'release', dateOnly: true, why: 'a ruling that outranks the date' };
 }
 
 /** Apply a release in place: park the import date, drop the flag that rested on it, restore a parked body. */

@@ -205,7 +205,8 @@ function run() {
         if (data.wrongProduction && alreadyShown(data, siblings, { early: imported.early || imported.samePage })) imported = { action: 'keep', why: 'already-shown' };
         if (imported.action === 'release') {
           const { wasFlagged } = applyImportDateRelease(data, imported.why, imported);
-          const repaired = repairReleased(data, { counts, siblings, early: imported.early });
+          // A cleared review is already public: its byline and rating are not ours to touch here.
+          const repaired = imported.dateOnly ? [] : repairReleased(data, { counts, siblings, early: imported.early });
           importDateReleased++;
           shownUrls.add(data.url, showDir);
           if (wasFlagged) importDateUnflagged++;

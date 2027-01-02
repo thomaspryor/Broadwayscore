@@ -486,7 +486,7 @@ test('another verdict beats the hand-read list', () => {
 
 // BRO-9677: TheaterMania's review of the 2012 An Enemy of the People carried the 2024 revival listing's date.
 test('a ruling put the review on this run: a date over a year past the closing is dropped, the review stays', () => {
-  const cleared = (over = {}) => review({ publishDate: 'March 18th, 2024', dateSource: 'html-archive', wrongProduction: false, wrongProductionManualClear: true, ...over });
+  const cleared = (over = {}) => review({ publishDate: 'March 18th, 2024', dateSource: 'html-archive', wrongProduction: false, wrongProductionManualClear: true, approvedFixes: [{ field: 'wrongProductionManualClear', newValue: true }], ...over });
   const check = (over, id = 'pal-joey-2008', extra = {}) => L.decideClearedFalseDate({ review: cleared(over), show: { ...byId[id], ...extra } });
   const verdict = check();
   assert.equal(verdict.action, 'release');
@@ -500,6 +500,7 @@ test('a ruling put the review on this run: a date over a year past the closing i
 
   assert.equal(check({ publishDate: '2009-09-01' }).action, 'none', 'months late can be a real archive date');
   assert.equal(check({ wrongProductionManualClear: undefined }).action, 'none', 'no ruling: the date guard decides');
+  assert.equal(check({ approvedFixes: undefined }).action, 'none', 'a script set the clear: the date may be what refutes it');
   assert.equal(check({ wrongProduction: true }).action, 'none');
   assert.equal(check({ _locked: true }).action, 'none');
   assert.equal(check({}, 'pal-joey-2008', { closingDate: null }).action, 'none');
@@ -510,7 +511,7 @@ test('end to end: the date flagger drops the false date of a cleared review, whi
   const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'cleared-date-');
   const file = join(dir, 'review-texts', 'pal-joey-2008', 'variety--a-critic.json');
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ showId: 'pal-joey-2008', outletId: 'variety', outlet: 'Variety', criticName: 'A Critic', url: 'https://variety.com/review/pal-joey', publishDate: '2024-03-18', wrongProduction: false, wrongProductionManualClear: true }));
+  writeFileSync(file, JSON.stringify({ showId: 'pal-joey-2008', outletId: 'variety', outlet: 'Variety', criticName: 'A Critic', url: 'https://variety.com/review/pal-joey', publishDate: '2024-03-18', wrongProduction: false, wrongProductionManualClear: true, scoreSource: 'star-icon', originalScore: '4/5', approvedFixes: [{ field: 'wrongProductionManualClear', newValue: true }] }));
   writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS }));
   const run = () => {
     const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
@@ -522,5 +523,6 @@ test('end to end: the date flagger drops the false date of a cleared review, whi
   assert.equal(after.publishDate ?? null, null);
   assert.equal(after.importPublishDate, '2024-03-18');
   assert.equal(after.wrongProduction, false);
+  assert.equal(after.originalScore, '4/5', 'only the date changes on a review that was already public');
   assert.equal(run(), first, 'a second run changes nothing');
 });

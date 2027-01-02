@@ -29,6 +29,7 @@ const { checkShowScoreProduction } = require('./show-score-production-window');
 const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
 const { extractJsonLdReviews } = require('./audience-text-store');
 const { parseDate } = require('./date-utils');
+const { isLondonMarket } = require('./venue-classification');
 
 const DAY_MS = 86400000;
 const LEAD_DAYS = 60;
@@ -101,17 +102,30 @@ function findArchivePageOwner({ source, html, show, verdict, shows, siblingCateg
 
 const VENUE_REASONS = new Set(['roundup-venue-other-city', 'roundup-venue-market-mismatch']);
 const LONG_BEFORE_DAYS = 365;
+// "Opens On Broadway; Transfers After Hit Run At The Harold Pinter Theatre" names an older house on this run's own page.
+const NAMES_A_MOVE = /\b(transfer|after|follow|previous|original|prior|former|return|direct from|fresh from|ahead of|before|heads? to|moves?|moving|bound)/i;
+
+/** Could the house in this headline be where the show came from or goes next, rather than where it was reviewed? */
+function mayNameAnotherStop(title, show) {
+  const t = String(title || '').replace(/\boff[- ]broadway\b/gi, 'OB').replace(/\|[\s\S]*$|\bBroadwayWorld\b/gi, '');
+  const own = { broadway: /\b(?:on|to) broadway\b/i, 'off-broadway': /\bOB\b/ }[show.category]
+    || (isLondonMarket(show.category) ? /\b(?:west end|london)\b/i : null);
+  return !t.trim() || NAMES_A_MOVE.test(t) || Boolean(own && own.test(t));
+}
 
 /**
  * Why the refused page cannot be the filed show's, or null:
- *  - its headline puts the show in a house we list only in another city (roundup-link-coverage.js);
+ *  - its headline puts the show in a house we list only in another city (roundup-link-coverage.js),
+ *    and nothing in it says the show moved between houses;
  *  - it was written over a year before a run that has still not started. No wrong date on our side
  *    can make a run that has not begun have reviews.
  * Any other refusal needs an owner.
  */
 function pageRulesOutShow({ source, html, show, verdict, now = Date.now() }) {
   if (!verdict || verdict.ok) return null;
-  if (VENUE_REASONS.has(verdict.reason) && verdict.pageVenue) return `the run at ${verdict.pageVenue}`;
+  if (VENUE_REASONS.has(verdict.reason) && verdict.pageVenue) {
+    return mayNameAnotherStop(verdict.pageTitle, show) ? null : `the run at ${verdict.pageVenue}`;
+  }
   const start = toMs(show.previewsStartDate || show.openingDate);
   if (!isDateReason(verdict.reason) || !(start > now)) return null;
   const own = pageDates(source, html);

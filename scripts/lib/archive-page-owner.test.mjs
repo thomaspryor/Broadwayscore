@@ -133,9 +133,13 @@ test('the drift workflow heals, pushes, and restores on a failed push, all befor
 test('a page that rules the filed show out by itself goes without an owner in the catalogue', () => {
   const now = Date.parse('2027-01-02');
   const rule = (verdict, show, source = 'bww-roundups', html = '<html></html>') => pageRulesOutShow({ source, html, show, verdict: { ok: false, ...verdict }, now });
-  const slavePlay = { openingDate: '2021-12-02', previewsStartDate: '2021-11-23', closingDate: '2022-01-23' };
-  assert.match(rule({ reason: 'roundup-venue-other-city', pageVenue: 'Mark Taper Forum' }, slavePlay), /Mark Taper Forum/);
-  assert.match(rule({ reason: 'roundup-venue-market-mismatch', pageVenue: 'Studio Seaview' }, slavePlay), /Studio Seaview/);
+  const slavePlay = { category: 'broadway', openingDate: '2021-12-02', previewsStartDate: '2021-11-23', closingDate: '2022-01-23' };
+  assert.match(rule({ reason: 'roundup-venue-other-city', pageVenue: 'Mark Taper Forum', pageTitle: 'Review Roundup: Critics Sound Off On SLAVE PLAY At Mark Taper Forum' }, slavePlay), /Mark Taper Forum/);
+  assert.match(rule({ reason: 'roundup-venue-market-mismatch', pageVenue: 'Studio Seaview', pageTitle: 'GARRY STARR Opens Off-Broadway at Studio Seaview | BroadwayWorld' }, slavePlay), /Studio Seaview/);
+  // The show's own page, whose headline also names the house it came from.
+  for (const pageTitle of ['Review Roundup: THE HILLS OF CALIFORNIA Transfers After Hit Run at the Harold Pinter Theatre', 'THE HILLS OF CALIFORNIA Opens On Broadway; Began at the Harold Pinter Theatre', '']) {
+    assert.equal(rule({ reason: 'roundup-venue-other-city', pageVenue: 'Harold Pinter Theatre', pageTitle }, slavePlay), null, pageTitle);
+  }
 
   const dreamgirls = { openingDate: '2027-10-21', previewsStartDate: '2027-09-23', closingDate: null };
   const old = { reason: 'roundup-page-date-outside-run', pageDate: '2009-11-22' };
