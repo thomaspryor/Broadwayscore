@@ -47,6 +47,7 @@ const { computeArmState, computeCollapseState, todayKey, toDayKey } = require('.
 const {
   checkHandoffBreak,
   checkBotDivergence,
+  classifyReplay,
   checkPayoutAnomaly,
   checkDeadMan,
   checkZeroConversionCeiling,
@@ -126,6 +127,23 @@ function isShadow(asOf) {
   return asOf < SHADOW_UNTIL;
 }
 
+/** What classifyReplay needs, read only once clicks have diverged. Null (the warning stands) when any read fails. */
+async function loadReplayEvidence(asOf) {
+  const { fetchImpactClicksByVisitorId } = require('./lib/affiliate-stats');
+  const { probeTrackingExposure } = require('./verify-affiliate-links');
+  const windowStart = toDayKey(Date.parse(`${asOf}T00:00:00Z`) - 2 * 24 * 60 * 60 * 1000);
+  try {
+    const [clicksByVisitorId, pages] = await Promise.all([
+      fetchImpactClicksByVisitorId(windowStart, asOf, { timeoutMs: MONITOR_FETCH_TIMEOUT_MS }),
+      probeTrackingExposure(),
+    ]);
+    return { clicksByVisitorId, pages, windowStart };
+  } catch (err) {
+    console.error(`[affiliate-health] replay check skipped: ${sharedLog ? 'a read failed' : err.message}`);
+    return null;
+  }
+}
+
 function seriesToMap(rows, field) {
   const map = new Map();
   for (const r of rows || []) map.set(r.date, Number(r[field]) || 0);
@@ -165,7 +183,7 @@ async function loadData(args) {
  * what the fixture replay and the unit tests exercise.
  * @returns {Array<{key, label, verdict:'pass'|'warn'|'critical', reason, wantsPage:boolean}>}
  */
-function runChecks({ impactDaily, posthogDaily, actions, errors, asOf }) {
+function runChecks({ impactDaily, posthogDaily, actions, errors, asOf, replayEvidence = null }) {
   const checks = [];
   const convByDay = seriesToMap(impactDaily, 'conversions');
   const impactClicksByDay = seriesToMap(impactDaily, 'clicks');
@@ -328,11 +346,13 @@ function runChecks({ impactDaily, posthogDaily, actions, errors, asOf }) {
       wantsPage: true,
     });
     const bots = checkBotDivergence({ impactClicksByDay, posthogTTClicksByDay: ttClicksByDay, asOf });
+    const replay = bots.verdict === 'diverged' && replayEvidence
+      ? classifyReplay({ ...replayEvidence, realClicks: bots.posthog, impactClicks: bots.impact }) : null;
     checks.push({
       key: 'affiliate:bot-divergence',
       label: 'Bot click divergence',
-      verdict: bots.verdict === 'diverged' ? 'warn' : 'pass',
-      reason: bots.reason,
+      verdict: bots.verdict === 'diverged' && !replay?.replay ? 'warn' : 'pass',
+      reason: replay ? `${bots.reason} [${replay.reason}]` : bots.reason,
       wantsPage: false,
     });
   }
@@ -438,7 +458,11 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const shadow = isShadow(args.asOf);
   const data = await loadData(args);
-  const checks = runChecks({ ...data, asOf: args.asOf });
+  let checks = runChecks({ ...data, asOf: args.asOf });
+  if (!args.fixture && checks.some((c) => c.key === 'affiliate:bot-divergence' && c.verdict !== 'pass')) {
+    const replayEvidence = await loadReplayEvidence(args.asOf);
+    if (replayEvidence) checks = runChecks({ ...data, asOf: args.asOf, replayEvidence });
+  }
   const summary = checks.map((c) => ({
     key: c.key, label: c.label, verdict: c.verdict, reason: sharedReason(c),
   }));

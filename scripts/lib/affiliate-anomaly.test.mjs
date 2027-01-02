@@ -6,6 +6,8 @@ const require = createRequire(import.meta.url);
 const {
   checkHandoffBreak,
   checkBotDivergence,
+  classifyReplay,
+  visitorIdDay,
   checkPayoutAnomaly,
   isPromoCodeZeroPayout,
   checkDeadMan,
@@ -203,6 +205,28 @@ test('bot divergence stays quiet once the burst has ended (BRO-6985: Nov 1-3 202
   // a missing Impact day is unknown, not proof the burst ended
   const gap = new Map(impact); gap.delete('2026-11-04');
   assert.equal(checkBotDivergence({ impactClicksByDay: gap, posthogTTClicksByDay: posthog, asOf: '2026-11-04' }).verdict, 'diverged');
+});
+
+test('bot divergence: old links opened again are not a site fault, a leak still is (BRO-9845: Dec 29-31 2026 real counts)', () => {
+  const idBorn = (day) => { const h = Date.parse(`${day}T12:00:00Z`).toString(16).padStart(12, '0'); return `${h.slice(0, 8)}-${h.slice(8)}-7abc-8abc-0123456789ab`; };
+  assert.equal(visitorIdDay('01a2916f-c645-7286-b6b2-7aee31ebac46'), new Date(0x01a2916fc645).toISOString().slice(0, 10));
+  assert.equal(visitorIdDay('28ac19e5-dd15-4d4c-8041-0ad3f0ae45c2'), null);
+  const impactDaily = [['2026-12-28', 76], ['2026-12-29', 56], ['2026-12-30', 351], ['2026-12-31', 335]].map(([date, clicks]) => ({ date, clicks, conversions: 4, payout: 55, sales: 1500 }));
+  const posthogDaily = [['2026-12-28', 94, 69], ['2026-12-29', 105, 77], ['2026-12-30', 60, 51], ['2026-12-31', 41, 28]].map(([date, clicks, ttClicks]) => ({ date, clicks, ttClicks }));
+  const pages = [1, 2, 3, 4].map((n) => ({ url: `p${n}`, genuine: true, trackingUrls: 0 }));
+  const clicksByVisitorId = [{ id: '', clicks: 447 }, { id: idBorn('2026-11-10'), clicks: 200 }, { id: idBorn('2026-12-28'), clicks: 91 }, { id: '28ac19e5-dd15-4d4c-8041-0ad3f0ae45c2', clicks: 4 }];
+  const verdict = (replayEvidence) => runChecks({ impactDaily, posthogDaily, actions: [], errors: [], asOf: '2026-12-31', replayEvidence })
+    .find((c) => c.key === 'affiliate:bot-divergence').verdict;
+  const evidence = { clicksByVisitorId, pages, windowStart: '2026-12-29' };
+  assert.equal(verdict(evidence), 'pass');
+  assert.equal(verdict(null), 'warn', 'no evidence: the warning stands');
+  assert.equal(verdict({ ...evidence, pages: [{ ...pages[0], trackingUrls: 3 }, ...pages.slice(1)] }), 'warn', 'a page prints a tracking URL');
+  assert.equal(verdict({ ...evidence, pages: [{ ...pages[0], genuine: false }, ...pages.slice(1)] }), 'warn', 'a page could not be read');
+  assert.equal(verdict({ ...evidence, pages: pages.slice(0, 2) }), 'warn', 'too few pages');
+  assert.equal(verdict({ ...evidence, clicksByVisitorId: [] }), 'warn', 'no breakdown');
+  assert.equal(verdict({ ...evidence, clicksByVisitorId: [{ id: idBorn('2026-12-30'), clicks: 700 }, { id: '', clicks: 42 }] }), 'warn', 'crawlers on the live pages');
+  assert.equal(verdict({ ...evidence, clicksByVisitorId: [{ id: '', clicks: 1 }] }), 'warn', 'a partial breakdown');
+  assert.equal(classifyReplay({ ...evidence, realClicks: 156, impactClicks: 742 }).fresh, 95);
 });
 
 test('dead-man fires when BOTH signals are near-zero (correlated failure, pre-mortem case)', () => {

@@ -194,6 +194,27 @@ async function fetchImpactDaily(days, opts = {}) {
 }
 
 /**
+ * Impact clicks per visitor id (subId1) for an inclusive YYYY-MM-DD range. Throws on missing
+ * credentials, an API error or a cut-off list: a partial breakdown must not read as complete.
+ */
+async function fetchImpactClicksByVisitorId(start, end, opts = {}) {
+  const sid = process.env.IMPACT_ACCOUNT_SID;
+  const token = process.env.IMPACT_AUTH_TOKEN;
+  if (!sid || !token) throw new Error('Impact credentials missing (IMPACT_ACCOUNT_SID / IMPACT_AUTH_TOKEN)');
+  const url = `https://api.impact.com/Mediapartners/${sid}/Reports/partner_performance_by_subid.json` +
+    `?START_DATE=${start}&END_DATE=${end}&PageSize=5000`;
+  const { ok, status, data } = await fetchWithTimeout(
+    url,
+    { headers: { Authorization: basicAuth(sid, token), Accept: 'application/json' } },
+    opts.timeoutMs
+  );
+  if (!ok) throw new Error(`Impact performance-by-subid error: HTTP ${status}`);
+  const records = data.Records || [];
+  if (Number(data['@total'] || 0) > records.length) throw new Error('Impact performance-by-subid list is cut off');
+  return records.map((r) => ({ id: String(r.pubsubid1_ || '').trim(), clicks: parseInt(r.Clicks, 10) || 0 }));
+}
+
+/**
  * Total Impact commission (payout, the same figure getAffiliateStats books as
  * totals.commission) for ONE explicit date range, e.g. a full closed month.
  * Needed because trailing windows cap at 45 days: a missed early-month run
@@ -842,6 +863,7 @@ module.exports = {
   CI_FETCH_TIMEOUT_MS,
   // Monitor-grade fetchers (throw on missing credentials — affiliate hardening 2026-08-03)
   fetchImpactDaily,
+  fetchImpactClicksByVisitorId,
   fetchImpactActionsWindow,
   fetchImpactActionsRange,
   fetchImpactCommissionRange,

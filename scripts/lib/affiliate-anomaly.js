@@ -132,6 +132,44 @@ function checkBotDivergence({ impactClicksByDay, posthogTTClicksByDay, asOf, day
   return { verdict: 'healthy', reason: `Impact/PostHog click ratio ${ratio.toFixed(1)}x over ${days}d`, impact, posthog, ratio };
 }
 
+/** Creation day of a PostHog visitor id (UUIDv7 carries it in its first 48 bits); null for anything else. */
+function visitorIdDay(id) {
+  const m = /^([0-9a-f]{8})-([0-9a-f]{4})-7[0-9a-f]{3}-/i.exec(String(id || ''));
+  return m ? new Date(parseInt(m[1] + m[2], 16)).toISOString().slice(0, 10) : null;
+}
+
+/**
+ * Are the extra clicks old tracking URLs being opened again? (BRO-9845, Dec 30-31 2026: 686 clicks from a
+ * bot network, 446 with no visitor id and most of the rest on ids weeks old, after the site had stopped
+ * printing tracking URLs.) Nothing on the site can stop those, so they are not a fault to report.
+ *
+ * All of this must hold, else the warning stands:
+ *  - enough live pages were read, every one was really ours, and none prints a tracking URL
+ *    (a leak would show up as clicks with no visitor id, exactly like a replay);
+ *  - the breakdown accounts for the clicks Impact reported, so a partial list cannot clear the warning;
+ *  - clicks on visitor ids made in the last `freshDays` are in line with real clicks
+ *    (crawlers working the live pages get a fresh id).
+ */
+function classifyReplay({ clicksByVisitorId, pages, realClicks, impactClicks, windowStart, freshDays = 7, maxFreshRatio = 1.25, minPages = 3 }) {
+  const read = (pages || []).filter((p) => p && p.genuine);
+  const exposed = read.filter((p) => p.trackingUrls > 0);
+  if (exposed.length) return { replay: false, reason: `${exposed.length} live page(s) print a tracking URL` };
+  if (read.length < minPages || read.length < (pages || []).length) return { replay: false, reason: `only ${read.length} of ${(pages || []).length} live pages could be read` };
+  if (!Array.isArray(clicksByVisitorId) || !clicksByVisitorId.length) return { replay: false, reason: 'no click breakdown from Impact' };
+  const freshFrom = new Date(Date.parse(`${windowStart}T00:00:00Z`) - freshDays * 864e5).toISOString().slice(0, 10);
+  const totals = { fresh: 0, old: 0, noId: 0 };
+  for (const { id, clicks } of clicksByVisitorId) {
+    const day = visitorIdDay(id);
+    // An id we cannot date might be a live visitor: count it against the replay reading.
+    totals[!id ? 'noId' : !day || day >= freshFrom ? 'fresh' : 'old'] += Number(clicks) || 0;
+  }
+  const listed = totals.fresh + totals.old + totals.noId;
+  if (!(listed >= 0.9 * impactClicks)) return { replay: false, reason: `the breakdown covers ${listed} of ${impactClicks} clicks`, ...totals };
+  if (totals.old + totals.noId === 0) return { replay: false, reason: 'no clicks on old links', ...totals };
+  if (totals.fresh > maxFreshRatio * realClicks) return { replay: false, reason: `${totals.fresh} clicks carry a fresh visitor id vs ${realClicks} real`, ...totals };
+  return { replay: true, reason: `old links opened again: ${totals.noId} without a visitor id, ${totals.old} on old ids, ${totals.fresh} fresh vs ${realClicks} real; ${read.length} live pages print no tracking URL`, ...totals };
+}
+
 /**
  * Payout anomaly: conversions still flowing but the economics changed —
  * blended take-rate under the floor (TodayTix contract is 1% existing / 5%
@@ -307,6 +345,8 @@ module.exports = {
   sumWindow,
   checkHandoffBreak,
   checkBotDivergence,
+  classifyReplay,
+  visitorIdDay,
   checkPayoutAnomaly,
   isPromoCodeZeroPayout,
   checkDeadMan,

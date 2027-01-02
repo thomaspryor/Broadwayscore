@@ -185,6 +185,28 @@ function checkPage(page, html) {
 }
 
 /**
+ * Do live pages print a tracking URL? Used by check-affiliate-health.js to tell a leak from old links
+ * being opened again. `genuine` means the HTML is really our page: a 200 whose ticket links carry our marker, or,
+ * for the other kinds of page (not all sell tickets), a 200 titled as ours. tests/unit/affiliate-anchor.test.mjs
+ * separately refuses any source file that could print one.
+ * @returns {Promise<Array<{url:string, genuine:boolean, trackingUrls:number}>>}
+ */
+const EXPOSURE_PAGES = ['/', '/lotteries', '/rush', '/west-end', '/off-broadway', '/guides'];
+async function probeTrackingExposure({ base = DEFAULT_BASE, fetchHtml = fetchPage, shows = loadShows() } = {}) {
+  const urls = selectSample(shows).filter((p) => p.expectLinks).map((p) => `${base}/show/${p.slug}`);
+  urls.push(`${base}/discount-tickets`);
+  const other = new Set(EXPOSURE_PAGES.map((p) => `${base}${p}`));
+  return Promise.all([...urls, ...other].map(async (url) => {
+    try {
+      const { status, html } = await fetchHtml(url);
+      return { url, genuine: status === 200 && (other.has(url) ? /<title>[^<]*Scorecard/i.test(html) : extractAffiliateAnchors(html).length > 0), trackingUrls: extractImpactLinks(html).length };
+    } catch {
+      return { url, genuine: false, trackingUrls: 0 };
+    }
+  }));
+}
+
+/**
  * Destination spot-check — DECODED todaytix.com URLs only (see safety rule).
  * verdicts: ok | broken (404/homepage-redirect) | skipped (bot-block/timeout)
  */
@@ -322,4 +344,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { selectSample, checkPage };
+module.exports = { selectSample, checkPage, probeTrackingExposure };
