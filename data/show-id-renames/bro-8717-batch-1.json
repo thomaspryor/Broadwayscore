@@ -1,7 +1,0 @@
-{
-  "card": "BRO-8717",
-  "reason": "cityfinder-boston minted a 2027 id for a closed Boston run that opened 2025-01-31 (minting fix landed earlier on main). Rename to the opening year; the old id stays as an alias and 301s.",
-  "renames": [
-    { "oldId": "life-and-times-of-michael-k-regional-2027", "newId": "life-and-times-of-michael-k-regional-2025", "expectTitle": "Life & Times of Michael K" }
-  ]
-}
