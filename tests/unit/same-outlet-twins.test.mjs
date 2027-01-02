@@ -5,9 +5,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
+// Name normalization must not depend on the half-hourly critic registry.
+require('../../scripts/lib/critic-registry-reads')._internal.setRaw({ critics: {} });
 const { findSameOutletTwins, settleSameOutletTwin } = require('../../scripts/lib/same-text-across-outlets');
-const { publishedTwinFiles, scanSameOutletTwins } = require('../../scripts/lib/same-outlet-twin-scan');
+const { publishedTwinFiles, scanSameOutletTwins: scanTwins } = require('../../scripts/lib/same-outlet-twin-scan');
+const { routeSameOutletTwinReport } = require('../../scripts/lib/same-outlet-twin-scan');
+
+// Exercise both production phases with injected services and a fresh detector report.
+async function scanSameOutletTwins(options) {
+  const result = await scanTwins(options);
+  await routeSameOutletTwinReport({ ...options, report: report(result.findings),
+    currentRunId: '123', currentRunAttempt: '1', loadLedger: () => ({ conditions: {} }),
+    resolveCondition: () => { throw new Error('no open alerts in this fixture'); } });
+  return result;
+}
 
 const story = (tag = 'scene') => Array.from({ length: 240 }, (_, i) => `${tag}${i} gives the actors another choice`).join(' ');
 const quote = 'This production gives the actors room to make every choice matter.';
@@ -99,7 +112,7 @@ function fixture(filesByShow, rows) {
       loadFiles: (show) => fs.existsSync(path.join(root, show)) ? fs.readdirSync(path.join(root, show)).map((name) => JSON.parse(fs.readFileSync(path.join(root, show, name), 'utf8'))) : [],
       readPageAuthor: async () => null,
       writeReview: (name, data) => { writes.push(name); fs.writeFileSync(path.join(root, name), JSON.stringify({ data })); return true; },
-      routeAlert: async (alert) => { alerts.push(alert); },
+      routeAlert: async (alert) => { alerts.push(alert); return { dispatchOk: true }; },
     },
     cleanup: () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }),
   };
@@ -246,4 +259,126 @@ test('page reads are cached and bounded at ten URLs per run', async () => {
     assert.equal(result.pageReads, 10);
     assert.equal(f.alerts.length, 8);
   } finally { f.cleanup(); }
+});
+
+const report = (sameOutletTwins, extra = {}) => ({
+  sameOutletTwins, fullScan: true, dryRun: false, runId: '123', runAttempt: '1', ...extra,
+});
+const unresolved = {
+  showId: 'demo', outletId: 'paper', a: 'demo/ann.json', b: 'demo/ben.json',
+  critics: ['Ann Able', 'Ben Baker'], signal: 'text', copy: null, reason: 'no-byline-evidence',
+};
+const conditionKey = 'same-outlet-twins:demo/ann.json|demo/ben.json';
+function routerFixture() {
+  const alerts = [], resolved = [];
+  return {
+    alerts, resolved,
+    options: {
+      currentRunId: '123', currentRunAttempt: '1',
+      routeAlert: async (alert) => { alerts.push(alert); return { dispatchOk: true }; },
+      loadLedger: () => ({ conditions: {
+        [conditionKey]: { status: 'open' },
+        'another-check:demo': { status: 'open' },
+        'same-outlet-twins:already-closed': { status: 'resolved' },
+      } }),
+      resolveCondition: (key) => { resolved.push(key); return true; },
+    },
+  };
+}
+
+test('RULE21: a complete current-run report resolves only twin alerts that went green', async () => {
+  for (const findings of [[], [{ ...unresolved, copy: unresolved.b, keep: unresolved.a, reason: 'printed-byline' }]]) {
+    const f = routerFixture();
+    await routeSameOutletTwinReport({ ...f.options, report: report(findings) });
+    assert.deepEqual(f.resolved, [conditionKey]);
+    assert.deepEqual(f.alerts, []);
+  }
+});
+
+test('RULE21: absent, stale, partial and dry-run reports cannot route or resolve', async () => {
+  const never = () => { throw new Error('unexpected router side effect'); };
+  const options = { currentRunId: '123', currentRunAttempt: '1', routeAlert: never, resolveCondition: never, loadLedger: never };
+  for (const value of [null, {}, report([], { runId: 'old' }), report([], { runAttempt: '2' }),
+    report([], { fullScan: false }), report([], { dryRun: true }), report(null)]) {
+    await routeSameOutletTwinReport({ ...options, report: value });
+  }
+  await routeSameOutletTwinReport({ ...options, report: report([]), dryRun: true });
+  await routeSameOutletTwinReport({ ...options, report: report([]), currentRunId: undefined });
+});
+
+test('RULE21: unresolved inherited pairs route once, remain open and retry failed delivery', async () => {
+  const f = routerFixture();
+  const findings = [unresolved, { ...unresolved, showId: 'later', a: unresolved.b, b: unresolved.a }];
+  const options = { ...f.options, report: report(findings) };
+  await assert.rejects(routeSameOutletTwinReport({ ...options, routeAlert: async () => ({ dispatchOk: false }) }), /alert.*failed/i);
+  assert.deepEqual(f.resolved, []);
+  await routeSameOutletTwinReport(options);
+  assert.equal(f.alerts.length, 1);
+  assert.equal(f.alerts[0].conditionKey, conditionKey);
+  assert.equal(f.alerts[0].verify.line, 'VERIFY: owner-judgment');
+  assert.deepEqual(f.resolved, []);
+});
+
+test('RULE21: detector report reaches the credentialed post-rebuild caller even with no drops', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-handoff-'));
+  const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+  try {
+    const scripts = path.join(root, 'scripts'), dataDir = path.join(root, 'data');
+    const showDir = path.join(dataDir, 'review-texts/demo');
+    fs.mkdirSync(scripts); fs.mkdirSync(showDir, { recursive: true });
+    fs.symlinkSync(path.join(repo, 'scripts/lib'), path.join(scripts, 'lib'));
+    for (const script of ['detect-syndicated-duplicates.js', 'analyze-rebuild-drops.js']) {
+      fs.copyFileSync(path.join(repo, 'scripts', script), path.join(scripts, script));
+    }
+    const files = [file('Ann Able', ''), file('Ben Baker', '')];
+    for (const f of files) fs.writeFileSync(path.join(showDir, f.file), JSON.stringify({
+      ...f.data, showId: 'demo', outletId: 'paper', url: null, pullQuote: quote,
+      assignedScore: 70, llmScore: { score: 70 }, contentTier: 'excerpt',
+    }));
+    fs.writeFileSync(path.join(dataDir, 'shows.json'), JSON.stringify({ shows: [{
+      id: 'demo', title: 'Demo', category: 'regional', openingDate: '2026-01-01',
+    }] }));
+    const rows = files.map((f) => row(f, { url: null, pullQuote: quote, assignedScore: 70 }));
+    fs.writeFileSync(path.join(dataDir, 'reviews.json'), JSON.stringify({ reviews: rows }));
+    const events = path.join(root, 'router-events.jsonl');
+    const key = 'same-outlet-twins:demo/ann-able.json|demo/ben-baker.json';
+    const preload = path.join(root, 'router-fixture.cjs');
+    fs.writeFileSync(preload, `
+      const fs = require('fs');
+      require(${JSON.stringify(path.join(repo, 'scripts/lib/critic-registry-reads.js'))})._internal.setRaw({ critics: {} });
+      const log = event => fs.appendFileSync(${JSON.stringify(events)}, JSON.stringify(event) + '\\n');
+      const id = require.resolve(${JSON.stringify(path.join(repo, 'scripts/lib/owner-alert-router.js'))});
+      require.cache[id] = { exports: {
+        routeAlert: async alert => { log({ alert }); return { dispatchOk: true }; },
+        loadLedger: () => ({ conditions: { [${JSON.stringify(key)}]: { status: 'open' } } }),
+        resolveCondition: key => { log({ resolve: key }); return true; },
+      } };
+    `);
+    const env = { ...process.env, BSC_DATA_ROOT: root, SHOWS_JSON_PATH: path.join(dataDir, 'shows.json'),
+      GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1' };
+    const run = (name, args = []) => {
+      const r = spawnSync(process.execPath, ['--require', preload, path.join(scripts, name), ...args], { env, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      return r;
+    };
+    run('detect-syndicated-duplicates.js');
+    assert.equal(fs.existsSync(events), false, 'the detector has no alert delivery side effects');
+    const snapshot = JSON.parse(fs.readFileSync(path.join(dataDir, 'audit/syndicated-duplicates.json')));
+    assert.equal(snapshot.sameOutletTwins.length, 1);
+    assert.equal(snapshot.runId, '123');
+    assert.equal(snapshot.runAttempt, '1');
+    assert.equal(snapshot.fullScan, true);
+    assert.equal(snapshot.dryRun, false);
+    run('analyze-rebuild-drops.js', ['--dry-run']);
+    assert.equal(fs.existsSync(events), false);
+    assert.match(run('analyze-rebuild-drops.js').stdout, /No significant drops/);
+    let logged = fs.readFileSync(events, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0].alert.conditionKey, key);
+    fs.writeFileSync(path.join(dataDir, 'reviews.json'), JSON.stringify({ reviews: rows.slice(0, 1) }));
+    run('detect-syndicated-duplicates.js');
+    run('analyze-rebuild-drops.js');
+    logged = fs.readFileSync(events, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.deepEqual(logged[1], { resolve: key });
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

@@ -26,7 +26,8 @@ const { execSync } = require('child_process');
 const { CLAUDE_SONNET } = require('./lib/models');
 
 const { isPrematureReviewForUnopenedShow, hasValidScore, isIncludableForRebuild } = require('./lib/review-guards');
-const { routeAlert } = require('./lib/owner-alert-router.js');
+const { routeAlert, loadLedger, resolveCondition } = require('./lib/owner-alert-router.js');
+const { routeSameOutletTwinReport } = require('./lib/same-outlet-twin-scan');
 const { summarizeShowExclusionsForPrompt } = require('./lib/rebuild-exclusion-audit');
 
 // BSC_DATA_ROOT: worktree sessions point at the main checkout's data/ (the
@@ -60,6 +61,14 @@ function loadJSON(filePath) {
   if (!fs.existsSync(filePath)) return null;
   try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return null; }
 }
+
+async function run() {
+// This step already has the router credentials. Run before the drop thresholds and cooldown exits.
+await routeSameOutletTwinReport({
+  report: loadJSON(path.join(AUDIT_DIR, 'syndicated-duplicates.json')),
+  currentRunId: process.env.GITHUB_RUN_ID, currentRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
+  dryRun: DRY_RUN, routeAlert, loadLedger, resolveCondition,
+});
 
 const regressionData = loadJSON(path.join(AUDIT_DIR, 'rebuild-regression.json'));
 const driftData = loadJSON(path.join(AUDIT_DIR, 'rebuild-show-drift.json'));
@@ -414,7 +423,10 @@ async function main() {
   }
 }
 
-main().catch(err => {
+await main();
+}
+
+run().catch(err => {
   console.error('[Drop Analysis] Fatal:', err.message);
   process.exit(1);
 });

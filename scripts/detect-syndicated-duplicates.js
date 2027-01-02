@@ -455,7 +455,6 @@ const twinScan = await scanSameOutletTwins({
     if (result.lockedSkipped) { lockedSkipCount++; return false; }
     return JSON.parse(fs.readFileSync(path.join(REVIEW_TEXTS_DIR, file), 'utf8')).wrongAttribution === true;
   },
-  routeAlert: (alert) => require('./lib/owner-alert-router').routeAlert(alert),
 });
 filesWritten += twinScan.written;
 for (const twin of twinScan.findings) console.log(`  ${twin.showId}: ${twin.a} / ${twin.b}: ${twin.copy ? `wrongAttribution on ${twin.copy}` : 'reported, both visible'} (${twin.signal}, ${twin.reason})`);
@@ -681,6 +680,10 @@ if (mismatchCount > 0 && !VERBOSE) {
 // --- Write audit report ---
 const report = {
   generatedAt: new Date().toISOString(),
+  runId: process.env.GITHUB_RUN_ID || null,
+  runAttempt: process.env.GITHUB_RUN_ATTEMPT || null,
+  fullScan: !SHOW_FILTER,
+  dryRun: DRY_RUN,
   threshold: THRESHOLD,
   summary: {
     totalSyndicatedPairs: flagged.length + alreadyFlagged.length,

@@ -35,12 +35,11 @@ function publishedTwinFiles(rows, loadFiles) {
 }
 
 /** All effects are injected so fixture tests exercise the real decision and writer path without live data or services. */
-async function scanSameOutletTwins({ rows, loadFiles, dryRun = true, readPageAuthor, writeReview, canFlag = () => true, routeAlert }) {
+async function scanSameOutletTwins({ rows, loadFiles, dryRun = true, readPageAuthor, writeReview, canFlag = () => true }) {
   const findings = [];
   const plans = [];
   const sourceFiles = new Map();
   const pageCache = new Map();
-  const alerted = new Set();
   const hidden = new Set();
   let pageReads = 0;
   let written = 0;
@@ -88,19 +87,36 @@ async function scanSameOutletTwins({ rows, loadFiles, dryRun = true, readPageAut
       }
       if (p.copy) hidden.add(p.copy);
     }
-    if (!p.copy) {
-      const conditionKey = `same-outlet-twins:${[p.a, p.b].sort().join('|')}`;
-      if (!dryRun && !alerted.has(conditionKey)) {
-        await routeAlert({ conditionKey, title: `Check two credits for one ${p.outletId} review of ${p.showId}`,
-          description: `DECISION NEEDED: Which credit is supported by the original review?\n\n${p.a}: ${p.critics[0]}\n${p.b}: ${p.critics[1]}\n\nEvidence: ${p.signal}; ${p.reason}. Both rows remain visible. Check the byline on each review page before changing either record.`,
-          disposition: 'auto', severity: 'warning', category: 'Data Quality',
-          verify: { line: 'VERIFY: owner-judgment', note: 'Confirm the original byline for this pair; never choose by score, file length or alphabetical order.' } });
-        alerted.add(conditionKey);
-      }
-    }
     findings.push(p);
   }
   return { findings, pageReads, written };
+}
+
+/** The credentialed post-rebuild step delivers alerts from the completed detector report.
+ * A previous run, retry attempt, dry run or partial scan cannot prove an open condition cleared.
+ * No review writes occur here; failed delivery leaves the report available for retry.
+ */
+async function routeSameOutletTwinReport({ report, currentRunId, currentRunAttempt, dryRun = false,
+  routeAlert, loadLedger, resolveCondition }) {
+  if (dryRun || !currentRunId || !currentRunAttempt || !report || report.dryRun !== false || report.fullScan !== true ||
+      report.runId !== currentRunId || report.runAttempt !== currentRunAttempt || !Array.isArray(report.sameOutletTwins)) return;
+  const unresolved = new Map();
+  for (const p of report.sameOutletTwins) {
+    if (!p.copy) unresolved.set(`same-outlet-twins:${[p.a, p.b].sort().join('|')}`, p);
+  }
+  for (const [conditionKey, p] of unresolved) {
+    const result = await routeAlert({ conditionKey, title: `Check two credits for one ${p.outletId} review of ${p.showId}`,
+      // person-hold-ok: BRO-10455 explicitly requires the owner's attribution decision when neither text nor page supplies evidence; never guess a critic.
+      description: `DECISION NEEDED: Which credit is supported by the original review?\n\n${p.a}: ${p.critics[0]}\n${p.b}: ${p.critics[1]}\n\nEvidence: ${p.signal}; ${p.reason}. Both rows remain visible. Check the byline on each review page before changing either record.`,
+      disposition: 'auto', severity: 'warning', category: 'Data Quality',
+      verify: { line: 'VERIFY: owner-judgment', note: 'Confirm the original byline for this pair; never choose by score, file length or alphabetical order.' } });
+    if (!result || result.dispatchOk === false || result.delivered === false) throw new Error(`Twin alert delivery failed: ${conditionKey}`);
+  }
+  for (const [key, condition] of Object.entries(loadLedger().conditions || {})) {
+    if (key.startsWith('same-outlet-twins:') && condition.status === 'open' && !unresolved.has(key)) {
+      resolveCondition(key, { reason: 'Complete same-outlet scan no longer finds an unresolved pair' });
+    }
+  }
 }
 
 // Free HTTP only. A blocked page stays unresolved; a response must actually contain a review before its author counts.
@@ -117,4 +133,4 @@ async function readTwinPageAuthor({ url, outletId }) {
   return byline.bylineConflict ? 'conflicting page bylines' : byline.criticName;
 }
 
-module.exports = { publishedTwinFiles, scanSameOutletTwins, readTwinPageAuthor };
+module.exports = { publishedTwinFiles, scanSameOutletTwins, readTwinPageAuthor, routeSameOutletTwinReport };
