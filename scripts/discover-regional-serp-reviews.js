@@ -30,7 +30,8 @@
  *   node scripts/discover-regional-serp-reviews.js [--show=ID[,ID]] [--time-budget-min=N] [--dry-run]
  *
  * Each run also reads Google News for free (lib/regional-news-discovery.js, BRO-10446) and searches every current
- * show every 4 to 5 days (lib/regional-search-pick.js).
+ * show every 4 to 5 days (lib/regional-search-pick.js). A UK show also gets the links in its Best of Theatre round-up,
+ * free (lib/uk-roundup-reviews.js, BRO-10515). Off: UK_ROUNDUPS_DISABLED=1.
  *
  * Cost: one SERP query per show plus up to 4 follow-ups for hidden links (lib/regional-hidden-results.js), at most
  * 60 shows a day: typically 180 queries, 300 at worst (about $9 to $15 a month). Bright
@@ -44,6 +45,7 @@
 'use strict';
 
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
+require('./lib/cli-help').exitOnHelp(module);
 // Labels every ingest-review-from-url.js run this script starts (BRO-6588).
 process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'discover-regional-serp-reviews';
 const fs = require('fs');
@@ -60,6 +62,8 @@ const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
 const { discoverRegionalNews, isNotThisStagingsReview } = require('./lib/regional-news-discovery');
 const { addHiddenResults } = require('./lib/regional-hidden-results');
+const { roundupLinksFor } = require('./lib/uk-roundup-reviews');
+const { isUkTourVenue, isUkRegionalVenue } = require('./lib/market-label');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // Hard cap on ingest subprocess wall time. A slow/paywalled fetch (WSJ took
@@ -88,6 +92,7 @@ const newsOn = process.env.REGIONAL_NEWS_DISABLED !== 'true';
 const budget = createRunBudget(parseTimeBudgetMin(args));
 
 const readAudit = () => { try { return JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')); } catch { return {}; } };
+const readDirect = (u) => require('./lib/scraper').fetchPage(u, { directOnly: true });
 let _local = null;
 function isLocalOutlet(show, url) {
   if (!_local) {
@@ -186,6 +191,16 @@ async function processShow(show) {
     const fromNews = new Set(news.items.map((i) => normalizeUrl(i.url)));
     // News first: its headline is already checked, and the same page from the search would be refused for a URL with no title in it.
     if (news.items.length) results = [...news.items, ...(serp || []).filter((r) => !fromNews.has(normalizeUrl(r.url)))];
+  }
+
+  // A UK show's round-up links every review its compilers found, for this title at this theatre (BRO-10515).
+  if (process.env.UK_ROUNDUPS_DISABLED !== '1' && (isUkTourVenue(show.venue) || isUkRegionalVenue(show.venue))) {
+    try {
+      const links = await roundupLinksFor(show, { fetchPage: readDirect }, budget);
+      const seen = new Set(links.map((l) => normalizeUrl(l.url)));
+      console.log(`  Best of Theatre: ${links.length} review link(s) in its round-up`);
+      if (links.length) results = [...links.map((l) => ({ ...l, fromNews: true })), ...(results || []).filter((r) => !seen.has(normalizeUrl(r.url)))];
+    } catch (e) { console.log(`  ✗ Best of Theatre: ${e.message}`); }
   }
 
   if (results === null || results === undefined) {

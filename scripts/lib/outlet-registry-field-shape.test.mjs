@@ -39,6 +39,8 @@ const VERIFIED_SINGLE_WORD_DISPLAY_NAMES = Object.freeze({
   // BRO-9989: homepage title and og:site_name read "Speakeysie" on 2026-12-29.
   metawitches: 'Metawitches',
   speakeysie: 'Speakeysie',
+  // BRO-10515: Durham University's student paper.
+  palatinate: 'Palatinate',
 });
 
 for (const [id, displayName] of Object.entries(VERIFIED_SINGLE_WORD_DISPLAY_NAMES)) {

@@ -9,9 +9,10 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { missingShows, findProductions } = require('../../scripts/lib/uk-show-gaps.js');
+const { missingShows, findProductions, parseRow } = require('../../scripts/lib/uk-show-gaps.js');
 const { findTours } = require('../../scripts/lib/uk-tour-gaps.js');
-const { buildPlan, cardNotes, main, CARD_TITLE } = require('../../scripts/uk-show-gaps-weekly.js');
+const { parseRoundup, readRoundups, roundupLinksFor } = require('../../scripts/lib/uk-roundup-reviews.js');
+const { buildPlan, cardNotes, main, roundupRows, CARD_TITLE } = require('../../scripts/uk-show-gaps-weekly.js');
 const { unlistedShows } = require('../../scripts/discover-mailplus-reviews.js');
 const { extractGuardianReview, parseGuardianReviewsRss, guardianReadable, guardianReaderBlind, isCandidateStillMissing, buildShowTitleIndex } = require('../../scripts/lib/reverse-discovery.js');
 const { ukVenueEntry } = require('../../scripts/lib/uk-regional-guardian.js');
@@ -158,7 +159,7 @@ test('a tour or a decision written with "and" still covers the show when an outl
   assert.deepEqual(listed(one, { 'owain and henry|norwich': { decision: 'not-added', decidedAt: '2026-12-30' } }), []);
 });
 
-test('the command files one card, and fails loudly when the Mail leads are missing', (t) => {
+test('the command files one card, and fails loudly when the Mail leads or the round-ups are missing', async (t) => {
   const dir = makeTmpDir(t, 'uk-gaps-');
   const by = (o) => NIGHT_MUSIC.filter((r) => r.o === o).map((r) => ({ url: r.u, headline: r.h, publishDate: r.d }));
   for (const [outletId, generatedAt] of Object.entries(listings)) writeFileSync(join(dir, `${outletId}.manifest.json`), JSON.stringify({ outletId, generatedAt, items: by(outletId) }));
@@ -167,17 +168,68 @@ test('the command files one card, and fails loudly when the Mail leads are missi
   const cards = [];
   const args = ['--card', `--reports-dir=${dir}`, `--shows=${shows}`, `--now=${RUN.now}`, `--dispositions=${join(dir, 'none')}`];
   const file = (c) => { cards.push(c); return { action: 'created' }; };
-  assert.equal(main(args, file), 0);
+  const none = async () => [];
+  const run = (a, readRows = none) => main(a, file, readRows);
+  assert.equal(await run(args), 0);
   assert.equal(cards.length, 1);
   assert.equal(cards[0].title, CARD_TITLE);
-  assert.equal(main([...args, `--leads=${join(dir, 'missing.json')}`], file), 1);
+  assert.equal(await run([...args, `--leads=${join(dir, 'missing.json')}`]), 1);
+  assert.equal(await run(args, async () => null), 1, 'unread round-ups are not a clean week');
   // Too few listings: a card of its own, not silence.
   cards.length = 0;
-  assert.equal(main([...args, `--now=2027-02-01T12:00:00Z`, `--reports-dir=${dir}`], file), 1);
+  assert.equal(await run([...args, `--now=2027-02-01T12:00:00Z`, `--reports-dir=${dir}`]), 1);
   assert.equal(cards.length, 0, 'the tour finder reports a stale Reviews Hub');
   for (const o of Object.keys(listings).slice(1)) writeFileSync(join(dir, `${o}.manifest.json`), JSON.stringify({ outletId: o, generatedAt: '2026-11-01', items: by(o) }));
-  assert.equal(main(args, file), 1);
+  assert.equal(await run(args), 1);
   assert.match(cards[0].title, /could not read/);
+});
+
+// ── Best of Theatre round-ups (real pages, cut down) ──
+const roundup = (title, until, reviews, date = '2026-12-27') => `<title>Review Roundup: ${title} - Best of Theatre News</title><meta property="article:published_time" content="${date}T09:00:00+00:00">`
+  + reviews.map(([o, u]) => `<div class="review"><div class="rhead"><h4>${o}</h4></div><p class="by">Reviewer: A Critic</p><a class="more" href="${u}">Read</a></div>`).join('') + `<p>${until}</p>`;
+const BOT = 'https://www.bestoftheatre.co.uk/blog/post/review-roundup-';
+const PAGES = {
+  'beauty-and-the-beast-salisbury-playhouse': roundup('BEAUTY AND THE BEAST at Salisbury Playhouse', 'Beauty and the Beast is at Salisbury Playhouse until 10 January 2027.', [['West End Best Friend', 'https://www.westendbestfriend.co.uk/news/bb'], ['Fairy Powered Productions', 'https://fairypoweredproductions.com/bb/']]),
+  'dick-whittington-and-his-cat-cast-doncaster': roundup('DICK WHITTINGTON AND HIS CAT at Cast, Doncaster', 'Dick Whittington and His Cat is at Cast, Doncaster, until 3 January 2027.', [['The Reviews Hub', 'https://www.thereviewshub.com/dw/'], ['The Guardian', 'https://www.theguardian.com/stage/dw']]),
+  'annie-uk-tour': roundup('ANNIE on its UK and Ireland tour', '', [['The Stage', 'https://www.thestage.co.uk/reviews/annie'], ['WhatsOnStage', 'https://www.whatsonstage.com/annie']]),
+  'goblin-park-theatre': roundup('GOBLIN at the Park Theatre', 'Goblin is at the Park Theatre until 3 January 2027.', [['The Stage', 'https://www.thestage.co.uk/reviews/goblin']]),
+  'swan-lake-festival-theatre-edinburgh': roundup('SWAN LAKE at the Festival Theatre, Edinburgh', '', [['The Stage', 'https://www.thestage.co.uk/reviews/swan']]),
+};
+const reader = (pages = PAGES) => { const seen = []; const f = async (u) => { seen.push(u); return { content: /sitemap/.test(u) ? Object.keys(pages).map((s) => `<url><loc>${BOT}${s}</loc><lastmod>2026-12-27T00:00:00Z</lastmod></url>`).join('') : pages[u.slice(BOT.length)] }; }; f.seen = seen; return f; };
+
+test('a round-up puts a pantomime on the list that only one of our listings reviewed', async () => {
+  const fetchPage = reader();
+  const r = await readRoundups({ fetchPage, since: '2026-11-01', wait: async () => {} });
+  assert.deepEqual(r.roundups.map((x) => [x.title, x.town, x.closes]), [['BEAUTY AND THE BEAST', 'salisbury', '2027-01-10'], ['DICK WHITTINGTON AND HIS CAT', 'doncaster', '2027-01-03'], ['ANNIE', 'on tour', null]]);
+  assert.deepEqual(r.unplaced, ['GOBLIN at the Park Theatre'], 'a London house is named, a ballet is not');
+  const one = [row('west-end-best-friend', '2026-12-03', 'Review: BEAUTY AND THE BEAST, Salisbury Playhouse')];
+  assert.equal(buildPlan({ rows: one, listings }, [PAGE], RUN).shows.length, 0, 'one listing alone is below the bar');
+  const plan = buildPlan({ rows: one, listings, leads: r.roundups.flatMap((x) => x.rows) }, [PAGE], RUN);
+  assert.deepEqual(plan.shows.map((g) => `${g.key}|${g.town}`).sort(), ['annie|on tour', 'beauty and the beast|salisbury', 'dick whittington and his cat|doncaster']);
+  assert.match(cardNotes(plan), /round-up: https:\/\/www\.bestoftheatre\S+salisbury-playhouse \(runs until 2027-01-10\)/);
+  await assert.rejects(readRoundups({ fetchPage: reader({}), since: '2026-11-01' }), /listed no round-ups/);
+});
+
+test('a round-up gives its links to our page for that theatre, or that tour, and to no other', async () => {
+  const fetchPage = reader();
+  const bb = { title: 'Beauty and the Beast', category: 'regional', openingDate: '2026-12-03', closingDate: '2027-01-10' };
+  assert.equal((await roundupLinksFor({ ...bb, venue: 'Salisbury Playhouse, Salisbury' }, { fetchPage })).length, 2);
+  assert.equal((await roundupLinksFor({ ...bb, venue: 'Belgrade Theatre, Coventry' }, { fetchPage })).length, 0);
+  assert.equal((await roundupLinksFor({ ...bb, venue: 'Salisbury Playhouse, Salisbury', openingDate: '2024-12-03', closingDate: '2025-01-10' }, { fetchPage })).length, 0);
+  assert.equal((await roundupLinksFor({ ...bb, venue: 'City Hall, Salisbury' }, { fetchPage })).length, 0, 'another theatre in the same town');
+  assert.equal((await roundupLinksFor({ ...bb, tags: ['uk-tour'], venue: 'Opera House, Manchester (UK Tour)' }, { fetchPage })).length, 0, 'a local panto is not a stop of a tour');
+  const annie = { title: 'Annie', category: 'regional', tags: ['regional', 'uk-tour'], venue: 'Mayflower Theatre, Southampton (UK and Ireland Tour)', openingDate: '2026-09-10' };
+  assert.equal((await roundupLinksFor(annie, { fetchPage })).length, 2);
+});
+
+test('Chichester Festival Theatre is a theatre, not a festival', () => {
+  const rows = ['thestage', 'whatsonstage', 'west-end-best-friend'].map((o) => row(o, '2026-10-02', 'Emma review, Chichester Festival Theatre'));
+  assert.deepEqual(missingShows(rows, []).map((g) => g.town), ['chichester']);
+});
+
+test('"Panto Review:" is a label, not the title', () => {
+  const p = parseRow({ o: 'all-that-dazzles-uk', h: 'Panto Review: Beauty and the Beast (Salisbury Playhouse)' });
+  assert.deepEqual([p.key, p.town], ['beauty and the beast', 'salisbury']);
 });
 
 // ── The Guardian's sentence headlines ──
@@ -247,4 +299,30 @@ test('the reader says when it goes blind, even if a few headlines still say "rev
   assert.equal(guardianReaderBlind({ seen: good.length, read: good.filter((r) => r.read).length }), false);
   const xml = '<item><title>T</title><link>l</link><description>&lt;p&gt;&lt;strong&gt;Old Vic&lt;/strong&gt;&lt;/p&gt;</description></item>';
   assert.match(parseGuardianReviewsRss(xml)[0].description, /Old Vic/);
+});
+
+test('two theatres in one town staging one title stay two productions', () => {
+  const ru = (house, o) => ({ o, d: '2026-12-05', h: `Cinderella review, ${house}`, u: `https://example.com/${o}`, title: 'Cinderella', house, town: 'bristol' });
+  const rows = [ru('Bristol Old Vic', 'a'), ru('Bristol Old Vic', 'b'), ru('Bristol Hippodrome', 'c'), ru('Bristol Hippodrome', 'd')];
+  const min = { minOutlets: 2 };
+  assert.equal(missingShows(rows, [], min).length, 2);
+  const page = { title: 'Cinderella', category: 'regional', venue: 'Bristol Old Vic, Bristol', openingDate: '2026-12-01', closingDate: '2027-01-10' };
+  assert.deepEqual(missingShows(rows, [page], min).map((g) => g.named), ['Bristol Hippodrome']);
+});
+
+test('a round-up page we can no longer read makes the week unhealthy', async () => {
+  const gone = Object.fromEntries(Object.keys(PAGES).map((k) => [k, '<title>New site</title>']));
+  assert.equal(await roundupRows({ now: RUN.now, recentDays: 120 }, reader(gone)), null);
+});
+
+test('a theatre with "at" in its name keeps it', () => {
+  const p = parseRoundup(roundup('ANYTHING GOES at The Mill at Sonning', '', [['The Stage', 'https://www.thestage.co.uk/reviews/x']]), 'https://x');
+  assert.deepEqual([p.title, p.house], ['ANYTHING GOES', 'Mill at Sonning']);
+  assert.equal(parseRoundup(roundup('THE SCOUSE NATIVITY at Liverpool’s Royal Court', '', []), 'https://x').town, 'liverpool');
+});
+
+test('the Royal Court in Liverpool is not the one in London', () => {
+  const london = { title: 'Other', category: 'west-end', venue: 'Royal Court Theatre', openingDate: '2026-11-01' };
+  const rows = ['thestage', 'whatsonstage', 'west-end-best-friend'].map((o) => row(o, '2026-11-13', 'The Scouse Nativity review, Royal Court, Liverpool'));
+  assert.deepEqual(missingShows(rows, [london]).map((g) => g.town), ['liverpool']);
 });

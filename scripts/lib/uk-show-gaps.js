@@ -12,8 +12,11 @@
  * Pure functions, no network. Input rows: { o: outletId, d: YYYY-MM-DD, h: headline, u: url }.
  */
 const { norm, TABLE } = require('./venue-metro');
-const { hubHeadline, _clean: clean, _bare: bare, _noAnd: noAnd } = require('./uk-tour-gaps');
+const { hubHeadline, _clean, _bare: bare, _noAnd: noAnd } = require('./uk-tour-gaps');
 const { ukVenueEntry } = require('./uk-regional-guardian');
+
+// "Panto Review: Aladdin" is Aladdin. The tour finder keeps the word: it leaves pantomimes out.
+const clean = (h) => _clean(h).replace(/^(?:panto|pantomime|festive|christmas|musical) review /, '');
 
 const DAY = 86400000;
 const WINDOW_DAYS = 60;
@@ -26,11 +29,11 @@ const MORE_TOWNS = ['Newcastle under Lyme', 'Keswick', 'Halifax', 'Harrogate', '
   'Doncaster', 'Huddersfield', 'Wakefield', 'Oldham', 'Prescot', 'Shrewsbury', 'Winchester', 'Worcester', 'Lichfield', 'Crewe', 'Buxton', 'Bangor',
   'Aberystwyth', 'Burnley', 'Rotherham', 'Stockton', 'Middlesbrough', 'Carlisle', 'Preston', 'Warrington', 'Sale', 'Stockport', 'Dartford', 'Swindon',
   'Basingstoke', 'Bedford', 'Dunstable', 'Stevenage', 'Watford', 'Tunbridge Wells', 'Folkestone', 'Margate', 'Barnstaple', 'Weymouth', 'Yeovil', 'Wrexham', 'Newport',
-  'Corby', 'Rhyl', 'Southport', 'Birkenhead', 'New Brighton', 'Walsall', 'Solihull', 'Redditch', 'Kilmarnock', 'Ayr', 'Stirling', 'Dunfermline', 'Kirkcaldy', 'Musselburgh', 'Hayes'];
+  'Corby', 'Rhyl', 'Southport', 'Birkenhead', 'New Brighton', 'Walsall', 'Solihull', 'Redditch', 'Kilmarnock', 'Ayr', 'Stirling', 'Dunfermline', 'Kirkcaldy', 'Musselburgh', 'Hayes', 'Stoke', 'Poole', 'Mold'];
 const TOWNS = new Map(); // normalised name -> town it stands for
 for (const [place, metro] of Object.entries(TABLE.places)) if (/-uk$/.test(metro) && !OUTER_LONDON.has(norm(place))) TOWNS.set(norm(place), norm(place));
 for (const t of MORE_TOWNS) TOWNS.set(norm(t), norm(t));
-for (const [a, b] of [['newcastle upon tyne', 'newcastle'], ['stratford', 'stratford upon avon'], ['newcastle under lyme', 'newcastle under lyme']]) TOWNS.set(a, b);
+for (const [a, b] of [['newcastle upon tyne', 'newcastle'], ['stoke', 'stoke on trent'], ['stratford', 'stratford upon avon'], ['newcastle under lyme', 'newcastle under lyme']]) TOWNS.set(a, b);
 
 // House names that place a review on their own ("Three Musketeers, RSC"). "Theatre Royal" and "Grand" are in every town, so those need the town.
 // A venue stored as "House, Town" has a name other towns share (Corn Exchange, Lyric Theatre, King's Theatre), so the bare name proves nothing
@@ -54,11 +57,14 @@ const PLACES = [...new Map([...HOUSES, ...TOWNS])].sort((a, b) => b[0].length - 
 
 const LONDON = /\b(london|duke of york ?s|cambridge theatre|west end|southwark|walthamstow|stratford east|young vic|(?<!bristol )old vic|national theatre(?! wales| of scotland)|globe|barbican|donmar|hampstead|hammersmith|palladium|sadlers|soho theatre|kiln|almeida)\b/;
 // One night, one concert, or not theatre. Opera and dance have no regional page here.
-const NOT_A_SHOW = /\b(ballets?|opera (?:north|house|de)|(?:welsh national|scottish|glyndebourne|english touring|northern) (?:opera|ballet)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|circus|comedy (?:club|store)|stand ?up|film|festival|fringe|assembly (?:rooms|roxy|george square|hall)|pleasance|underbelly|gilded balloon|summerhall|bbc|university|student|amateur|drama studio|dance|exhibition|podcast|round ?up|swan lake|nutcracker|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|turandot|gianni schicchi|peter grimes|madama butterfly)\b/;
+const NOT_A_SHOW = /\b(ballets?|opera (?:north|house|de)|(?:welsh national|scottish|glyndebourne|english touring|northern) (?:opera|ballet)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|circus|comedy (?:club|store)|stand ?up|film|festival(?! theatre)|fringe|assembly (?:rooms|roxy|george square|hall)|pleasance|underbelly|gilded balloon|summerhall|bbc|university|student|amateur|drama studio|dance|exhibition|podcast|round ?up|swan lake|nutcracker|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|turandot|gianni schicchi|peter grimes|madama butterfly)\b/;
 const NOT_A_REVIEW = /\b(announc\w*|confirms|casting|unveils|preview|cast (?:photos|revealed|confirmed)|first look|trailer|interview|competition|extends|tickets|begins performances|to star|to play|things to|guide to|best (?:shows|theatre|pantos?))\b/;
 // Time Out reviews London, and a ticket page is no review.
 const NOT_A_REVIEW_URL = /\/london\/|\/tickets\//;
 const isReviewRow = (r) => !!(r.u && r.d && r.h) && !NOT_A_REVIEW.test(clean(r.h)) && (r.o !== 'whatsonstage' || /review/i.test(r.h)) && !NOT_A_REVIEW_URL.test(r.u) && !NOT_A_SHOW.test(clean(r.h));
+
+/** London, one night, or not theatre. */
+const isOutOfScope = (text) => LONDON.test(norm(text)) || NOT_A_SHOW.test(norm(text));
 
 const time = (d) => Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`);
 const holds = (text, words) => ` ${text} `.includes(` ${words} `);
@@ -76,7 +82,7 @@ function londonHouses(shows) {
   }
   return out;
 }
-const SHARED_NAME = /^(?:lyceum|palace|lyric|garrick|criterion|grand|kings|empire|playhouse|swan|new|royal|opera house|old|everyman) ?(?:theatre|house)?$|^theatre royal$/;
+const SHARED_NAME = /^(?:royal court|lyceum|palace|lyric|garrick|criterion|grand|kings|empire|playhouse|swan|new|royal|opera house|old|everyman) ?(?:theatre|house)?$|^theatre royal$/;
 
 /** { title, key, town, house } for a headline that names the theatre or town after the title, else null. */
 function parseRow(r) {
@@ -98,21 +104,37 @@ function parseRow(r) {
   return { title: null, key: bare(title), town: townIn(text.slice(cut)) || at[0].t, house: null };
 }
 
+const GENERIC = new Set(['theatre', 'the', 'royal', 'and', 'arts', 'centre', 'studio', 'new', 'playhouse', 'house', 'hall', 'rep', 'repertory', 'main']);
+/** One town can stage two Cinderellas at once: a round-up's house and a venue must share a telling word. */
+function sameHouse(house, venue, town) {
+  const words = (s, skip) => norm(s).split(' ').filter((w) => w.length > 2 && !skip.has(w));
+  const all = new Set(words(venue, new Set()));
+  const telling = words(house, new Set([...GENERIC, ...town.split(' ')]));
+  // "Theatre Royal, Bath" has no telling word: every word of it must be in the venue.
+  return telling.length ? telling.some((w) => all.has(w)) : words(house, new Set(['the', 'and'])).every((w) => all.has(w));
+}
+
+// Only a round-up names its house reliably, so one side must come from one; a headline that names no house joins the first.
+const otherHouse = (x, r, p) => (r.town || x.named) && p.house && (x.named || x.house) && !sameHouse(p.house, x.named || x.house, p.town) && !sameHouse(x.named || x.house, p.house, p.town);
+
 /** Productions: one title in one town, reviews within WINDOW_DAYS of the first. Rows that name no town join a title seen in only one. */
 function findProductions(rows, { london = new Set() } = {}) {
   const inLondon = (r) => { const t = `${clean(r.h)} | ${slugText(r.u)}`; return [...london].some((v) => holds(t, v)); };
   const groups = [];
   const loose = [];
-  for (const r of rows.filter((r) => isReviewRow(r) && !inLondon(r)).sort((a, b) => time(a.d) - time(b.d))) {
-    const p = r.o === 'british-theatre' ? null : parseRow(r);
+  for (const r of rows.filter((r) => isReviewRow(r) && (r.town || !inLondon(r))).sort((a, b) => time(a.d) - time(b.d))) {
+    // A round-up row (uk-roundup-reviews.js) comes with its title and town already read.
+    const p = r.town ? { title: r.title, key: bare(clean(r.title)), town: r.town, house: r.house } : r.o === 'british-theatre' ? null : parseRow(r);
     if (!p || p.key.length < 3) { loose.push(r); continue; }
-    const g = groups.find((x) => x.town === p.town && time(r.d) - time(x.first) <= WINDOW_DAYS * DAY && sameKey(x.key, p.key));
+    const g = groups.find((x) => x.town === p.town && time(r.d) - time(x.first) <= WINDOW_DAYS * DAY && sameKey(x.key, p.key)
+      && !otherHouse(x, r, p));
     if (g) {
       g.reviews.push({ ...r, house: p.house });
       if (p.key.length < g.key.length) g.key = p.key;
       if (!g.title && p.title) g.title = p.title;
       if (!g.house && p.house) g.house = p.house;
-    } else groups.push({ key: p.key, title: p.title, town: p.town, house: p.house, first: r.d, reviews: [{ ...r, house: p.house }] });
+      if (r.town) g.named = r.house; // the round-up's own word for the theatre
+    } else groups.push({ key: p.key, title: p.title, town: p.town, house: p.house, first: r.d, ...(r.town ? { named: r.house } : {}), reviews: [{ ...r, house: p.house }] });
   }
   for (const r of loose) {
     const text = `${clean(r.h)} | ${slugText(r.u)}`;
@@ -161,7 +183,7 @@ function listedAs(g, shows) {
     const tour = (s.tags || []).includes('uk-tour') || !!s.tourParent;
     const closed = Date.parse(s.closingDate || '') || (tour ? Infinity : opened + 200 * DAY);
     if (Number.isNaN(opened) || opened > time(g.last) + 30 * DAY || closed < time(g.first) - 14 * DAY) return false;
-    if (tour || townIn(norm(s.venue)) === g.town) return true;
+    if (tour || (townIn(norm(s.venue)) === g.town && !(g.named && !sameHouse(g.named, s.venue, g.town)))) return true;
     // A co-production that moved on: a review here names the theatre whose page we have ("Hope Mill Theatre, Liverpool Playhouse").
     const house = norm(String(s.venue || '').split(',')[0]).replace(/^the /, '');
     return s.category === 'regional' && house.split(' ').length >= 2 && !SHARED_NAME.test(house) && g.reviews.some((r) => holds(clean(r.h), house));
@@ -188,4 +210,4 @@ function entryFor(g) {
   return null;
 }
 
-module.exports = { parseRow, findProductions, missingShows, listedAs, sameShow, townIn, MIN_OUTLETS, WINDOW_DAYS };
+module.exports = { parseRow, findProductions, missingShows, listedAs, sameShow, townIn, sameHouse, isOutOfScope, clean, MIN_OUTLETS, WINDOW_DAYS };
