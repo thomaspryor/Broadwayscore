@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10515-c",
   "planId": "ce11cc7c-33c1-4350-9e05-4aa0b7b40d06",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T02:55:04.489Z",
   "submitter": {
     "name": null,
@@ -843,5 +843,142 @@
         }
       }
     ]
-  }
+  },
+  "showCheckErrors": [
+    "Show \"Macbeth\" (macbeth-off-broadway-2026) has openingDate identical to same-title sibling (macbeth-shakespeare-north-regional-2026) — date was cloned from the wrong production. Set this production's real dates.",
+    "Show \"Little Shop of Horrors\" (little-shop-of-horrors-hope-mill-regional-2026) has openingDate identical to same-title sibling (little-shop-of-horrors-uk-tour-regional-2026) — date was cloned from the wrong production. Set this production's real dates.",
+    "Show \"Macbeth\" (macbeth-shakespeare-north-regional-2026) has openingDate identical to same-title sibling (macbeth-off-broadway-2026) — date was cloned from the wrong production. Set this production's real dates.",
+    "Show \"Little Shop of Horrors\" (little-shop-of-horrors-uk-tour-regional-2026) has openingDate identical to same-title sibling (little-shop-of-horrors-hope-mill-regional-2026) — date was cloned from the wrong production. Set this production's real dates.",
+    "Show \"Jack and the Beanstalk\" (jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026) has openingDate identical to same-title sibling (jack-and-the-beanstalk-theatre-royal-windsor-regional-2026) — date was cloned from the wrong production. Set this production's real dates.",
+    "Show \"Jack and the Beanstalk\" (jack-and-the-beanstalk-theatre-royal-windsor-regional-2026) has openingDate identical to same-title sibling (jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026) — date was cloned from the wrong production. Set this production's real dates."
+  ],
+  "executedAt": "2027-01-02T03:58:00.401Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added owain-and-henry-wales-millennium-centre-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-mirror-crackd-mill-at-sonning-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added yes-prime-minister-barn-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added maria-53two-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-shakespeare-north-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blood-brothers-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-farmers-wife-theatre-by-the-lake-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-anastasia-file-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-picture-of-dorian-gray-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jane-eyre-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added how-soon-is-now-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-shop-of-horrors-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added by-royal-appointment-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hello-charlie-lyric-belfast-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added balloon-girl-sherman-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-hollow-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added faith-healer-lyric-belfast-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-tidy-boy-swansea-grand-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added our-friends-in-the-north-the-thatcher-years-theatre-royal-newcastle-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-glass-menagerie-mac-belfast-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added christmas-carol-shakespeare-north-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jack-and-the-beanstalk-theatre-royal-windsor-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cinderella-a-fairytale-octagon-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jack-and-the-beanstalk-carriageworks-leeds-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
