@@ -178,4 +178,64 @@ function rowsAsFiledNow(files, rows) {
   return (rows || []).map((r) => (fileOf.has(r) && named(fileOf.get(r).data.criticName) ? { ...r, criticName: fileOf.get(r).data.criticName } : r));
 }
 
-module.exports = { rowsAsFiledNow, findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS };
+const criticOf = (f) => f.row ? f.row.criticName : f.data.criticName;
+
+/** BRO-10455: compare published rows, including inherited ones, without choosing a name by score or file order. */
+function findSameOutletTwins(files) {
+  const pairs = [];
+  const runs = new Map();
+  const runsOf = (f) => {
+    if (!runs.has(f)) runs.set(f, sixWordRuns(f.data.fullText));
+    return runs.get(f);
+  };
+  for (let i = 0; i < files.length; i++) {
+    for (let j = i + 1; j < files.length; j++) {
+      const a = files[i], b = files[j];
+      if (!a.outletId || a.outletId !== b.outletId || a.file === b.file) continue;
+      if (a.row && b.row && a.row.showId !== b.row.showId) continue;
+      if (normalizeWords(criticOf(a)) === normalizeWords(criticOf(b))) continue;
+      const overlap = runOverlap(runsOf(a), runsOf(b));
+      const quote = (f) => normalizeWords(f.row ? f.row.pullQuote : f.data.pullQuote);
+      const q = quote(a);
+      const sameQuote = q.length >= 40 && q.split(' ').length >= 6 && q === quote(b);
+      if ((overlap === null || overlap < OTHER_MIN) && !sameQuote) continue;
+      pairs.push({ a: a.file, b: b.file, overlap, signal: overlap >= OTHER_MIN ? 'text' : 'published-quote' });
+    }
+  }
+  return pairs;
+}
+
+// Only explicit byline lines and closing signatures count. Mentions in review prose, photo credits and URL slugs do not.
+function printedTwinBylines(text, candidates) {
+  const body = String(text || '').trim();
+  const person = String.raw`[\p{L}][\p{L}'’.-]*(?:[^\S\r\n]+[\p{L}][\p{L}'’.-]*){1,3}`;
+  const by = new RegExp(String.raw`(?:^|\n)\s*(?:review(?:ed)?\s+)?by[^\S\r\n]+(${person})[^\S\r\n]*(?=\n|$|[,|])`, 'giu');
+  const names = [...body.slice(0, 1500).matchAll(by)].map((m) => m[1]);
+  const sign = new RegExp(String.raw`(?:^|\n|[.!?]\s+[–—-]\s*)(?:review(?:er)?\s*:\s*)?(${person})\.?\s*$`, 'iu').exec(body.slice(-300));
+  if (sign && candidates.some((name) => !isPlaceholderCritic(name) && normalizeWords(name) === normalizeWords(sign[1]))) names.push(sign[1]);
+  return names;
+}
+
+/** Evidence hierarchy: printed byline, fetched page author, then a blank credit. Conflicts never hide either row. */
+function settleSameOutletTwin(a, b, { pageAuthors = [], allowBlank = true } = {}) {
+  const decision = (names, reason) => {
+    const keys = [...new Set(names.filter(Boolean).map(normalizeWords))];
+    if (!keys.length) return null;
+    const matches = [a, b].filter((f) => !isPlaceholderCritic(criticOf(f)) && keys.every((k) => k === normalizeWords(criticOf(f))));
+    if (keys.length !== 1 || matches.length !== 1) return { copy: null, keep: null, reason: 'conflicting-byline' };
+    const keep = matches[0];
+    return { copy: (keep === a ? b : a).file, keep: keep.file, reason };
+  };
+  const printed = decision([a, b].flatMap((f) => printedTwinBylines(f.data.fullText, [criticOf(a), criticOf(b)])), 'printed-byline');
+  if (printed) return printed;
+  const page = decision(pageAuthors, 'page-author');
+  if (page) return page;
+  if (allowBlank && isPlaceholderCritic(criticOf(a)) !== isPlaceholderCritic(criticOf(b))) {
+    const copy = isPlaceholderCritic(criticOf(a)) ? a : b;
+    return { copy: copy.file, keep: (copy === a ? b : a).file, reason: 'blank-byline' };
+  }
+  return { copy: null, keep: null, reason: 'no-byline-evidence' };
+}
+
+module.exports = { rowsAsFiledNow, findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS,
+  findSameOutletTwins, settleSameOutletTwin };

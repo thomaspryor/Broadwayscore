@@ -98,6 +98,7 @@ const NO_CONTAINMENT = args.includes('--no-containment');
 const primaryNotCounted = (file, show) => !hasValidScore(file.data) || !isIncludableForRebuild(file.data, show, file.path);
 
 // --- Main ---
+async function main() {
 console.log('=== Detect Syndicated Duplicate Reviews ===');
 console.log(`Mode: ${DRY_RUN ? 'DRY RUN' : 'LIVE'} | Threshold: ${THRESHOLD}%`);
 if (SHOW_FILTER) console.log(`Show filter: ${SHOW_FILTER}`);
@@ -441,6 +442,25 @@ for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
 console.log(`Same-text copies: ${sameTextFlagged}`);
 console.log(`Round-up pages filed as a review: ${roundupPages}`);
 
+// BRO-10455: same-outlet twins need attribution evidence, including rows inherited from an earlier run.
+console.log('\n--- Same-Outlet Twin Scan ---');
+const { scanSameOutletTwins, readTwinPageAuthor } = require('./lib/same-outlet-twin-scan');
+const twinScan = await scanSameOutletTwins({
+  rows: reviewsData.reviews.filter((r) => !outsideFilter(r.showId)), loadFiles: countedFiles, dryRun: DRY_RUN,
+  readPageAuthor: readTwinPageAuthor,
+  canFlag: (data) => !shouldSkipLockedEnrichment(data).skip && !data.wrongArticleManualClear &&
+    data.humanReviewedWrongArticle !== false && canChangeApprovedField(data, 'wrongAttribution', true),
+  writeReview: (file, data) => {
+    const result = safeWriteReview(path.join(REVIEW_TEXTS_DIR, file), data);
+    if (result.lockedSkipped) { lockedSkipCount++; return false; }
+    return JSON.parse(fs.readFileSync(path.join(REVIEW_TEXTS_DIR, file), 'utf8')).wrongAttribution === true;
+  },
+  routeAlert: (alert) => require('./lib/owner-alert-router').routeAlert(alert),
+});
+filesWritten += twinScan.written;
+for (const twin of twinScan.findings) console.log(`  ${twin.showId}: ${twin.a} / ${twin.b}: ${twin.copy ? `wrongAttribution on ${twin.copy}` : 'reported, both visible'} (${twin.signal}, ${twin.reason})`);
+console.log(`Same-outlet twins: ${twinScan.findings.length}; flagged: ${twinScan.findings.filter((p) => p.copy).length}; unresolved: ${twinScan.findings.filter((p) => !p.copy).length}; page reads: ${twinScan.pageReads}`);
+
 // --- AP content scan (catches misattributed AP wire stories) ---
 console.log('\n--- AP Content Scan ---');
 let apFlagged = 0;
@@ -679,6 +699,7 @@ const report = {
   })),
   flagged: flagged.sort((a, b) => a.critic.localeCompare(b.critic) || a.showId.localeCompare(b.showId)),
   authorMismatches: mismatches,
+  sameOutletTwins: twinScan.findings,
 };
 
 if (!fs.existsSync(AUDIT_DIR)) fs.mkdirSync(AUDIT_DIR, { recursive: true });
@@ -690,3 +711,5 @@ if (!SHOW_FILTER) {
 }
 console.log(`[LOCKED-SKIP-COUNT] detect-syndicated-duplicates: ${lockedSkipCount}`);
 console.log('\nDone.');
+}
+main().catch((error) => { console.error(error); process.exitCode = 1; });
