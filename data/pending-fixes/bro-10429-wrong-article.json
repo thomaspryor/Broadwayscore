@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-wrong-article",
   "planId": "0dfa6900-08da-4166-a1c7-0d68fa2b6447",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T00:47:47.949Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,46 @@
         "args": "--files=cats-2016/off-script-with-dan-dwyer--dan-dwyer.json,a-raisin-in-the-sun-2014/northjerseycom--robert-feldberg.json,a-strange-loop-2022/rollingstone--brittani-samuel.json,motown-the-musical-2016/thestage--mark-shenton.json,jitney-2017/labor-press--leonard-golubchick.json --expect=5 --apply"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T02:05:46.887Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted cabaret-2024/deadline--greg-evans.json",
+      "removed": "cabaret-2024/deadline--greg-evans.json",
+      "reviewUrl": "no-address:cabaret-2024|deadline|gregevans"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted stereophonic-2024/deadline--greg-evans.json",
+      "removed": "stereophonic-2024/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted lempicka-2024/deadline--greg-evans.json",
+      "removed": "lempicka-2024/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted some-like-it-hot-2022/slantmagazine--dan-rubins.json",
+      "removed": "some-like-it-hot-2022/slantmagazine--dan-rubins.json",
+      "reviewUrl": "https://www.slantmagazine.com/theater/some-like-it-hot-review-broadway-musical/"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted king-lear-2019/philadelphia-inquirer--toby-zinman.json",
+      "removed": "king-lear-2019/philadelphia-inquirer--toby-zinman.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran apply-audit-flags.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
