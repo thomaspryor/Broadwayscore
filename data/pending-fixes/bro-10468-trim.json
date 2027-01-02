@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10468-trim",
   "planId": "a5e965b2-8b94-4209-adcd-f65ca84b17f2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T08:44:20.833Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--from=stephen-sondheims-old-friends-2025/la-voce-di-new-york--jk-clarke.json --trim-only --own-start=Old_Friends_Through_June_15 --own-end=finest_tributes_an_artist_can_have --apply"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T09:07:25.066Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
