@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2027-01-02T00:00:33.669Z",
+    "generatedAt": "2027-01-02T00:52:24.308Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -16,7 +16,7 @@
   "flagged": [
     {
       "path": "data/audit/simulated-opening-night.json",
-      "churn": 185
+      "churn": 188
     },
     {
       "path": "data/audit/outlet-registry-staging.json",
@@ -28,11 +28,11 @@
     },
     {
       "path": "data/audit/lane-rehearsal-recorded.json",
-      "churn": 102
+      "churn": 104
     },
     {
       "path": "data/audit/outlet-feed-health.json",
-      "churn": 51
+      "churn": 53
     },
     {
       "path": "data/audit/outlet-feed-reconcile.json",
@@ -40,57 +40,57 @@
     },
     {
       "path": "scripts/lib/outlet-listing-helpers.js",
-      "churn": 37
+      "churn": 39
     },
     {
       "path": "scripts/outlet-listing-poller.js",
-      "churn": 35
+      "churn": 37
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 587
+      "churn": 597
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 206
+      "churn": 211
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 206
+      "churn": 211
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 206
+      "churn": 211
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 175
+      "churn": 186
     },
     {
       "path": "data/audit/alert-digest-queue.json",
-      "churn": 166
+      "churn": 171
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 161
+      "churn": 166
     },
     {
       "path": "public/opening-night-status.json",
-      "churn": 103
+      "churn": 106
     },
     {
       "path": "data/outlet-registry.json",
-      "churn": 69
+      "churn": 71
     },
     {
       "path": "data/audit/processed-feedback.json",
-      "churn": 63
+      "churn": 65
     },
     {
       "path": "public/data/onboarding-hits.json",
-      "churn": 56
+      "churn": 58
     },
     {
       "path": "data/audit/t1-outlet-breaker.json",
@@ -98,11 +98,11 @@
     },
     {
       "path": "public/data/shows/jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026.json",
-      "churn": 40
+      "churn": 41
     },
     {
       "path": "public/data/shows/la-fanciulla-del-west-off-broadway-2026.json",
-      "churn": 38
+      "churn": 39
     },
     {
       "path": "public/data/shows/anything-goes-regional-2026.json",
@@ -113,15 +113,15 @@
       "churn": 32
     },
     {
+      "path": "public/data/shows/jesus-christ-superstar-tour-2019.json",
+      "churn": 31
+    },
+    {
       "path": "public/data/shows/waitress-tour-2017.json",
       "churn": 31
     },
     {
       "path": "data/audit/we-gate-proving.json",
-      "churn": 30
-    },
-    {
-      "path": "public/data/shows/jesus-christ-superstar-tour-2019.json",
       "churn": 30
     },
     {
@@ -132,107 +132,107 @@
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 1035,
+      "churn": 1073,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 627,
+      "churn": 647,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 434,
+      "churn": 450,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 382,
+      "churn": 392,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 330,
+      "churn": 335,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 325,
+      "churn": 332,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 325,
+      "churn": 332,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 324,
+      "churn": 331,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 261,
+      "churn": 272,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 242,
+      "churn": 249,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/skipped-alias-collisions.json",
-      "churn": 222,
+      "churn": 226,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 206,
+      "churn": 211,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/test.last-success",
-      "churn": 204,
+      "churn": 205,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 188,
+      "churn": 192,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 132,
+      "churn": 135,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 130,
+      "churn": 133,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pull-quote-show-checked.txt",
-      "churn": 119,
+      "churn": 123,
       "mergeAttr": "union"
     },
     {
-      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
-      "churn": 104,
+      "path": "data/audit/exclusion-mirror-summary.json",
+      "churn": 106,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/exclusion-mirror-summary.json",
-      "churn": 103,
+      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
+      "churn": 106,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/tour-sweep.json",
-      "churn": 103,
+      "churn": 106,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/lane-rehearsal.json",
-      "churn": 101,
+      "churn": 103,
       "mergeAttr": "ours"
     },
     {
@@ -242,12 +242,17 @@
     },
     {
       "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 51,
+      "churn": 52,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/browserbase-usage.json",
       "churn": 45,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/score-public-since.json",
+      "churn": 44,
       "mergeAttr": "ours"
     },
     {
@@ -306,18 +311,13 @@
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/score-public-since.json",
-      "churn": 40,
-      "mergeAttr": "ours"
-    },
-    {
       "path": "data/audit/llm-session-usage.jsonl",
-      "churn": 35,
+      "churn": 38,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/url-mismatch-suspects.json",
-      "churn": 33,
+      "churn": 34,
       "mergeAttr": "ours"
     },
     {

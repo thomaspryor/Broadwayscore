@@ -1183,6 +1183,20 @@
     "queuedAt": "2027-01-02T00:31:52.927Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T00:56:43.965Z"
+  },
+  {
     "conditionKey": "land:land/job/linear-BRO-10086-mydmd98q",
     "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-10086-mydmd98q",
     "description": "land.yml did not land land/job/linear-BRO-10086-mydmd98q: the unit-tests-node gate went red at f41fcc1559. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53224014092",
