@@ -69,11 +69,14 @@ const CAVEAT_RE = words(CAVEAT, 'i');
 const WORK_RE = new RegExp(`\\b${WORK}s?\\b`, 'i');
 // Anything earlier in the sentence that turns the verdict word around or points it elsewhere: "never accuse him of
 // being boring", "the least boring", "few will be disappointed", "lift you out of your dreary day".
-const TURNED_AROUND_RE = /(?:\b(?:not|never|no|nor|nobody|nothing|hardly|rarely|seldom|few|least|previously|without|doubt|anything but|far from|escape\w*|out of|(?<!didn['’]t make )your)\b|n['’]t\b(?! (?:bad enough|make)))/i;
+const TURNED_AROUND_RE = /(?:\b(?:not|never|no|nor|nobody|nothing|hardly|rarely|seldom|few|least|less|previously|too|avoid\w*|refus\w*|gone|rescu\w*|without|doubt|anything but|far from|escape\w*|out of|(?<!didn['’]t make )your)\b|n['’]t\b(?! (?:bad enough|make)))/i;
 const ANY_DOUBT_RE = /\b(?:but|though|although|yet|however|unfortunately|sadly|alas|if|should|could|would|not|never|no)\b|n['’]t\b/i;
 
 // Praise by contrast: the criticism is aimed at an earlier staging, or at the material this one turns around.
 const CONTRAST_RE = /\b(?:previous|earlier|prior|(?:19|20)\d\d) (?:productions?|revivals?|stagings?|versions?)\b|\btransforms?\b|\b(?:turn(?:s|ed|ing)?)\b[^.!?]*\binto\b/i;
+
+// Praise words inside a pan: "a magnificent play, badly served", "somewhere inside this mess is a brilliant play".
+const PAN_CONTEXT_RE = /\b(?:badly|dismal\w*|mess|disappoint\w*|expect\w*|somewhere|inside|wasted|here|poor\w*|deserv\w*|served)\b/i;
 
 const sentences = (text) => text.split(/(?<=[.!?]["”’']?)\s+(?=["“‘']?[A-Z])/);
 
@@ -102,7 +105,7 @@ function quoteContradictsVerdict(quote, score) {
     if (!found.length || (found.length < 2 && CAVEAT_RE.test(quote))) return null;
     return { direction: 'negative-quote-on-positive-review', word: found[0] };
   }
-  if (score <= NEGATIVE_MAX && !ANY_DOUBT_RE.test(quote)) {
+  if (score <= NEGATIVE_MAX && !ANY_DOUBT_RE.test(quote) && !PAN_CONTEXT_RE.test(quote) && !quote.match(NEGATIVE_RE)) {
     const m = quote.match(PAN_PRAISE_RE);
     if (m) return { direction: 'positive-quote-on-negative-review', word: m[0] };
   }

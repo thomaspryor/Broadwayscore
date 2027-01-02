@@ -307,7 +307,7 @@ function main() {
       if (!entry) { changes.skipped++; continue; }
       let next;
       try {
-        next = recoverableQuote(entry.data, titleById.get(r.showId), statusById.get(r.showId), { show: showById.get(r.showId), filePath: path.join(REVIEW_TEXTS_DIR, r.showId, entry.file) });
+        next = recoverableQuote(entry.data, titleById.get(r.showId), statusById.get(r.showId), { show: showById.get(r.showId), filePath: path.join(REVIEW_TEXTS_DIR, r.showId, entry.file) }, r.assignedScore);
       } catch (e) {
         changes.skipped++;
         continue;

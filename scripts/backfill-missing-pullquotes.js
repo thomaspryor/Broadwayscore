@@ -72,12 +72,13 @@ function findAllMissingPullQuoteReviews(reviews) {
  * "recoverable" means what the rebuild means: an excerpt it would then discard
  * as junk is not recoverable, and filling it here would be wiped next rebuild.
  */
-function recoverableQuote(data, showTitle, showStatus, exclusion) {
+function recoverableQuote(data, showTitle, showStatus, exclusion, score) {
   // A file the rebuild leaves out (duplicate, wrong production, non-review) can never ship a quote,
   // so its excerpt is not "recoverable" however clean it looks (BRO-5798, Fiddler / Time Out London).
   if (exclusion && exclusion.show && !isIncludableForRebuild(data, exclusion.show, exclusion.filePath)) return null;
   // BRO-7505: finalizePullQuote applies the rebuild's pre-quote migrations itself; add no inline steps here.
-  const q = finalizePullQuote(data, showTitle, showStatus);
+  // BRO-10473: judge the quote against the score the row ships with, as the rebuild does.
+  const q = finalizePullQuote(data, showTitle, showStatus, { score });
   return q ? decodeHtmlEntities(q) : null;
 }
 
@@ -175,7 +176,7 @@ function main() {
 
     let excerpt;
     try {
-      excerpt = recoverableQuote(entry.data, titleById.get(target.showId), statusById.get(target.showId), { show: showById.get(target.showId), filePath: path.join(REVIEW_TEXTS_DIR, target.showId, entry.file) });
+      excerpt = recoverableQuote(entry.data, titleById.get(target.showId), statusById.get(target.showId), { show: showById.get(target.showId), filePath: path.join(REVIEW_TEXTS_DIR, target.showId, entry.file) }, target.assignedScore);
     } catch (e) {
       stillMissing.push({ showId: target.showId, outletId: target.outletId, criticName: target.criticName, reason: `error: ${e.message}` });
       continue;

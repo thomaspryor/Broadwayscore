@@ -69,7 +69,7 @@ test('no review missing a pullQuote has a recoverable excerpt sitting unused in 
     }
     let excerpt;
     try {
-      excerpt = recoverableQuote(entry.data, titleById.get(target.showId), statusById.get(target.showId), { show: showById.get(target.showId), filePath: path.join(reviewTextsDir, target.showId, entry.file) });
+      excerpt = recoverableQuote(entry.data, titleById.get(target.showId), statusById.get(target.showId), { show: showById.get(target.showId), filePath: path.join(reviewTextsDir, target.showId, entry.file) }, target.assignedScore);
     } catch {
       continue;
     }

@@ -41,10 +41,16 @@ describe('quoteContradictsVerdict', () => {
     'After the misfires of previous productions, someone finally gets this play right.',
     'Where the 2006 revival was lifeless, this production crackles.',
     'This new edition transforms a lackluster revival with an alchemy all its own.',
+    'The play is too vital to ever be dull.',
+    'This production refuses to be boring.',
+    'Gone is the dreary staging.',
     'A dynamic new musical, turning a mediocre cheerleader movie into something that bristles with talent.',
   ];
   const fairOnNegative = [
     'This Streetcar is mostly an exquisite snooze.',
+    'A brilliant play gets a dismal production here.',
+    'Somewhere inside this mess is a brilliant play.',
+    'Anyone expecting a brilliant production will be disappointed.',
     'The entire production has spectacularly misfired.',
     'Mamet’s masterpiece returns to Broadway with famous actors and self-defeating ambition.',
     'On this showing, it is so far from a masterpiece that it is best left as a curiosity.',
