@@ -1,26 +1,132 @@
 {
-  "updatedAt": "2027-01-02T01:12:11.708Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2027-01-02T01:41:41.425Z",
+  "processed": 127,
+  "failed": 146,
+  "successRate": "46.5%",
   "tierBreakdown": {
-    "playwright": 0,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 96,
+    "amp": 1,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 12,
+    "archiveToday": 19,
+    "archive": 1
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 17,
   "recentActivity": [
     {
-      "t": "2027-01-02T01:11:41.716Z",
+      "t": "2027-01-02T00:49:11.362Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-02T00:49:32.237Z",
       "event": "bb-session",
-      "session": "9fe836be",
-      "url": "https://bachtrack.com/review-fanciulla-del-west-jones-mikneviciute-baek-maltman-"
+      "session": "739a690a",
+      "url": "https://www.wsj.com/arts-culture/books/finding-aladdin-review-the-genius-behind-"
+    },
+    {
+      "t": "2027-01-02T00:49:32.371Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-02T00:58:06.514Z",
+      "event": "bb-session",
+      "session": "4abe1276",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2027-01-02T01:03:05.948Z",
+      "event": "bb-session",
+      "session": "75952050",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-02T01:03:31.007Z",
+      "event": "bb-session",
+      "session": "da79b9a5",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-02T01:03:41.279Z",
+      "event": "bb-session",
+      "session": "e2241dda",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-02T01:03:41.392Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-02T01:04:45.448Z",
+      "event": "bb-session",
+      "session": "38bd806e",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-02T01:07:57.048Z",
+      "event": "bb-session",
+      "session": "566efb86",
+      "url": "http://online.wsj.com/article/SB10001424052748704050204576218451086713370.html?m"
+    },
+    {
+      "t": "2027-01-02T01:07:57.161Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-02T01:08:56.597Z",
+      "event": "bb-session",
+      "session": "92cba4b7",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T01:08:56.706Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-02T01:14:22.071Z",
+      "event": "bb-session",
+      "session": "db07aca2",
+      "url": "https://www.newyorker.com/2027/01/04/my-eliot-donald-antrim-book-review"
+    },
+    {
+      "t": "2027-01-02T01:14:22.196Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2027-01-02T01:26:42.120Z",
+      "event": "bb-session",
+      "session": "a5885d07",
+      "url": "https://www.nytimes.com/2026/11/14/theater/othello-actors-shakespeare-play.html"
+    },
+    {
+      "t": "2027-01-02T01:26:42.232Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T01:35:48.520Z",
+      "event": "bb-session",
+      "session": "dba753a1",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2027-01-02T01:40:04.670Z",
+      "event": "bb-session",
+      "session": "09b4c225",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2027-01-02T01:40:04.796Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
