@@ -133,7 +133,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       .map((e) => ({ file: e.f, outletId: e.d.outletId || null, criticName: e.d.criticName || null, url: e.d.url || null, teaser: holes.isTeaserPointer(e.d) }));
     const includedFiles = new Set(included.map((e) => e.file));
     for (const { f, filePath, d } of entries) {
-      const row = d.url ? published.get(`${show.id}|${normUrl(asPublished(d.url))}`) : null;
+      const row = asPublished(d.url) ? published.get(`${show.id}|${normUrl(asPublished(d.url))}`) : null;
       // reviews.json rows carry no file name, so the join is by URL. A duplicate or otherwise excluded file shares its
       // URL with the file that IS published: judging F on it compared the published file's score with the excluded
       // copy's stored rating (BRO-4849: 9 of 29 F rows). Only a file the rebuild includes owns the published score.
