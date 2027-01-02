@@ -40106,7 +40106,7 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
@@ -40120,7 +40120,8 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 1
+      "resolvedAt": "2027-01-02T07:15:31.037Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -41864,7 +41865,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit non-review content (weather/sports/junk pages)",
       "firstSeen": "2026-11-10T15:36:09.456Z",
@@ -41876,7 +41877,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 19,
+      "resolvedAt": "2027-01-02T07:15:31.082Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
       "status": "resolved",
