@@ -1,78 +1,21 @@
 {
-  "updatedAt": "2027-01-02T02:28:55.096Z",
-  "processed": 147,
-  "failed": 165,
-  "successRate": "47.1%",
+  "updatedAt": "2027-01-02T02:36:18.803Z",
+  "processed": 188,
+  "failed": 169,
+  "successRate": "52.7%",
   "tierBreakdown": {
-    "playwright": 112,
-    "amp": 0,
+    "playwright": 151,
+    "amp": 2,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 14,
-    "archiveToday": 23,
+    "brightdata": 16,
+    "archiveToday": 24,
     "archive": 2
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2027-01-02T00:49:32.237Z",
-      "event": "bb-session",
-      "session": "739a690a",
-      "url": "https://www.wsj.com/arts-culture/books/finding-aladdin-review-the-genius-behind-"
-    },
-    {
-      "t": "2027-01-02T00:49:32.371Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2027-01-02T00:58:06.514Z",
-      "event": "bb-session",
-      "session": "4abe1276",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
-    },
-    {
-      "t": "2027-01-02T01:03:05.948Z",
-      "event": "bb-session",
-      "session": "75952050",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2027-01-02T01:03:31.007Z",
-      "event": "bb-session",
-      "session": "da79b9a5",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2027-01-02T01:03:41.279Z",
-      "event": "bb-session",
-      "session": "e2241dda",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2027-01-02T01:03:41.392Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2027-01-02T01:04:45.448Z",
-      "event": "bb-session",
-      "session": "38bd806e",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2027-01-02T01:07:57.048Z",
-      "event": "bb-session",
-      "session": "566efb86",
-      "url": "http://online.wsj.com/article/SB10001424052748704050204576218451086713370.html?m"
-    },
-    {
-      "t": "2027-01-02T01:07:57.161Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
     {
       "t": "2027-01-02T01:08:56.597Z",
       "event": "bb-session",
@@ -128,6 +71,63 @@
       "event": "bb-session",
       "session": "0b8f36d0",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2027-01-02T02:07:35.067Z",
+      "event": "bb-session",
+      "session": "f7b86846",
+      "url": "https://bachtrack.com/review-fanciulla-del-west-jones-mikneviciute-baek-maltman-"
+    },
+    {
+      "t": "2027-01-02T02:20:03.113Z",
+      "event": "bb-session",
+      "session": "88381203",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-02T02:20:39.454Z",
+      "event": "bb-session",
+      "session": "5d18b7f6",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-02T02:21:06.630Z",
+      "event": "bb-session",
+      "session": "76d2fd64",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-02T02:21:07.237Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-02T02:21:54.500Z",
+      "event": "bb-session",
+      "session": "3bc5f6db",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-02T02:24:52.585Z",
+      "event": "bb-session",
+      "session": "87b6a05e",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T02:24:53.209Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-02T02:25:10.003Z",
+      "event": "bb-session",
+      "session": "1793b4f1",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T02:25:10.547Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
