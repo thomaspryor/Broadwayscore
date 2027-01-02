@@ -286,7 +286,7 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
     try {
       // detached: the run leads its own process group, so a timeout can take its whole tree down
       // (a timed-out `npx tsx --test` otherwise leaves its children running under PID 1).
-      exec(argv[0], argv.slice(1), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: Math.min(timeoutMs, left), killSignal: 'SIGKILL', detached: true, env: runEnv, maxBuffer: 256 * 1024 * 1024 });
+      exec(argv[0], argv.slice(1), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: Math.floor(Math.min(timeoutMs, left)), killSignal: 'SIGKILL', detached: true, env: runEnv, maxBuffer: 256 * 1024 * 1024 });
       return true;
     } catch (err) {
       if (err && err.pid) { try { kill(-err.pid, 'SIGKILL'); } catch { /* the group is already gone */ } }
