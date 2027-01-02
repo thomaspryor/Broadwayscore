@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10559-b",
   "planId": "2ad93f90-da9c-41dc-90b8-edf0de907277",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T09:00:43.186Z",
   "afterPlan": "bro-10559",
   "submitter": {
@@ -308,5 +308,59 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T09:31:49.049Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sleeping-beauty-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-girl-from-wickton-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-inquest-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-seafarer-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added treasure-island-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added well-always-have-paris-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added woodhill-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tom-at-the-farm-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added still-life-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added thick-and-tight-camp-as-christmas-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
