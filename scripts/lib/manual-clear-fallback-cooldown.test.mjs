@@ -47,3 +47,20 @@ test('abandoned file stays in cooldown forever, even long past any backoff windo
     true
   );
 });
+
+test('a failure caused only by a flag that has since been cleared no longer blocks scoring (BRO-10429)', () => {
+  const gaveUp = {
+    fullText: 'An invented review body.',
+    manualClearFallbackFailedAt: new Date(NOW - 1000).toISOString(),
+    manualClearFallbackAttempts: 5,
+    manualClearFallbackAbandoned: true,
+  };
+  for (const flag of ['misattributedFullText', 'wrongShow', 'wrongProduction', 'showNotMentioned']) {
+    const d = { ...gaveUp, manualClearFallbackFailureReason: `Skipped fullText (${flag} flag). No usable text found` };
+    assert.equal(isInFallbackCooldown({ ...d, [flag]: false }, NOW), false, `${flag} cleared`);
+    assert.equal(isInFallbackCooldown(d, NOW), false, `${flag} removed`);
+    assert.equal(isInFallbackCooldown({ ...d, [flag]: true }, NOW), true, `${flag} still set`);
+    assert.equal(isInFallbackCooldown({ ...d, fullText: null }, NOW), true, 'no body to read');
+  }
+  assert.equal(isInFallbackCooldown({ ...gaveUp, manualClearFallbackFailureReason: 'no_score_produced' }, NOW), true);
+});
