@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2027-01-01T15:28:21.872Z",
-  "scanned": 6510,
-  "showsWithViolations": 15,
-  "totalViolations": 15,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2027-01-02T03:29:28.097Z",
+  "scanned": 6571,
+  "showsWithViolations": 16,
+  "totalViolations": 16,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "inter-alia-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -15,6 +17,7 @@
     "hamilton-2015",
     "book-of-mormon-2011",
     "galileo-2026",
+    "inter-alia-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
@@ -62,6 +65,18 @@
         {
           "titleMatch": false,
           "mentionCount": 7
+        }
+      ]
+    },
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01",
+      "message": "inter-alia-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
         }
       ]
     },
