@@ -89,6 +89,7 @@ jobs:
         id: extract
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           INPUT_SHOW: ${{ inputs.show }}
           INPUT_LIMIT: ${{ inputs.limit }}

@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-f",
   "planId": "9fb02993-c75d-44e5-be24-13a2484a759c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-e",
   "submitter": {
@@ -240,5 +240,142 @@
         "description": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T00:43:32.200Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json rejectedAt: \"2026-11-13T00:17:30.409Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.vulture.com/2023/02/ritual-healing-in-letters-from-max-and-black-odyssey.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json rejectionReasoning: \"openai: The review primarily discusses 'Letters From Max' and only briefly mentions 'black odyssey' without providing a detailed evaluation of the latter.; gemini: The review is primarily about 'Letters From Max' and 'black odyssey'. The target show is 'Black Odyssey at Classic Stage Company', which is mentioned, but the review dedicates significant space to 'Letters From Max' and treats 'black odyssey' as a secondary topic in a multi-show roundup. The review is not primarily focused on the target show.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-odyssey-off-broadway-2023/vulture--jackson-mchenry.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.vulture.com/2023/02/ritual-healing-in-letters-from-max-and-black-odyssey.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "betrayal-2013/amny--matt-windman.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "betrayal-2013/amny--matt-windman.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "betrayal-2013/amny--matt-windman.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://www.amny.com/urbanite-1.812039/theater-review-betrayal-2-5-stars-1.6328629"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json rejectedAt: \"2026-04-03T04:15:55.348Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.ft.com/content/01c2a5bc-b331-4342-9fb0-e3809e6a5496"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json rejectionReasoning: \"claude: This review is about Romeo and Juliet (mentions Juliet, Romeo, Frecknall's staging), not Cabaret at the Kit Kat Club; openai: The review text provided is about a production of 'Romeo and Juliet,' not 'Cabaret at the Kit Kat Club.'\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/financialtimes--sarah-hemming.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.ft.com/content/01c2a5bc-b331-4342-9fb0-e3809e6a5496"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brokeback-mountain-west-end-2023/monstagigz--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brokeback-mountain-west-end-2023/monstagigz--unknown.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brokeback-mountain-west-end-2023/monstagigz--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://monstagigz.com/2023/05/13/theatre-review-brokeback-mountain-starring-lucas-hedges-mike-faist-sohoplace/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json rejectedAt: \"2026-03-31T09:43:44.133Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json rejectionReasoning: \"claude: This review is about Romeo and Juliet directed by Rebecca Frecknall, not Cabaret at the Kit Kat Club; openai: The text is about a production of Romeo and Juliet, not Cabaret at the Kit Kat Club.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic"
+    }
+  ],
+  "executedIn": "ci"
 }

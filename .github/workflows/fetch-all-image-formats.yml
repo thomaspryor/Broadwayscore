@@ -103,6 +103,7 @@ jobs:
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
           SCRAPER_USE_SCRAPINGDOG: '1'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           MEZZANINE_APP_ID: ${{ secrets.MEZZANINE_APP_ID }}
@@ -158,6 +159,7 @@ jobs:
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
           SCRAPER_USE_SCRAPINGDOG: '1'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           MEZZANINE_APP_ID: ${{ secrets.MEZZANINE_APP_ID }}
@@ -206,6 +208,7 @@ jobs:
         timeout-minutes: 20
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
         run: node scripts/audit-new-show-posters.js --limit=25
 
       # BRO-4901: advisory. Lists art whose recorded source is a URL the show rejected.

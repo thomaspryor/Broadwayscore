@@ -1,7 +1,7 @@
 {
   "issueNumber": 1276,
   "planId": "1236ae15-3d3d-4e42-9b13-80fa0d868b99",
-  "status": "pending",
+  "status": "superseded",
   "createdAt": "2027-01-01T21:41:49.592Z",
   "diagnosis": {
     "fixType": "data",
@@ -66,5 +66,7 @@
     "skipped": false,
     "issues": [],
     "confidence": "high"
-  }
+  },
+  "supersededAt": "2027-01-01T22:24:39.887Z",
+  "supersededReason": "BRO-10519: the NYT record already holds complete text, an llm-v6 score of 94 and a full pull quote. Its corrected 2018 URL is missing from the authoritative pick list. Rebuild ignores direct designation edits. Superseded by the verified pick-list correction in BRO-10519; no re-collection or consensus regeneration is needed."
 }

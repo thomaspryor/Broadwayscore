@@ -1076,6 +1076,7 @@ on:
       - 'scripts/send-morning-digest.js'
       - 'scripts/morning-digest-compare.js'
       - 'scripts/check-morning-digest-sent.js'
+      - 'scripts/check-model-health.js' # BRO-10486: tests/unit/gemini4-cache-off.test.mjs lists it
       - 'scripts/lib/digest-enable-gate.js'
       - 'scripts/lib/digest-pager-gate.js'
       - 'tests/unit/check-morning-digest-sent-wakes.test.mjs'

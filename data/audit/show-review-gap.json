@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T23:24:18.694Z",
+  "generatedAt": "2027-01-02T00:40:43.258Z",
   "windowDays": 1095,
-  "targets": 51,
-  "auditedThisRun": 51,
-  "carriedForward": 3583,
+  "targets": 7,
+  "auditedThisRun": 7,
+  "carriedForward": 3630,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 741,
-    "missingCurrentRun": 1970,
+    "missingCurrentRun": 1971,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 888,
-    "totalRecoverable": 44,
+    "totalRecoverable": 45,
     "totalRecovered": 285,
     "humanExcluded": 71,
     "automatedExcluded": 911,
     "automatedExcludedListed": 716,
-    "priorProductionCitations": 11237
+    "priorProductionCitations": 11239
   },
   "results": [
     {
@@ -5455,9 +5455,11 @@
       "category": "regional",
       "previewsStartDate": "2026-11-14",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-critics-think-of-a-beautiful-noise-the-neil-diamond-musical-on-broadway"
+        "https://playbill.com/article/reviews-what-do-critics-think-of-a-beautiful-noise-the-neil-diamond-musical-on-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-Pre-Broadway-World-Premiere-20220712"
       ],
       "aggregatorListedUrls": [
+        "https://www.bostonglobe.com/2022/07/11/arts/beautiful-noise-will-swenson-is-sparkling-diamond/",
         "https://www.danceaustralia.com.au/reviews/review-a-beautiful-noise-the-neil-diamond-musical",
         "https://artsreview.com.au/a-beautiful-noise-the-neil-diamond-musical-2",
         "https://www.australianstage.com.au/home/whats-on/eventdetail/494808/-/a-beautiful-noise-the-neil-diamond-musical",
@@ -5476,10 +5478,35 @@
         "https://www.timeout.com/sydney/a-beautiful-noise-the-neil-diamond-musical",
         "https://www.timeout.com/sydney/theatre/a-beautiful-noise-the-neil-diamond-musical"
       ],
-      "dirFiles": 13,
-      "dirClean": 11,
-      "inReviewsJson": 11,
+      "dirFiles": 12,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [
+        {
+          "url": "https://www.bostonglobe.com/2022/07/11/arts/beautiful-noise-will-swenson-is-sparkling-diamond/",
+          "host": "bostonglobe.com",
+          "knownOutletId": "boston-globe",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-Pre-Broadway-World-Premiere-20220712"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.musicalsdownunder.com/reviews/a-beautiful-noise-the-neil-diamond-musical",
           "host": "musicalsdownunder.com",
@@ -5614,13 +5641,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 104,
+        "count": 429,
         "byReason": {
-          "not-http-url": 6,
+          "non-review-host": 51,
+          "aggregator-internal-nav": 268,
+          "not-http-url": 90,
           "production-database-listing": 10,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 62,
-          "non-review-host": 20,
+          "aggregator-section-root": 8,
           "non-stage-review": 2
         }
       },
@@ -5634,9 +5661,22 @@
           "reason": "same-title-new-york-run"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-Pre-Broadway-World-Premiere-20220712",
+          "publishDate": "2022-07-12"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.bostonglobe.com/2022/07/11/arts/beautiful-noise-will-swenson-is-sparkling-diamond/",
+          "host": "bostonglobe.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.musicalsdownunder.com/reviews/a-beautiful-noise-the-neil-diamond-musical",
           "host": "musicalsdownunder.com",
@@ -5661,6 +5701,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129",
+          "host": "broadwayworld.com",
+          "outletId": "broadwayworld",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-beautiful-noise-regional-2026: https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129 is already owned by a-beautiful-noise-the-neil-diamond-musical-tour-2026 — one of the two is contaminated. Inspect data/review-texts/a-beautiful-noise-the-neil-diamond-musical-tour-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
           "url": "https://www.reviewstl.com/theater-review-a-beautiful-noise-the-neil-diamond-musical-at-the-fabulous-fox/",
           "host": "reviewstl.com",
           "outletId": "reviewstl",
@@ -5681,6 +5736,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "broadwayworld",
+            "outlet": "broadwayworld",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129"
+          },
           {
             "outletId": "musicalsdownunder.com",
             "outlet": "musicalsdownunder.com",
@@ -5769,12 +5831,6 @@
             "firstSeenAt": "2026-11-29T16:47:26.180Z"
           },
           {
-            "url": "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T23:35:53.088Z"
-          },
-          {
             "url": "https://thescoop.au/review-a-beautiful-noise-the-neil-diamond-musical-sydney/",
             "outletId": "thescoop.au",
             "state": "live",
@@ -5791,6 +5847,13 @@
             "outletId": "northernbeachesmums.com.au",
             "state": "live",
             "firstSeenAt": "2026-12-08T00:57:01.044Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129",
+            "outletId": "broadwayworld",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-02T23:35:53.088Z"
           },
           {
             "url": "https://www.musicalsdownunder.com/reviews/a-beautiful-noise-the-neil-diamond-musical",
@@ -5837,10 +5900,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 6,
+        "liveCount": 5,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-26T00:26:11.778Z"
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "a-beautiful-noise-the-neil-diamond-musical-2022",
@@ -28454,7 +28517,7 @@
       "showId": "a-room-with-a-view-regional-2026",
       "title": "A Room with a View",
       "openingDate": "2026-11-19",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "previewsStartDate": "2026-11-14",
       "aggregatorArticles": [],
@@ -28475,7 +28538,7 @@
         "https://encoremelbourne.com/a-room-with-a-view-offers-glimpses-of-brilliance",
         "https://theconversation.com/new-stage-adaptation-of-a-room-with-a-view-is-shimmering-irrepressible-joy-293829"
       ],
-      "dirFiles": 12,
+      "dirFiles": 13,
       "dirClean": 8,
       "inReviewsJson": 8,
       "missing": [
@@ -28552,6 +28615,35 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
+          "host": "keithgow.com",
+          "knownOutletId": "keith-gow",
+          "recoverable": true,
+          "recoverableFile": "keith-gow--unknown.json",
+          "recoverableOutletId": "keith-gow",
+          "recoverableCritic": "Unknown",
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "keith-gow--unknown.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "noTextOrScoreSignal"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
           "url": "https://theconversation.com/new-stage-adaptation-of-a-room-with-a-view-is-shimmering-irrepressible-joy-293829",
           "host": "theconversation.com",
           "knownOutletId": "theconversation",
@@ -28571,6 +28663,8 @@
           "basis": [
             "wrongProduction"
           ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-10-08",
           "sources": [
             {
               "source": "serp-census",
@@ -28578,7 +28672,7 @@
             }
           ],
           "serpCensus": true,
-          "reverify": true
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -28631,7 +28725,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/film/oct/room-with-view-romance",
@@ -28646,10 +28740,24 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
+          "host": "keithgow.com",
+          "file": "keith-gow--unknown.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=keithgow.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=keithgow.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\n⚠️  Playwright failed:",
+          "recoveryCount": 1
+        }
+      ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -28689,11 +28797,11 @@
             "url": "https://encoremelbourne.com/a-room-with-a-view-offers-glimpses-of-brilliance"
           },
           {
-            "outletId": "theconversation",
-            "outlet": "theconversation",
+            "outletId": "keith-gow",
+            "outlet": "keith-gow",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://theconversation.com/new-stage-adaptation-of-a-room-with-a-view-is-shimmering-irrepressible-joy-293829"
+            "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster"
           }
         ],
         "suppressedMissing": [],
@@ -28731,12 +28839,6 @@
           {
             "url": "https://lilithia.net/mtc-a-room-with-a-view-melbourne-2026",
             "outletId": "lilithia.net",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T01:04:44.600Z"
-          },
-          {
-            "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
-            "outletId": "keithgow.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T01:04:44.600Z"
           },
@@ -28788,11 +28890,11 @@
             "firstSeenAt": "2026-11-29T01:38:47.351Z"
           },
           {
-            "url": "https://theconversation.com/new-stage-adaptation-of-a-room-with-a-view-is-shimmering-irrepressible-joy-293829",
-            "outletId": "theconversation",
+            "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
+            "outletId": "keith-gow",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-01T00:08:24.510Z"
+            "firstSeenAt": "2026-11-28T01:04:44.600Z"
           }
         ],
         "censusSchema": 4,
@@ -28800,7 +28902,7 @@
         "liveCount": 6,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-18T23:18:04.098Z"
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "a-shadow-bright-and-burning-regional-2024",
@@ -119830,8 +119932,10 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/charles-dickens-a-christmas-carol-theater-1159709/"
+      ],
+      "dirFiles": 4,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -119851,7 +119955,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null,
             "hidden": 5
@@ -119862,10 +119966,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 1,
             "accepted": 0,
             "error": null,
-            "hidden": 6
+            "hidden": 0
           },
           {
             "arm": "naive-p0",
@@ -119873,10 +119977,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 6
           },
           {
             "arm": "naive-p1",
@@ -119884,10 +119988,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 7
           },
           {
             "arm": "naive-p2",
@@ -119895,27 +119999,38 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null,
-            "hidden": 7
+            "hidden": 6
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 0,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 9,
         "byReason": {
-          "non-review-host": 10,
-          "roundup-page": 1,
+          "non-review-host": 6,
           "show-hub": 1,
-          "static-asset": 1
+          "aggregator-internal-nav": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/charles-dickens-a-christmas-carol-theater-1159709/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-11-08"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -119924,11 +120039,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/charles-dickens-a-christmas-carol-theater-1159709/",
+            "host": "hollywoodreporter.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T03:48:48.708Z"
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -226986,6 +227107,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-10-31T17:58:22.702Z"
+    },
+    {
+      "showId": "god-is-a-woman-the-musical-off-west-end-2026",
+      "title": "GOD IS A WOMAN THE MUSICAL",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-west-end",
+      "previewsStartDate": "2027-01-05",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "god-of-carnage-off-broadway-2023",
@@ -412075,6 +412236,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-01T21:11:34.362Z"
+    },
+    {
+      "showId": "olga-koch-fat-tom-cruise-off-broadway-2027",
+      "title": "Olga Koch: Fat Tom Cruise",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-broadway",
+      "previewsStartDate": "2027-01-05",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "olga-pericet-baile-sonoro-off-broadway-2026",
@@ -641965,6 +642166,46 @@
       "computedAt": "2026-10-31T17:36:14.445Z"
     },
     {
+      "showId": "the-woolgatherer-off-west-end-2027",
+      "title": "The Woolgatherer",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-west-end",
+      "previewsStartDate": "2027-01-05",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2027-01-02T00:40:43.258Z"
+    },
+    {
       "showId": "the-world-is-full-of-married-men-off-west-end-2026",
       "title": "The World Is Full of Married Men",
       "openingDate": "2026-07-21",
@@ -680528,10 +680769,8 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-20",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -680553,7 +680792,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -680577,100 +680817,17 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false,
-        "currentRunRows": 0,
-        "corroborated": 0,
-        "perSource": {}
+        "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"West End Does: Christmas 2026\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"West End Does: Christmas 2026\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"West End Does: Christmas 2026\" review marylebone",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "non-review-host": 5,
-          "bare-host": 2,
-          "write-path-blocked": 3,
-          "ticketing-listing": 2,
-          "ticket-seller-product-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
-          "host": "bestoftheatre.co.uk",
-          "knownOutletId": "bestoftheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-09-23"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -680679,17 +680836,11 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
-            "host": "bestoftheatre.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T03:48:48.708Z"
+      "computedAt": "2027-01-02T00:40:43.258Z"
     },
     {
       "showId": "west-side-story-paper-mill-playhouse-regional-2026",
@@ -696388,24 +696539,20 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T23:24:18.693Z",
+    "at": "2027-01-02T00:40:43.258Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "moulin-rouge-the-musical-west-end-2021",
-      "much-ado-about-nothing-2026",
-      "a-midsummer-nights-dream-harman-regional-2026",
-      "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026"
+      "a-room-with-a-view-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "little-shop-of-horrors-off-broadway-2019",
-      "rent-san-regional-2026"
+      "olga-koch-fat-tom-cruise-off-broadway-2027"
     ],
-    "neverAuditedDueAtStart": 43,
+    "neverAuditedDueAtStart": 3,
     "oldestDueRowAtStart": {
-      "showId": "moulin-rouge-the-musical-west-end-2021",
-      "computedAt": "2026-12-15T08:38:21.980Z",
-      "ageHours": 422.6
+      "showId": "a-room-with-a-view-regional-2026",
+      "computedAt": "2026-12-18T23:18:04.098Z",
+      "ageHours": 337.3
     },
     "oldestDueRowAfterRun": null
   }

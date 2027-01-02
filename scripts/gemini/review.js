@@ -36,9 +36,12 @@ const { buildBundle, isSecretPath, DEFAULT_BUDGET_CHARS } = require('./review-bu
 // BRO-9029: gemini-4-neon (models.js GEMINI_REVIEW; was gemini-3.8-flash, BRO-8108). Medium thinking: on real commits it found a
 // bug low thinking missed and guessed less, at $0.03 to $0.30 a review (BRO-8160 step 0).
 const DEFAULT_MODEL = require('../lib/models').GEMINI_REVIEW;
+const { gemini4CacheOff } = require('../lib/llm-batch');
 const DEFAULT_THINKING = 'medium';
 const MAX_OUTPUT_TOKENS = 32768; // thinking counts against this; 8192 truncated 5 of 6 step-0 runs
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
+// Not on Google's half-price flex lane (gemini-flex.js): on the 10 benchmark reviews, 2027-01-01, it answered 3
+// within 2 minutes where the standard lane answered all 10 in 38 to 99 seconds (BRO-10486).
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const NO_READS_HEADER = 'NOTE: Gemini opened no repository files in this review; treat every file:line claim below as unverified.';
 
@@ -65,8 +68,9 @@ function reviewRulesFor(caller, cwd = process.cwd()) {
 }
 
 /** The generateContent body. thinking=null leaves thinking at the model default. */
-function buildRequest(text, { thinking = DEFAULT_THINKING, maxOutputTokens = MAX_OUTPUT_TOKENS } = {}) {
+function buildRequest(text, { thinking = DEFAULT_THINKING, maxOutputTokens = MAX_OUTPUT_TOKENS, model = DEFAULT_MODEL } = {}) {
   return {
+    ...gemini4CacheOff(model),
     contents: [{ role: 'user', parts: [{ text }] }],
     generationConfig: { maxOutputTokens, ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
   };
@@ -114,7 +118,7 @@ async function review({ text, model, key, deadline, thinking, fetchImpl = global
       res = await fetchImpl(`${API}/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(buildRequest(text, { thinking: think })),
+        body: JSON.stringify(buildRequest(text, { thinking: think, model })),
         signal: AbortSignal.timeout(left),
       });
       // A timeout while the body streams in must read as a timeout, not as an empty answer.

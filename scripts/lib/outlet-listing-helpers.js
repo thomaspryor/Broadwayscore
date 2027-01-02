@@ -2504,6 +2504,11 @@ function latestReviewDateByOutlet(reviews) {
   return out;
 }
 
+/** BRO-10468: is the newest yearly sitemap enough? Not while the window reaches back into the year before it. */
+function sitemapYearsDone(found, cutoff, thisYear) {
+  return found.length > 0 && new Date(cutoff).getUTCFullYear() >= thisYear;
+}
+
 /**
  * A feed is stale when the outlet is still publishing (a review in reviews.json
  * within aliveDays) but the feed's newest MATCHING item is older than staleDays,
@@ -2513,12 +2518,15 @@ function latestReviewDateByOutlet(reviews) {
  * less than staleDays is not stale either: the window is too short to judge
  * (south-london's /feed/ holds ~a week of all-topic posts). A feed with no
  * dated item at all (empty, or a 200 challenge page) IS stale.
+ * A feed holding one post in all (La Voce di New York's, BRO-10468) is stale however fresh that post is: nothing but the
+ * newest article ever shows in it, so a review is gone by the next read.
  * A dead outlet (no recent review) is never flagged: a silent feed is expected.
  */
-function isFeedStale({ newestFiltered, filteredCount, newestAny = null, oldestAny = null, latestReviewDate, now = Date.now(), staleDays = FEED_STALE_DAYS, aliveDays = OUTLET_ALIVE_DAYS }) {
+function isFeedStale({ newestFiltered, filteredCount, anyCount = null, newestAny = null, oldestAny = null, latestReviewDate, now = Date.now(), staleDays = FEED_STALE_DAYS, aliveDays = OUTLET_ALIVE_DAYS }) {
   if (!latestReviewDate) return false;
   const reviewMs = Date.parse(latestReviewDate);
   if (isNaN(reviewMs) || now - reviewMs > aliveDays * DAY_MS) return false;
+  if (anyCount === 1 && filteredCount === 1) return true;
   if (!newestFiltered) {
     if (filteredCount > 0) return false;
     if (!newestAny) return true;
@@ -2531,6 +2539,7 @@ function isFeedStale({ newestFiltered, filteredCount, newestAny = null, oldestAn
 }
 
 module.exports = {
+  sitemapYearsDone,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, BULK_LASTMOD_MIN_SAME_DAY, // BRO-7470
   FEED_BYLINE_SOURCES,
   feedItemCritic,

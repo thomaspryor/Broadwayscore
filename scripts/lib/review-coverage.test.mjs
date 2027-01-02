@@ -2,7 +2,7 @@
 // Run: node --test scripts/lib/review-coverage.test.mjs
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -675,6 +675,56 @@ test('stampReceipt: amends only the message, once, never a commit already on mai
   const pushed = stampReceipt({ cwd: dir, evidence });
   assert.equal(pushed.stamped, false, 'a commit a remote branch already holds is never rewritten');
   assert.match(pushed.reason, /already pushed \(origin\/claude\/x\)/);
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
+
+test('BRO-10486: the receipt amend also saves the session spend rows; any trouble leaves the plain receipt and the file as it was', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'receipt-spend-'));
+  const g = (...a) => spawnSync('git', a, { cwd: dir, encoding: 'utf8' });
+  const LEDGER = 'data/audit/llm-session-usage.jsonl';
+  const file = path.join(dir, LEDGER);
+  const read = () => fs.readFileSync(file, 'utf8');
+  const evidence = { outputsHash: 'a'.repeat(64), invocationId: 'toolu_1', checks: [] };
+  const commit = (m) => { fs.appendFileSync(path.join(dir, 'a'), m); g('add', 'a'); g('commit', '-qm', m); };
+  const commit2 = () => { fs.writeFileSync(path.join(dir, 'c'), 'side'); g('add', 'c'); g('commit', '-qm', 'side'); };
+  const inHead = () => g('show', '--name-only', '--format=', 'HEAD').stdout.trim().split('\n').sort();
+  const fold = (row) => ({ to }) => { fs.appendFileSync(to, row); return 1; };
+  g('init', '-q', '-b', 'main'); g('config', 'user.email', 't@t'); g('config', 'user.name', 't');
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'r0\n'); fs.writeFileSync(path.join(dir, 'a'), ''); fs.mkdirSync(path.join(dir, 'sub'));
+  g('add', '-A'); g('commit', '-qm', 'base'); g('update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+  commit('one'); fs.writeFileSync(path.join(dir, 'b'), 'staged'); g('add', 'b');
+  const ok = stampReceipt({ cwd: path.join(dir, 'sub'), evidence, fold: fold('r1\n') });
+  assert.equal(ok.stamped, true, ok.reason);
+  assert.equal(ok.spendRows, 1);
+  assert.deepEqual(inHead(), ['a', LEDGER], 'the rows ride in the same commit, the staged file does not');
+  assert.equal(g('show', `HEAD:${LEDGER}`).stdout, 'r0\nr1\n');
+
+  commit('two');
+  const threw = stampReceipt({ cwd: dir, evidence, fold: ({ to }) => { fs.appendFileSync(to, 'half'); throw new Error('disk'); } });
+  assert.equal(threw.stamped, true, 'a failed fold never costs the receipt');
+  assert.equal(threw.spendRows, 0);
+  assert.equal(read(), 'r0\nr1\n', 'the file is put back');
+
+  commit('three');
+  let first = true;
+  const refuse = (cmd, args, o) => { if (args[0] === 'commit' && args.includes('--') && first) { first = false; throw new Error('amend refused'); } return execFileSync(cmd, args, o); };
+  const plain = stampReceipt({ cwd: dir, evidence, fold: fold('r2\n'), run: refuse });
+  assert.equal(plain.stamped, true, plain.reason);
+  assert.equal(first, false, 'the amend with the ledger was tried');
+  assert.equal(read(), 'r0\nr1\n');
+
+  commit('merge'); g('checkout', '-q', '-b', 'side', 'HEAD~1'); commit2(); g('checkout', '-q', 'main'); g('merge', '-q', '--no-edit', 'side');
+  const merged = stampReceipt({ cwd: dir, evidence, fold: fold('r3\n') });
+  assert.equal(merged.stamped, true, merged.reason);
+  assert.equal(merged.spendRows, 0, 'landing drops merge commits, so nothing is put in one');
+  assert.equal(read(), 'r0\nr1\n');
+
+  commit('four'); fs.appendFileSync(file, 'mine\n');
+  let called = false;
+  assert.equal(stampReceipt({ cwd: dir, evidence, fold: () => { called = true; return 1; } }).spendRows, 0);
+  assert.equal(called, false, 'uncommitted ledger edits are left alone');
+  assert.deepEqual(inHead(), ['a']);
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 

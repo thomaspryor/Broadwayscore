@@ -114,3 +114,19 @@ J gemini N  rambling, cut at output limit, no finding
 J codex  P  missed empty {} proof; found feed date mislabeled as page timestamp (the fix's second issue) + outlet-not-review matching
 NEON (gemini-4-neon, same prompt/runner): A Y | B N | C Y | D N | E Y | F N | G Y (line-clamp with no toggle) | H Y | I Y | J Y (vacuous every() on {}) = 7/10; 54-134s; 21-82k tokens; e2e G usd=0.0924
 ```
+
+## Tried and dropped: a smaller second review (BRO-10486, 2027-01-01)
+56% of ship-check's Gemini reviews in December were repeats in the same session, so a repeat that re-read only the files
+edited since the last full review was built and replayed on cases A to J before shipping. It sent the whole diff, the full
+text of the edited files and the earlier findings. It was dropped. Do not rebuild it without a new idea.
+
+| Review | Caught | Average cost |
+|---|---|---|
+| Full (2 runs) | 6 of 10 both times: A E G H I J | $0.24 |
+| Repeat, bug is in the edit (3 runs) | the same six, E once missed | $0.14 |
+| Repeat, bug is in a file not edited since (3 runs) | G H every time, I most times; A E J never | $0.12 |
+| Same, 80 lines of diff context, told to assume a missed bug | A E G I; J missed, H not finished | $0.20 |
+
+What makes the second look catch bugs is reading the files, and reading them is most of the price.
+Google's half-price flex lane was also tried for reviews: 3 of 10 answered within about 2 minutes, against 10 of 10 in
+38 to 99 seconds on the standard lane. Reviews stay on the standard lane (flash-lite catch-up jobs do use flex).

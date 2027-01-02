@@ -64,6 +64,16 @@ function geminiThinkingOff(model) {
 }
 
 /**
+ * BRO-10486: from 2027-01-12 Gemini 4 bills cache WRITES at 1.25x input unless the request opts out.
+ * Our calls are one-shot (1% of reviewer input was ever read from cache), so they would only pay more.
+ * Spread into the top level of every generateContent body that can carry a Gemini 4 model. Reads stay
+ * allowed. Gemini 3 and older have no such charge, and the batch API rejects the field: {} there.
+ */
+function gemini4CacheOff(model) {
+  return /^gemini-4/.test(String(model || '').replace(/^models\//, '')) ? { cacheControl: { mode: 'OFF' } } : {};
+}
+
+/**
  * Text of a Gemini generateContent reply (BRO-7511): every non-thought text part of
  * the first candidate, joined. 3.x models can split a reply across parts and add
  * thought parts, so reading parts[0] alone can return a fragment or a thought.
@@ -369,7 +379,7 @@ function decideNextAction({ batchState, vendorStatuses, now }) {
 }
 
 module.exports = {
-  geminiThinkingOff, geminiReplyText,
+  geminiThinkingOff, gemini4CacheOff, geminiReplyText,
   OPENAI_REQUEST_PROFILES,
   openaiScoringModels,
   openaiChatBody,
