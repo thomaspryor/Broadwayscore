@@ -463,6 +463,19 @@ if (!show) {
     }
   }
 
+  // BRO-10373: this exact article may already be filed under the sister paper
+  // (The Sunday Times shares thetimes.com with The Times). Merge into that
+  // record instead of creating a second one.
+  const sisterHolder = require('./lib/sister-outlet-url').sisterOutletHoldingUrl({
+    showDir: path.join(reviewTextsDir, showId), url, outletId,
+    outlets: require('../data/outlet-registry.json').outlets || {},
+  });
+  if (sisterHolder) {
+    console.log(`  → ${url} is already filed under sister outlet "${sisterHolder}", not "${outletId}" — using it`);
+    outletId = sisterHolder;
+    outletName = getOutletDisplayName(sisterHolder) || sisterHolder;
+  }
+
   // stripTrailingJunk (newsletter promos, login prompts, site footers) runs
   // in every other collection/recovery path (collect-review-texts.js,
   // recover-serp-text.js, recover-wayback-reviews.js, recover-wsj-*.js) but
