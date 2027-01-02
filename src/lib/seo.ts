@@ -395,8 +395,9 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     m.role.toLowerCase().includes('director') && !m.role.toLowerCase().includes('music')
   );
   const coDirectors = creditsForRoles(show.creativeTeam, ['Director']);
-  if (coDirectors.length > 1) {
-    schema.director = coDirectors.map((d: { name: string }) => ({ '@type': 'Person', name: d.name }));
+  if (coDirectors.length > 0) {
+    const people = coDirectors.map((d: { name: string }) => ({ '@type': 'Person', name: d.name }));
+    schema.director = people.length > 1 ? people : people[0];
   } else if (director) {
     schema.director = {
       '@type': 'Person',

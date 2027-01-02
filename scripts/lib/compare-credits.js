@@ -2,11 +2,19 @@
  * Pure decisions for /compare/[shows] (BRO-10477).
  */
 
-/** Every person credited in any of `roles`, once each, in billing order. */
+/**
+ * "Director & Choreographer" -> ["Director", "Choreographer"]; "Co-Director" -> ["Director"].
+ * "Music Direction" and "Movement Director" stay whole, so they match neither Music nor Director.
+ */
+function roleParts(role) {
+  return String(role || '').split(/\s*(?:&|,|\/|\band\b)\s*/i).map((r) => r.replace(/^co-/i, ''));
+}
+
+/** Every person credited in any of `roles` (alone or combined), once each, in billing order. */
 function creditsForRoles(creativeTeam, roles) {
   const seen = new Set();
   return (creativeTeam || []).filter((m) => {
-    if (!roles.includes(m.role) || seen.has(m.name)) return false;
+    if (![m.role, ...roleParts(m.role)].some((r) => roles.includes(r)) || seen.has(m.name)) return false;
     seen.add(m.name);
     return true;
   });

@@ -17,6 +17,20 @@ test('every credit for a role is returned, once each (Lion King book)', () => {
   assert.deepEqual(creditsForRoles(undefined, ['Book']), []);
 });
 
+test('combined credits count for each role; music direction is not music', () => {
+  const team = [
+    { name: 'Trey Parker', role: 'Director' },
+    { name: 'Casey Nicholaw', role: 'Director & Choreographer' },
+    { name: 'Matt Cowart', role: 'Co-Director' },
+    { name: 'Fred Ebb', role: 'Book & Lyrics' },
+    { name: 'MD', role: 'Music Direction' },
+    { name: 'Mover', role: 'Movement Director' },
+  ];
+  assert.deepEqual(creditsForRoles(team, ['Director']).map((m) => m.name), ['Trey Parker', 'Casey Nicholaw', 'Matt Cowart']);
+  assert.deepEqual(creditsForRoles(team, ['Book']).map((m) => m.name), ['Fred Ebb']);
+  assert.deepEqual(creditsForRoles(team, ['Music']), []);
+});
+
 test('related comparisons: shared show first, never the current pair, filled to the limit', () => {
   const pairs = [['a', 'b'], ['c', 'd'], ['b', 'c'], ['e', 'f']];
   assert.deepEqual(relatedComparisonPairs(pairs, ['b', 'a'], 2), [['b', 'c'], ['c', 'd']]);
