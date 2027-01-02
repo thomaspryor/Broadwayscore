@@ -88,7 +88,12 @@ async function request(argv) {
   if (coverage && !arg(argv, 'page-shots-ok')) { console.error(`Refused: ${coverage}`); return 1; }
 
   const linear = require('./lib/linear-client.js');
-  const open = va.openVisualRequests(await linear.listOpenIssuesWithDescriptions());
+  let open = va.openVisualRequests(await linear.listOpenIssuesWithDescriptions());
+  // BRO-10568: that list carries no comments, so read them for these few cards: a cleared ask must not use up a slot.
+  if (open.length) {
+    const byId = await linear.listIssueComments(open.map((i) => i.identifier));
+    open = va.openVisualRequests(open.map((i) => ({ ...i, comments: { nodes: byId.get(i.identifier) || [] } })));
+  }
   const mine = open.find((i) => i.identifier === issueId);
   if (!mine && open.length >= va.MAX_OPEN) { console.error(`Refused: ${open.length} visual approvals are already waiting on the owner (cap ${va.MAX_OPEN}). Leave this change committed and try again later.`); return 1; }
 
@@ -215,6 +220,7 @@ const STATUS_TEXT = {
   void: 'closed without an approval: the change shipped another way, or an approved hold no longer matches (re-run request: a rebase that kept the same lines carries the approval over)',
   answered: 'the owner answered in their own words; read their note on the card',
   unverified: 'approved, but the evidence check did not pass; ask again',
+  cleared: 'a later OWNER-CLEARED comment says this is not the owner\'s question; do what that comment says, do not wait or ask again',
   expired: 'nobody answered in 14 days; redo and ask again',
   none: 'no visual approval request on this card',
 };

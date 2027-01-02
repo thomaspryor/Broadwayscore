@@ -1600,7 +1600,9 @@ async function main() {
     // awaiting-owner label in that gap must not still show up as waiting
     // (ship-check finding, BRO-420).
     // BRO-6539: an owner who answered (Owner decision / Approve) without removing the label is not still waiting.
-    const stillAsked = enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i));
+    const stillAsked = enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i))
+      // BRO-10568: the tag outlives a clearing; a cleared visual ask is not waiting on the owner.
+      .filter((i) => !require('./lib/visual-approval.js').visualAskClearing(i.comments && i.comments.nodes));
     // BRO-9896: the same chat-first wait as the decisions below and the decision email.
     const { ready, held } = require('./lib/owner-decision-notify.js').splitHeldApprovals(stillAsked);
     if (held.length) {

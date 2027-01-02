@@ -471,9 +471,39 @@ function reuseExistingAsk({ state, approvedOnCard, askedAt = 0, now = Date.now()
   return null;
 }
 
+// An OWNER-CLEARED comment that opens with the marker. The two unattended writers (the settled-elsewhere check,
+// BRO-9290, and the owner-hold sweep, BRO-6852) never close a visual ask: they do not look at the pictures.
+const CLEARED_COMMENT_RE = /^\s*(?:[-*][ \t]+)?(?:\*\*|__)?OWNER-CLEARED\s*:/i;
+// "Not now, ask again Jan 18" puts the question off; it does not close it.
+const PUT_OFF_RE = /\bask(?:ed)? (?:him |her |them |the owner |tom )?again\b(?! this)|\bnot now\b|\b(?:revisit|snoozed?|postponed?)\b|\b(?:RECHECK-AFTER|NOT-BEFORE)\b/i;
+const NO_REASK_RE = /\b(?:not|never|don't|no need to) (?:be )?ask(?:ed)?\b[^.\n]*\bagain\b/gi;
+// Any later question to the owner ends a clearing: a new screenshot ask, the gate's own tag post, or a written question.
+const LATER_ASK_RE = /^(?:Asked the owner to look at|Waiting on your approval)|^[ \t#>*_-]*DECISION NEEDED\b/im;
+const UNATTENDED_CLEAR_RE = /BRO-9290 check|BRO-6852 owner-hold sweep/i;
+
+/**
+ * BRO-10568: the newest clearing written after the latest "Asked the owner" comment, or null. A session that looked at the
+ * change and judged it is not the owner's question closes the ask; a later ask reopens it. Ordered by createdAt
+ * when every comment has one, else by position (oldest first, as headless-dispatchability passes plain bodies).
+ */
+function visualAskClearing(comments) {
+  const list = (comments || []).filter(Boolean).slice();
+  if (list.every((c) => Number.isFinite(Date.parse(c.createdAt)))) list.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  let asked = false; // no screenshot ask, nothing to clear: other owner questions have their own rules (commentClearsOwnerGate)
+  let found = null;
+  for (const c of list) {
+    const t = link.unescapeMarkdown(c.body || '').trim();
+    const clears = CLEARED_COMMENT_RE.test(t);
+    if (!clears && LATER_ASK_RE.test(t)) found = null;
+    if (/^Asked the owner to look at/.test(t)) asked = true;
+    else if (asked && clears && !UNATTENDED_CLEAR_RE.test(t) && !PUT_OFF_RE.test(t.replace(NO_REASK_RE, ''))) found = c;
+  }
+  return found;
+}
+
 /**
  * Where a visual request stands, from the card alone (no secret needed).
- * waiting | approved (tapped, lander has not pushed yet) | landed | rejected | answered (own words) | void | unverified | expired | none
+ * waiting | approved (tapped, lander has not pushed yet) | landed | rejected | answered (own words) | void | unverified | expired | cleared | none
  */
 function classifyStatus(description, comments) {
   if (!link.parseVisualApproval(description)) return 'none';
@@ -502,11 +532,14 @@ function classifyStatus(description, comments) {
     if (answer && answer.kind === 'reject') return 'rejected';
     return 'answered';
   }
+  // Last on purpose: any answer from the owner, before or after the clearing, beats it.
+  if (visualAskClearing(current)) return 'cleared';
   return 'waiting';
 }
 
 function openVisualRequests(issues) {
-  return issues.filter((i) => link.parseVisualApproval(i.description) && /DECISION NEEDED/i.test(i.description || '') && !/ANSWERED by the owner/.test(i.description || ''));
+  return issues.filter((i) => link.parseVisualApproval(i.description) && /DECISION NEEDED/i.test(i.description || '') && !/ANSWERED by the owner/.test(i.description || '')
+    && !visualAskClearing(i.comments && i.comments.nodes));
 }
 
 /**
@@ -544,4 +577,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, patchIdOfDiff, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { visualAskClearing, reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, patchIdOfDiff, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };

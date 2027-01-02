@@ -79,6 +79,9 @@ const USAGE = `Usage:
   report --status=paused|blocked|in-review that says the owner must decide is REFUSED (exit 6, nothing posted)
   unless the summary or the card carries a real "DECISION NEEDED:" block (BRO-6402).
 
+  report --status=paused|blocked|in-review that says the card waits on the owner after an OWNER-CLEARED: comment
+  closed that question is REFUSED (exit 13, nothing posted) and prints the clearing (BRO-10568).
+
   report --status=paused|blocked on a Done or Canceled card is REFUSED (exit 11, nothing posted) unless --reopen=<why> is passed.
   report --status=paused|blocked that hands a step to "the next session/worker" without naming a block
   (owner decision, missing key or access, Mac-only hands, a RECHECK-AFTER wait on a named event,
@@ -338,6 +341,15 @@ async function cmdReport(args, deps = {}) {
     console.error(`\n❌ REFUSED (closed-card) — ${issue.identifier}: nothing was posted.\n\n${closed.reason}\n`);
     if (deps.skipOwnerQuestionGuard) return { refused: 'closed-card', issue: issue.identifier };
     process.exit(11);
+  }
+
+  // BRO-10568: "waiting on the owner" after someone cleared that question (skipped for machine callers, like the guards below).
+  const cleared = deps.skipOwnerQuestionGuard ? { refuse: false } : require('./lib/cleared-ask-report-guard').checkClearedAskReport({
+    status: args.status, summary: args.summary, verification: args.verification, comments: issue.comments && issue.comments.nodes,
+  });
+  if (cleared.refuse) {
+    console.error(`\n❌ REFUSED (cleared-ask) — ${issue.identifier}: nothing was posted.\n\n${cleared.reason}\n`);
+    process.exit(13);
   }
 
   // BRO-3869: re-check the issue this call JUST fetched (no extra round

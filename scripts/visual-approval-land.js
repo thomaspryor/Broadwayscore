@@ -155,6 +155,8 @@ function planRecovery(issue, secret, facts) {
   if (link.parseVisualApproval(issue.description)) return { skip: 'description still has the visual block' };
   const ask = askedHold(issue);
   if (!ask) return { skip: 'no ask comment' };
+  // BRO-10568: the block was taken off on purpose, so a later generic tap on the card must not bring the held change back.
+  if (va.visualAskClearing(issue.comments && issue.comments.nodes)) return { skip: 'the ask was cleared and its block removed' };
   if (ask.hold !== va.holdBranch(issue.identifier)) return { skip: 'ask names another card\'s hold branch' };
   if (!facts || !facts.patch || !facts.patch.startsWith(ask.patch12)) return { skip: 'the held branch no longer matches the asked patch' };
   if (!facts.evidenceSha) return { skip: 'no evidence commit' };
