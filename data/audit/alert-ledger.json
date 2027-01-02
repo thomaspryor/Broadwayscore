@@ -53780,7 +53780,7 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure] (london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2027-01-02T10:03:35.491Z",
-      "lastSeen": "2027-01-02T11:40:51.185Z",
+      "lastSeen": "2027-01-02T11:40:52.611Z",
       "lastNotifiedAt": "2027-01-02T10:03:35.491Z",
       "lastSurfacedAt": "2027-01-02T10:03:35.491Z",
       "notifyCount": 14,
@@ -70364,7 +70364,7 @@
       "title": "Test red on main: west-end roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
       "firstSeen": "2027-01-02T10:03:35.452Z",
       "incidentOpenedAt": "2027-01-02T10:03:35.452Z",
-      "lastSeen": "2027-01-02T11:40:51.130Z",
+      "lastSeen": "2027-01-02T11:40:52.579Z",
       "lastNotifiedAt": "2027-01-02T10:03:35.452Z",
       "lastSurfacedAt": "2027-01-02T10:03:35.452Z",
       "notifyCount": 1,
@@ -70441,20 +70441,6 @@
       "cardId": null,
       "linearIdentifier": "BRO-10566"
     },
-    "live-data-test:scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date": {
-      "status": "open",
-      "disposition": "digest",
-      "title": "Live-data test failing: broadway roundup: every opening shows its closing date (scripts/newsletter/closing-line-cards.test.mjs)",
-      "firstSeen": "2027-01-02T11:32:13.375Z",
-      "incidentOpenedAt": "2027-01-02T11:32:13.375Z",
-      "deferredAuto": true,
-      "lastSeen": "2027-01-02T11:32:13.375Z",
-      "lastNotifiedAt": "2027-01-02T11:32:13.375Z",
-      "lastSurfacedAt": "2027-01-02T11:32:13.375Z",
-      "notifyCount": 1,
-      "cardId": null,
-      "linearIdentifier": null
-    },
     "outlet-ground-truth:cinderella-off-west-end-2026:https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/": {
       "status": "open",
       "disposition": "digest",
@@ -70500,13 +70486,27 @@
       "title": "Test red on main: broadway roundup: every opening shows its closing date [testCodeFailure] (closing-line-cards.test.mjs)",
       "firstSeen": "2027-01-02T11:21:24.303Z",
       "incidentOpenedAt": "2027-01-02T11:21:24.303Z",
-      "lastSeen": "2027-01-02T11:40:51.080Z",
+      "lastSeen": "2027-01-02T11:40:52.541Z",
       "lastNotifiedAt": "2027-01-02T11:21:24.303Z",
       "lastSurfacedAt": "2027-01-02T11:21:24.303Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 1
+    },
+    "live-data-test:scripts/newsletter/closing-line-cards.test.mjs::broadway roundup: every opening shows its closing date": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: broadway roundup: every opening shows its closing date (scripts/newsletter/closing-line-cards.test.mjs)",
+      "firstSeen": "2027-01-02T11:32:13.375Z",
+      "incidentOpenedAt": "2027-01-02T11:32:13.375Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-02T11:32:13.375Z",
+      "lastNotifiedAt": "2027-01-02T11:32:13.375Z",
+      "lastSurfacedAt": "2027-01-02T11:32:13.375Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
