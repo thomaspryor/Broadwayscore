@@ -1818,6 +1818,7 @@ jobs:
           # run had not queued first. One attempt is at most ~50 min (merged-tree 30 + build 20), so 90 leaves
           # a 40 min window to start a retry after a normal rebase/push race. BRO-10495: queue time must not eat that
           # window (a run that waited 50 min was refused its retry after a 37 min attempt), hence the 155 budget.
+          # Limit: the full window holds up to 65 min of queue plus setup; at the 75 min mutex deadline it is ~20 min.
           # Repo variable LAND_HOLD_CAP_MIN overrides (0 = no cap).
           cap="${LAND_HOLD_CAP_MIN:-90}"
           case "$cap" in ''|*[!0-9]*) cap=90 ;; *) cap=$((10#$cap)) ;; esac
