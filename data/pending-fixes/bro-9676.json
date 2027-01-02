@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9676",
+  "planId": "38a7cdcf-8217-4ed4-b863-28ab378a3dbf",
+  "status": "pending",
+  "createdAt": "2027-01-02T01:40:56.731Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "2012 TheaterMania review of An Enemy of the People carries the 2024 revival's date and Show Score quote; clear both",
+    "steps": [
+      "an-enemy-of-the-people-2012/theatermania--david-gordon.json: publishDate",
+      "an-enemy-of-the-people-2012/theatermania--david-gordon.json: showScoreExcerpt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "an-enemy-of-the-people-2012/theatermania--david-gordon.json",
+        "field": "publishDate",
+        "oldValue": "March 18th, 2024",
+        "newValue": null,
+        "description": "an-enemy-of-the-people-2012/theatermania--david-gordon.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-enemy-of-the-people-2012/theatermania--david-gordon.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "d7b689600236333e7c6b5db8f830986d2a5ad2a064d6812acae11e13b160e0bf",
+        "newValue": null,
+        "description": "an-enemy-of-the-people-2012/theatermania--david-gordon.json: showScoreExcerpt"
+      }
+    ]
+  }
+}
