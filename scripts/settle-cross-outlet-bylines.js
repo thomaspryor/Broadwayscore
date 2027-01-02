@@ -92,6 +92,54 @@ async function readPage(d, show, { paid = false, fetchPage = require('./lib/scra
 let registryDoc = null;
 const REGISTRY = () => (registryDoc ||= JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8')));
 
+/**
+ * BRO-9183: before any page is read for a name, take back links the search moved onto a reprint of another outlet's review.
+ * Otherwise the page's name (the other outlet's critic) would be put on this outlet's own review, as it was on Rocky (2014).
+ * @returns {{undone: string[], refused: number}} `<showId>/<file>` of each link put back (or to put back, in a dry run)
+ */
+function undoReprints({ apply, shows, reviewDir = REVIEW_DIR, say = () => {} }) {
+  const R = require('./lib/reprint-adoption');
+  const { updateFileUrlWithInvariant, urlChangeRefusal } = require('./lib/url-change-invariant');
+  const { AGGREGATOR_FIELDS } = require('./lib/rediscovery-candidate');
+  const { safeRenameReview, safeWriteReview } = require('./lib/review-write-guard');
+  const { generateReviewFilename } = require('./lib/review-normalization');
+  const byShow = new Map();
+  for (const dir of fs.readdirSync(reviewDir, { withFileTypes: true })) {
+    if (!dir.isDirectory() || !shows.has(dir.name)) continue;
+    byShow.set(dir.name, fs.readdirSync(path.join(reviewDir, dir.name)).filter((n) => n.endsWith('.json')).map((n) => {
+      try { return [n, JSON.parse(fs.readFileSync(path.join(reviewDir, dir.name, n), 'utf8'))]; } catch { return [n, null]; }
+    }));
+  }
+  const all = [...byShow.values()].flat().map(([, d]) => d).filter(Boolean);
+  const count = R.creditCounts(all);
+  const links = R.linkHolders(all);
+  const undone = [];
+  let refused = 0;
+  for (const [showId, files] of byShow) {
+    for (const hit of R.findReprintAdoptions(files, count, links)) {
+      const rel = `${showId}/${hit.file}`;
+      const stored = files.find(([n]) => n === hit.file)[1];
+      const from = path.join(reviewDir, showId, hit.file);
+      const to = path.join(path.dirname(from), generateReviewFilename(stored.outletId, hit.critic));
+      const rename = stored.criticName !== hit.critic && to !== from;
+      const opts = { preserveFields: new Set(AGGREGATOR_FIELDS) };
+      const no = urlChangeRefusal(from, { ...stored, criticName: hit.critic }, hit.url, opts);
+      const why = no ? no.reason : rename && fs.existsSync(to) ? 'that name has a file' : null;
+      if (why) { say(rel, `a reprint of ${hit.twin}, link not put back: ${why}`); continue; }
+      if (apply) {
+        // The copies first: a rename would point them at the new name.
+        const freed = R.freedCopies(files, hit.file).every(([n, rec]) => safeWriteReview(path.join(path.dirname(from), n), rec, { force: true })?.wrote !== false);
+        // The roundup's credit, not a page's: applyPageByline would ask the reprint for proof.
+        const moved = freed && (!rename || safeRenameReview(from, to, { newData: { ...stored, criticName: hit.critic } })?.wrote);
+        if (!moved || !updateFileUrlWithInvariant(rename ? to : from, hit.url, R.undoStamp(stored, hit), opts)) { refused++; say(rel, 'link not put back: write refused'); continue; }
+      }
+      say(rel, `a reprint of ${hit.twin}; ${hit.critic}'s own link put back`);
+      undone.push(rel);
+    }
+  }
+  return { undone, refused };
+}
+
 async function main() {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
@@ -106,6 +154,7 @@ async function main() {
   const shows = new Map((Array.isArray(raw) ? raw : raw.shows).map((s) => [s.id, s]));
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8'));
 
+  const reprints = undoReprints({ apply: APPLY, shows, say: (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`) });
   const suspects = auditSuspects();
   const published = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
   const reviews = Array.isArray(published) ? published : published.reviews;
@@ -151,7 +200,8 @@ async function main() {
 
   const tally = {};
   const count = (k) => { tally[k] = (tally[k] || 0) + 1; };
-  let refused = 0;
+  let refused = reprints.refused;
+  if (reprints.undone.length) tally['reprint of another outlet undone'] = reprints.undone.length;
   const named = new Set(); // shows where a review got another name
   let paidLeft = PAID_MAX;
   const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
@@ -232,7 +282,7 @@ async function main() {
   if (refused) { console.error(`${TAG} ${refused} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { readPage, auditSuspects, publishedDoubts };
+module.exports = { undoReprints, readPage, auditSuspects, publishedDoubts };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`${TAG} ${err.stack || err.message}`); process.exitCode = 1; });

@@ -1521,7 +1521,19 @@ function toArticleUrl(result) {
   return result;
 }
 
+/**
+ * Links once adopted for this review and taken back. Callers build their own search object and mostly leave the field out
+ * (the collector would have fetched the same Variety reprint for Rocky again, BRO-9183), so the file itself is asked too.
+ */
+function rejectedAdoptions(review) {
+  const own = Array.isArray(review.serpRejectedUrls) ? review.serpRejectedUrls : [];
+  let stored = [];
+  try { if (review.filePath) stored = JSON.parse(require('fs').readFileSync(review.filePath, 'utf8')).serpRejectedUrls || []; } catch { /* no file yet */ }
+  return [...new Set([...own, ...(Array.isArray(stored) ? stored : [])])];
+}
+
 async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
+  const rejectedUrls = rejectedAdoptions(review);
   const log = options.log || console.log;
   const brightDataKey = options.brightDataKey || '';
   let dateRange = options.dateRange || null;
@@ -1975,7 +1987,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
       continue;
     }
     // A URL a previous run adopted and a human/audit reverted must not come back.
-    if (Array.isArray(review.serpRejectedUrls) && review.serpRejectedUrls.includes(url)) {
+    if (rejectedUrls.includes(url)) {
       log(`    ✗ Previously rejected adoption (serpRejectedUrls): ${url.substring(0, 80)}`);
       continue;
     }
@@ -2561,6 +2573,7 @@ async function serpImagesQuery(query, options = {}) {
 }
 
 module.exports = {
+  rejectedAdoptions,
   hasSerpProvider,
   _serpWithChainForTests: _serpWithChain,
   _resetSerpRunMemoForTests,
