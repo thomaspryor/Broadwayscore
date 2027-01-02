@@ -130,3 +130,16 @@ test('a review that mentions a teaser line in its prose, or goes on after it, is
   const goesOn = `${NYT_REVIEW}\n\nRoom for Debate asks who owns the beach.\n\n${'The last act answers it at length. '.repeat(12)}`.trim();
   assert.equal(stripSiteChrome(goesOn), goesOn);
 });
+
+test('a review refused as garbage text is scored afresh once the page text is gone; other refusals stay', () => {
+  const at = '2027-01-02T10:00:00.000Z';
+  const row = { showId: 'x-2005', outletId: 'nytimes', criticName: 'A Critic', url: 'https://theater.nytimes.com/2005/11/22/theater/reviews/22x.html',
+    contentTier: 'complete', fullText: NYT_NOTICE + NYT_REVIEW + NYT_TEASERS, assignedScore: 89, llmScore: { score: 89 },
+    rejectedAt: '2026-11-13T07:31:52.425Z', rejectedBy: 'ensemble-scoreability-check', rejectionReason: 'garbage_text' };
+  const out = stripRecord(row, at);
+  assert.equal(out.rejectionReason, null);
+  assert.equal(out.rejectedBy, null);
+  assert.equal(out.needsRescore, true);
+  assert.equal(stripRecord({ ...row, rejectionReason: 'not_a_review' }, at).rejectionReason, 'not_a_review');
+  assert.notEqual(stripRecord({ ...row, rejectedAt: undefined, rejectedBy: undefined, rejectionReason: undefined }, at).needsRescore, true);
+});

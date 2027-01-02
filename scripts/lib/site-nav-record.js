@@ -7,6 +7,7 @@ const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
  */
 
 const { stripSiteChrome } = require('./text-cleaning');
+const { voidRejectionOnBodyReplacement } = require('./stale-automated-text-verdict');
 
 const TRIM_REASON = 'site navigation menu removed (BRO-5859)';
 
@@ -22,6 +23,9 @@ function stripRecord(d, at) {
   if (out.llmPullQuote && !norm(text).includes(norm(out.llmPullQuote))) out.llmPullQuote = null;
   // Push restore must not read the old (longer) copy as richer text.
   out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at });
+  // Refused as garbage text while this page text was stuck to it: score the clean copy afresh. Nothing else reopens
+  // it, because the sweep only trusts a later download (BRO-10558).
+  if (out.rejectionReason === 'garbage_text') voidRejectionOnBodyReplacement(out, at, 'page-text-removed');
   return out;
 }
 

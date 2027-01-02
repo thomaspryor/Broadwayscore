@@ -266,7 +266,7 @@ const TRAILING_JUNK_PATTERNS = [
 ];
 
 const NYT_OPINION_TEASER_OPENERS = [
-  'Room for Debate asks', 'In Room for Debate:', 'New York City[\'’]s top public schools must become',
+  '(?:A |In )?Room for Debate(?: forum\\b|:|,| asks)', 'New York City[\'’]s top public schools must become',
   'Billions of dollars have poured into the continent', 'We are all impatient to see an end to the fighting in Libya',
   'Why do physicists have to be so churlish', 'Connect with The New York Times on Facebook\\.',
   'Bringing back the Deutsche mark', 'Even though we rarely ask outright [“"\']what are you thankful for',

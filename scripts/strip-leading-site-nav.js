@@ -5,8 +5,9 @@
  * in scripts/lib/text-cleaning.js (stripLeadingSiteNav, SITE_FOOTER_PATTERNS),
  * which every collector now applies at fetch time through stripTrailingJunk.
  *
- * A menu holds no verdict, so no rescore is queued; a pull quote that no longer
- * appears in the text is cleared. Runs in CI only (review texts are private):
+ * A menu holds no verdict, so no rescore is queued, except for a review that was
+ * refused as garbage text with the page text on it: that one is scored afresh
+ * (BRO-10558). A pull quote that no longer appears in the text is cleared. Runs in CI only (review texts are private):
  *   data/pending-fixes run-script action: args "--apply"
  *
  * Usage:
