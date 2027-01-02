@@ -63,7 +63,7 @@ test('apply-audit-flags --files writes all or nothing, and only with --apply', (
   assert.equal(d.fullText, undefined);
   for (const k of ['assignedScore', 'llmScore', 'llmMetadata', 'scoreSource', 'ensembleData']) assert.equal(d[k], undefined, k);
   // The same job's push step compares with the committed copy; it must not bring the borrowed score back.
-  for (const k of ['fullText', 'assignedScore', 'llmScore', 'llmMetadata', 'ensembleData', 'contentVerification']) assert.equal(isIntentionalClear(k, d), true, `${k} stays cleared`);
+  for (const k of ['fullText', 'assignedScore', 'llmScore', 'llmMetadata', 'ensembleData']) assert.equal(isIntentionalClear(k, d), true, `${k} stays cleared`);
   assert.equal(d.contentTier, 'excerpt');
   assert.equal(d.needsRescore, true, 'the scorer queue takes only true, never a label');
   assert.equal(d.llmPullQuote, undefined, 'the other writer is not quoted');

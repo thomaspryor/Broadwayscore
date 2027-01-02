@@ -1356,7 +1356,6 @@ const CLEAR_BREADCRUMBS = {
   // CLEAR_BREADCRUMBS entry (unlike assignedScore/ensembleData, which are also
   // cleared by the unrelated stale-before-opening strip), so no OR needed.
   fullText: _freshFullTextWrongAuthor,
-  contentVerification: _freshFullTextWrongAuthor, // a verdict on that same removed text (BRO-10429)
   // audit-stuck-rescore-flags.js --fix (task #1259): deletes needsRescore/
   // rescoreReason/lateStarAnchorBand when the flag is permanently stuck (the
   // scorer would reject the file, so it could never clear itself). See

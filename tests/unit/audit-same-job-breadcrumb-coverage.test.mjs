@@ -300,7 +300,7 @@ test('findForceTrueClearSites: exact field match on the real apply-audit-flags.j
   const src = fs.readFileSync(path.join(repoRoot, 'scripts/apply-audit-flags.js'), 'utf8');
   const sites = findForceTrueClearSites(src, new Set(PROTECTED_FIELDS));
   const fields = new Set(sites.flatMap((s) => s.fields));
-  assert.deepEqual([...fields].sort(), ['assignedScore', 'contentVerification', 'ensembleData', 'fullText', 'llmMetadata', 'llmScore']);
+  assert.deepEqual([...fields].sort(), ['assignedScore', 'ensembleData', 'fullText', 'llmMetadata', 'llmScore']);
 });
 
 test('findForceTrueClearSites: exact field match on the real audit-stuck-rescore-flags.js (positive control)', () => {
