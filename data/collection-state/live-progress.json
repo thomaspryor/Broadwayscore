@@ -1,26 +1,21 @@
 {
-  "updatedAt": "2027-01-02T12:52:42.625Z",
-  "processed": 108,
-  "failed": 154,
-  "successRate": "41.2%",
+  "updatedAt": "2027-01-02T13:00:47.181Z",
+  "processed": 117,
+  "failed": 185,
+  "successRate": "38.7%",
   "tierBreakdown": {
-    "playwright": 89,
+    "playwright": 94,
     "amp": 2,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 9,
+    "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 18,
-    "archive": 7
+    "brightdata": 3,
+    "archiveToday": 22,
+    "archive": 8
   },
-  "browserbaseSessions": 15,
+  "browserbaseSessions": 16,
   "recentActivity": [
-    {
-      "t": "2027-01-02T11:52:06.446Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2027-01-02T12:07:50.193Z",
       "event": "bb-session",
@@ -127,6 +122,12 @@
       "event": "bb-session",
       "session": "0ce0ac52",
       "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2027-01-02T12:56:53.488Z",
+      "event": "bb-session",
+      "session": "fc5e61a9",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
