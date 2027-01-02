@@ -38,9 +38,3 @@ test('only a single-critic outlet lends its name', () => {
   assert.equal(publishedCritic('Unknown', { defaultCritic: 'A B', multiAuthor: true }), 'Unknown');
   assert.equal(publishedCritic('Jane Doe', { defaultCritic: 'Tim Teeman' }), 'Jane Doe');
 });
-
-test('a teaser or stub at the paper does not displace the full own-site copy', (t) => {
-  const teaser = { ...row('dailybeast', 'Tim Teeman'), contentTier: 'truncated', fullText: 'Paul Mescal is ferocious. '.repeat(10) };
-  const why = showDir(t, { 'dailybeast--tim-teeman.json': teaser, 'timteeman--unknown.json': row('timteeman', null) });
-  assert.equal(why('timteeman--unknown.json'), null);
-});

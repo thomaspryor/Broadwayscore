@@ -5114,10 +5114,7 @@ const processShowBody = (showId) => {
             fallback: (prims) => hasLiveSyndicationPrimary(showDir, syndPrimaries, criticSynd, { fileNames: prims }),
           });
           if (shield.basis === 'fallback') stats.syndicationShieldFallback = (stats.syndicationShieldFallback || 0) + 1;
-          // BRO-10476: an inferred-name copy that is fuller than the paper's stub stays.
-          const inferredAndFuller = criticSynd !== (data.criticName || '').toLowerCase().trim()
-            && !hasIncludableSyndicationPrimary(data, showById[showId], path.join(showDir, file), { primaries: syndPrimaries });
-          if (shield.skip && !inferredAndFuller) {
+          if (shield.skip) {
             logExclusion("skippedSyndicated", showId, file, data);
             stats.skippedSyndicated = (stats.skippedSyndicated || 0) + 1;
             return;

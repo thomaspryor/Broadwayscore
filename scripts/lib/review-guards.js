@@ -6837,7 +6837,6 @@ function hasIncludableSyndicationPrimary(data, show, filePath, { primaries, requ
   if (!prims.length) return false;
   return synd.hasLiveSyndicationPrimary(require('path').dirname(filePath), prims, critic, {
     extraCheck: (p, pPath) => {
-      if (critic !== data.criticName && synd.outranksPrimary(p, data)) return false; // BRO-10476
       // BRO-7393: let the scorer populate the unique complete secondary's score.
       // Publishing still keeps the stub until hasFullerSecondary can see a valid score.
       if (opts && opts.forScoring && !hasValidScore(data)
