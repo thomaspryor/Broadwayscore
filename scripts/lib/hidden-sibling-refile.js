@@ -19,6 +19,7 @@
  *
  * Pure (CLAUDE.md §15): the CLI reads files, casts votes and moves.
  */
+const { retierStaleWrongContentTier } = require('./stale-wrong-content-tier');
 const { binding, releaseEdits, applyPlan, liveSettlement } = require('./held-out-settlement');
 const { voteMayEdit } = require('./approved-fix-writer-guards');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
@@ -187,11 +188,15 @@ function boundKey(d, runs) {
   return `${binding({ ...d, fullText: storedBody(d) })}|${runs.map((r) => r.id).sort().join(',')}${isUndated(d) ? '|undated' : ''}`; // a date found later re-opens it
 }
 
+const RETIER_FROM = Date.parse('2027-01-02T12:00:00Z');
+
 /** Already answered for this text and these runs (or failed too often to keep paying for). */
 function isSettled(d, runs, now = Date.now(), host = null) {
   const s = d && d[STAMP];
   if (!s || s.boundTo !== boundKey(d, runs)) return false;
   if (host && s.verdict === 'other-listed-run' && s.target === host.id) return false; // named its own page before that could be acted on
+  // Held back by a "no real article" rule that only read the tier the hiding itself had set (BRO-10540).
+  if (s.verdict === 'kept: held-there-by unverifiableWebSearchRow' && Date.parse(s.at) < RETIER_FROM) return false;
   if (s.verdict === 'split' && !s.answers) return false; // stamped before the tie-breaker existed
   // A copy waits on the review it repeats, and that one can leave the page later.
   if ((s.verdict === 'split' || /^kept: same-text-as /.test(s.verdict || '')) && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
@@ -386,6 +391,8 @@ function clearForTarget(moved, explain, votes, now = Date.now(), judgedShowId = 
     // BRO-10503: a hand-made fix about this text stands. "Other run" is what the move itself acts on.
     if (rule !== 'wrongProduction' && !voteMayEdit(next, edits)) return { next, held: rule, released };
     next = applyPlan(next, { edits, approvedFix: { rule }, votes, judgedShowId }, now);
+    // Hiding a review marks its text invalid. Left there, the next rule reads a whole article as no article.
+    if (rule === 'wrongProduction') retierStaleWrongContentTier(next);
     released.push(rule);
   }
   return { next, held: null, released };

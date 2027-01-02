@@ -253,6 +253,18 @@ test('only the holds this vote answers are lifted', () => {
   for (const rule of ['cvWrongArticleHighConfidence', 'nonReview', 'wrongShow', 'fabricatedEntry']) assert.equal(at(rule), rule);
 });
 
+test('a review hidden by mistake comes back whole: the tier its hiding set does not hold it (Oleanna 2009, BRO-10540)', () => {
+  const host = { ...LONDON };
+  const d = review({ publishDate: '2014-10-28', url: 'https://www.nytimes.com/2014/10/28/theater/glass-harbour.html', outletId: 'nytimes', source: 'web-search', fullText: BODY, wrongFullText: null, contentTierReason: 'Wrong production', incompleteReason: 'wrong_content', heldOutSettlement: undefined });
+  const got = R.clearForTarget(d, (x) => explainExclusion(x, host, 'x.json'), { openai: 'review', gemini: 'review' }, Date.now(), host.id);
+  assert.equal(got.held, null);
+  assert.notEqual(got.next.contentTier, 'invalid');
+  // And one already turned away for that reason is asked again, once.
+  const at = (when) => R.isSettled({ ...d, [R.STAMP]: { verdict: 'kept: held-there-by unverifiableWebSearchRow', answers: 2, boundTo: R.boundKey(d, []), at: when } }, [], Date.now(), host);
+  assert.equal(at('2026-12-30T12:19:07Z'), false);
+  assert.equal(at('2027-02-01T12:00:00Z'), true);
+});
+
 test('the stored date picks the run; the address can only contradict it', () => {
   const ids = (over, shows = SHOWS) => R.runsOnDate(review(over), LONDON, shows, NOW).map((s) => s.id);
   assert.ok(ids({}).includes(TOUR.id));
