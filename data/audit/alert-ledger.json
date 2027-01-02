@@ -70135,13 +70135,13 @@
       "title": "Test red on main: broadway edition renders Out of Town section for the week a regional show is first reviewed [testCodeFailure] (out-of-town-openings.test.mjs)",
       "firstSeen": "2027-01-01T23:56:14.832Z",
       "incidentOpenedAt": "2027-01-01T23:56:14.832Z",
-      "lastSeen": "2027-01-02T01:32:43.917Z",
+      "lastSeen": "2027-01-02T01:41:16.466Z",
       "lastNotifiedAt": "2027-01-01T23:56:14.832Z",
       "lastSurfacedAt": "2027-01-01T23:56:14.832Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
       "status": "open",
@@ -70159,7 +70159,7 @@
       "silentRefires": 1
     },
     "land:land/job/linear-BRO-10086-mydmd98q": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-10086-mydmd98q",
       "firstSeen": "2027-01-02T00:53:57.131Z",
@@ -70169,7 +70169,8 @@
       "lastSurfacedAt": "2027-01-02T00:53:57.131Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T01:41:16.312Z"
     }
   }
 }
