@@ -227,6 +227,29 @@ function hostOf(url) {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
 }
 
+/** Newsletter and blog platforms where anyone can publish under their own name. */
+const SELF_PUBLISHED_HOST = /(^|\.)(substack\.com|medium\.com|wordpress\.com|blogspot\.[a-z.]+|tumblr\.com|ghost\.io|beehiiv\.com|wixsite\.com|weebly\.com)$/;
+
+/**
+ * A list on a platform anyone can post to counts only when we carry the writer's reviews
+ * (BRO-10525: a personal round-up of books, TV and five shows was added as a London critic's list).
+ * A shared byline passes if one writer is known. `knownCritics` is a Set from knownCriticNames().
+ */
+function unknownSelfPublisher(list, knownCritics) {
+  if (!knownCritics || !list || list.staff === true || !SELF_PUBLISHED_HOST.test(hostOf(list.url))) return false;
+  return !bylineNames(list.critic).some(n => knownCritics.has(untitled(n)));
+}
+
+/** "dr emily garside" -> "emily garside": a byline's honorific is not part of the name. */
+function untitled(name) {
+  return name.replace(/^(dr|prof|professor|sir|dame|rev) (?=.* )/, '');
+}
+
+/** Normalized names of every critic with a review in reviews.json. */
+function knownCriticNames(reviews) {
+  return new Set((reviews || []).flatMap(r => bylineNames(r && r.criticName)).map(untitled));
+}
+
 /** The same article, ignoring http/https, "www." and a trailing slash. */
 function sameArticle(a, b) {
   const key = u => cleanUrl(u).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
@@ -312,7 +335,7 @@ function slugify(s) {
 /**
  * Merge extracted lists into a collection. Pure: returns { collection, added, skipped }.
  */
-function mergeExtracted(collection, extracted, shows, today) {
+function mergeExtracted(collection, extracted, shows, today, { knownCritics = null } = {}) {
   const have = new Set(collection.lists.map(l => listIdentity(l.outlet, l.critic)));
   // A list's own article URL is a second identity (the roundup or page URL is not: many lists share it).
   const shared = new Set([...((collection.autoDiscover || {}).roundupUrls || [])].map(cleanUrl));
@@ -339,6 +362,7 @@ function mergeExtracted(collection, extracted, shows, today) {
     if (wasRemoved(raw)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'removed by hand' }); continue; }
     // A forum post is anyone's words: a list read from one needs the critic's own article link.
     if (isForumUrl(raw.url)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'no article link (forum post only)' }); continue; }
+    if (unknownSelfPublisher(raw, knownCritics)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'self-published, and we carry no reviews by this writer' }); continue; }
     if (raw.staff === true) {
       // A staff list's identity is its article: every one is bylined "<Outlet> staff", so
       // two from one outlet (Broadway and Off-Broadway roundups) are two lists.
@@ -662,6 +686,17 @@ function loadShows() {
   return Array.isArray(raw) ? raw : raw.shows;
 }
 
+/** Critics we carry reviews by, or null (rule off, said out loud) when reviews.json cannot be read. */
+function loadKnownCritics() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
+    const names = knownCriticNames(Array.isArray(raw) ? raw : raw.reviews);
+    if (names.size) return names;
+  } catch { /* reported below */ }
+  console.warn('::warning::data/reviews.json could not be read: self-published lists are not checked against critics we know this run');
+  return null;
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
@@ -675,6 +710,7 @@ async function main() {
   const data = JSON.parse(fs.readFileSync(COLLECTIONS_PATH, 'utf8'));
   const state = fs.existsSync(STATE_PATH) ? JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')) : {};
   let shows = null; // loaded only when there is something to merge
+  let knownCritics; // same
   let totalAdded = 0;
   let changed = false;
   let entriesChanged = false;
@@ -791,10 +827,11 @@ async function main() {
     }
 
     shows = shows || loadShows();
+    if (knownCritics === undefined) knownCritics = loadKnownCritics();
     // A roundup read at its new address counts as a roundup (shared URL) for this run too.
     const readAs = pages.filter(p => p.roundup).map(p => p.url);
     const forMerge = { ...collection, autoDiscover: { ...auto, roundupUrls: [...new Set([...(auto.roundupUrls || []), ...readAs])] } };
-    const { collection: mergedRaw, added, skipped } = mergeExtracted(forMerge, extracted, shows, today);
+    const { collection: mergedRaw, added, skipped } = mergeExtracted(forMerge, extracted, shows, today, { knownCritics });
     const merged = { ...mergedRaw, autoDiscover: collection.autoDiscover };
     for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
     for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) {
@@ -877,4 +914,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { ranksOtherThanShows, isCopyOf, nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, readFollowingMove, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { unknownSelfPublisher, knownCriticNames, ranksOtherThanShows, isCopyOf, nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, readFollowingMove, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

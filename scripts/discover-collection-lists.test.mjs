@@ -416,3 +416,28 @@ test('live data: no list is counted twice, and every list ranks shows (BRO-10337
     }
   }
 });
+
+test('a self-published list counts only when we carry reviews by the writer (BRO-10525)', () => {
+  const { knownCriticNames } = require('./discover-collection-lists.js');
+  const knownCritics = knownCriticNames([{ criticName: 'Don Shewey' }, { criticName: 'Emily Known' }]);
+  const run = (over, opts = { knownCritics }) => mergeExtracted({ year: 2026, lists: [] },
+    [{ outlet: 'My Notes', critic: 'Pat Nobody', url: 'https://pat.substack.com/p/2026', ranked: false, entries: FIVE.slice(0, 5), ...over }], FIVE_SHOWS, '2026-12-17', opts);
+  const refused = run({});
+  assert.equal(refused.added.length, 0);
+  assert.match(refused.skipped[0].why, /self-published/);
+  assert.equal(run({ critic: 'Don Shewey' }).added.length, 1, 'a critic we carry');
+  assert.equal(run({ critic: 'Dr. Emily Known' }).added.length, 1, 'an honorific does not hide a critic we carry');
+  assert.equal(run({ critic: 'Pat Nobody and Don Shewey' }).added.length, 1, 'shared byline, one known');
+  assert.equal(run({ url: 'https://defector.com/best-2026' }).added.length, 1, 'a publication of its own is not judged by this rule');
+  assert.equal(run({ url: 'https://notsubstack.com.example.org/p' }).added.length, 1, 'only the platform host itself');
+  assert.equal(run({}, {}).added.length, 1, 'no review data: the rule is off');
+});
+
+test('every self-published list on the live pages is by a critic we carry (BRO-10525)', { skip: !fs.existsSync(new URL('../data/reviews.json', import.meta.url)) && 'no review data here' }, () => {
+  const { unknownSelfPublisher, knownCriticNames } = require('./discover-collection-lists.js');
+  const raw = JSON.parse(fs.readFileSync(new URL('../data/reviews.json', import.meta.url), 'utf8'));
+  const known = knownCriticNames(Array.isArray(raw) ? raw : raw.reviews);
+  const { collections } = JSON.parse(fs.readFileSync(new URL('../data/collections.json', import.meta.url), 'utf8'));
+  const bad = Object.entries(collections).flatMap(([slug, c]) => (c.lists || []).filter(l => unknownSelfPublisher(l, known)).map(l => `${slug}: ${l.outlet} / ${l.critic}`));
+  assert.deepEqual(bad, []);
+});
