@@ -1,54 +1,96 @@
 {
-  "generatedAt": "2027-01-01T16:00:23.258Z",
+  "generatedAt": "2027-01-02T03:56:29.470Z",
   "shadow": true,
-  "checkoutSha": "b5776c47970cce61624343ff3f87bb26221b45d3",
-  "totalCandidates": 177,
-  "eligibleCandidates": 98,
+  "checkoutSha": "13231ea5f907e0d7608f751ef13d49173c755294",
+  "totalCandidates": 163,
+  "eligibleCandidates": 88,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 3,
-    "fail": 1,
-    "unverifiable": 26,
+    "fail": 2,
+    "unverifiable": 25,
     "generic": 0,
     "prepassed": 3
   },
   "genericVerify": [],
   "prepassed": [
     {
+      "id": "BRO-10526"
+    },
+    {
       "id": "BRO-10474"
     },
     {
-      "id": "BRO-10441"
-    },
-    {
-      "id": "BRO-10422"
+      "id": "BRO-10470"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10526",
+      "verifyCmd": "node --test scripts/lib/show-takes.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10474",
       "verifyCmd": "node --test tests/unit/link-only-url-edit.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-10441",
-      "verifyCmd": "node --test tests/unit/late-star-anchor.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10422",
-      "verifyCmd": "node --test tests/unit/orphaned-audit-writes-empty.test.mjs",
+      "id": "BRO-10470",
+      "verifyCmd": "node --test tests/unit/sunday-times-backfill.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
+      "id": "BRO-10537"
+    },
+    {
       "id": "BRO-10481"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-10539"
+    },
+    {
+      "id": "BRO-10535"
+    },
+    {
+      "id": "BRO-10531"
+    },
+    {
+      "id": "BRO-10529"
+    },
+    {
+      "id": "BRO-10524"
+    },
+    {
+      "id": "BRO-10523"
+    },
+    {
+      "id": "BRO-10522"
+    },
+    {
+      "id": "BRO-10521"
+    },
+    {
+      "id": "BRO-10517"
+    },
+    {
+      "id": "BRO-10512"
+    },
+    {
+      "id": "BRO-10509"
+    },
+    {
+      "id": "BRO-10507"
+    },
+    {
+      "id": "BRO-10506"
+    },
     {
       "id": "BRO-10502"
     },
@@ -60,9 +102,6 @@
     },
     {
       "id": "BRO-10495"
-    },
-    {
-      "id": "BRO-10493"
     },
     {
       "id": "BRO-10492"
@@ -87,45 +126,6 @@
     },
     {
       "id": "BRO-10471"
-    },
-    {
-      "id": "BRO-10470"
-    },
-    {
-      "id": "BRO-10468"
-    },
-    {
-      "id": "BRO-10467"
-    },
-    {
-      "id": "BRO-10462"
-    },
-    {
-      "id": "BRO-10460"
-    },
-    {
-      "id": "BRO-10455"
-    },
-    {
-      "id": "BRO-10452"
-    },
-    {
-      "id": "BRO-10444"
-    },
-    {
-      "id": "BRO-10440"
-    },
-    {
-      "id": "BRO-10426"
-    },
-    {
-      "id": "BRO-10424"
-    },
-    {
-      "id": "BRO-10423"
-    },
-    {
-      "id": "BRO-10421"
     }
   ],
   "landedButOpen": []
