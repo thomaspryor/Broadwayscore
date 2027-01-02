@@ -38,6 +38,7 @@ const { isScoreable } = require('./is-scoreable');
 const { isBlockedFromRescore, isBlockedByStickyRejection } = require('./rescore-lifecycle');
 const { selectScorableText } = require('./scorable-text');
 const { hasExcerpt } = require('./excerpt-fields');
+const { isInventedTextScore } = require('./legacy-web-search');
 const { isInFallbackCooldown } = require('./manual-clear-fallback-cooldown');
 
 /**
@@ -146,6 +147,12 @@ function isActionableRescore(data, ctx) {
 
 /** Phase 3 (--stale-scores). Mirrors index.ts's staleScores filter. */
 function isActionableStale(data, ctx) {
+  // A score read from the old search step's made-up text (BRO-10533): whatever this phase's "already done" stamps below
+  // say, it was done on that text. Without this only the flagging step of a scheduled run could queue one.
+  if (isInventedTextScore(data)) {
+    if (data.needsRescore || data._locked === true || isBlockedFromRescore(data)) return false;
+    return commonSelectionSkipReason(data, ctx, {}) === null;
+  }
   if (!data.fullText || data.fullText.length < 1000) return false;
   if (!data.llmScore || !data.llmScore.score) return false;
   if (data.needsRescore || data.ensembleData || data.rescoreCompletedAt) return false;

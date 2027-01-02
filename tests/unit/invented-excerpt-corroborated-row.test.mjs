@@ -159,3 +159,16 @@ test('a merge does not pass the web-search tag, or a cleaned row\'s empty text s
     assert.deepEqual(inventedTextFields(mixed), [], 'and the note of what went, so its real line is not judged again');
   }
 });
+
+test('a by-hand stale run picks up such a score even when it was marked redone, and lets go once it is rescored', () => {
+  const { isActionableStale } = require('../../scripts/lib/scoring-queue-counts');
+  const ctx = { show: { id: 'x-2013', title: 'X', status: 'closed', openingDate: '2013-04-01', category: 'broadway' }, showTitle: null, filePath: 'x-2013/washpost--a.json' };
+  const stuck = row({ sources: ['web-search', 'dtli'], dtliExcerpt: FAKE, showScoreExcerpt: FAKE, fullText: PAGE, contentTier: 'complete',
+    llmScore: { score: 54 }, ensembleData: { claudeScore: 54 }, rescoreCompletedAt: '2026-02-25T15:14:38.266Z',
+    llmMetadata: { scoredAt: '2026-02-25T15:14:38.266Z', textSource: { type: 'excerpt' } } });
+  assert.equal(isActionableStale(stuck, ctx), true);
+  assert.equal(isActionableStale({ ...stuck, needsRescore: true }, ctx), false, 'the rescore queue has it');
+  assert.equal(isActionableStale({ ...stuck, _locked: true }, ctx), false, 'the push would undo it and pay again every run');
+  const redone = { ...stuck, llmMetadata: { scoredAt: '2027-01-03T00:00:00Z', textSource: { type: 'fullText' } } };
+  assert.equal(isActionableStale(redone, ctx), false);
+});
