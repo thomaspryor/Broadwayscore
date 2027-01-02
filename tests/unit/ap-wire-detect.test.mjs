@@ -31,16 +31,19 @@ test('existing byline signal still fires', () => {
 const { isStaleApMark } = require('../../scripts/lib/ap-wire-detect.js');
 const words = (seed) => Array.from({ length: 300 }, (_, i) => `${seed}${(i * 7) % 113}x${i}`).join(' ');
 const AP_TEXT = `NEW YORK (AP) ${words('wire')}`;
-const marked = (over) => ({ outletId: 'queerty', isSyndicatedDuplicate: true, _apContentDetected: true, url: 'https://example.com/r', fullText: words('own'), ...over });
+const AP = { criticName: 'Mark Kennedy', fullText: AP_TEXT };
+const marked = (over) => ({ criticName: 'Pat Example', outletId: 'queerty', isSyndicatedDuplicate: true, _apContentDetected: true, url: 'https://example.com/r', fullText: words('own'), ...over });
 
 test('an AP mark is stale once the file holds the outlet\'s own review', () => {
-  assert.equal(isStaleApMark(marked(), AP_TEXT), true);
+  assert.equal(isStaleApMark(marked(), AP), true);
 });
 
 test('an AP mark stays on a real copy, a stub, an AP byline, or an unreadable primary', () => {
-  assert.equal(isStaleApMark(marked({ fullText: AP_TEXT.slice(20) }), AP_TEXT), false, 'copy without the dateline');
-  assert.equal(isStaleApMark(marked({ fullText: 'Short blurb.' }), AP_TEXT), false, 'stub');
-  assert.equal(isStaleApMark(marked({ fullText: `By Mark Kennedy, AP\n${words('own')}` }), AP_TEXT), false, 'AP byline');
+  assert.equal(isStaleApMark(marked({ fullText: AP_TEXT.slice(20) }), AP), false, 'copy without the dateline');
+  assert.equal(isStaleApMark(marked({ fullText: 'Short blurb.' }), AP), false, 'stub');
+  assert.equal(isStaleApMark(marked({ fullText: `By Mark Kennedy, AP\n${words('own')}` }), AP), false, 'AP byline');
   assert.equal(isStaleApMark(marked(), null), false, 'no primary to compare with');
-  assert.equal(isStaleApMark(marked({ _apContentDetected: undefined }), AP_TEXT), false, 'marked for another reason');
+  assert.equal(isStaleApMark(marked(), { ...AP, fullText: words('chat') }), false, 'primary holds another article');
+  assert.equal(isStaleApMark(marked({ criticName: 'Mark Kennedy' }), AP), false, 'the same AP critic');
+  assert.equal(isStaleApMark(marked({ _apContentDetected: undefined }), AP), false, 'marked for another reason');
 });

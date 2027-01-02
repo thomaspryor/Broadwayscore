@@ -69,6 +69,7 @@ for (const [critic, config] of Object.entries(KNOWN_SYNDICATION)) {
 // --- AP wire syndication signals ---
 // STRICT: requires strong signals that this IS an AP article, not just quoting one.
 // AP wire detection (signals, partner-site AP ids): scripts/lib/ap-wire-detect.js
+const { markRescoreNeeded } = require('./lib/rescore-flagging');
 const { detectAPContent, isStaleApMark } = require('./lib/ap-wire-detect');
 
 // Outlet tier lookup — reads from outlet-registry.json (source of truth)
@@ -444,8 +445,8 @@ console.log(`Round-up pages filed as a review: ${roundupPages}`);
 console.log('\n--- AP Content Scan ---');
 let apFlagged = 0;
 let apMarksCleared = 0;
-function readPrimaryText(ref) {
-  try { return JSON.parse(fs.readFileSync(path.join(REVIEW_TEXTS_DIR, ref), 'utf8')).fullText || null; } catch { return null; }
+function readPrimary(ref) {
+  try { return JSON.parse(fs.readFileSync(path.join(REVIEW_TEXTS_DIR, ref), 'utf8')); } catch { return null; }
 }
 const apWithoutPrimary = [];
 function isLiveApPrimary(showDir, f) {
@@ -470,13 +471,15 @@ for (const showId of showDirs) {
     const filePath = path.join(showDir, file);
     try {
       const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (data._apContentDetected === true && isStaleApMark(data, readPrimaryText(data.syndicatedPrimaryFile))) {
+      if (data._apContentDetected === true && isStaleApMark(data, readPrimary(data.syndicatedPrimaryFile))) {
         console.log(`  AP mark is stale (the outlet's own review is stored now): ${showId}/${file}`);
         if (shouldSkipLockedEnrichment(data).skip) { lockedSkipCount++; continue; }
         apMarksCleared++;
         if (!DRY_RUN) {
           // false/null, not delete: the write guard puts back any key a write leaves out.
           Object.assign(data, { isSyndicatedDuplicate: false, syndicatedPrimaryFile: null, _apContentDetected: false });
+          const scoredAt = Date.parse((data.llmMetadata || {}).scoredAt || '');
+          if (!(scoredAt > Date.parse(data.textFetchedAt || ''))) markRescoreNeeded(data, 'scored while the file held AP text');
           const r = safeWriteReview(filePath, data);
           if (r.lockedSkipped) lockedSkipCount++;
           filesWritten++;

@@ -41,17 +41,21 @@ const MAX_OVERLAP = 0.1; // two separate reviews of a show read under 0.03 here;
 /**
  * BRO-10429: the "this is AP's text" mark was set from the text stored at the time. When the collector later saves the
  * outlet's own review over that text, nothing looked at the mark again and the real review stayed hidden. True when the
- * stored text is a full review that is neither AP copy nor a copy of the file the mark points at.
+ * stored text is a full review that is neither AP copy nor a copy of the AP review the mark points at.
+ * The pointed-at file must itself read as AP copy by another critic: a low overlap with a wrong article proves nothing.
  * @param {object} data the marked record
- * @param {string|null} primaryText text of data.syndicatedPrimaryFile; null when unreadable (the mark then stays)
+ * @param {object|null} primary the record data.syndicatedPrimaryFile names; null when unreadable (the mark then stays)
  */
-function isStaleApMark(data, primaryText) {
+function isStaleApMark(data, primary) {
   if (!data || data.isSyndicatedDuplicate !== true || data._apContentDetected !== true) return false;
   const text = String(data.fullText || '');
   if (text.length < MIN_REVIEW_CHARS || detectAPContent(text, data.url)) return false;
+  const apText = String((primary && primary.fullText) || '');
+  if (!/\bAP\b|Associated Press/.test(apText) || sameName(data.criticName, primary.criticName)) return false;
   const { sixWordRuns, runOverlap } = require('./same-text-across-outlets');
-  const overlap = runOverlap(sixWordRuns(text), sixWordRuns(primaryText));
+  const overlap = runOverlap(sixWordRuns(text), sixWordRuns(apText));
   return overlap !== null && overlap < MAX_OVERLAP;
 }
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
 module.exports = { detectAPContent, isStaleApMark, AP_WIRE_URL, AP_STRONG_SIGNALS };
