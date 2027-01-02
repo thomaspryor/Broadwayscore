@@ -3,11 +3,13 @@ import { pngToOgJpegResponse } from '@/lib/og-jpeg';
 import { fetchImageDataUri } from '@/lib/og-image';
 import { interFontOption } from '@/lib/og-fonts';
 import { getShowById } from '@/lib/data-core';
+import { MARKET_BRAND } from '@/config/branding';
+import { collectionMarket } from '../../../../scripts/lib/collection-market';
 import { getAllCollections, getCollection, getCollectionTally } from '@/lib/data-collections';
 
 // Share-sheet card for a collection page (BRO-9163): title, list counts and the
 // top five of the tally with poster thumbnails and Year-End Points.
-export const alt = 'Broadway Scorecard: critics’ year-end lists, tallied';
+export const alt = 'Critics’ year-end lists, tallied';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/jpeg';
 export const revalidate = 86400;
@@ -30,6 +32,7 @@ export default async function CollectionOGImage({ params: pendingParams }: { par
     ));
   }
   const tally = getCollectionTally(collection);
+  const wordmark = MARKET_BRAND[collectionMarket(collection).brandMarket as keyof typeof MARKET_BRAND];
   const top = tally.rows.slice(0, 5);
   const thumbs = await Promise.all(top.map(async r => {
     const show = r.showId ? getShowById(r.showId) : null;
@@ -44,7 +47,7 @@ export default async function CollectionOGImage({ params: pendingParams }: { par
         <div style={{ display: 'flex', flexDirection: 'column', width: 430, paddingRight: 40, justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ fontSize: 26, fontWeight: 800, display: 'flex' }}>
-              <span>Broadway</span><span style={{ color: BRAND }}>Scorecard</span>
+              <span>{wordmark.logoPrefix}</span><span style={{ color: collection.market === 'london' ? wordmark.emailColor : BRAND }}>{wordmark.logoSuffix}</span>
             </div>
             <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.02, letterSpacing: '-0.03em', marginTop: 40 }}>{collection.title}</div>
             <div style={{ fontSize: 24, fontWeight: 700, color: BRAND, letterSpacing: '0.08em', marginTop: 18 }}>ACCORDING TO THE CRITICS</div>

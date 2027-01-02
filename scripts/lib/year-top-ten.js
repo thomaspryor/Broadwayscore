@@ -69,11 +69,11 @@ function bestOfCutoffIso(now, year) {
  */
 function selectYearBestLists(rows, year, opts = {}) {
   const {
-    category = 'broadway', types = null, criticOk = () => true, criticMinReviews = 0, audienceMinReviews = 15, limit = 5,
+    category = 'broadway', types = null, criticOk = () => true, criticMinReviews = 0, audienceMinReviews = 15, limit = 5, excludeIds = [],
     today = bestOfCutoffIso(new Date(), year),
   } = opts;
   const base = rows.filter(r => r && r.category === category && openedInYear(r.openingDate, year) && r.openingDate <= today
-    && (!types || types.includes(r.type)));
+    && (!types || types.includes(r.type)) && !excludeIds.includes(r.id));
   const withCritic = base.filter(r => typeof r.criticScore === 'number' && criticOk(r) === true && (r.reviewCount || 0) >= criticMinReviews);
   const withAudience = base.filter(r => typeof r.audienceScore === 'number' && (r.audienceCount || 0) >= audienceMinReviews);
   const audienceIds = new Set(withAudience.map(r => r.id));
@@ -87,10 +87,55 @@ function selectYearBestLists(rows, year, opts = {}) {
   };
 }
 
+/**
+ * 2026 West End openings that are the SAME production back after an earlier West End
+ * run (id -> that run). Ticket sites keep one page per show, so these carry ratings from the
+ * earlier run and would compete with years of reviews. A new staging of an old title is not a
+ * return. best-of-west-end.test.mjs fails when a repeat title is in neither table.
+ */
+const WEST_END_RETURNS_2026 = {
+  'war-horse-west-end-2026': "war-horse-west-end-2018",
+  'the-comedy-about-spies-west-end-2026': "the-comedy-about-spies-west-end-2025",
+  'to-kill-a-mockingbird-west-end-2026': "to-kill-a-mockingbird-west-end-2022",
+  'inter-alia-west-end-2026': "inter-alia-west-end-2025",
+  'a-christmas-carol-west-end-2026': "a-christmas-carol-west-end-2025",
+  'myras-story-west-end-2026': "Myra's Story, Trafalgar Theatre 2023",
+  'my-sons-a-queer-but-what-can-you-do-west-end-2026': "My Son's a Queer, Garrick and Ambassadors 2022-23",
+  'harry-potter-and-the-cursed-child-one-part-west-end-2026': "the two-part version at the same theatre, 2016 to 2026",
+  'the-gruffalo-west-end-2026': "The Gruffalo, Garrick Theatre 2010, back most years",
+  'white-rabbit-red-rabbit-west-end-2026': "White Rabbit Red Rabbit, Soho Place 2024",
+  'jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026': "jesus-christ-superstar-west-end-2026 (Palladium, which counts)",
+  'arcadia-duke-of-yorks-west-end-2026': "arcadia-west-end-2026 (Old Vic, which counts)",
+};
+/** Repeat titles that ARE new stagings (or the first West End run of the year), so they count. */
+const WEST_END_NEW_STAGINGS_2026 = [
+  'kinky-boots-the-musical-west-end-2026',
+  'romeo-and-juliet-west-end-2026',
+  'cyrano-de-bergerac-west-end-2026',
+  'krapps-last-tape-godots-todo-list-west-end-2026',
+  'the-truth-a-comedy-by-florian-zeller-west-end-2026',
+  'whos-afraid-of-virginia-woolf-west-end-2026',
+  'the-jungle-book-west-end-2026',
+  'cinderella-west-end-2026',
+  'glengarry-glen-ross-west-end-2026',
+  'hay-fever-west-end-2026',
+  'electra-persona-west-end-2026',
+  'abigails-party-west-end-2026',
+  'how-the-other-half-loves-west-end-2026',
+  'the-last-five-years-west-end-2026',
+];
+
 /** Per-market rules shown on each page. */
 const BEST_OF_RULES = {
-  broadway: { category: 'broadway', types: ['play', 'musical'], criticMinReviews: 0, audienceMinReviews: 15 },
-  'off-broadway': { category: 'off-broadway', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 100 },
+  broadway: { category: 'broadway', types: ['play', 'musical'], criticMinReviews: 0, audienceMinReviews: 15, excludeIds: [], note: '' },
+  'off-broadway': { category: 'off-broadway', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 100, excludeIds: [], note: '' },
+  // London shows collect ratings from three ticket sites as well, so the bar is higher (BRO-10525: the
+  // median 2026 West End opening has about 350; a one-week run with 106 topped the list at 100).
+  'west-end': {
+    category: 'west-end', types: ['play', 'musical'], criticMinReviews: 10, audienceMinReviews: 200,
+    excludeIds: Object.keys(WEST_END_RETURNS_2026),
+    note: 'Transfers from smaller theatres count. Productions back in the West End after an earlier run there do not.',
+  },
 };
 
-module.exports = { rankBy, bestOfCutoffIso, openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES };
+module.exports = { rankBy, bestOfCutoffIso, openedInYear, audienceWithoutReddit, selectYearBestLists, EXCLUDED_AUDIENCE_SOURCES, BEST_OF_RULES, WEST_END_RETURNS_2026, WEST_END_NEW_STAGINGS_2026 };

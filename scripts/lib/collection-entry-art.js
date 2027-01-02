@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { normalizeTitle } = require('./collection-tally');
+const { collectionMarket } = require('./collection-market');
 
 /** Set showId on entries a show now matches. Returns how many were linked. Mutates lists. */
 function rematchEntries(lists, matchShowId, shows, year) {
@@ -100,7 +101,7 @@ function download(url, redirects = 3) {
 }
 
 // Pages that name many shows or are not about one production.
-const NOT_A_SHOW_PAGE = /(^|\.)(instagram\.com|facebook\.com|twitter\.com|x\.com|threads\.net|tiktok\.com|youtube\.com|reddit\.com|wikipedia\.org|broadwayscorecard\.com|google\.com|amazon\.com|pinterest\.com)$/;
+const NOT_A_SHOW_PAGE = /(^|\.)(instagram\.com|facebook\.com|twitter\.com|x\.com|threads\.net|tiktok\.com|youtube\.com|reddit\.com|wikipedia\.org|broadwayscorecard\.com|westendscorecard\.com|google\.com|amazon\.com|pinterest\.com)$/;
 
 /**
  * Does a page title name this show? The show's words must appear as a whole
@@ -146,7 +147,7 @@ const hostOf = r => { try { return new URL(r.url || r.link).hostname.replace(/^w
  * is about a New York run that year. One bad candidate never stops the rest.
  * I/O: two searches, at most 3 + 3 page fetches, the images.
  */
-async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, verify, checkPage }) {
+async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, verify, checkPage, market }) {
   if (!verify || !checkPage) return { error: 'no page or image check available' };
   // A bad image is this candidate's problem; a check that errors (Gemini, Claude
   // down) means the answer is unknown, so the title is retried next run, not in a week.
@@ -158,12 +159,15 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
     let buf;
     try { buf = await download(img); } catch (e) { why.push(`${host(url)}: image ${e.message}`); return null; }
     let ok = false;
-    try { ok = await verify(buf, title, year); } catch (e) { serviceError = `image check: ${e.message}`; return null; }
+    try { ok = await verify(buf, title, year, collectionMarket(market).categories[1]); } catch (e) { serviceError = `image check: ${e.message}`; return null; }
     if (!ok) { why.push(`${host(url)}: image check said no`); return null; }
     const image = await saveThumb(buf, { title, slug, root }).catch(() => null);
     return image ? { image, imageSource: url } : null;
   };
-  const playbillRaw = await serpQuery(`"${title}" ${year} Playbill production`, { nbResults: 10, log: () => {} });
+  const { place } = collectionMarket(market);
+  // Playbill's production pages are New York only; a London collection goes straight to the open search.
+  const london = place === 'London';
+  const playbillRaw = london ? null : await serpQuery(`"${title}" ${year} Playbill production`, { nbResults: 10, log: () => {} });
   const playbill = (playbillRaw || []).filter(r => /(^|\.)playbill\.com$/.test(hostOf(r)));
   for (const r of playbill.slice(0, 3)) {
     const url = r.url || r.link;
@@ -173,7 +177,7 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
     const got = await tryImage(ogImage(html), url);
     if (got) return got;
   }
-  const othersRaw = await serpQuery(`"${title}" ${year} theater`, { nbResults: 10, log: () => {} });
+  const othersRaw = await serpQuery(`"${title}" ${year} ${london ? 'theatre London' : 'theater'}`, { nbResults: 10, log: () => {} });
   if (playbillRaw == null && othersRaw == null) return { error: 'search gave no answer' };
   const others = (othersRaw || [])
     .filter(r => { const h = hostOf(r); return h && !NOT_A_SHOW_PAGE.test(h) && !/(^|\.)playbill\.com$/.test(h); })
@@ -188,7 +192,7 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
     // for a New York list): the page itself must be about a New York run that year.
     let nyc = false;
     try { nyc = await checkPage(pageText(html), title, year); } catch (e) { serviceError = `page check: ${e.message}`; continue; }
-    if (!nyc) { why.push(`${host(url)}: not a New York run`); continue; }
+    if (!nyc) { why.push(`${host(url)}: not a ${place} run`); continue; }
     const got = await tryImage(ogImage(html), url);
     if (got) return got;
   }
@@ -197,9 +201,9 @@ async function findEntryArt({ title, year, slug, root, serpQuery, fetchPage, ver
 }
 
 /** The vision check used in production: Gemini must say it is this show's art, with some confidence. */
-async function geminiVerify(buf, title, year) {
+async function geminiVerify(buf, title, year, market = 'off-broadway') {
   const { verifyImage } = require('./verify-image');
-  const r = await verifyImage(buf, title, { year: String(year), market: 'off-broadway' });
+  const r = await verifyImage(buf, title, { year: String(year), market });
   return !!(r && r.match && !r.skipped && r.confidence !== 'low');
 }
 

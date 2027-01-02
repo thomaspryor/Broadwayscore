@@ -40,6 +40,10 @@ export function getMarketFromPath(pathname: string, showMarkets: ShowMarketOverr
   if (pathname.startsWith('/off-broadway')) return 'off-broadway';
   // WE-specific pages outside the /west-end/ prefix
   if (pathname.startsWith('/olivier-awards')) return 'west-end';
+  // Best of the year by market (/best-of-2026/west-end) and the London critics' lists page (BRO-10525).
+  const bestOf = pathname.match(/^\/best-of-\d{4}\/(west-end|off-broadway)(\/|$)/);
+  if (bestOf) return bestOf[1] as MarketId;
+  if (/^\/collections\/[^/]+-london\/?$/.test(pathname)) return 'west-end';
 
   // Pre-Broadway browse hub — the market dropdown's regional destination
   if (pathname.startsWith('/browse/pre-broadway-out-of-town-shows')) return 'regional';

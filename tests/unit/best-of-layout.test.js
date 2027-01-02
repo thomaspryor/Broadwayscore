@@ -42,7 +42,7 @@ test('every list heading carries the year and has a share button and its own rou
   assert.ok(/heading=\{listHeading\(m\)\}/.test(src), 'ListSection receives the year heading');
   assert.ok(/<ShareButton path=\{listPath\(market, mode\)\}/.test(src), 'each list header shares its own path');
   const sitemap = fs.readFileSync(path.join(__dirname, '../../src/app/sitemap.ts'), 'utf8');
-  for (const base of ['best-of-2026', 'best-of-2026/off-broadway']) for (const l of ['critics', 'audiences', 'overall']) {
+  for (const base of ['best-of-2026', 'best-of-2026/off-broadway', 'best-of-2026/west-end']) for (const l of ['critics', 'audiences', 'overall']) {
     for (const f of ['page.tsx', 'opengraph-image.tsx']) assert.ok(fs.existsSync(path.join(__dirname, '../../src/app', base, l, f)), `${base}/${l}/${f} exists`);
   }
   assert.ok(/best-of-2026\$\{market\}\/\$\{list\}/.test(sitemap), 'sitemap lists the per-list routes');

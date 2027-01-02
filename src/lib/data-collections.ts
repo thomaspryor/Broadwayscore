@@ -5,6 +5,7 @@
  */
 import collectionsData from '../../data/collections.json';
 import { tallyCollection } from '../../scripts/lib/collection-tally';
+import { WEST_END_RETURNS_2026 } from '../../scripts/lib/year-top-ten';
 import { getAllShows, getShowById } from './data-core';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
@@ -33,6 +34,10 @@ export interface CollectionList {
   autoAdded?: boolean;
   /** One outlet's team list, each pick from a different staff member; counts half (owner 2026-12-22). */
   staff?: boolean;
+  /** Shown under the byline, e.g. when only the top of a long list counts. */
+  pageNote?: string;
+  /** Shows the list names below the part we count, so the page never calls them "on no list". */
+  alsoNamed?: string[];
   entries: CollectionEntry[];
 }
 
@@ -41,6 +46,8 @@ export interface Collection {
   title: string;
   kicker?: string;
   kind: 'critic-lists';
+  /** City the lists cover (scripts/lib/collection-market.js); New York when absent. */
+  market?: 'new-york' | 'london';
   year?: number;
   description: string;
   published?: string;
@@ -109,6 +116,11 @@ export interface YearRank {
   category: string;
 }
 
+/** Back in the West End after an earlier run there, so not a new show of its year (same rule as our own Top 5s). */
+export function isReturningRun(showId: string): boolean {
+  return Object.hasOwn(WEST_END_RETURNS_2026, showId);
+}
+
 const yearPools = new Map<string, { id: string; score: number }[]>();
 
 /**
@@ -125,7 +137,7 @@ export function getCalendarYearRank(showId: string, year: number, today = new Da
   let pool = yearPools.get(key);
   if (!pool) {
     pool = getAllShows()
-      .filter(s => s.category === show.category && s.openingDate?.startsWith(String(year)) && s.openingDate <= today)
+      .filter(s => s.category === show.category && s.openingDate?.startsWith(String(year)) && s.openingDate <= today && !isReturningRun(s.id))
       .filter(s => s.criticScore?.score != null
         && reviewsRemainingForScore(s.criticScore.reviewCount ?? 0, s.category, (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0), scoreGateArg(s)) === 0)
       .map(s => ({ id: s.id, score: Math.round(s.criticScore!.score as number) }));

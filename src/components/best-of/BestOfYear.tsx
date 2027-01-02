@@ -1,16 +1,17 @@
 /**
  * Broadway Scorecard's Best of the year (BRO-9170): three Top 5s (Critics,
  * Audiences with Reddit removed for every show, Overall half and half) for one
- * market. Used by /best-of-2026 (Broadway) and /best-of-2026/off-broadway.
+ * market. Used by /best-of-2026 (Broadway), /best-of-2026/off-broadway and /best-of-2026/west-end.
  * Selection and per-market rules live in scripts/lib/year-top-ten.js.
  */
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
+import { getBroadwayShows, getOffBroadwayShows, getWestEndShows } from '@/lib/data-core';
 import { getAudienceBuzz } from '@/lib/data-audience';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getMarketMinReviews } from '@/lib/market-utils';
+import { MARKET_BRAND } from '@/config/branding';
 import { ScoreBadge, getScoreTier } from '@/components/show-cards/ScoreBadge';
 import { FormatPill, ProductionPill } from '@/components/show-cards/ShowPills';
 import { AudienceGradeTile } from '@/components/show-cards/AudienceGradeTile';
@@ -29,10 +30,11 @@ const YEAR = 2026;
 const AS_OF_ISO = bestOfCutoffIso(new Date(), YEAR);
 export const AS_OF = new Date(`${AS_OF_ISO}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-export type BestOfMarket = 'broadway' | 'off-broadway';
-export const MARKETS: Record<BestOfMarket, { label: string; path: string; getShows: () => ReturnType<typeof getBroadwayShows> }> = {
-  broadway: { label: 'Broadway', path: `/best-of-${YEAR}`, getShows: getBroadwayShows },
-  'off-broadway': { label: 'Off-Broadway', path: `/best-of-${YEAR}/off-broadway`, getShows: getOffBroadwayShows },
+export type BestOfMarket = 'broadway' | 'off-broadway' | 'west-end';
+export const MARKETS: Record<BestOfMarket, { label: string; /** Covers the West End and Off-West End, under the London brand. */ london?: true; path: string; collection: string; getShows: () => ReturnType<typeof getBroadwayShows> }> = {
+  broadway: { label: 'Broadway', path: `/best-of-${YEAR}`, collection: `/collections/best-of-${YEAR}`, getShows: getBroadwayShows },
+  'off-broadway': { label: 'Off-Broadway', path: `/best-of-${YEAR}/off-broadway`, collection: `/collections/best-of-${YEAR}`, getShows: getOffBroadwayShows },
+  'west-end': { label: 'West End', london: true, path: `/best-of-${YEAR}/west-end`, collection: `/collections/best-of-${YEAR}-london`, getShows: getWestEndShows },
 };
 export type BestOfMode = 'critics' | 'audiences' | 'overall';
 export const MODES: Record<BestOfMode, { heading: string; blurb: string; tagline: string }> = {
@@ -46,7 +48,9 @@ export const listHeading = (mode: BestOfMode) => `${MODES[mode].heading} of ${YE
 /** Each list has its own URL (and its own share card), so one list can be shared without the others. */
 export const listPath = (market: BestOfMarket, mode: BestOfMode) => `${MARKETS[market].path}/${mode}`;
 export const listShareTitle = (market: BestOfMarket, mode: BestOfMode) => `${MARKETS[market].label} ${listHeading(mode)}`;
-export const titleFor = (m: BestOfMarket) => m === 'broadway' ? `Broadway Scorecard's Best of ${YEAR}` : `Broadway Scorecard's Best of ${YEAR}: Off-Broadway`;
+/** London pages carry the West End Scorecard name (src/config/branding.ts); the New York pages are Broadway Scorecard. */
+export const siteNameFor = (m: BestOfMarket) => MARKETS[m].london ? MARKET_BRAND['west-end'].siteName : MARKET_BRAND.broadway.siteName;
+export const titleFor = (m: BestOfMarket) => `${siteNameFor(m)}'s Best of ${YEAR}${m === 'off-broadway' ? ': Off-Broadway' : ''}`;
 const descriptionFor = (m: BestOfMarket) => `The top ${MARKETS[m].label} shows that opened in ${YEAR}, three ways: what critics loved, what audiences loved, and the overall Top 5 that weighs both equally.`;
 
 type Row = {
@@ -87,13 +91,14 @@ export const bestOfCanonical = (market: BestOfMarket, mode?: BestOfMode) => `${B
 
 /** Title, description and share tags. Each page adds its own alternates.canonical (seo-canonical-self.test.mjs reads the page file). */
 export function bestOfMetadata(market: BestOfMarket, mode?: BestOfMode): Metadata {
-  const title = mode ? `${listShareTitle(market, mode)} | Broadway Scorecard` : titleFor(market);
+  const title = mode ? `${listShareTitle(market, mode)} | ${siteNameFor(market)}` : titleFor(market);
   const description = mode
-    ? `${MODES[mode].tagline}: the top 5 shows that opened in ${YEAR} on ${MARKETS[market].label}. ${MODES[mode].blurb}`
+    ? `${MODES[mode].tagline}: the top 5 shows that opened in ${YEAR} ${MARKETS[market].london ? 'in the West End' : `on ${MARKETS[market].label}`}. ${MODES[mode].blurb}`
     : descriptionFor(market);
   const url = bestOfCanonical(market, mode);
   return {
-    title,
+    // absolute: the site template would add "| Broadway Scorecard" to a title that already names the site.
+    title: { absolute: title },
     description,
     // Share image comes from the route's opengraph-image.tsx (renderBestOfOgImage).
     openGraph: { title, description, url, type: 'article' },
@@ -193,7 +198,6 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
   const { label, path } = MARKETS[market];
   const title = titleFor(market);
   const criticMin = Math.max(rules.criticMinReviews, getMarketMinReviews(market));
-  const other: BestOfMarket = market === 'broadway' ? 'off-broadway' : 'broadway';
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -209,6 +213,7 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
       startDate: e.openingDate || undefined,
       endDate: e.closingDate || undefined,
       status: e.status || undefined,
+      category: market,
     })),
     `${title}: ${MODES[only ?? 'overall'].heading}`,
   );
@@ -227,7 +232,7 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
         ]} />
 
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand mb-1">Broadway Scorecard &middot; {label}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand mb-1">{MARKETS[market].london ? siteNameFor(market) : <>{siteNameFor(market)} &middot; {label}</>}</p>
           <h1 className="text-2xl sm:text-3xl leading-tight font-bold text-white mb-1 whitespace-nowrap" aria-label={title}>Best of {YEAR}</h1>
           <p className="text-sm text-gray-400">The top {label} shows that opened in {YEAR}.</p>
           <nav className="flex flex-nowrap items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 mt-3 overflow-x-auto">
@@ -245,7 +250,11 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
                 <a href="#overall" className={pill}>Overall</a>
               </>
             )}
-            <Link href={MARKETS[other].path} className={`${pill} text-brand`}>{MARKETS[other].label} &rarr;</Link>
+          </nav>
+          <nav aria-label="Best of by market" className="flex flex-nowrap items-center gap-4 mt-3 text-sm whitespace-nowrap">
+            {(Object.keys(MARKETS) as BestOfMarket[]).map(m => m === market
+              ? <span key={m} aria-current="page" className="inline-flex items-center py-1 font-semibold text-white">{MARKETS[m].label}</span>
+              : <Link key={m} href={only ? listPath(m, only) : MARKETS[m].path} className="inline-flex items-center min-h-[44px] -my-2 text-brand hover:underline underline-offset-2">{MARKETS[m].label}</Link>)}
           </nav>
         </div>
 
@@ -257,13 +266,13 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
           <p>
             {label} shows that opened January 1 to {AS_OF}
             {stillToOpen > 0 && <> ({stillToOpen} more {stillToOpen === 1 ? 'opens' : 'open'} before year end)</>}.
-            Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.
+            Critics list: {criticMin}+ reviews. Audience list: {rules.audienceMinReviews}+ ratings, Reddit excluded. Overall: both.{rules.note ? ` ${rules.note}` : ''}{' '}
             Ties are broken by the exact score before rounding; shows with exactly equal scores share a rank. Scores update as reviews come in.
           </p>
           <p>
             <Link href="/methodology" className="text-brand underline underline-offset-2">How scores work</Link>
             {' '}&middot;{' '}
-            <Link href={`/collections/best-of-${YEAR}`} className="text-brand underline underline-offset-2">Critics&apos; year-end lists, tallied</Link>
+            <Link href={MARKETS[market].collection} className="text-brand underline underline-offset-2">Critics&apos; year-end lists, tallied</Link>
           </p>
         </footer>
       </div>

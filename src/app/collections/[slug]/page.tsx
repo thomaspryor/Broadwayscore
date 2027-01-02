@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getAllCollections, getCollection, getCollectionTally, getCalendarYearRank, isCollectionStillUpdating, type CollectionList, type CollectionTallyRow } from '@/lib/data-collections';
+import { getAllCollections, getCollection, getCollectionTally, getCalendarYearRank, isReturningRun, isCollectionStillUpdating, type CollectionList, type CollectionTallyRow } from '@/lib/data-collections';
 import { getShowById, getAllShows } from '@/lib/data-core';
-import { normalizeTitle } from '../../../../scripts/lib/collection-tally';
+import { namedOnAnyList } from '../../../../scripts/lib/collection-tally';
+import { collectionMarket } from '../../../../scripts/lib/collection-market';
 import SeenCount from '@/components/collections/SeenCount';
 import SeenMark from '@/components/collections/SeenMark';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
@@ -41,15 +42,14 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     : collection.description;
   const url = `${BASE_URL}/collections/${slug}`;
   return {
-    title,
+    // Absolute: the site template would end a London page with "| Broadway Scorecard".
+    title: { absolute: `${title} | ${collectionMarket(collection).siteName}` },
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: 'website' },
     twitter: { card: 'summary_large_image', title, description },
   };
 }
-
-const CATEGORY_LABEL: Record<string, string> = { broadway: 'Broadway', 'off-broadway': 'Off-Broadway' };
 
 /** Column label: the critic's surname, or "Ryan +2" for a shared byline. */
 function surname(critic: string) {
@@ -107,6 +107,11 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const collection = getCollection(slug);
   if (!collection) notFound();
 
+  const market = collectionMarket(collection);
+  const CATEGORY_LABEL: Record<string, string> = market.labels;
+  const SHORT_LABEL: Record<string, string> = market.shortLabels;
+  const [mainLabel, offLabel] = market.categories.map((c: string) => CATEGORY_LABEL[c]);
+  const [mainShort, offShort] = market.categories.map((c: string) => SHORT_LABEL[c]);
   const tally = getCollectionTally(collection);
   const lists: CollectionList[] = collection.lists;
   const updating = isCollectionStillUpdating(collection);
@@ -114,27 +119,32 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const year = Number(slug.match(/(\d{4})/)?.[1]) || undefined;
   const anyRanked = lists.some(l => l.ranked);
   const anyStaff = lists.some(l => l.staff);
-  // Years with Broadway Scorecard's own Best of list (src/app/best-of-<year>).
-  const ownBestOf = year && OWN_BEST_OF_YEARS.includes(year) ? `/best-of-${year}` : null;
+  // Years with our own Best of list (src/app/best-of-<year>).
+  const ownBestOf = year && OWN_BEST_OF_YEARS.includes(year) ? `/best-of-${year}${market.ownBestOfPath}` : null;
 
   // Competition rank by points: tied points share a number.
   const maxPoints = Math.max(1, ...tally.rows.map(r => r.points));
   const placeOf = (row: CollectionTallyRow) => tally.rows.filter(r => r.points > row.points).length + 1;
   // "New" tag on lists added in the last three days (the site rebuilds at least every 3 hours).
+  // A page where every list is new (its first days) shows no tags: they would mark nothing out.
   const newSince = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+  const someListsOlder = lists.some(l => !l.addedAt || l.addedAt < newSince);
 
   // Charts of our own (owner 2026-12-22: not Broadway Radar's plays/musicals split).
-  // Opera is left out: the critics' theater lists don't cover it.
+  // Opera is left out: the critics' theater lists don't cover it. So are productions back after an
+  // earlier West End run: a critic skipping War Horse's return is not a snub, and its reviews mix both runs.
   const namedIds = new Set(tally.rows.map(r => r.showId).filter(Boolean) as string[]);
   const todayIso = new Date().toISOString().slice(0, 10);
   const yearShows = year
-    ? getAllShows().filter(s => (s.category === 'broadway' || s.category === 'off-broadway') && s.openingDate?.startsWith(String(year)) && s.openingDate <= todayIso && !isOperaShow(s))
+    ? getAllShows().filter(s => market.categories.includes(s.category as string) && s.openingDate?.startsWith(String(year)) && s.openingDate <= todayIso && !isOperaShow(s) && !isReturningRun(s.id))
     : [];
+  // Named on a long list below the part that earns points: still "on a list" for the chart.
+  const namedLower = namedOnAnyList(lists.map(l => ({ alsoNamed: l.alsoNamed }))) as (title: string) => boolean;
   const firstListMonth = lists.map(l => l.publishedDate).filter(Boolean).sort()[0]?.slice(0, 7);
   const byMonth = MONTHS.map((label, i) => {
     const mm = String(i + 1).padStart(2, '0');
     const opened = yearShows.filter(s => s.openingDate!.slice(5, 7) === mm);
-    const onLists = opened.filter(s => namedIds.has(s.id)).length;
+    const onLists = opened.filter(s => namedIds.has(s.id) || namedLower(s.title)).length;
     return { label, opened: opened.length, onLists, pct: opened.length ? onLists / opened.length : 0, mm };
   // Months after the first list came out are left off: most critics wrote before those shows opened.
   }).filter(m => m.opened > 0 && (!firstListMonth || `${year}-${m.mm}` < firstListMonth));
@@ -154,10 +164,12 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const MIN_REVIEWS = 15;
   const wellReviewed = (s: ReturnType<typeof getAllShows>[number]) => hasShownScore(s) && (s.criticScore!.reviewCount ?? 0) >= MIN_REVIEWS;
   // Every title on every list, so a show a list named without a show-page match never reads "On no list".
-  const namedTitles = new Set(tally.rows.map(r => normalizeTitle(r.title)));
+  const isNamed = namedOnAnyList(lists) as (title: string) => boolean;
   const yearIds = new Set(yearShows.map(s => s.id));
   const snubbed = yearShows
-    .filter(s => !namedIds.has(s.id) && !namedTitles.has(normalizeTitle(s.title)) && wellReviewed(s) && (s.criticScore!.score as number) >= 80)
+    // Plays and musicals only: critics' theater lists skipping a dance piece or a magic act is no snub.
+    .filter(s => (s.type === 'play' || s.type === 'musical') && !s.genre)
+    .filter(s => !namedIds.has(s.id) && !isNamed(s.title) && wellReviewed(s) && (s.criticScore!.score as number) >= 80)
     // Opened before the first list came out, so the critics had the chance to name it.
     .filter(s => !firstListMonth || s.openingDate!.slice(0, 7) < firstListMonth)
     .sort((a, b) => (b.criticScore!.score as number) - (a.criticScore!.score as number)).slice(0, 5);
@@ -165,6 +177,12 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
     .map(r => ({ row: r, show: r.showId ? getShowById(r.showId) : undefined }))
     .filter(({ show }) => show && yearIds.has(show.id) && wellReviewed(show) && (show.criticScore!.score as number) < 70)
     .slice(0, 5);
+
+  // One or two shows are an anecdote, so a side needs three.
+  const contrasts = [
+    { key: 'snub', title: 'Loved on opening, left off every list', items: snubbed.map(s => ({ show: s, note: 'On no list' })) },
+    { key: 'late', title: 'Mixed reviews, but on the lists', items: lateLove.map(({ row, show }) => ({ show: show!, note: `${fmtPoints(row.points)} pts on ${row.count} ${row.count === 1 ? 'list' : 'lists'}` })) },
+  ].filter(g => g.items.length >= 3);
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -207,7 +225,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           <nav aria-label="The lists in this tally" className="mt-2 sm:mt-4 -mx-4 px-4 pt-2 pb-1 sm:pb-2 overflow-x-auto lg:mx-0 lg:px-0 lg:col-span-2 lg:row-start-2">
             <ul className="flex gap-2 w-max sm:grid sm:grid-flow-col sm:grid-rows-2 sm:auto-cols-[13rem]">
               {lists.map(l => {
-                const isNew = !!l.addedAt && l.addedAt >= newSince;
+                const isNew = someListsOlder && !!l.addedAt && l.addedAt >= newSince;
                 return (
                   <li key={l.id} className="relative w-52">
                     <a href={l.url} target="_blank" rel="noopener noreferrer" className="card-interactive flex h-full items-center gap-2.5 p-2">
@@ -345,7 +363,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                             {yr && catLabel ? (
                               <>
                                 <span className="block font-bold tabular-nums text-white">#{yr.rank}</span>
-                                <span className="block text-[10px] text-fg-muted whitespace-nowrap">of {yr.pool} {catLabel === 'Off-Broadway' ? 'Off\u00a0BW' : 'BW'}</span>
+                                <span className="block text-[10px] text-fg-muted whitespace-nowrap">of {yr.pool} {SHORT_LABEL[yr.category]}</span>
                               </>
                             ) : (
                               <span className="text-white/25" aria-label="Not ranked">–</span>
@@ -364,7 +382,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             <section className="mt-10" aria-labelledby="by-month">
               <h2 id="by-month" className="text-lg font-bold text-white">Does opening late help?</h2>
               <p className="mt-1 max-w-3xl text-sm text-gray-300">
-                Share of each month&rsquo;s New York openings (Broadway and Off-Broadway) that made at least one list. Openings after the first list came out are left off.
+                Share of each month&rsquo;s {market.place} openings ({mainLabel} and {offLabel}) that made at least one list. Openings after the first list came out are left off.
                 {!halvesComparable
                   ? ''
                   : secondHalf > firstHalf * 1.2
@@ -374,19 +392,19 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                     : ` Early and late openings did about as well (${Math.round(firstHalf * 100)}% and ${Math.round(secondHalf * 100)}%).`}
               </p>
               <div className="card mt-3 p-4">
-                <div className="flex h-40 items-end gap-1.5 sm:gap-3" role="img" aria-label={byMonth.map(m => `${m.label}: ${m.onLists} of ${m.opened}`).join('; ')}>
+                <div className="flex h-40 items-end gap-1 sm:gap-3" role="img" aria-label={byMonth.map(m => `${m.label}: ${m.onLists} of ${m.opened}`).join('; ')}>
                   {byMonth.map(m => (
-                    <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end">
+                    <div key={m.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
                       <span className="mb-1 text-[10px] sm:text-xs font-bold tabular-nums text-white">{Math.round(m.pct * 100)}%</span>
                       <div className="w-full max-w-[2.5rem] rounded-t bg-brand/80" style={{ height: `${Math.max(2, (m.pct / barScale) * 100)}%` }} />
                     </div>
                   ))}
                 </div>
-                <div className="mt-1 flex gap-1.5 sm:gap-3 border-t border-white/10 pt-1">
+                <div className="mt-1 flex gap-1 sm:gap-3 border-t border-white/10 pt-1">
                   {byMonth.map(m => (
-                    <div key={m.label} className="flex-1 text-center">
+                    <div key={m.label} className="min-w-0 flex-1 text-center">
                       <span className="block text-[10px] sm:text-xs font-semibold text-gray-300">{m.label}</span>
-                      <span className="block text-[10px] sm:text-xs tabular-nums text-gray-300">{m.onLists}/{m.opened}</span>
+                      <span className="block text-[10px] tracking-tight sm:text-xs tabular-nums text-gray-300">{m.onLists}{/* stacked on phones: 11 months of "17/58" run together */}<span className="hidden sm:inline">/</span><span className="block sm:inline"><span className="sm:hidden">of </span>{m.opened}</span></span>
                     </div>
                   ))}
                 </div>
@@ -394,15 +412,12 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             </section>
           )}
 
-          {(snubbed.length > 0 || lateLove.length > 0) && (
+          {contrasts.length > 0 && (
             <section className="mt-10" aria-labelledby="reviews-vs-lists">
               <h2 id="reviews-vs-lists" className="text-lg font-bold text-white">Reviews vs. the year-end lists</h2>
               <p className="mt-1 max-w-3xl text-sm text-gray-300">Where the critics&rsquo; year-end picks part ways with our Critic Score, built from every review we track. Only shows with {MIN_REVIEWS} or more reviews.</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {[
-                  { key: 'snub', title: 'Loved on opening, left off every list', items: snubbed.map(s => ({ show: s, note: 'On no list' })) },
-                  { key: 'late', title: 'Mixed reviews, but on the lists', items: lateLove.map(({ row, show }) => ({ show: show!, note: `${fmtPoints(row.points)} pts on ${row.count} ${row.count === 1 ? 'list' : 'lists'}` })) },
-                ].filter(g => g.items.length).map(g => (
+              <div className={`mt-3 grid grid-cols-1 gap-3 ${contrasts.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                {contrasts.map(g => (
                   <div key={g.key} className="card p-4">
                     <h3 className="text-sm font-bold text-white">{g.title}</h3>
                     <ul className="mt-2 divide-y divide-white/5">
@@ -424,7 +439,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
 
           <section className="mt-10" aria-labelledby="the-lists">
             <h2 id="the-lists" className="text-lg font-bold text-white">The lists</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {lists.map(l => (
                 <article key={l.id} className="card p-4">
                   <p className="text-sm font-bold text-white">{l.staff ? `${l.outlet} staff` : l.critic}</p>
@@ -432,6 +447,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                     {l.outlet}{l.publishedDate ? `, ${formatShowDate(l.publishedDate)}` : ''}
                   </p>
                   {l.staff && <p className="mt-1 text-xs text-fg-muted">Each pick is one staff member&rsquo;s choice, so it counts half.</p>}
+                  {l.pageNote && <p className="mt-1 text-xs text-fg-muted">{l.pageNote}</p>}
                   <ol className={`mt-2 space-y-0.5 text-sm text-gray-300 ${l.ranked ? 'list-decimal' : 'list-disc'} pl-5`}>
                     {l.entries.map(e => {
                       const show = e.showId ? getShowById(e.showId) : undefined;
@@ -459,11 +475,11 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             </p>
             <p>
               Critic Score is our score from every review we track, not from these lists.
-              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (Broadway or Off-Broadway) that opened in calendar ${year} and has a score. "#3 of 34 BW" means third of 34 Broadway openings; "Off BW" is Off-Broadway. Tied scores share a number.` : ''}
+              {year ? ` ${year} Rank places a show by its Critic Score among every show of the same kind (${mainLabel} or ${offLabel}) that opened in calendar ${year} and has a score. "#3 of 34 ${mainShort}" means third of 34 ${mainLabel} openings; "${offShort}" is ${offLabel}. Tied scores share a number.${collection.market === 'london' ? ' Productions back in the West End after an earlier run there are not counted.' : ''}` : ''}
             </p>
             {ownBestOf && (
               <p>
-                Want our own picks? <Link href={ownBestOf} className="text-brand underline underline-offset-2">Broadway Scorecard&rsquo;s Best of {year}</Link> ranks the year by Critic Score and audience ratings.
+                Want our own picks? <Link href={ownBestOf} className="text-brand underline underline-offset-2">{market.siteName}&rsquo;s Best of {year}</Link> ranks the year by Critic Score and audience ratings.
               </p>
             )}
           </div>
