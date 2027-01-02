@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10515-d",
   "planId": "2efb127a-5912-49f2-bceb-7dde274ef4bb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T02:50:00.459Z",
   "submitter": {
     "name": null,
@@ -107,5 +107,83 @@
         "description": "Second copy of the tour review, shown on the page of a different Jane Eyre (the Southwark musical); the copy with the address moves to the tour page"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T04:16:57.428Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thestage.co.uk/reviews/jane-eyre-review-mercury-theatre-colchester"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json → jane-eyre-uk-tour-regional-2026/thestage--holly-omahony.json; auto-cleared contentVerification that named jane-eyre-rose-kingston-off-west-end-2026",
+      "cleared": [
+        "contentVerification"
+      ],
+      "removed": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json",
+      "reviewUrl": "https://www.thestage.co.uk/reviews/jane-eyre-review-mercury-theatre-colchester"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.whatsonstage.com/news/jane-eyre-at-mercury-theatre-and-on-tour-review_1734669/"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json → jane-eyre-uk-tour-regional-2026/whatsonstage--anne-cox.json",
+      "cleared": [],
+      "removed": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json",
+      "reviewUrl": "https://www.whatsonstage.com/news/jane-eyre-at-mercury-theatre-and-on-tour-review_1734669/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theatrereviewsnorth.com/post/jane-eyre-in-chester"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json → jane-eyre-uk-tour-regional-2026/theatrereviewsnorth--alan-hulme.json",
+      "cleared": [],
+      "removed": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json",
+      "reviewUrl": "https://www.theatrereviewsnorth.com/post/jane-eyre-in-chester"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jane-eyre-rose-kingston-off-west-end-2026/daily-mail--libby-purves.json → jane-eyre-uk-tour-regional-2026/daily-mail--libby-purves.json",
+      "cleared": [],
+      "removed": "jane-eyre-rose-kingston-off-west-end-2026/daily-mail--libby-purves.json",
+      "reviewUrl": "no-address:jane-eyre-rose-kingston-off-west-end-2026|daily-mail|libbypurves"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted jane-eyre-off-west-end-2026/whatsonstage--anne-cox.json",
+      "removed": "jane-eyre-off-west-end-2026/whatsonstage--anne-cox.json",
+      "reviewUrl": "no-address:jane-eyre-off-west-end-2026|whatsonstage|annecox"
+    }
+  ],
+  "executedIn": "ci"
 }
