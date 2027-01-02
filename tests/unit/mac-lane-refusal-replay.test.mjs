@@ -196,7 +196,7 @@ test('a branch blocks its card only while its work is neither on main nor saved 
     assert.equal(look('BRO-10266').savedRef, 'parked/job/linear-BRO-10266-x');
     commit('b.txt', 'more\n', 'a resumed job goes on (BRO-10266)');
     assert.equal(look('BRO-10266').savedRef, undefined); // not saved yet: blocks as before
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('linear-next starts a card whose earlier work is saved, and tells the worker where it is', () => {
