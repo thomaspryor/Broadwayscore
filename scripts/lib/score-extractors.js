@@ -2524,6 +2524,12 @@ function extractScore(html, text, outletId, showTitle) {
   const roundup = require('./roundup-page-star').roundupPageStar(html, text, outletId, showTitle);
   if (roundup !== undefined) return roundup && { ...roundup, outlet: outletId };
 
+  // BRO-10468: La Voce's "***/***** (three stars out of five)", this show's own when the column rates several.
+  if (outletId === 'la-voce-di-new-york') {
+    const line = require('./asterisk-star-lines').asteriskStarLine(text, showTitle);
+    if (line !== undefined) return line && { ...line, outlet: outletId };
+  }
+
   // Try outlet-specific extractor first
   // Some outlets (Telegraph) have rating elements that cleanHtmlForScoring corrupts,
   // so try raw HTML first, then cleaned HTML as fallback

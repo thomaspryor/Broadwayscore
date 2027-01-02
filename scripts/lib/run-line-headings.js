@@ -14,7 +14,8 @@ const RUN = `(?:${THROUGH_DATE}|Open[- ]run|Open[- ]ended|Closed)(?![a-z])`;
 // except in "St. Jean's", and no lowercase verb phrase longer than a billing line.
 const CAPS_RE = new RegExp(`(?:^|(?<=[\\s.!?)]))([A-Z0-9][A-Z0-9’'‘&,:!?.\\-()É ]{2,90}?)\\s?(?=[A-Z][a-z]|\\d+[A-Z]\\d+ )((?:St\\.|Mt\\.|[^.!?\\n]){3,140}?)\\s?${RUN}`, 'g');
 // "Through November 15 on Broadway at MTC’s Samuel J. Friedman Theatre (261 West": an initial's full stop is part of the house.
-const DATED_HOUSE_RE = new RegExp(`${THROUGH_DATE}\\s+(?:(?:on|off)[- ]Broadway\\s+)?at\\s+(?:the\\s+)?[A-Z](?:[^.(\\n]|(?<=\\b[A-Z])\\.|(?<=\\bSt)\\.){2,130}\\(`, 'g');
+// The address bracket may be missing ("... at the Palace Theatre", then the stars on the next line): a line end before a star line closes it too.
+const DATED_HOUSE_RE = new RegExp(`${THROUGH_DATE}\\s+(?:(?:on|off)[- ]Broadway\\s+)?at\\s+(?:the\\s+)?[A-Z](?:[^.(\\n]|(?<=\\b[A-Z])\\.|(?<=\\bSt)\\.){2,130}(?:\\(|(?=\\n\\s*[*/]))`, 'g');
 // La Voce with its run line last: "Kramer/Fauci  By JK Clarke  ***/***** (three stars out of five)".
 const STAR_LINE_RE = /\*{1,5}\s*½?\s*\/\s*\*{5}\s*\([^)\n]{0,40}\bstars?\b[^)\n]{0,20}\)/g;
 const BYLINE_TAIL_RE = /\s*\bBy\s+(?:[A-Z][\w.’'-]*\s*){2,4}$/;
