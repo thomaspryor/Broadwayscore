@@ -168,3 +168,24 @@ test('the unattended delete takes such a page and leaves an unexplained one', ()
   assert.ok(!exists(root, `bww-roundups/the-long-play-${next}.html`));
   assert.ok(exists(root, 'bww-roundups/the-long-play-2012.html'));
 });
+
+test('end to end: a Los Angeles headline under the Broadway run goes, the run\'s own transfer headline stays', () => {
+  const shows = [
+    { id: 'the-long-play-2021', title: 'The Long Play', category: 'broadway', venue: 'Broadhurst Theatre', previewsStartDate: '2021-11-23', openingDate: '2021-12-02', closingDate: '2022-01-23' },
+    { id: 'the-short-play-2024', title: 'The Short Play', category: 'broadway', venue: 'Broadhurst Theatre', previewsStartDate: '2024-09-11', openingDate: '2024-09-29', closingDate: '2024-12-22' },
+    { id: 'other-la', title: 'Other', category: 'regional', venue: 'Mark Taper Forum, Los Angeles, CA', openingDate: '2020-01-01' },
+    { id: 'other-ldn', title: 'Another', category: 'west-end', venue: 'Harold Pinter Theatre', openingDate: '2020-01-01' },
+  ];
+  const restore = useShowsFixture(shows);
+  try {
+    const page = (title, date) => `<html><head><title>${title}</title><meta property="article:published_time" content="${date}T10:00:00Z"></head><body></body></html>`;
+    const root = archive({
+      'bww-roundups/the-long-play-2021.html': page('Review Roundup: Critics Sound Off On THE LONG PLAY At Mark Taper Forum', '2022-02-21'),
+      'bww-roundups/the-short-play-2024.html': page('Review Roundup: THE SHORT PLAY Opens On Broadway After Hit Run at the Harold Pinter Theatre', '2024-09-30'),
+    });
+    assert.equal(scanArchiveIntegrity(root, byId(shows)).bad.length, 2, 'the read guard refuses both');
+    heal(root, shows);
+    assert.ok(!exists(root, 'bww-roundups/the-long-play-2021.html'));
+    assert.ok(exists(root, 'bww-roundups/the-short-play-2024.html'));
+  } finally { restore(); }
+});

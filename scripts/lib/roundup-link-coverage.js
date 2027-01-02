@@ -119,14 +119,16 @@ function houseCities(shows) {
 }
 
 let _listed = null;
-/** The houses in shows.json, read once. That file is private data, absent in some test runs: no list, no refusal. */
+/** The houses in shows.json, read once per file. That file is private data, absent in some test runs: no list, no refusal. */
 function listedHouses() {
-  if (!_listed) {
-    let raw = [];
-    try { raw = require('../../data/shows.json'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
-    _listed = houseCities(raw.shows || raw);
+  const { showsJsonPath, readShowsList } = require('./shows-json-path');
+  const file = showsJsonPath();
+  if (!_listed || _listed.file !== file) {
+    let shows = [];
+    try { shows = readShowsList(file); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    _listed = { file, houses: houseCities(shows) };
   }
-  return _listed;
+  return _listed.houses;
 }
 
 /**
