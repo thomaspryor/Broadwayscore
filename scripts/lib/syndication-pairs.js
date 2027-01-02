@@ -372,15 +372,18 @@ function criticFileSlug(criticName) {
   return foldDiacritics(String(criticName || '')).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+/** The slug of the person behind a name. A blog's account name ("rachelrweinberg") is filed under the person's name at the publisher
+ *  (BRO-9183: 17 copies of Rachel Weinberg's BroadwayWorld reviews were not recognised, and each new one was published twice). */
+const personSlug = (name) => criticFileSlug(require('./critic-name-fixes.json').fixes[String(name || '').trim()] || name);
+
 /**
  * True when `fileName` is a primary-outlet file for this critic:
  * `<primary>--<criticSlug>.json`, with any suffix REVIEW_FILE_SUFFIX_RE allows (collision `-<n>`, URL-hash
  * `-<hex6>`, the opening-night lane's `--on-<night>[-<hex6>]`). Anchored, so `rob-weinert` never matches `rob-weinert-kendt`.
  */
 function isPrimaryFileFor(fileName, primaries, criticName) {
-  const slug = criticFileSlug(criticName);
-  if (!slug) return false;
-  return primaries.some(p => new RegExp(`^${escapeRe(p)}--${escapeRe(slug)}${REVIEW_FILE_SUFFIX_RE}$`).test(fileName));
+  const slugs = [...new Set([criticFileSlug(criticName), personSlug(criticName)])].filter(Boolean);
+  return slugs.some(slug => primaries.some(p => new RegExp(`^${escapeRe(p)}--${escapeRe(slug)}${REVIEW_FILE_SUFFIX_RE}$`).test(fileName)));
 }
 
 /**
@@ -420,7 +423,7 @@ function hasLiveSyndicationPrimary(showDir, primaries, criticName, { fileNames, 
     try {
       const pPath = path.join(showDir, f);
       const p = JSON.parse(fs.readFileSync(pPath, 'utf8'));
-      if (p.criticName && criticFileSlug(p.criticName) !== criticFileSlug(criticName)) return false;
+      if (p.criticName && personSlug(p.criticName) !== personSlug(criticName)) return false;
       // BRO-7327: a stub primary does not shield the complete secondary it only teases.
       if (hasFullerSecondary(showDir, f, p, { show: _showFor(path.basename(showDir)) })) return false;
       return isLiveSyndicationPrimary(p, pPath) && (!extraCheck || !!extraCheck(p, pPath));

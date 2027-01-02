@@ -152,3 +152,11 @@ test("one Chicago newsroom's review at both its sites counts once, as the Sun-Ti
     assert.notEqual(verdict(setup({ [file]: copy })), 'knownSyndicationSecondary');
   }
 });
+
+test("a critic's blog copy filed under an account name is still a copy of the published review (BRO-9183)", () => {
+  const copy = rev('rachelweinbergreviews', 'rachelrweinberg');
+  const file = 'rachelweinbergreviews--rachelrweinberg.json';
+  const verdict = (dir) => explainExclusion(copy, show, path.join(dir, file));
+  assert.equal(verdict(setup({ [file]: copy, 'broadwayworld--rachel-weinberg.json': rev('broadwayworld', 'Rachel Weinberg') })), 'knownSyndicationSecondary');
+  assert.notEqual(verdict(setup({ [file]: copy, 'broadwayworld--other-critic.json': rev('broadwayworld', 'Other Critic') })), 'knownSyndicationSecondary');
+});
