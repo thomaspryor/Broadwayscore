@@ -1814,12 +1814,9 @@ jobs:
           case "$started" in ''|*[!0-9]*) echo "::warning::LAND_JOB_STARTED_AT missing, sizing the deadman from now (the 170 min job timeout still caps it)"; started=$(date +%s) ;; esac
           backstop=$(( 155 - ($(date +%s) - started) / 60 ))
           # BRO-9336: bound the hold itself. This step starts when the lock is taken, so its wall time IS the
-          # lock hold; the job-start budget above would let a hang hold the whole queue for up to 155 min when the
-          # run had not queued first. One attempt is at most ~50 min (merged-tree 30 + build 20), so 90 leaves
-          # a 40 min window to start a retry after a normal rebase/push race. BRO-10495: queue time must not eat that
-          # window (a run that waited 50 min was refused its retry after a 37 min attempt), hence the 155 budget.
-          # Limit: the full window holds up to 65 min of queue plus setup; at the 75 min mutex deadline it is ~20 min.
-          # Repo variable LAND_HOLD_CAP_MIN overrides (0 = no cap).
+          # lock hold (the job-start budget above would allow 155 min). One attempt is at most ~50 min, so 90
+          # leaves a 40 min window to start a retry. BRO-10495: queue time must not eat it (full window up to
+          # 65 min of queue plus setup, ~20 min at the 75 min mutex deadline). LAND_HOLD_CAP_MIN overrides (0 = no cap).
           cap="${LAND_HOLD_CAP_MIN:-90}"
           case "$cap" in ''|*[!0-9]*) cap=90 ;; *) cap=$((10#$cap)) ;; esac
           [ "$cap" -gt 0 ] && [ "$backstop" -gt "$cap" ] && backstop=$cap
