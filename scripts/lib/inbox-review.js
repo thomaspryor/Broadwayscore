@@ -152,6 +152,9 @@ function ownWords(text) {
   return String(text || '').replace(/(?:^|\n)[ \t]*On [^\n]{5,200}?(?:\n[^\n]{0,120}?)? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
 }
 
+/** Mail from the site's form, or from or to a site address. A reader writing to hi@ counts (only the sender was read, so one was missed). PURE. */
+const isSiteMessage = ({ from = '', to = '', cc = '' }) => /formspree/i.test(from) || /@broadwayscorecard\.com/i.test(`${from} ${to} ${cc}`);
+
 const DRAFT_DAYS = 14;
 /**
  * Does a draft in the owner's folder wait on him? One in a site thread, or whose subject or own words name the site.
@@ -1039,7 +1042,7 @@ function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiti
 }
 
 module.exports = {
-  DRAFT_DAYS, countsAsReplyDraft, threadSettled,
+  isSiteMessage, DRAFT_DAYS, countsAsReplyDraft, threadSettled,
   knownTopics,
   isGoodDayStuckClaim,
   htmlToLines,

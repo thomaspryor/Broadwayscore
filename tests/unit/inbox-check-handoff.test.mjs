@@ -273,3 +273,11 @@ test('a later wake picks up new drafts and drops answered emails, keeping the fi
   assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['SENT'] }]), true);
   assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['DRAFT'] }]), false);
 });
+
+test('a reader who writes to the site address is a site thread, whoever sent it (BRO-10468)', () => {
+  const { isSiteMessage } = require('../../scripts/lib/inbox-review.js');
+  assert.equal(isSiteMessage({ from: 'Reader <r@example.com>', to: 'hi@broadwayscorecard.com' }), true);
+  assert.equal(isSiteMessage({ from: 'Broadway Scorecard <hi@broadwayscorecard.com>', to: 'r@example.com' }), true);
+  assert.equal(isSiteMessage({ from: 'noreply@formspree.io', to: 'owner@example.com' }), true);
+  assert.equal(isSiteMessage({ from: 'Reader <r@example.com>', to: 'owner@example.com' }), false);
+});

@@ -105,7 +105,7 @@ const draftRowsOf = (drafts) => drafts.map((d) => ({ url: 'https://mail.google.c
 
 /**
  * Reply drafts to readers waiting in the owner's drafts folder. Only drafts that answer a site
- * message (a Formspree or broadwayscorecard.com email in the thread) or that talk about the site, in
+ * message (a thread with Formspree mail, or mail from or to a broadwayscorecard.com address) or that talk about the site, in
  * the subject or the body, count (R.countsAsReplyDraft).
  */
 async function readerDrafts(token, ownerAddrs) {
@@ -122,10 +122,10 @@ async function readerDrafts(token, ownerAddrs) {
     let threaded = null;
     let siteThread = false;
     try {
-      const t = await gget(token, `${API}/threads/${m.threadId}?format=metadata&metadataHeaders=From`);
+      const t = await gget(token, `${API}/threads/${m.threadId}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc`);
       const msgs = (t.messages || []).filter((x) => !(x.labelIds || []).includes('DRAFT'));
       threaded = msgs.length > 0;
-      siteThread = msgs.some((x) => /formspree|broadwayscorecard\.com/i.test(header(x, 'From')));
+      siteThread = msgs.some((x) => R.isSiteMessage({ from: header(x, 'From'), to: header(x, 'To'), cc: header(x, 'Cc') }));
     } catch { threaded = null; }
     const body = bodyOf(m);
     const subject = header(m, 'Subject');
