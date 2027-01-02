@@ -421,3 +421,13 @@ test('buildBacklogStalledAlert: null when nothing stalled, a rollup keyed per ki
   const opts = buildBacklogStalledAlert([{ id: 'x', title: 'X', waitingDays: 12 }]);
   assert.ok(opts && /backlog-stalled/.test(opts.key || opts.conditionKey || JSON.stringify(opts)));
 });
+
+// BRO-10576: 37 running UK Christmas shows queued behind 305 closed rows and most closed first.
+test('orderFlaggedForSelfHeal: a running show goes before closed ones, but not before untried shows once tried', () => {
+  const flagged = [
+    { id: 'old-closed', status: 'closed', sinceMs: 1 }, { id: 'new-open', status: 'open', sinceMs: 2 },
+    { id: 'tried-open', status: 'open', sinceMs: 3 }, { id: 'previews', status: 'previews', sinceMs: 1 },
+  ];
+  const prev = new Map([['old-closed', { dispatchAttempts: 0, firstFlaggedAt: '2026-12-20T00:00:00Z' }], ['tried-open', { dispatchAttempts: 1 }]]);
+  assert.deepEqual(orderFlaggedForSelfHeal(flagged, prev).map((f) => f.id), ['new-open', 'previews', 'old-closed', 'tried-open']);
+});

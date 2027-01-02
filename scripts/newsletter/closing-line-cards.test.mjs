@@ -32,16 +32,31 @@ function render(edition, closingDate, env = {}) {
 const count = (html, re) => (html.match(re) || []).length;
 const LINE = />Closes Mar(&nbsp;| |\u00a0)20</g;
 
+/** One card up to its own </table>. A show with no poster has the "Image coming soon" box, a table inside the card. */
+function cardHtml(rest) {
+  let depth = 1;
+  for (const m of rest.matchAll(/<(\/?)table\b/g)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return rest.slice(0, m.index);
+  }
+  return rest;
+}
+
+test('a card with the no-poster box keeps its closing line', () => {
+  assert.equal(cardHtml('<tr><table><td>Image coming soon</td></table>Closes Mar 20</tr></table>next'), '<tr><table><td>Image coming soon</td></table>Closes Mar 20</tr>');
+});
+
 for (const edition of ['broadway', 'west-end']) {
   test(`${edition} roundup: every opening shows its closing date`, { skip: !hasData && 'core data not present' }, () => {
     // Catch-up days on, so the compact rows render too.
     const html = render(edition, '2027-03-20', { NEWSLETTER_CATCHUP_DAYS: '21' });
-    const cards = html.split('data-show-card="1"').slice(1).map((c) => c.slice(0, c.indexOf('</table>')));
+    const cards = html.split('data-show-card="1"').slice(1).map(cardHtml);
     assert.ok(cards.length > 0, 'no cards rendered');
     // Tours print "Tour launched" and carry no closing line on purpose.
     for (const c of cards) assert.equal(count(c, LINE), /Tour launched/.test(c) ? 0 : 1, c.replace(/<[^>]*>/g, ' ').slice(0, 200));
     const compact = html.split(/Also opened recently/i).slice(1).join('');
-    const rows = count(compact, />Opened [A-Z][a-z]{2} \d+ · \d+ reviews</g);
+    // Two shows with one title also print the theatre ("· 14 reviews · Richmond Theatre").
+    const rows = count(compact, />Opened [A-Z][a-z]{2} \d+ · \d+ reviews(?: · [^<]+)?</g);
     // The Broadway edition has no compact block in this week.
     if (edition === 'west-end') assert.ok(rows > 0, 'no compact rows rendered');
     assert.equal(count(html, LINE), cards.filter((c) => !/Tour launched/.test(c)).length + rows);

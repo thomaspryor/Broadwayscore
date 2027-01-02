@@ -276,17 +276,18 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
     return { ...localPaths };
   }
 
-  const extractOgImage = (html, baseUrl) => {
-    const m = (html && html.match(/property="og:image"\s+content="([^"]+)"/i))
-      || (html && html.match(/content="([^"]+)"\s+property="og:image"/i));
-    if (!m) return null;
-    const raw = m[1].replace(/&amp;/g, '&');
-    try { return new URL(raw, baseUrl || undefined).href; } catch { return null; }
-  };
+  // tour-art's reader copes with single quotes, attribute order and name="og:image", which a regex here did not.
+  const extractOgImage = (html, baseUrl) => require('./lib/tour-art').pageImageUrls(html, baseUrl || undefined)[0] || null;
 
   // Candidate source URLs, best-first.
   const sources = [];
   if (venueEntry && venueEntry.pageUrls) for (const url of venueEntry.pageUrls(show)) sources.push({ url, label: 'venue page' });
+  // The show's own page (BRO-10576): cheaper than the search below, and the only source for a one-house UK show outside the lists above.
+  const regionalVenues = require('./lib/regional-image-venues');
+  const official = regionalVenues.officialPageSource(show);
+  const sameUrl = official && sources.find(x => x.url === official.url);
+  if (sameUrl) Object.assign(sameUrl, official); // one fetch, with the official page's checks
+  else if (official) sources.push(official);
   // The search is paid, so it runs only when the direct page above gave no usable art (find is called by the loop).
   if (venueEntry && venueEntry.domain) sources.push({ label: 'venue page', find: async () => {
     try {
@@ -313,7 +314,8 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
         ? fs.readFileSync(src.archivePath, 'utf8')
         : await fetchPageWithFallback(src.url);
       const ogImage = src.extract ? src.extract(html, src.url, show) : extractOgImage(html, src.url);
-      if (venueEntry && venueEntry.namesShowOnly && !src.archivePath && !require('./lib/regional-image-venues').ogTitleNamesShow(html, show)) { console.log(`   ⚠ ${src.label} is not titled "${show.title}"`); continue; }
+      if (src.namesShow && !src.namesShow(html)) { console.log(`   ⚠ ${src.label} is not about this run of "${show.title}"`); continue; }
+      if (!src.namesShow && venueEntry && venueEntry.namesShowOnly && !src.archivePath && !require('./lib/regional-image-venues').ogTitleNamesShow(html, show)) { console.log(`   ⚠ ${src.label} is not titled "${show.title}"`); continue; }
       if (!ogImage) { console.log(`   ⚠ no og:image on ${src.label}`); continue; }
       console.log(`   Regional source (${src.label}): ${ogImage.slice(0, 90)}`);
       if (venueEntry && venueEntry.genericImage && venueEntry.genericImage.test(ogImage)) { console.log(`   ⚠ ${src.label} og:image is the venue's generic photo`); continue; }
@@ -325,6 +327,7 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
       // Same Gemini verification gate every other non-trusted source passes —
       // a venue SERP can land on a season-announcement page whose og:image is
       // another show's art or the venue logo. (ship-check P1)
+      if (src.confirm && !verifyCtx) { console.log(`   ⚠ ${src.label}: needs image verification, skipped`); continue; }
       if (verifyCtx) {
         try {
           const { verifyImage: verifyRegionalImage } = require('./lib/verify-image');
@@ -333,11 +336,12 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
             market: resolveMarketSlug(show.category, show.market),
             venue: show.venue,
           });
-          if (v && v.match === false) {
-            console.log(`   ✗ verification rejected ${src.label} image: ${(v.description || '').slice(0, 80)}`);
+          if ((v && v.match === false) || (src.confirm && !regionalVenues.artConfirmed(v))) {
+            console.log(`   ✗ verification rejected ${src.label} image: ${((v && v.description) || 'no verdict').slice(0, 80)}`);
             continue;
           }
         } catch (e) {
+          if (src.confirm) { console.log(`   ⚠ verification errored (${e.message.slice(0, 50)}), ${src.label} image not used`); continue; }
           console.log(`   ⚠ verification errored (${e.message.slice(0, 50)}) — accepting unverified`);
         }
       }

@@ -185,4 +185,4 @@ function productionPageQuery(show) {
   return `"${show.title}" "${show.venue}"`;
 }
 
-module.exports = { siteWideDescriptions, SKIP_HOSTS, isOwnPageUrl, productionPageQuery, venuePageUrls, pageNamesShow, extractVenueSynopsis, extractVenueEvidence };
+module.exports = { norm, pageHeadings, siteWideDescriptions, SKIP_HOSTS, isOwnPageUrl, productionPageQuery, venuePageUrls, pageNamesShow, extractVenueSynopsis, extractVenueEvidence };

@@ -113,15 +113,51 @@ function ogTitleNamesShow(html, show) {
 }
 
 /**
+ * True when a show's official page is about this run: a heading names the show (the same test the
+ * synopsis reader applies to officialUrl) and no heading carries another season's year ("Aladdin
+ * 2024" left up at the same address). A bare site root must lead with the title, because a
+ * theatre's home page also lists its shows in headings. Pure.
+ */
+function officialPageNamesShow(html, show, url) {
+  const { pageNamesShow, pageHeadings, norm } = require('./venue-page-synopsis');
+  if (!pageNamesShow(String(html || ''), show && show.title)) return false;
+  const heads = pageHeadings(String(html || ''));
+  const runYears = [show.previewsStartDate, show.openingDate, show.closingDate].map((d) => Number(String(d || '').slice(0, 4))).filter(Boolean);
+  const title = norm(show.title); // the same folding as the headings, apostrophes included
+  if (runYears.length) {
+    const ok = new Set([...runYears, ...(title.match(/\b20\d\d\b/g) || []).map(Number)]);
+    const lo = Math.min(...runYears), hi = Math.max(...runYears);
+    for (const y of heads.join(' ').match(/\b20\d\d\b/g) || []) if (!ok.has(Number(y)) && (y < lo || y > hi)) return false;
+  }
+  return !require('./full-size-poster').isSiteRoot(url) || heads.some((h) => h === title || h.startsWith(`${title} `));
+}
+
+/**
+ * The show's own page as a poster source, or null (BRO-10576: 46 open shows had no poster while their
+ * stored official page carried the art). atgtickets.com is a theatre owner's own show page here, though the
+ * synopsis reader skips it as a ticket seller. Pure.
+ */
+function officialPageSource(show) {
+  const url = show && typeof show.officialUrl === 'string' ? show.officialUrl.trim() : '';
+  if (!url || !(require('./venue-page-synopsis').isOwnPageUrl(url) || /^https:\/\/(?:www\.)?atgtickets\.com\//i.test(url))) return null;
+  return { url, label: 'official page', confirm: true, namesShow: (html) => officialPageNamesShow(html, show, url) };
+}
+
+/** True when verifyImage looked at the picture and said yes. It answers match:true on an outage or a missing key. Pure. */
+function artConfirmed(v) {
+  return Boolean(v && v.match === true && !require('./verify-image').isVerifierError(v));
+}
+
+/**
  * True when an off-West-End show should be sourced from its house's own page before the generic chain: the
- * house is listed above, TodayTix has no page for it, and it has no poster or thumbnail yet. Pure.
+ * house is listed above or the show has an official page, TodayTix has no page for it, and it has no poster or thumbnail yet. Pure.
  */
 function useHousePageFirst(show, { hasTodayTix = false } = {}) {
   if (!show || show.category !== 'off-west-end' || hasTodayTix) return false;
   const images = show.images || {};
   if (images.poster || images.thumbnail) return false;
   const venue = imageOnlyVenue(show.venue);
-  return Boolean(venue && venue.namesShowOnly);
+  return Boolean((venue && venue.namesShowOnly) || officialPageSource(show));
 }
 
-module.exports = { ogTitleNamesShow, useHousePageFirst, IMAGE_ONLY_VENUES, LISTING_SOURCES, imageOnlyVenue, listingSource, slug };
+module.exports = { officialPageNamesShow, officialPageSource, artConfirmed, ogTitleNamesShow, useHousePageFirst, IMAGE_ONLY_VENUES, LISTING_SOURCES, imageOnlyVenue, listingSource, slug };

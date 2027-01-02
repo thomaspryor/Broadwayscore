@@ -259,7 +259,10 @@ const BACKLOG_STALL_DAYS = 10;
  * so after each 12h cooldown they re-took the front slots and the older, easily
  * healed shows never got a turn (761 of 771 flagged rows had zero attempts).
  *
- * @param {Array<{id:string,sinceMs:number}>} flagged
+ * Within an attempt count, shows still running come before closed ones (BRO-10576): 37 open UK
+ * Christmas shows waited behind 305 closed rows, two to three days of batches, and most close Jan 3.
+ *
+ * @param {Array<{id:string,status?:string,sinceMs:number}>} flagged
  * @param {Map<string, object>|Object<string, object>} prevById ledger rows by id
  */
 function orderFlaggedForSelfHeal(flagged, prevById) {
@@ -275,6 +278,8 @@ function orderFlaggedForSelfHeal(flagged, prevById) {
   return [...(flagged || [])].sort((a, b) => {
     const byAttempts = attempts(a) - attempts(b);
     if (byAttempts) return byAttempts;
+    const byRunning = (a.status === 'closed') - (b.status === 'closed');
+    if (byRunning) return byRunning;
     if (attempts(a) === 0) {
       const fa = flaggedAt(a), fb = flaggedAt(b);
       if (fa !== fb) return fa < fb ? -1 : 1;
