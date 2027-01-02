@@ -300,14 +300,17 @@ function adjudicationStandsAgainstRating(data) {
 
 /**
  * Is this letter grade the outlet's own rating? A grade-printing outlet is believed unless its text prints a
- * different grade (EW multi-grade reviews and stale extractions); any other outlet needs its text to print the grade.
+ * different grade (multi-grade reviews and stale extractions). Page-read grades and grades from known
+ * letter-grade outlets are trusted when the text contains no conflicting grade.
  */
 function letterGradeCredible(data, grade) {
   const printed = printedLetterGrades(data);
   const g = normGrade(grade);
   if (printed.includes(g)) return true;
-  if (!LETTER_GRADE_OUTLETS.has(data.outletId)) return false;
-  return printed.length === 0;
+  if (printed.length) return false;
+  return PAGE_READ_SOURCES.has(data.originalScoreSource)
+    || LETTER_GRADE_OUTLETS.has(data.outletId)
+    || require('./score-parsers').LETTER_GRADE_OUTLETS.has(data.outletId);
 }
 
 function detectBandFromReviewFile(data) {

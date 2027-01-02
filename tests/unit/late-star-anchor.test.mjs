@@ -220,6 +220,19 @@ describe('needsLateStarReanchor agrees with the scorer (no paid re-score loop)',
     assert.deepEqual([r.band.floor, r.band.ceiling], [89, 94]);
   });
 
+  test('page-read and known outlet grades anchor unless text contradicts them', () => {
+    for (const originalScoreSource of ['page-rating-vote', 'manual-verified']) {
+      const d = letter({ originalScoreSource });
+      assert.deepEqual(needsLateStarReanchor(d)?.band, { fraction: -1, floor: 89, ceiling: 94 });
+      assert.equal(needsLateStarReanchor({ ...d, fullText: 'Grade: B' }), null);
+    }
+    for (const outletId of ['ew', 'culturesauce', 'jks-theatre-scene', 'gotham-playgoer', 'bobs-theater-blog']) {
+      const d = letter({ outletId });
+      assert.deepEqual(needsLateStarReanchor(d)?.band, { fraction: -1, floor: 89, ceiling: 94 });
+      assert.equal(needsLateStarReanchor({ ...d, fullText: 'Grade: B' }), null);
+    }
+  });
+
   test('every flagged record is one the scorer would anchor', () => {
     const scores = ['A', 'C-', 'B+', '4/5 stars', '1/5', '80%'];
     const sources = ['letter-grade', 'page-rating-vote', 'llm-gemini', 'timeout-svg-stars', 'wp-api-title', 'numeric-stars', undefined];
