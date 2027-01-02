@@ -33,13 +33,18 @@ for (const t of MORE_TOWNS) TOWNS.set(norm(t), norm(t));
 for (const [a, b] of [['newcastle upon tyne', 'newcastle'], ['stratford', 'stratford upon avon'], ['newcastle under lyme', 'newcastle under lyme']]) TOWNS.set(a, b);
 
 // House names that place a review on their own ("Three Musketeers, RSC"). "Theatre Royal" and "Grand" are in every town, so those need the town.
+// A venue stored as "House, Town" has a name other towns share (Corn Exchange, Lyric Theatre, King's Theatre), so the bare name proves nothing
+// unless it is listed here or is one of the venue's own aliases.
+const OWN_NAME = new Set(['curve', 'northern stage', 'live theatre', 'montgomery theatre']);
 const HOUSES = new Map();
 for (const v of TABLE.venues) {
   const m = TABLE.metros[v.metro];
   if (!m || m.country !== 'UK') continue;
   const said = [v.venue, ...(v.aliases || [])].map(norm).join(' | ');
   const town = [...TOWNS.keys()].filter((t) => ` ${said} `.includes(` ${t} `)).sort((a, b) => b.length - a.length)[0];
-  for (const a of [v.venue.split(',')[0], ...(v.aliases || [])].map(norm)) if (a.length >= 3 && a !== 'home' && !/^(?:palace|lyceum|opera house|unity|lyceum theatre|palace theatre|everyman)$/.test(a)) HOUSES.set(a, TOWNS.get(town) || norm(m.name));
+  const house = norm(v.venue.split(',')[0]);
+  const names = [...(v.venue.includes(',') && !OWN_NAME.has(house) ? [] : [house]), ...(v.aliases || []).map(norm)];
+  for (const a of names) if (a.length >= 3 && a !== 'home' && !/^(?:palace|lyceum|opera house|unity|lyceum theatre|palace theatre|everyman)$/.test(a)) HOUSES.set(a, TOWNS.get(town) || norm(m.name));
 }
 for (const [a, b] of [['rsc', 'stratford upon avon'], ['the other place', 'stratford upon avon'], ['ustinov', 'bath'], ['new vic', 'newcastle under lyme'], ['hull truck', 'hull'],
   ['watermill', 'newbury'], ['barn theatre', 'cirencester'], ['yvonne arnaud', 'guildford'], ['theatr clwyd', 'mold'], ['sherman theatre', 'cardiff'], ['storyhouse', 'chester'],
@@ -131,6 +136,8 @@ function findProductions(rows, { london = new Set() } = {}) {
 
 // "dr seuss how the grinch" ~ "dr seusss how the grinch", "mr popper s penguins" ~ "mr poppers penguins".
 const fold = (k) => noAnd(k).replace(/^(?:disney|dr seuss|agatha christie|roald dahl|charles dickens|matthew bourne) ?s* /, '').replace(/ s /g, 's ');
+/** One show under two spellings ("owain henry", "owain and henry"); for comparing with a tour or a stored decision. */
+const sameShow = (x, y) => fold(bare(x)) === fold(bare(y));
 function sameKey(x, y) {
   const a = fold(x);
   const b = fold(y);
@@ -165,7 +172,7 @@ function listedAs(g, shows) {
 function missingShows(rows, shows, { minOutlets = MIN_OUTLETS } = {}) {
   const all = findProductions(rows, { london: londonHouses(shows) });
   return all.filter((g) => g.outlets.length >= minOutlets && !listedAs(g, shows)).map((g) => {
-    const towns = [...new Set(all.filter((x) => x.key === g.key && Math.abs(time(x.first) - time(g.first)) <= 120 * DAY).map((x) => x.town))];
+    const towns = [...new Set(all.filter((x) => sameShow(x.key, g.key) && Math.abs(time(x.first) - time(g.first)) <= 120 * DAY).map((x) => x.town))];
     return { ...g, towns, entry: entryFor(g) };
   });
 }
@@ -181,4 +188,4 @@ function entryFor(g) {
   return null;
 }
 
-module.exports = { parseRow, findProductions, missingShows, listedAs, townIn, MIN_OUTLETS, WINDOW_DAYS };
+module.exports = { parseRow, findProductions, missingShows, listedAs, sameShow, townIn, MIN_OUTLETS, WINDOW_DAYS };

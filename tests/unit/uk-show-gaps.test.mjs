@@ -136,6 +136,26 @@ test('one show written two ways is one show: "&" lost in an address, an author i
   assert.deepEqual(t?.outlets.sort(), ['thereviewshub', 'thestage']);
 });
 
+test('a theatre name other towns share proves no town, and a town named beside it wins', () => {
+  const at = (h) => findProductions([row('whatsonstage', '2026-11-01', `Dracula review – ${h}`)])[0]?.town;
+  assert.equal(at('Corn Exchange, Cambridge'), 'cambridge');
+  assert.equal(at('King’s Theatre, Edinburgh'), 'edinburgh');
+  assert.equal(at('Lyric Theatre'), undefined, 'London and New York have one too');
+  assert.equal(at('Corn Exchange, Newbury'), 'newbury');
+  assert.equal(at('Curve'), 'leicester');
+});
+
+test('a tour or a decision written with "and" still covers the show when an outlet drops it', () => {
+  const towns = ['Norwich Theatre Royal', 'Lowry, Salford', 'Leeds Playhouse'];
+  const hub = towns.map((h, i) => row('thereviewshub', `2026-12-0${i + 1}`, `Owain & Henry – ${h}`, `hub${i}`));
+  const rows = [...hub, row('thestage', '2026-12-02', 'owain henry review norwich theatre royal'), row('whatsonstage', '2026-12-02', 'Owain & Henry review – Norwich Theatre Royal')];
+  const listed = (rs, dispositions) => buildPlan({ rows: rs, listings }, [PAGE], { ...RUN, dispositions }).shows.map((g) => g.key);
+  assert.deepEqual(listed(rows), [], 'the tour card has it');
+  const one = rows.filter((r) => /norwich/i.test(r.h));
+  assert.equal(listed(one).length, 1);
+  assert.deepEqual(listed(one, { 'owain and henry|norwich': { decision: 'not-added', decidedAt: '2026-12-30' } }), []);
+});
+
 test('the command files one card, and fails loudly when the Mail leads are missing', (t) => {
   const dir = makeTmpDir(t, 'uk-gaps-');
   const by = (o) => NIGHT_MUSIC.filter((r) => r.o === o).map((r) => ({ url: r.u, headline: r.h, publishDate: r.d }));

@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { norm } = require('./lib/venue-metro');
-const { missingShows, townIn } = require('./lib/uk-show-gaps');
+const { sameShow, missingShows, townIn } = require('./lib/uk-show-gaps');
 const { missingTours } = require('./lib/uk-tour-gaps');
 const { loadListings } = require('./uk-tour-gaps-weekly');
 const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
@@ -73,8 +73,8 @@ function buildPlan({ rows, listings, incomplete = [], leads = [] }, shows, { now
   const from = new Date(Date.parse(now) - (recentDays + 60) * DAY).toISOString().slice(0, 10);
   // Left to the tour card only when this theatre is a stop of a tour still on the road: an Aladdin tour is not every Aladdin.
   const tours = missingTours(rows, shows).filter((t) => t.last >= from);
-  const onTour = (g) => tours.some((t) => t.key === g.key && t.houses.some((h) => townIn(norm(h)) === g.town));
-  const decided = (g) => { const d = dispositions[keyOf(g)]; return !!d && (!d.decidedAt || g.first <= d.decidedAt); };
+  const onTour = (g) => tours.some((t) => sameShow(t.key, g.key) && t.houses.some((h) => townIn(norm(h)) === g.town));
+  const decided = (g) => Object.entries(dispositions).some(([k, d]) => { const [key, town] = k.split('|'); return town === g.town && sameShow(key, g.key) && (!d.decidedAt || g.first <= d.decidedAt); });
   const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows, { minOutlets: MIN_LISTED }).filter((g) => g.last >= since && !onTour(g) && !decided(g));
   return { ok: true, problems, week: isoWeek(now), shows: all.slice(0, maxNew), capped: all.slice(maxNew).map(keyOf) };
 }

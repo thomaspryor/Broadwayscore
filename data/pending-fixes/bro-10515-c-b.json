@@ -1,17 +1,16 @@
 {
   "issueNumber": "bro-10515-c-b",
-  "planId": "fe106ab4-9e44-4310-aaf8-fe1286c8295e",
+  "planId": "aa133b19-3412-4474-9fe8-e2b28a6419fc",
   "status": "pending",
-  "createdAt": "2027-01-02T02:40:43.509Z",
+  "createdAt": "2027-01-02T02:49:15.059Z",
   "afterPlan": "bro-10515-c",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Add 39 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 2 of 2)",
+    "summary": "Add 38 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 2 of 2)",
     "steps": [
-      "BRO-10515: add jack-and-the-beanstalk-carriageworks-leeds-regional-2026 (2 outlets)",
       "BRO-10515: add pinocchio-watermill-regional-2026 (2 outlets)",
       "BRO-10515: add the-wind-in-the-willows-hull-truck-regional-2026 (2 outlets)",
       "BRO-10515: add sleeping-beauty-corn-exchange-newbury-regional-2026 (2 outlets)",
@@ -28,36 +27,6 @@
     ],
     "riskLevel": "low",
     "actions": [
-      {
-        "type": "add-show",
-        "description": "BRO-10515: add jack-and-the-beanstalk-carriageworks-leeds-regional-2026 (2 outlets)",
-        "show": {
-          "id": "jack-and-the-beanstalk-carriageworks-leeds-regional-2026",
-          "slug": "jack-and-the-beanstalk-carriageworks-leeds-regional-2026",
-          "title": "Jack and the Beanstalk",
-          "venue": "Carriageworks Theatre, Leeds",
-          "openingDate": "2026-11-28",
-          "closingDate": "2027-01-03",
-          "status": "open",
-          "type": "play",
-          "isRevival": false,
-          "category": "regional",
-          "market": "regional",
-          "tags": [
-            "regional"
-          ],
-          "city": "leeds-uk",
-          "discoverySource": "uk-regional-census-backfill",
-          "provisional": true,
-          "openingDateSource": "census-review",
-          "closingDateSource": "two-source:web",
-          "evidenceUrls": [
-            "https://everything-theatre.co.uk/2026/11/review-jack-and-the-beanstalk-carriageworks-theatre-leeds/",
-            "https://www.thereviewshub.com/jack-and-the-beanstalk-carriageworks-theatre-leeds/"
-          ],
-          "statusSource": "Runs to 2027-01-03 per the run lines of the linked reviews and the announced dates (BRO-10515)"
-        }
-      },
       {
         "type": "add-show",
         "description": "BRO-10515: add pinocchio-watermill-regional-2026 (2 outlets)",

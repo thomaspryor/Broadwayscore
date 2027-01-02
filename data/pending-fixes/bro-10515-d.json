@@ -1,0 +1,111 @@
+{
+  "issueNumber": "bro-10515-d",
+  "planId": "2efb127a-5912-49f2-bceb-7dde274ef4bb",
+  "status": "pending",
+  "createdAt": "2027-01-02T02:50:00.459Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move four Jane Eyre reviews to the tour page they describe and drop a copy from the Southwark musical (BRO-10515)",
+    "steps": [
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page",
+      "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page",
+      "Second copy of the tour review, shown on the page of a different Jane Eyre (the Southwark musical); the copy with the address moves to the tour page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jane-eyre-rose-kingston-off-west-end-2026/thestage--holly-omahony.json",
+        "destPath": "jane-eyre-uk-tour-regional-2026/thestage--holly-omahony.json",
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jane-eyre-rose-kingston-off-west-end-2026/whatsonstage--anne-cox.json",
+        "destPath": "jane-eyre-uk-tour-regional-2026/whatsonstage--anne-cox.json",
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jane-eyre-rose-kingston-off-west-end-2026/theatrereviewsnorth--alan-hulme.json",
+        "destPath": "jane-eyre-uk-tour-regional-2026/theatrereviewsnorth--alan-hulme.json",
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jane-eyre-rose-kingston-off-west-end-2026/daily-mail--libby-purves.json",
+        "destPath": "jane-eyre-uk-tour-regional-2026/daily-mail--libby-purves.json",
+        "description": "Reviews the Mercury Colchester / Storyhouse Chester staging (Lily Dyble, Olivia Marcus), before the Rose Kingston stop; belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "jane-eyre-off-west-end-2026/whatsonstage--anne-cox.json",
+        "description": "Second copy of the tour review, shown on the page of a different Jane Eyre (the Southwark musical); the copy with the address moves to the tour page"
+      }
+    ]
+  }
+}

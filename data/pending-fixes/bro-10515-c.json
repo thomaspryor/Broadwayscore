@@ -1,14 +1,14 @@
 {
   "issueNumber": "bro-10515-c",
-  "planId": "82b108e5-7a80-4bfd-9120-94aa2493f10c",
+  "planId": "f7557b1d-558e-4be1-a09a-68757ad68255",
   "status": "pending",
-  "createdAt": "2027-01-02T02:40:43.509Z",
+  "createdAt": "2027-01-02T02:49:15.059Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Add 39 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 1 of 2)",
+    "summary": "Add 38 more UK shows outside London: two the weekly finder split in two, and those with two listed outlets plus others found by search (BRO-10515) (part 1 of 2)",
     "steps": [
       "BRO-10515: add owain-and-henry-wales-millennium-centre-regional-2026 (10 outlets)",
       "BRO-10515: add the-mirror-crackd-mill-at-sonning-regional-2026 (12 outlets)",
@@ -27,14 +27,14 @@
       "BRO-10515: add balloon-girl-sherman-regional-2026 (2 outlets)",
       "BRO-10515: add the-hollow-uk-tour-regional-2026 (3 outlets)",
       "BRO-10515: add faith-healer-lyric-belfast-regional-2026 (2 outlets)",
-      "BRO-10515: add the-gang-of-three-uk-tour-regional-2026 (3 outlets)",
       "BRO-10515: add a-tidy-boy-swansea-grand-regional-2026 (3 outlets)",
       "BRO-10515: add our-friends-in-the-north-the-thatcher-years-theatre-royal-newcastle-regional-2026 (2 outlets)",
       "BRO-10515: add the-glass-menagerie-mac-belfast-regional-2026 (2 outlets)",
       "BRO-10515: add christmas-carol-shakespeare-north-regional-2026 (2 outlets)",
       "BRO-10515: add jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026 (3 outlets)",
       "BRO-10515: add jack-and-the-beanstalk-theatre-royal-windsor-regional-2026 (2 outlets)",
-      "BRO-10515: add cinderella-a-fairytale-octagon-regional-2026 (2 outlets)"
+      "BRO-10515: add cinderella-a-fairytale-octagon-regional-2026 (2 outlets)",
+      "BRO-10515: add jack-and-the-beanstalk-carriageworks-leeds-regional-2026 (2 outlets)"
     ],
     "riskLevel": "low",
     "actions": [
@@ -597,38 +597,6 @@
       },
       {
         "type": "add-show",
-        "description": "BRO-10515: add the-gang-of-three-uk-tour-regional-2026 (3 outlets)",
-        "show": {
-          "id": "the-gang-of-three-uk-tour-regional-2026",
-          "slug": "the-gang-of-three-uk-tour-regional-2026",
-          "title": "The Gang of Three",
-          "venue": "Oxford Playhouse, Oxford (UK Tour)",
-          "openingDate": "2026-10-15",
-          "closingDate": "2026-11-21",
-          "status": "closed",
-          "type": "play",
-          "isRevival": false,
-          "category": "regional",
-          "market": "regional",
-          "tags": [
-            "regional",
-            "uk-tour"
-          ],
-          "city": "oxford-uk",
-          "discoverySource": "uk-regional-census-backfill",
-          "provisional": true,
-          "openingDateSource": "census-review",
-          "closingDateSource": "two-source:web",
-          "evidenceUrls": [
-            "https://www.britishtheatreguide.info/reviews/the-gang-of-thr-richmond-theatr-26122",
-            "https://www.thereviewshub.com/the-gang-of-three-oxford-playhouse/",
-            "https://www.londontheatre1.com/reviews/the-gang-of-three-richmond-theatre/"
-          ],
-          "statusSource": "Runs to 2026-11-21 per the run lines of the linked reviews and the announced dates (BRO-10515)"
-        }
-      },
-      {
-        "type": "add-show",
         "description": "BRO-10515: add a-tidy-boy-swansea-grand-regional-2026 (3 outlets)",
         "show": {
           "id": "a-tidy-boy-swansea-grand-regional-2026",
@@ -842,6 +810,36 @@
             "https://www.britishtheatreguide.info/reviews/cinderella-a-f-octagon-theatre-26253"
           ],
           "statusSource": "Runs to 2027-01-09 per the run lines of the linked reviews and the announced dates (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add jack-and-the-beanstalk-carriageworks-leeds-regional-2026 (2 outlets)",
+        "show": {
+          "id": "jack-and-the-beanstalk-carriageworks-leeds-regional-2026",
+          "slug": "jack-and-the-beanstalk-carriageworks-leeds-regional-2026",
+          "title": "Jack and the Beanstalk",
+          "venue": "Carriageworks Theatre, Leeds",
+          "openingDate": "2026-11-28",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "leeds-uk",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2026/11/review-jack-and-the-beanstalk-carriageworks-theatre-leeds/",
+            "https://www.thereviewshub.com/jack-and-the-beanstalk-carriageworks-theatre-leeds/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run lines of the linked reviews and the announced dates (BRO-10515)"
         }
       }
     ]
