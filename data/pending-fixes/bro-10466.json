@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10466",
   "planId": "b5b7a008-ec3c-47b0-9c33-56da3974456a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T15:12:45.968Z",
   "submitter": {
     "name": null,
@@ -232,5 +232,114 @@
         "description": "BRO-10466: inspected poster.jpg and thumbnail.jpg separately. The poster includes a red NEWS banner and article headline; the thumbnail is clean production art. Use that existing local clean image for the poster too, so pre-deploy checks do not reattach the news graphic. Official production: https://www.rsc.org.uk/middlemarch"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T03:01:15.556Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for company-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for she-loves-me-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for hedwig-and-the-angry-inch-new-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for godspell-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for la-cage-aux-folles-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for mel-brooks-young-frankenstein-hope-mill-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for peter-pan-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for ride-the-cyclone-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for ride-the-cyclone-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for london-road-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for sylvia-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for aladdin-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for the-little-mermaid-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for beauty-and-the-beast-off-broadway-2014"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for the-secret-garden-off-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for the-wind-in-the-willows-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for the-full-monty-uk-tour-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for alice-in-wonderland-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: workKey updated for alice-in-wonderland-off-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for alice-in-wonderland-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for middlemarch-rsc-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
