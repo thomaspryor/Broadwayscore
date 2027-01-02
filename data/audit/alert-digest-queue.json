@@ -1532,9 +1532,40 @@
     "queuedAt": "2027-01-02T04:07:28.151Z"
   },
   {
+    "conditionKey": "land:land/bro-10540-settled-reader-reports",
+    "title": "Landing blocked: resolve red on land/bro-10540-settled-reader-reports",
+    "description": "land.yml did not land land/bro-10540-settled-reader-reports: the resolve gate went red at 3d5997c644. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: land/bro-10540-settled-reader-reports tip is f22331ed0f (origin/land/bro-10540-settled-reader-reports), not the verified tip 3d5997c644 — a newer push superseded this landing; nothing pushed (attempts 0, 2.7s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53246589049",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10540-settled-reader-reports"
+      },
+      {
+        "name": "gate",
+        "value": "resolve"
+      },
+      {
+        "name": "tip",
+        "value": "3d5997c644f30b137b177570596f82211747b120"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53246589049"
+      }
+    ],
+    "queuedAt": "2027-01-02T04:50:02.637Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole [testCodeFailure]",
     "title": "Test red on main: possessives that are part of the title stay whole [testCodeFailure] (gap-audit-title-variants.test.mjs)",
-    "description": "tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10429-coded-spaces. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53245122593",
+    "description": "tests/unit/gap-audit-title-variants.test.mjs::possessives that are part of the title stay whole [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10540-settled-reader-reports. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53246589049",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1554,9 +1585,9 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53245122593"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53246589049"
       }
     ],
-    "queuedAt": "2027-01-02T04:47:50.686Z"
+    "queuedAt": "2027-01-02T04:50:02.799Z"
   }
 ]
