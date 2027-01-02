@@ -1,15 +1,11 @@
 {
   "_meta": {
-    "lastUpdated": "2027-01-02T10:07:11.366Z",
+    "lastUpdated": "2027-01-02T12:09:18.795Z",
     "source": "https://www.nytimes.com/spotlight/theater-critics-picks",
     "count": 563,
     "lastScrapeCount": 10,
     "backfill": "Union of all 66 committed versions (2026-04-16..2026-09-25) after the 403 outage emptied the list",
     "pageChecks": {
-      "https://www.nytimes.com/2015/12/03/arts/international/review-little-eyolf-the-homecoming-and-medea-on-london-stages.html": {
-        "checks": 2,
-        "lastCheckedAt": "2026-12-19T10:35:48.377Z"
-      },
       "https://www.nytimes.com/2026/05/29/theater/girls-girls-chance-chance-music-music-review-eisa-davis.html": {
         "checks": 2,
         "lastCheckedAt": "2026-12-20T10:44:10.814Z"
@@ -155,12 +151,21 @@
       },
       "https://www.nytimes.com/2025/10/07/theater/damn-yankees-show": {
         "checks": 0,
-        "fails": 2,
-        "lastFailedAt": "2027-01-01T15:27:40.242Z"
+        "fails": 3,
+        "lastFailedAt": "2027-01-02T12:09:19.143Z"
       },
       "https://www.nytimes.com/2027/01/01/arts/music/la-fanciulla-del-west-puccini-met-opera-review.html": {
         "checks": 1,
         "lastCheckedAt": "2027-01-02T10:07:11.369Z"
+      },
+      "https://www.nytimes.com/2003/08/01/movies/theater-review-a-feeling-you-re-not-on-sesame-street.html": {
+        "checks": 1,
+        "lastCheckedAt": "2027-01-02T12:09:19.143Z"
+      },
+      "https://www.nytimes.com/theater/slavas-snowshow-review-broadway": {
+        "checks": 0,
+        "fails": 1,
+        "lastFailedAt": "2027-01-02T12:09:19.143Z"
       }
     }
   },
