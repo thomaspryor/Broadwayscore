@@ -164,11 +164,11 @@ function countsAsReplyDraft({ siteThread = false, threaded = null, subject = '',
   return siteThread || /scorecard/i.test(subject) || /scorecard/i.test(ownWords(body));
 }
 
-/** The thread's newest real message is the owner's, or a reply is drafted (then the draft is the row). PURE. */
+/** The thread's newest sent or received message is the owner's. A draft is not an answer. PURE. */
 function threadSettled(messages) {
   const sent = messages.filter((m) => !(m.labelIds || []).includes('DRAFT'));
   const last = sent[sent.length - 1];
-  return sent.length < messages.length || !!(last && (last.labelIds || []).includes('SENT'));
+  return !!(last && (last.labelIds || []).includes('SENT'));
 }
 
 /** HTML to text that keeps line breaks (br, p, div, li, blockquote), so signatures and lists survive. PURE. */

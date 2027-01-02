@@ -146,7 +146,7 @@ async function refreshWaitingRows(last) {
   const tok = await accessToken(process.env, fetch);
   if (!tok.token) { log(`no Gmail access (${tok.reason}); waiting list not refreshed`); return; }
   const drafts = await readerDrafts(tok.token, ownerAddresses());
-  const settled = new Set();
+  const settled = new Set(drafts.map((d) => d.threadId)); // a listed draft is its own row
   for (const w of last.waiting) {
     const id = HANDOFF.threadIdOf(w.url);
     if (!id) continue;
@@ -154,17 +154,17 @@ async function refreshWaitingRows(last) {
     if (t && R.threadSettled(t.messages || [])) settled.add(id);
   }
   await HANDOFF.writeHandoff(HANDOFF.refreshWaiting(last, { drafts: draftRowsOf(drafts), settled }), { graphql, getTeam });
-  log(`waiting list refreshed: ${drafts.length} reply drafts, ${settled.size} emails answered since`);
+  log(`waiting list refreshed: ${drafts.length} reply drafts, ${last.waiting.filter((w) => settled.has(HANDOFF.threadIdOf(w.url))).length} emails answered since`);
 }
 
 /** Inbox threads from real people the owner has not answered (last 14 days). */
-async function inboxThreads(token) {
-  const r = await gget(token, `${API}/threads?maxResults=40&q=${encodeURIComponent('in:inbox newer_than:14d category:primary -from:broadwayscorecard.com')}`);
+async function inboxThreads(token, draftedIds = new Set()) {
+  const r = await gget(token, `${API}/threads?maxResults=100&q=${encodeURIComponent('in:inbox newer_than:14d category:primary -from:broadwayscorecard.com')}`);
   if (r.nextPageToken) stats.capped.push('inbox threads');
   const out = [];
   for (const t0 of r.threads || []) {
     const t = await gget(token, `${API}/threads/${t0.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`);
-    const msgs = t.messages || [];
+    const msgs = (t.messages || []).filter((m) => !(m.labelIds || []).includes('DRAFT'));
     if (!msgs.length) continue;
     const last = msgs[msgs.length - 1];
     const firstIn = msgs.find((m) => !(m.labelIds || []).includes('SENT')) || msgs[0];
@@ -175,7 +175,7 @@ async function inboxThreads(token) {
       snippet: last.snippet || '',
       lastAt: Number(last.internalDate || 0),
       ownerReplied: (last.labelIds || []).includes('SENT'),
-      hasDraft: msgs.some((m) => (m.labelIds || []).includes('DRAFT')),
+      hasDraft: draftedIds.has(t0.id), // only a draft the digest lists; an abandoned one must not hide the email
       automated: R.isAutomated(header(firstIn, 'From')),
     });
   }
@@ -392,7 +392,7 @@ async function main() {
   // The unanswered-mail check is a bonus: if Gmail refuses it, the email review still runs and the note says so.
   let threads = [];
   let inboxChecked = true;
-  try { threads = await inboxThreads(tok.token); } catch (err) {
+  try { threads = await inboxThreads(tok.token, new Set(drafts.map((d) => d.threadId))); } catch (err) {
     inboxChecked = false;
     const m = String((err && err.message) || '');
     log(`inbox threads not read: ${/^gmail \d+ [\w.:]+(?: [A-Za-z_]+)*$/.test(m) ? m : (err && err.name) || 'error'}`);

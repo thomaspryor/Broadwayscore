@@ -271,5 +271,5 @@ test('a later wake picks up new drafts and drops answered emails, keeping the fi
   assert.ok(H.fromDocContent(H.toDocContent(next)));
   assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }]), false);
   assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['SENT'] }]), true);
-  assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['DRAFT'] }]), true);
+  assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['DRAFT'] }]), false);
 });
