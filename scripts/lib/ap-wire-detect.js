@@ -35,4 +35,23 @@ function detectAPContent(fullText, url = null) {
   return false;
 }
 
-module.exports = { detectAPContent, AP_WIRE_URL, AP_STRONG_SIGNALS };
+const MIN_REVIEW_CHARS = 1000;
+const MAX_OVERLAP = 0.1; // two separate reviews of a show read under 0.03 here; an AP copy reads 0.48 and up
+
+/**
+ * BRO-10429: the "this is AP's text" mark was set from the text stored at the time. When the collector later saves the
+ * outlet's own review over that text, nothing looked at the mark again and the real review stayed hidden. True when the
+ * stored text is a full review that is neither AP copy nor a copy of the file the mark points at.
+ * @param {object} data the marked record
+ * @param {string|null} primaryText text of data.syndicatedPrimaryFile; null when unreadable (the mark then stays)
+ */
+function isStaleApMark(data, primaryText) {
+  if (!data || data.isSyndicatedDuplicate !== true || data._apContentDetected !== true) return false;
+  const text = String(data.fullText || '');
+  if (text.length < MIN_REVIEW_CHARS || detectAPContent(text, data.url)) return false;
+  const { sixWordRuns, runOverlap } = require('./same-text-across-outlets');
+  const overlap = runOverlap(sixWordRuns(text), sixWordRuns(primaryText));
+  return overlap !== null && overlap < MAX_OVERLAP;
+}
+
+module.exports = { detectAPContent, isStaleApMark, AP_WIRE_URL, AP_STRONG_SIGNALS };

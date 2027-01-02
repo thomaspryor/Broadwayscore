@@ -26,3 +26,21 @@ test('real WSJ URLs and ordinary text are not AP', () => {
 test('existing byline signal still fires', () => {
   assert.equal(detectAPContent('By Mark Kennedy, AP\n' + BODY), true);
 });
+
+// BRO-10429: three real reviews stayed hidden as "AP copy" after the collector replaced the AP text with the outlet's own.
+const { isStaleApMark } = require('../../scripts/lib/ap-wire-detect.js');
+const words = (seed) => Array.from({ length: 300 }, (_, i) => `${seed}${(i * 7) % 113}x${i}`).join(' ');
+const AP_TEXT = `NEW YORK (AP) ${words('wire')}`;
+const marked = (over) => ({ outletId: 'queerty', isSyndicatedDuplicate: true, _apContentDetected: true, url: 'https://example.com/r', fullText: words('own'), ...over });
+
+test('an AP mark is stale once the file holds the outlet\'s own review', () => {
+  assert.equal(isStaleApMark(marked(), AP_TEXT), true);
+});
+
+test('an AP mark stays on a real copy, a stub, an AP byline, or an unreadable primary', () => {
+  assert.equal(isStaleApMark(marked({ fullText: AP_TEXT.slice(20) }), AP_TEXT), false, 'copy without the dateline');
+  assert.equal(isStaleApMark(marked({ fullText: 'Short blurb.' }), AP_TEXT), false, 'stub');
+  assert.equal(isStaleApMark(marked({ fullText: `By Mark Kennedy, AP\n${words('own')}` }), AP_TEXT), false, 'AP byline');
+  assert.equal(isStaleApMark(marked(), null), false, 'no primary to compare with');
+  assert.equal(isStaleApMark(marked({ _apContentDetected: undefined }), AP_TEXT), false, 'marked for another reason');
+});

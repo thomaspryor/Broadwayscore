@@ -69,7 +69,7 @@ for (const [critic, config] of Object.entries(KNOWN_SYNDICATION)) {
 // --- AP wire syndication signals ---
 // STRICT: requires strong signals that this IS an AP article, not just quoting one.
 // AP wire detection (signals, partner-site AP ids): scripts/lib/ap-wire-detect.js
-const { detectAPContent } = require('./lib/ap-wire-detect');
+const { detectAPContent, isStaleApMark } = require('./lib/ap-wire-detect');
 
 // Outlet tier lookup — reads from outlet-registry.json (source of truth)
 const { getTier } = require('./lib/outlet-tiers');
@@ -443,6 +443,10 @@ console.log(`Round-up pages filed as a review: ${roundupPages}`);
 // --- AP content scan (catches misattributed AP wire stories) ---
 console.log('\n--- AP Content Scan ---');
 let apFlagged = 0;
+let apMarksCleared = 0;
+function readPrimaryText(ref) {
+  try { return JSON.parse(fs.readFileSync(path.join(REVIEW_TEXTS_DIR, ref), 'utf8')).fullText || null; } catch { return null; }
+}
 const apWithoutPrimary = [];
 function isLiveApPrimary(showDir, f) {
   try {
@@ -466,6 +470,19 @@ for (const showId of showDirs) {
     const filePath = path.join(showDir, file);
     try {
       const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (data._apContentDetected === true && isStaleApMark(data, readPrimaryText(data.syndicatedPrimaryFile))) {
+        console.log(`  AP mark is stale (the outlet's own review is stored now): ${showId}/${file}`);
+        apMarksCleared++;
+        if (!DRY_RUN) {
+          if (shouldSkipLockedEnrichment(data).skip) { lockedSkipCount++; continue; }
+          // false/null, not delete: the write guard puts back any key a write leaves out.
+          Object.assign(data, { isSyndicatedDuplicate: false, syndicatedPrimaryFile: null, _apContentDetected: false });
+          const r = safeWriteReview(filePath, data);
+          if (r.lockedSkipped) lockedSkipCount++;
+          filesWritten++;
+        }
+        continue;
+      }
       if (data.isSyndicatedDuplicate || data.duplicateOf || data.crossOutletDuplicate) continue;
       if (data.wrongShow || data.wrongProduction) continue;
 
@@ -511,7 +528,7 @@ for (const showId of showDirs) {
     } catch { /* skip corrupt files */ }
   }
 }
-console.log(`AP content detected in ${apFlagged} non-AP files`);
+console.log(`AP content detected in ${apFlagged} non-AP files; ${apMarksCleared} stale AP mark(s) cleared`);
 if (apWithoutPrimary.length) {
   console.log(`  ${apWithoutPrimary.length} AP cop${apWithoutPrimary.length === 1 ? 'y has' : 'ies have'} no live ap-- row on its show (excluded; file the AP review under the show to bring AP's verdict back):`);
   for (const f of apWithoutPrimary) console.log(`    - ${f}`);
