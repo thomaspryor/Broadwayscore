@@ -99,6 +99,13 @@ test('the file whose text was read from its own page owns it, in any order, and 
     ]);
     assert.equal(owners.get('F'), 'theatermania--david-gordon.json');
   }
+  // The first refetch, before any pointer was ever set, leaves the same proof.
+  const first = { outletId: 'theatermania' };
+  applyCrossOutletSkip(first, 'deadline--greg-evans.json', { outletId: 'deadline' }, { forcedRefetch: true, hostMatches: true });
+  assert.equal(first.duplicateClearReason, own.duplicateClearReason);
+  // A forum repost is on its own site too, and still never owns a real outlet's text (BRO-8206).
+  const forum = { file: 'a-forum.json', fingerprint: 'F', url: 'https://www.talkinbroadway.com/allthatchat_new/d.php?id=1', duplicateClearReason: own.duplicateClearReason };
+  assert.equal(pickFingerprintOwners([forum, { file: 'b.json', fingerprint: 'F' }]).get('F'), 'b.json');
   // A file that is itself a duplicate never owns, whatever its note says.
   assert.equal(pickFingerprintOwners([{ file: 'a.json', fingerprint: 'F' }, { file: 'b.json', fingerprint: 'F', duplicateOf: 'a.json', duplicateClearReason: own.duplicateClearReason }]).get('F'), 'a.json');
 });

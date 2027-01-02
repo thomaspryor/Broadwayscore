@@ -132,10 +132,10 @@ const CROSS_OUTLET_CLEAR_PREFIX = 'forced refetch from own domain;';
  */
 function applyCrossOutletSkip(data, sibling, siblingData, { forcedRefetch, hostMatches }) {
   if (!skipCrossOutletSelfDemote({ forcedRefetch, outletId: data.outletId, siblingOutletId: siblingData && siblingData.outletId, hostMatches })) return false;
-  if (data.duplicateTextOf === sibling) {
-    delete data.duplicateTextOf;
-    if (!data.duplicateOf) data.duplicateClearReason = `${CROSS_OUTLET_CLEAR_PREFIX} ${sibling} is another outlet holding this text (BRO-5254)`;
-  }
+  // The note is also how the weekly clean-up knows who owns the text (fingerprint-owner.js), so a first refetch that
+  // never carried the pointer writes it too (BRO-9183).
+  if (!data.duplicateOf && (!data.duplicateTextOf || data.duplicateTextOf === sibling)) data.duplicateClearReason = `${CROSS_OUTLET_CLEAR_PREFIX} ${sibling} is another outlet holding this text (BRO-5254)`;
+  if (data.duplicateTextOf === sibling) delete data.duplicateTextOf;
   return true;
 }
 

@@ -32,7 +32,7 @@ const { CROSS_OUTLET_CLEAR_PREFIX } = require('./review-filter');
  * @returns {Map<string,string>} fingerprint -> owner file
  */
 function pickFingerprintOwners(entries) {
-  const readFromOwnPage = e => !e.duplicateOf && String(e.duplicateClearReason || '').startsWith(CROSS_OUTLET_CLEAR_PREFIX);
+  const readFromOwnPage = e => !e.duplicateOf && !isForumThreadUrl(e.url) && String(e.duplicateClearReason || '').startsWith(CROSS_OUTLET_CLEAR_PREFIX);
   const rank = e => (readFromOwnPage(e) ? -8 : 0) + (e.duplicateOf ? 4 : 0) + (isForumThreadUrl(e.url) ? 2 : 0) + (e.duplicateTextOf ? 1 : 0);
   const best = new Map();
   for (const e of entries) {
