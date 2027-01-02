@@ -472,9 +472,9 @@ for (const showId of showDirs) {
       const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       if (data._apContentDetected === true && isStaleApMark(data, readPrimaryText(data.syndicatedPrimaryFile))) {
         console.log(`  AP mark is stale (the outlet's own review is stored now): ${showId}/${file}`);
+        if (shouldSkipLockedEnrichment(data).skip) { lockedSkipCount++; continue; }
         apMarksCleared++;
         if (!DRY_RUN) {
-          if (shouldSkipLockedEnrichment(data).skip) { lockedSkipCount++; continue; }
           // false/null, not delete: the write guard puts back any key a write leaves out.
           Object.assign(data, { isSyndicatedDuplicate: false, syndicatedPrimaryFile: null, _apContentDetected: false });
           const r = safeWriteReview(filePath, data);
