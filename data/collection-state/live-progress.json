@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2027-01-02T07:18:17.601Z",
-  "processed": 5,
+  "updatedAt": "2027-01-02T07:35:11.740Z",
+  "processed": 9,
   "failed": 2,
-  "successRate": "71.4%",
+  "successRate": "81.8%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 4,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 2,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 1
+    "archive": 2
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2027-01-02T07:34:22.024Z",
+      "event": "bb-session",
+      "session": "84df1a6d",
+      "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/"
+    }
+  ]
 }

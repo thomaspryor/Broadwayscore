@@ -4,7 +4,11 @@
     "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
     "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
     "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-wiz-2024/ew--lester-fabian-brathwaite.json",
+    "water-for-elephants-2024/deadline--greg-evans.json",
+    "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
+    "amazing-grace-2015/huffpost--steven-suskin.json"
   ],
   "failed": [
     "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
@@ -14,10 +18,15 @@
   "tierBreakdown": {
     "playwright": [
       "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
-      "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json"
+      "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
+      "all-my-sons-2019/dctheatrescene--jonathan-mandell.json",
+      "amazing-grace-2015/huffpost--steven-suskin.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/water-for-elephants-2024/deadline--greg-evans.json",
+      "water-for-elephants-2024/deadline--greg-evans.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
@@ -27,10 +36,18 @@
     "brightdata": [],
     "archiveToday": [],
     "archive": [
-      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json"
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-wiz-2024/ew--lester-fabian-brathwaite.json"
     ]
   },
   "startTime": "2027-01-02T07:12:48.897Z",
-  "lastProcessed": "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-  "log": []
+  "lastProcessed": "amazing-grace-2015/huffpost--steven-suskin.json",
+  "log": [
+    {
+      "t": "2027-01-02T07:34:22.024Z",
+      "event": "bb-session",
+      "session": "84df1a6d",
+      "url": "https://deadline.com/2024/03/water-for-elephants-broadway-review-1235863179/"
+    }
+  ]
 }
