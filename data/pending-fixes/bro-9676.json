@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9676",
   "planId": "38a7cdcf-8217-4ed4-b863-28ab378a3dbf",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T01:40:56.731Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "an-enemy-of-the-people-2012/theatermania--david-gordon.json: showScoreExcerpt"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T02:06:31.845Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-enemy-of-the-people-2012/theatermania--david-gordon.json publishDate: \"March 18th, 2024\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-enemy-of-the-people-2012/theatermania--david-gordon.json showScoreExcerpt: [sha256 matched] -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
