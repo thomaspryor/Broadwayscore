@@ -619,6 +619,26 @@ function extractLaVoceBody(html) {
   return text.length >= 300 ? text : null;
 }
 
+/**
+ * BRO-10468: late Dec 2026 La Voce stopped putting articleBody in its JSON-LD, so every new review was filed with no text.
+ * The body has no class of its own but sits between two fixed marks: the reading-time line and the subscribe box (or the
+ * share bar on pages without one). Both must be there, else null. Captions and ad slots go; paragraphs stay, because the
+ * multi-show splitter reads the heading and star lines.
+ */
+function extractLaVoceMarkup(html) {
+  const h = String(html || '');
+  const start = h.search(/class="[^"]*\bjeg_meta_reading_time\b/);
+  if (start === -1) return null;
+  const rest = h.slice(start);
+  const end = rest.search(/<aside\b[^>]*class="[^"]*\bvny-sub-box\b|<div\b[^>]*class="[^"]*\bjeg_share_button\b/);
+  if (end === -1) return null;
+  const body = rest.slice(rest.indexOf('>') + 1, end)
+    .replace(/<(figure|noscript|aside|iframe)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/^[\s\S]{0,300}?min(?:ute)?s? read/i, '');
+  const text = stripHtmlKeepParagraphs(body);
+  return text.length >= 300 ? text : null;
+}
+
 // L&SA signs every review with a trailing "--David Barbour" sign-off. Its
 // <meta name="author"> is the publisher ("PLASA Media Inc - Lighting & Sound
 // America"), so a meta-first byline extractor mis-attributes every L&SA review
@@ -1613,12 +1633,12 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
   }
 
   // La Voce di New York: no stable DOM wrapper across templates; pull the
-  // JSON-LD articleBody instead (see extractLaVoceBody above). Returns null
+  // JSON-LD articleBody instead (see extractLaVoceBody above), else the marked span (extractLaVoceMarkup). Returns null
   // explicitly on failure — same reasoning as Stage/Times below: falling
   // through to the generic <article>/<main> patterns risks saving page
   // chrome or a related-post card as a plausible 300+ char "body".
   if (host.includes('lavocedinewyork.com')) {
-    return extractLaVoceBody(html);
+    return extractLaVoceBody(html) || extractLaVoceMarkup(html);
   }
 
   // NY Sun (Next.js): the server HTML renders the article as a "Loading

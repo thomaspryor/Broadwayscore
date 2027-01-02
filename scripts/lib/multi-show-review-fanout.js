@@ -1018,7 +1018,9 @@ function headerSections(text, shows, ownShowId, publishDate) {
     }
   }
   // BRO-10468: billing-line headings (Adrian Dimanlig, La Voce di New York).
-  if (heads.length < 2) {
+  // Also over listing headings they cover: a listing heading cannot read "2:22 A Ghost Story" or "School Girls; Or, ..."
+  // whole, nor a title ending in "!", and dropped those sections.
+  if (heads.length < 2 || (!bylined && heads.every((h) => h.listing) && lines.length >= heads.length)) {
     if (lines.length >= 2 && heads.every((h) => lines.some((l) => h.at >= l.at - 5 && h.at <= l.end))) {
       const spans = runLineSpans(text, lines);
       heads = lines.map((l, i) => ({ at: l.at, end: l.end, start: spans[i].start, stop: spans[i].end, title: l.title, tail: l.tail, listing: false, runLine: true }));

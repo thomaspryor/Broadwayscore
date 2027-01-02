@@ -54,6 +54,14 @@ test('a column with billing lines is cut into one section per show, the byline n
   assert.ok(plan.ownSection.sectionText.includes('Duarte') && !plan.ownSection.sectionText.includes('Brandt'));
 });
 
+test('a title with a mark or a digit in front still gets its section', () => {
+  const late = show('6-40-a-night-train-off-broadway-2026', '6:40 - A Night Train', 'Annex Theater', ['Sid Farrow']);
+  const text = `Three shows this week.\n\nCake Heist! . Through January 2, 2027 at the Dockside Playhouse ( 15 Pier Street)\n\n${fill('Duarte')}\n\nThe Polite Mole . Through January 3 at The Dockside Playhouse ( 15 Pier Street)\n\n${fill('Brandt')}\n\n6:40 A Night Train . Through January 17, 2027 at the Annex Theater ( 9 Side Street)\n\n${fill('Farrow')}`;
+  const plan = planMultiShowFanout({ showId: MOLE.id, url: 'https://x.test/b', publishDate: '2026-12-20', fullText: text, isMultiShowReview: true }, [...SHOWS, late], { ownShowId: MOLE.id });
+  assert.deepEqual(plan.otherSections.map((s) => s.showId).sort(), [late.id, CAKE.id].sort());
+  assert.ok(!plan.ownSection.sectionText.includes('6:40'), 'the next title stays out of this section');
+});
+
 const JOINT_URL = 'https://mag.test/2026/12/cake-heist-the-polite-mole-theater-reviews';
 // The two shows are discussed in turn, paragraph by paragraph: nothing to cut at.
 const JOINT = Array.from({ length: 8 }, (_, i) => (i % 2
