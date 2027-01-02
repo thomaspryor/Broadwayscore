@@ -120,6 +120,8 @@ test('an article past the recent window is filed when its slice comes round, and
   assert.equal(sweepRecentJointArticles({ ...opts, olderSlice: (mine + 1) % OLDER_SLICES }).checked, 0);
   assert.deepEqual(sweepRecentJointArticles({ ...opts, olderSlice: mine }).filed.map((f) => f.to), [MOLE.id]);
   assert.equal(sweepRecentJointArticles({ ...opts, olderSlice: mine }).filed.length, 0);
+  const undated = corpus(t, [jointRecord({ publishDate: null })]);
+  assert.equal(sweepRecentJointArticles({ ...opts, reviewTextsDir: undated, olderSlice: mine }).checked, 0, 'no date, no way to tell the run');
   const met = new Set(Array.from({ length: OLDER_SLICES }, (_, d) => sliceForRun(Date.parse('2027-01-02T04:30Z') + d * 86400000)));
   assert.equal(met.size, OLDER_SLICES);
 });

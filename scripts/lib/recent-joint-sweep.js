@@ -57,7 +57,7 @@ function sweepRecentJointArticles({ reviewTextsDir, shows, nowMs = Date.now(), d
         try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
         if (!d || !d.url || d.multiShowSplitProcessed || typeof d.fullText !== 'string') continue;
         const ms = toDateMs(d.publishDate);
-        if (!(ms >= from && ms < to) || seen.has(urlKey(d.url))) continue;
+        if (!(ms && ms >= from && ms < to) || seen.has(urlKey(d.url))) continue;
         // An address can name no show at all ("three-off-broadway-plays-to-consider"): billing lines inside say as much.
         if (!showsNamedByAddress(d, candidates, show.id, ms).named.length && findRunLineHeadings(d.fullText).length < 2) continue;
         checked++;
