@@ -13,6 +13,7 @@ test('BRO-10399: a "where" question never names the place, and a venue is not sa
   assert.equal(labelRepeatsVenue('at BAM Harvey Theater', 'BAM Harvey Theater'), true);
   assert.equal(labelRepeatsVenue('at the Royal Opera House', 'Linbury Theatre'), false);
   assert.equal(labelRepeatsVenue('in London', 'London Palladium'), false);
+  assert.equal(labelRepeatsVenue('at the Met', 'Metropolitan Opera House'), false);
 });
 
 test('market and catalogue markers are not genres', () => {
