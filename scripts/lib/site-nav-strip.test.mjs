@@ -110,3 +110,23 @@ test('BRO-9650: Variety mega-menu prefix and podcast footer are cut, the review 
   const prose = `Variety is the spice of this revival.\n${PROSE}`;
   assert.equal(stripSiteChrome(prose), prose);
 });
+
+// BRO-10558: Seascape 2005, The Caine Mutiny Court-Martial 2006 and La Bohème 2002 were refused as "not a review"
+// because of the old nytimes.com page text stuck to both ends.
+const NYT_NOTICE = 'Why does this page look this way?\n\nIt appears that your Web browser has disabled JavaScript, or does not support JavaScript. '
+  + "You are welcome to use the page as is or, for the best experience, upgrade your browser. You may also try our new Today's Paper feature, "
+  + "a listing of all the headlines in today's New York Times.\n\n";
+const NYT_REVIEW = Array.from({ length: 12 }, (_, i) => `In scene ${i + 1} the company sings well and the act moves quickly, though the book sags in places.\n\n`).join('') + 'It ends where it began, happily.';
+const NYT_TEASERS = '\n\nRoom for Debate asks whether shorefront homeowners should have to open their land to all comers.\n\nNew York City’s top public schools must become more diverse.';
+
+test('old nytimes.com notice and Opinion teasers go, the review stays whole', () => {
+  assert.equal(stripSiteChrome(NYT_NOTICE + NYT_REVIEW + NYT_TEASERS), NYT_REVIEW);
+  assert.equal(stripTrailingJunk(NYT_NOTICE + NYT_REVIEW + NYT_TEASERS), NYT_REVIEW);
+});
+
+test('a review that mentions a teaser line in its prose, or goes on after it, is untouched', () => {
+  const inline = `${NYT_REVIEW} As the forum Room for Debate asks, who owns the beach?`;
+  assert.equal(stripSiteChrome(inline), inline);
+  const goesOn = `${NYT_REVIEW}\n\nRoom for Debate asks who owns the beach.\n\n${'The last act answers it at length. '.repeat(12)}`.trim();
+  assert.equal(stripSiteChrome(goesOn), goesOn);
+});

@@ -265,6 +265,22 @@ const TRAILING_JUNK_PATTERNS = [
   /\s*Frequently asked questions\s*Where is[\s\S]*$/is,
 ];
 
+const NYT_OPINION_TEASER_OPENERS = [
+  'Room for Debate asks', 'In Room for Debate:', 'New York City[\'’]s top public schools must become',
+  'Billions of dollars have poured into the continent', 'We are all impatient to see an end to the fighting in Libya',
+  'Why do physicists have to be so churlish', 'Connect with The New York Times on Facebook\\.',
+  'Bringing back the Deutsche mark', 'Even though we rarely ask outright [“"\']what are you thankful for',
+  'The success of two recent films should put to rest', 'Israel[\'’]s eviction of Palestinians in Sheik Jarrah',
+  'The loss of native vegetation across the United States', 'A novel, nonprofit supermarket sets up shop',
+  'If we are the [“"]authors[”"] of our dreams', 'How a man with a gun convinced Virginia',
+  'How spending and tax expenditures can be reduced', 'When we can sequence 20,000 genes',
+  'Would basketball be a better game with less dunking', 'At Davos, some still want governments',
+  'An Alabama case shows why federal enforcement', 'Ramesh Ponnuru and Yuval Levin on why',
+  'Richard White on why high-speed rail',
+];
+// Every paragraph after the opener must be a one-liner too, so prose that quotes one of these is never cut.
+const NYT_OPINION_TEASER_TAIL_RE = new RegExp(`\\n\\s*\\n(?:${NYT_OPINION_TEASER_OPENERS.join('|')})[^\\n]{0,220}(?:\\n\\s*\\n[^\\n]{1,260}){0,3}\\s*$`);
+
 // Site footers that follow the article on one outlet (BRO-5859). Also in
 // HIGH_CONFIDENCE_JUNK_PATTERNS; stripSiteChrome applies only these.
 const SITE_FOOTER_PATTERNS = [
@@ -272,6 +288,9 @@ const SITE_FOOTER_PATTERNS = [
   /\s*Share on Facebook\s+(?:𝕏\s+)?Share on X[\s\S]*SUPPORT STAGE & CINEMA\s+DONATE\s*$/i,
   // variety.com page footer after the article (BRO-9650)
   /\s*A Variety and iHeartRadio Podcast\s+Variety The Business of Entertainment\s*$/,
+  // nytimes.com Opinion teasers saved under 2002-2013 reviews (BRO-10558): one to four one-line paragraphs about the day
+  // the page was saved (Libya, school budgets). Each opener below ends reviews of two or more unrelated shows.
+  NYT_OPINION_TEASER_TAIL_RE,
 ];
 
 // High-confidence patterns — definitively junk, bypass back-half guard.
@@ -305,6 +324,9 @@ const HIGH_CONFIDENCE_JUNK_PATTERNS = [
 // begins, so only the menu goes. Stage and Cinema's menu is one flat line
 // ("Home Contact Us Areas We Cover Categories ... Technology Virtual").
 const LEADING_SITE_NAV_PATTERNS = [
+  // nytimes.com notice shown without JavaScript, on saved 2005-2006 review pages (BRO-10558): the scoring models read
+  // it as an error page and refused the whole review.
+  /^Why does this page look this way\?\s+It appears that your Web browser has disabled JavaScript[\s\S]{0,420}?headlines in today['’]s New York Times\.\s*/,
   /^Home Contact Us Areas We Cover Categories\b[\s\S]{0,800}?\bTechnology\s+Virtual\s+/,
   // Breadcrumb trail: "Home » Reviews » ", "Home / Reviews / ", "Home › London Theatre Tickets › "
   /^Home\s*([»›\/])\s*(?:[A-Z][\w&'’. -]{0,40}?\s*\1\s*){1,6}/,
