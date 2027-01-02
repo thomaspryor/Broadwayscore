@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-d",
   "planId": "3772d572-f514-47eb-8e5c-13fac53768de",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g-c",
   "submitter": {
@@ -231,5 +231,142 @@
         "description": "linda-vista-2019/njcom--unknown.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T00:11:40.666Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://1minutecritic.com/john-krasinski-angry-alan-off-broadway-review/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://1minutecritic.com/john-krasinski-angry-alan-off-broadway-review/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json isNonReview: true -> false",
+      "reviewUrl": "https://1minutecritic.com/john-krasinski-angry-alan-off-broadway-review/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://www.thereviewshub.com/austens-women-lady-susan-york-theatre-royal-studio/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thereviewshub.com/austens-women-lady-susan-york-theatre-royal-studio/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json isNonReview: true -> false",
+      "reviewUrl": "https://www.thereviewshub.com/austens-women-lady-susan-york-theatre-royal-studio/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-big-things-west-end-2023/daily-mail--veronica-lee.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-big-things-west-end-2023/daily-mail--veronica-lee.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.dailymail.co.uk/tvshowbiz/article-12520033/Can-Scribbler-Scarborough-84-reach-century-PATRICK-MARMION-reviews-Constant-Companions.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-miser-west-end-2017/standard--fiona-mountford.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-miser-west-end-2017/standard--fiona-mountford.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.standard.co.uk/culture/theatre/the-miser-theatre-review-pumped-up-moliere-will-leave-you-wanting-a-lie-down-a3680271.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "it-walks-around-the-house-at-night-off-west-end-2026/thestage--sam-marlowe.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "it-walks-around-the-house-at-night-off-west-end-2026/thestage--sam-marlowe.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thestage.co.uk/reviews/it-walks-around-the-house-at-night-review-southwark-playhouse-borough-london-thickskin"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-2012/philadelphia-inquirer--howard-shapiro.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-2012/philadelphia-inquirer--howard-shapiro.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://articles.philly.com/2012-03-22/news/31225410_1_scene-jesus-christ-superstar-lloyd-webbers"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-big-things-west-end-2023/timeout-london--anya-ryan.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-big-things-west-end-2023/timeout-london--anya-ryan.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.timeout.com/london/theatre/the-little-big-things-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-testament-of-mary-2013/wsj--terry-teachout.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-testament-of-mary-2013/wsj--terry-teachout.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://online.wsj.com/article/SB10001424127887323809304578435260356300032.html?mod=wsj_streaming_latest-headlines"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "linda-vista-2019/njcom--unknown.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "linda-vista-2019/njcom--unknown.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.nj.com/entertainment/2019/10/in-american-utopia-david-byrne-is-better-than-ever-also-reviewed-linda-vista.html"
+    }
+  ],
+  "executedIn": "ci"
 }
