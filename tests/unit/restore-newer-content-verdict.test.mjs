@@ -95,3 +95,20 @@ test('restore: flags the remote recheck dropped are not back-filled from the pre
     { staleCheckoutGuard: true, base: review({ contentVerification: flagged }) });
   assert.deepEqual(local.contentVerification, NEW);
 });
+
+test('restore: a first verdict origin added is kept; one this side deleted stays deleted', () => {
+  const none = () => review({ contentVerification: undefined });
+  const fresh = none();
+  reconcile(fresh, review({ contentVerification: NEW }), none());
+  assert.deepEqual(fresh.contentVerification, NEW);
+  const deleted = none();
+  reconcile(deleted, review({ contentVerification: NEW }), review());
+  assert.notDeepEqual(deleted.contentVerification, NEW);
+});
+
+test('merge: with different bodies the verdict follows the text winner, not the later timestamp', () => {
+  const upstream = review({ fullText: 'y'.repeat(900), contentVerification: { ...NEW, verifiedAt: '2026-01-01T00:00:00Z' } });
+  const workflow = review({ contentVerification: NEW });
+  const { merged } = mergeReviewJson(review(), upstream, workflow);
+  assert.deepEqual(merged.contentVerification, upstream.contentVerification);
+});

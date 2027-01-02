@@ -326,7 +326,7 @@ function restoreRemotePageFacts(local, remote, base, contentRestored) {
 
 /**
  * BRO-10527: `-X theirs` can put our checked-out verdict back over a newer recheck on origin. Only when
- * our verdict still equals the common base's (we never changed it) and the body is the same: then origin's
+ * our verdict still equals the common base's (we never changed it, or neither had one) and the body is the same: then origin's
  * verdict is the newer one. Timestamps are not used: several clears rewrite a verdict and keep or drop
  * verifiedAt, so only the base can tell our deliberate edit from a stale copy.
  * @returns {boolean} whether local was changed
@@ -334,12 +334,12 @@ function restoreRemotePageFacts(local, remote, base, contentRestored) {
 function restoreRemoteVerdict(local, remote, opts) {
   const lcv = local.contentVerification;
   const rcv = remote.contentVerification;
-  if (!lcv || !rcv || isDeepStrictEqual(lcv, rcv)) return false;
+  if (!rcv || typeof rcv !== 'object' || isDeepStrictEqual(lcv, rcv)) return false;
   if (local.url !== remote.url || (local.fullText || '') !== (remote.fullText || '')) return false;
   const base = opts.base();
   if (!base || !isDeepStrictEqual(lcv, base.contentVerification)) return false;
   // A remote verdict that flags what a person cleared here would be re-promoted by the rebuild.
-  if (MANUAL_CV_FIELDS.some((k) => rcv[k] === true && lcv[k] !== true
+  if (MANUAL_CV_FIELDS.some((k) => rcv[k] === true && (lcv && lcv[k]) !== true
     && isIntentionalClear(CV_FIELD_TO_TOPLEVEL[k], local, remote))) return false;
   if (isIntentionalClear('contentVerification', local, remote)) return false;
   local.contentVerification = JSON.parse(JSON.stringify(rcv));
