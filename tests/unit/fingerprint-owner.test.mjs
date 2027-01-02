@@ -133,3 +133,15 @@ test('both duplicateTextOf writers pass the ruled-out verdict', () => {
   assert.match(src('backfill-review-flags.js'), /invalid: isTargetInvalidated\(data\)/);
   assert.match(src('collect-review-texts.js'), /siblingRuledOut\(data, siblingData\)/);
 });
+
+test('the write-time identical-text check skips every kind of ruled-out copy', () => {
+  const { findIdenticalTextSibling } = require('../../scripts/lib/identical-text-sibling.js');
+  const fullText = 'A long and careful review of the play. '.repeat(20);
+  const find = extra => findIdenticalTextSibling({
+    thisFile: 'nytimes--helen-shaw.json', existingData: null,
+    newData: { outletId: 'nytimes', criticName: 'Helen Shaw', fullText },
+    siblings: [{ file: 'nytimes--alexis-soloski.json', data: { outletId: 'nytimes', criticName: 'Alexis Soloski', fullText, ...extra } }],
+  });
+  assert.equal(find({}), 'nytimes--alexis-soloski.json');
+  for (const flag of [{ nonReviewFlag: true }, { rejectedBy: 'ensemble-scoreability-check' }, { wrongProduction: true }]) assert.equal(find(flag), null);
+});

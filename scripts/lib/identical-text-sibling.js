@@ -23,6 +23,7 @@
 const { normalizeCritic, normalizeOutlet } = require('./review-normalization');
 const { pointsAtFile } = require('./canonical-duplicate-pointers');
 const { isExcludedRow } = require('./variety-promo-bleed');
+const { siblingRuledOut } = require('./fingerprint-owner');
 
 /** Same threshold and normalisation as audit-identical-text-across-critics.js. */
 const MIN_IDENTICAL_CHARS = 400;
@@ -62,7 +63,7 @@ function findIdenticalTextSibling({ thisFile, newData, existingData, siblings })
     const d = s.data;
     // Point at an includable canonical only: the rebuild inherits an excluded
     // target's exclusion, which would drop this row for the sibling's reason.
-    if (d.duplicateTextOf || isExcludedRow(d)) continue;
+    if (d.duplicateTextOf || isExcludedRow(d) || siblingRuledOut(newData, d)) continue; // ruled out as a non-review too (BRO-10549)
     if (outletOf(d, s.file) !== outlet) continue;
     if (pointsAtFile(d, thisFile)) continue; // would close a cycle (BRO-3102)
     const other = named(d.criticName);

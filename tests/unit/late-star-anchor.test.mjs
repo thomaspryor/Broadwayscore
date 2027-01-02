@@ -250,6 +250,12 @@ describe('needsLateStarReanchor agrees with the scorer (no paid re-score loop)',
       assert.equal(falseLetterGrade(read(grade, evidence)), null, evidence);
     }
     assert.equal(falseLetterGrade({ ...read('A+', 'A+ Revival'), originalScoreSource: 'manual-verified' }), null, 'a person read it');
+    // An outlet that grades in letters prints "B+ Cabaret" as its mark: both the stored file and a new vote keep it.
+    assert.equal(falseLetterGrade(read('B+', 'B+ Cabaret', 'ew')), null);
+    const { decide } = require('../../scripts/lib/page-rating-vote.js');
+    const vote = { rating: 'B+', scale: null, evidence: 'B+ Cabaret' };
+    assert.equal(decide([vote, vote], 'B+ Cabaret', 'ew').result, 'rating');
+    assert.equal(decide([vote, vote], 'B+ Cabaret', 'huffpost').result, 'split');
   });
 
   test('every flagged record is one the scorer would anchor', () => {

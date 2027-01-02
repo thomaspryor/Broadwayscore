@@ -493,6 +493,7 @@ function shouldUseAnchoredMode({ category, envFlag }) {
 
 module.exports = {
   gradeIsPraise,
+  gradesInLetters,
   LOW_RELIABILITY_EXTRACTION,
   ANCHORED_MARKETS,
   GENERIC_PATTERN_STAR_SOURCES,

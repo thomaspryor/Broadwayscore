@@ -70,10 +70,11 @@ function evidenceOnPage(evidence, view) {
 const WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
 
 /** Do the quoted characters themselves show this rating: its number, the number as a word, drawn marks, or the grade? */
-function evidenceShows(rating, evidence) {
+function evidenceShows(rating, evidence, outletId) {
   const e = String(evidence || '').normalize('NFKC');
   if (typeof rating === 'string') {
-    if (require('./star-reliability').gradeIsPraise(e, rating)) return false; // "A+ Revival" praises the show, it marks nothing
+    const { gradeIsPraise, gradesInLetters } = require('./star-reliability');
+    if (!gradesInLetters(outletId) && gradeIsPraise(e, rating)) return false; // "A+ Revival" praises the show; at an outlet that grades in letters, "B+ Cabaret" is a mark
     const g = rating.replace(/[+-]/g, (c) => (c === '+' ? '\\+' : '[-–−]'));
     // A lone letter proves nothing ("a brilliant evening"); a bare grade must be the whole quote or follow a label.
     return new RegExp(`(?:^|[^A-Za-z])${g}(?![A-Za-z+–−-]${rating === 'A' ? '|\\s+[a-z]' : ''})`).test(e);
@@ -87,10 +88,11 @@ function evidenceShows(rating, evidence) {
 /**
  * @param {Array<object|null>} replies  parseReply() results; null = the model failed
  * @param {string} view
+ * @param {string} [outletId]
  * @returns {{result:'rating'|'none'|'split'|'failed', rating?:(number|string), scale?:(number|null), evidence?:string}}
  *   none = every model says the page prints no rating (worth remembering); split = no agreement
  */
-function decide(replies, view) {
+function decide(replies, view, outletId) {
   const ok = replies.filter(Boolean);
   if (ok.length < 2) return { result: 'failed' };
   if (ok.every((r) => r.rating === null)) return { result: 'none' };
@@ -98,7 +100,7 @@ function decide(replies, view) {
   if (new Set(ok.map((r) => String(r.rating))).size !== 1) return { result: 'split' };
   const scales = [...new Set(ok.map((r) => r.scale).filter((s) => s !== null))];
   if (scales.length > 1) return { result: 'split' };
-  const seen = ok.find((r) => evidenceShows(r.rating, r.evidence) && evidenceOnPage(r.evidence, view));
+  const seen = ok.find((r) => evidenceShows(r.rating, r.evidence, outletId) && evidenceOnPage(r.evidence, view));
   if (!seen) return { result: 'split' };
   return { result: 'rating', rating: ok[0].rating, scale: scales.length ? scales[0] : null, evidence: seen.evidence.slice(0, 160) };
 }

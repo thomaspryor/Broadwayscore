@@ -148,7 +148,7 @@ async function voteOnPage(html, d, show, voters, starScale) {
 async function voteOnView(view, d, show, voters) {
   const { castVote } = require('./lib/model-vote');
   const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view }), V.parseReply);
-  const got = V.decide(votes.map((x) => x.verdict), view);
+  const got = V.decide(votes.map((x) => x.verdict), view, d.outletId);
   if (got.result !== 'rating') return { result: got.result };
   const shown = P.shownScale(got.scale, got.evidence, view, got.rating);
   return { result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
