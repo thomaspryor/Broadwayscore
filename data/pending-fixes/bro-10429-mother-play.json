@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-mother-play",
   "planId": "37fecaa3-cab2-4f48-bc26-fc901e80cc04",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T03:50:24.048Z",
   "submitter": {
     "name": null,
@@ -20,5 +20,16 @@
         "sourcePath": "mother-play-2024/deadline--greg-evans.json"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T05:07:35.245Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mother-play-2024/deadline--greg-evans.json",
+      "removed": "mother-play-2024/deadline--greg-evans.json",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    }
+  ],
+  "executedIn": "ci"
 }
