@@ -67,8 +67,9 @@ function findTours(rows, { minOutlets = MIN_OUTLETS } = {}) {
     if (!p) continue;
     const key = bare(clean(p.title));
     if (key.length < 3 || PANTO.test(key) || SHAKESPEARE.test(key) || NOT_THEATRE.test(clean(p.title)) || NOT_A_HOUSE.test(norm(p.house))) continue;
-    if (!byTitle.has(key)) byTitle.set(key, []);
-    byTitle.get(key).push({ ...r, title: p.title, house: p.house });
+    const same = [...byTitle.keys()].find((k) => noAnd(k) === noAnd(key)) || key;
+    if (!byTitle.has(same)) byTitle.set(same, []);
+    byTitle.get(same).push({ ...r, title: p.title, house: p.house });
   }
   const others = rows.filter((r) => r.o !== HUB && r.d && r.u && !NOT_A_REVIEW.test(clean(r.h)) && (r.o !== 'whatsonstage' || /review/i.test(r.h)))
     .map((r) => ({ ...r, key: bare(clean(r.h)) }));

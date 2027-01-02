@@ -134,6 +134,8 @@ test('one show written two ways is one show: "&" lost in an address, an author i
   const tour = ['Norwich Theatre Royal', 'Lowry, Salford', 'Leeds Playhouse'].map((h, i) => row('thereviewshub', `2026-10-0${i + 1}`, `Owain & Henry – ${h}`, `hub${i}`));
   const [t] = findTours([...tour, row('thestage', '2026-10-03', 'owain henry review leeds playhouse')], { minOutlets: 2 });
   assert.deepEqual(t?.outlets.sort(), ['thereviewshub', 'thestage']);
+  const mixed = [...tour.slice(0, 2), row('thereviewshub', '2026-10-03', 'Owain Henry – Leeds Playhouse'), row('thestage', '2026-10-03', 'owain henry review leeds playhouse')];
+  assert.equal(findTours(mixed, { minOutlets: 2 })[0]?.houses.length, 3);
 });
 
 test('a theatre name other towns share proves no town, and a town named beside it wins', () => {
