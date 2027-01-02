@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10468-stars2",
   "planId": "f660d95b-67e3-499d-922d-0c67067880a5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T08:17:28.556Z",
   "submitter": {
     "name": null,
@@ -39,5 +39,24 @@
         "args": "--from=stephen-sondheims-old-friends-2025/la-voce-di-new-york--jk-clarke.json --trim-only --own-start=Old_Friends_Through_June_15 --own-end=finest_tributes_an_artist_can_have --apply"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T08:41:44.663Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanique-2026/la-voce-di-new-york--elise-nussbaum.json originalScore: null -> \"3/5 stars\" (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, rescoreFlaggedAt, rescoreReason, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "antigone-this-play-i-read-in-high-school-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json originalScore: null -> \"4/5 stars\" (retracted originalScoreCleared, originalScoreClearedReason, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
