@@ -72,13 +72,16 @@ const WORK_RE = new RegExp(`\\b${WORK}s?\\b`, 'i');
 const TURNED_AROUND_RE = /(?:\b(?:not|never|no|nor|nobody|nothing|hardly|rarely|seldom|few|least|previously|without|doubt|anything but|far from|escape\w*|out of|(?<!didn['’]t make )your)\b|n['’]t\b(?! (?:bad enough|make)))/i;
 const ANY_DOUBT_RE = /\b(?:but|though|although|yet|however|unfortunately|sadly|alas|if|should|could|would|not|never|no)\b|n['’]t\b/i;
 
+// Praise by contrast: the criticism is aimed at an earlier staging, or at the material this one turns around.
+const CONTRAST_RE = /\b(?:previous|earlier|prior|(?:19|20)\d\d) (?:productions?|revivals?|stagings?|versions?)\b|\btransforms?\b|\b(?:turn(?:s|ed|ing)?)\b[^.!?]*\binto\b/i;
+
 const sentences = (text) => text.split(/(?<=[.!?]["”’']?)\s+(?=["“‘']?[A-Z])/);
 
 // Distinct pieces of criticism that survive the turned-around and about-the-work checks.
 function criticisms(quote) {
   const found = [];
   for (const sentence of sentences(quote)) {
-    if (!WORK_RE.test(sentence)) continue;
+    if (!WORK_RE.test(sentence) || CONTRAST_RE.test(sentence)) continue;
     for (const m of sentence.matchAll(NEGATIVE_RE)) {
       if (!TURNED_AROUND_RE.test(sentence.slice(0, m.index))) found.push(m[0]);
     }

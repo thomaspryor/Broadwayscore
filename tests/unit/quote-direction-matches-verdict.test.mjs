@@ -38,6 +38,10 @@ describe('quoteContradictsVerdict', () => {
     'Even with its occasional sluggish moments, the play has a fearful universality that lingers in the mind.',
     'David Yazbek’s score begins in languor, then deepens, cradling songs of desire and disappointment.',
     'This is the show to lift you out of your dreary pandemic blues.',
+    'After the misfires of previous productions, someone finally gets this play right.',
+    'Where the 2006 revival was lifeless, this production crackles.',
+    'This new edition transforms a lackluster revival with an alchemy all its own.',
+    'A dynamic new musical, turning a mediocre cheerleader movie into something that bristles with talent.',
   ];
   const fairOnNegative = [
     'This Streetcar is mostly an exquisite snooze.',
