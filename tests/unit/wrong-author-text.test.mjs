@@ -10,11 +10,12 @@ const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const { findTextOwner } = require('../../scripts/lib/wrong-author-text.js');
 const { isIntentionalClear } = require('../../scripts/lib/review-write-guard.js');
+const { classifyLlmExclusion } = require('../../scripts/lib/llm-scoring-parity.js');
 const { isFullTextWrongAuthorActive } = require('../../scripts/lib/review-guards.js');
 
 const prose = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${(i * 7919) % 997}`).join(' ');
 const rec = (criticName, fullText, extra = {}) => ({ criticName, fullText, outletId: 'paper', ...extra });
-const victim = () => rec('Ada Quill', prose('lamp'), { dtliExcerpt: 'A bright evening in a small house, and Quill would happily go again.', llmPullQuote: 'A line by Marsh.', assignedScore: 88, llmScore: { score: 88 }, llmMetadata: { m: 1 }, scoreSource: 'llm-v6', ensembleData: { a: 1 } });
+const victim = () => rec('Ada Quill', prose('lamp'), { dtliExcerpt: 'A bright evening in a small house, and Quill would happily go again.', llmPullQuote: 'A line by Marsh.', assignedScore: 88, llmScore: { score: 88 }, llmMetadata: { m: 1 }, contentVerification: { wrongArticle: true, confidence: 'high' }, scoreSource: 'llm-v6', ensembleData: { a: 1 } });
 const owner = { file: 'other--ben-marsh.json', data: rec('Ben Marsh', `Menu Search ${prose('lamp')}`) };
 
 test('a colleague with the same text is named as the owner', () => {
@@ -62,11 +63,12 @@ test('apply-audit-flags --files writes all or nothing, and only with --apply', (
   assert.equal(d.fullText, undefined);
   for (const k of ['assignedScore', 'llmScore', 'llmMetadata', 'scoreSource', 'ensembleData']) assert.equal(d[k], undefined, k);
   // The same job's push step compares with the committed copy; it must not bring the borrowed score back.
-  for (const k of ['fullText', 'assignedScore', 'llmScore', 'llmMetadata', 'ensembleData']) assert.equal(isIntentionalClear(k, d), true, `${k} stays cleared`);
+  for (const k of ['fullText', 'assignedScore', 'llmScore', 'llmMetadata', 'ensembleData', 'contentVerification']) assert.equal(isIntentionalClear(k, d), true, `${k} stays cleared`);
   assert.equal(d.contentTier, 'excerpt');
   assert.equal(d.needsRescore, true, 'the scorer queue takes only true, never a label');
   assert.equal(d.llmPullQuote, undefined, 'the other writer is not quoted');
   assert.ok(d.dtliExcerpt && d.fullTextWrongAuthorAt);
+  assert.equal(classifyLlmExclusion(d) || '', '', 'the scorer takes it');
   assert.equal(isFullTextWrongAuthorActive(d), true, 'the rebuild scores it from the excerpt');
   assert.ok(text(owner.file), 'the real owner keeps the text');
 });

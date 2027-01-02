@@ -69,6 +69,7 @@ function setAsideWrongAuthorText(filePath, data, mismatch) {
   delete data.scoreSource;
   delete data.scoringModel;
   delete data.scoringTimestamp;
+  delete data.contentVerification; // judged that text; "wrong article" here would keep the scorer off the excerpt
   delete data.llmPullQuote; // the other writer's line
   // `true`, never a label: the scorer's queue takes only needsRescore === true (BRO-10429, 21 records waited for good).
   markRescoreNeeded(data, 'fullTextWrongAuthor-applied', undefined, { requeue: true });
