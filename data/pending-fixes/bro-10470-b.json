@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10470-b",
   "planId": "b3d5117c-0ebc-4093-a6b0-4b7885a0828c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T07:08:31.843Z",
   "submitter": {
     "name": null,
@@ -46,5 +46,35 @@
         "destPath": "sweat-off-west-end-2018/sunday-times--patricia-nicol.json"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T07:35:47.789Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json criticName: \"Jane Edwardes, Thomas W Hodgkinson\" -> \"David Jays\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json → shipwreck-off-west-end-2019/sunday-times--david-jays.json",
+      "cleared": [],
+      "removed": "shipwreck-off-west-end-2019/sunday-times--jane-edwardes-thomas-w-hodgkinson.json",
+      "reviewUrl": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-berberian-sound-studio-shipwreck-9-to-5-the-musical-the-american-clock-qlp6dmklv"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-off-west-end-2018/sunday-times--david-dougill.json criticName: \"David Dougill\" -> \"Patricia Nicol\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved sweat-off-west-end-2018/sunday-times--david-dougill.json → sweat-off-west-end-2018/sunday-times--patricia-nicol.json",
+      "cleared": [],
+      "removed": "sweat-off-west-end-2018/sunday-times--david-dougill.json",
+      "reviewUrl": "https://www.thetimes.com/culture/theatre-dance/article/theatre-dance-review-sweat-royal-ballet-triple-bill-rumpelstiltskin-gq8cfzm0q"
+    }
+  ],
+  "executedIn": "ci"
 }
