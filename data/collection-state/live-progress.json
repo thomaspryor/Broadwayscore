@@ -1,19 +1,109 @@
 {
-  "updatedAt": "2027-01-02T12:01:43.886Z",
-  "processed": 18,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2027-01-02T12:20:10.192Z",
+  "processed": 48,
+  "failed": 74,
+  "successRate": "39.3%",
   "tierBreakdown": {
-    "playwright": 4,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 40,
+    "amp": 2,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 14
+    "archiveToday": 10,
+    "archive": 2
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 9,
+  "recentActivity": [
+    {
+      "t": "2027-01-02T11:49:20.492Z",
+      "event": "bb-session",
+      "session": "b14b13a9",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9f0ce0df143ff931a25753c1"
+    },
+    {
+      "t": "2027-01-02T11:49:21.213Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T11:50:35.629Z",
+      "event": "bb-session",
+      "session": "67deea53",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9C0CEEDD143FF936A25752C1"
+    },
+    {
+      "t": "2027-01-02T11:50:36.358Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T11:52:05.710Z",
+      "event": "bb-session",
+      "session": "78b25ee5",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431562&html_title="
+    },
+    {
+      "t": "2027-01-02T11:52:06.446Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T12:07:50.193Z",
+      "event": "bb-session",
+      "session": "9cd1f221",
+      "url": "https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-e"
+    },
+    {
+      "t": "2027-01-02T12:07:50.926Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-02T12:09:37.922Z",
+      "event": "bb-session",
+      "session": "c26427af",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2027-01-02T12:09:38.611Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T12:10:23.640Z",
+      "event": "bb-session",
+      "session": "a97b7518",
+      "url": "https://www.nytimes.com/theater/downstate-review-broadway-freeman-sadoski"
+    },
+    {
+      "t": "2027-01-02T12:10:24.299Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T12:18:50.893Z",
+      "event": "bb-session",
+      "session": "a96ff20b",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-02T12:18:50.948Z",
+      "event": "bb-session",
+      "session": "48b945c7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-02T12:18:51.613Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-02T12:19:20.411Z",
+      "event": "bb-session",
+      "session": "2678b879",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    }
+  ]
 }
