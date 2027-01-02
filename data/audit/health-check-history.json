@@ -1,6 +1,6 @@
 {
-  "lastRun": "2027-01-02T03:37:45.824Z",
-  "consecutiveErrorDays": 197,
+  "lastRun": "2027-01-02T07:21:22.489Z",
+  "consecutiveErrorDays": 198,
   "results": [
     {
       "name": "Freshness: reviews.json",
@@ -10,12 +10,12 @@
     {
       "name": "Freshness: shows.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "0h old"
     },
     {
       "name": "Freshness: grosses.json",
       "status": "pass",
-      "message": "13h old"
+      "message": "17h old"
     },
     {
       "name": "Freshness: audience-buzz.json",
@@ -25,17 +25,17 @@
     {
       "name": "Freshness: commercial.json",
       "status": "pass",
-      "message": "1h old"
+      "message": "4h old"
     },
     {
       "name": "Freshness: critic-consensus.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "1h old"
     },
     {
       "name": "Freshness: lottery-rush.json",
       "status": "pass",
-      "message": "1d old"
+      "message": "2d old"
     },
     {
       "name": "Freshness: cast-changes.json",
@@ -45,7 +45,7 @@
     {
       "name": "Freshness: nyt-critics-picks.json",
       "status": "pass",
-      "message": "12h old"
+      "message": "16h old"
     },
     {
       "name": "Freshness: video-reviews.json",
@@ -80,17 +80,17 @@
     {
       "name": "Freshness: audit/imageless-scored-shows.json",
       "status": "pass",
-      "message": "5h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: audit/venue-date-mismatches.json",
       "status": "pass",
-      "message": "2h old"
+      "message": "5h old"
     },
     {
       "name": "Freshness: audit/alert-sender-inventory.json",
       "status": "pass",
-      "message": "6h old"
+      "message": "10h old"
     },
     {
       "name": "Freshness: audit/ob-closing-candidates.json",
@@ -100,42 +100,42 @@
     {
       "name": "Freshness: audit/same-title-confusion.json",
       "status": "pass",
-      "message": "5d old"
+      "message": "6d old"
     },
     {
       "name": "Freshness: audit/slug-misroute-audit.json",
       "status": "pass",
-      "message": "5d old"
+      "message": "6d old"
     },
     {
       "name": "Freshness: audit/open-backlog-acceptance-sweep.json",
       "status": "pass",
-      "message": "12h old"
+      "message": "3h old"
     },
     {
       "name": "Freshness: audit/progress-watch-state.json",
       "status": "pass",
-      "message": "14h old"
+      "message": "18h old"
     },
     {
       "name": "Freshness: audit/stuck-card-closer.json",
       "status": "pass",
-      "message": "11h old"
+      "message": "3h old"
     },
     {
       "name": "Freshness: board-dispatch ledger",
       "status": "pass",
-      "message": "last scheduled row 11h old"
+      "message": "last scheduled row 3h old"
     },
     {
       "name": "Push verify: shows.json",
       "status": "pass",
-      "message": "Data synced (1h old, workflow 18h ago)"
+      "message": "Data synced (0h old, workflow 22h ago)"
     },
     {
       "name": "Push verify: opening-night-history.json",
       "status": "pass",
-      "message": "History synced (newest entry 0h old, workflow 0h ago)"
+      "message": "History synced (newest entry 1h old, workflow 1h ago)"
     },
     {
       "name": "Data: review-texts checkout coverage",
@@ -145,7 +145,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "109810 files, 74372 reviews (surplus: 35438)"
+      "message": "109999 files, 74481 reviews (surplus: 35518)"
     },
     {
       "name": "Sync: open show coverage",
@@ -170,7 +170,7 @@
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "7848 shows, 324 open, 74372 reviews (no loss against the baseline)"
+      "message": "7887 shows, 343 open, 74481 reviews (no loss against the baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
@@ -180,7 +180,7 @@
     {
       "name": "Data: UK regional opening dates",
       "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review; 2 waiting for the daily automatic move: treasure-island-wolverhampton-grand-regional-2026, cinderella-citizens-regional-2026"
+      "message": "No UK regional opening date sits after its earliest review; 1 waiting for the daily automatic move: sleeping-beauty-corn-exchange-newbury-regional-2026"
     },
     {
       "name": "Pipeline: rebuild-reviews",
@@ -190,12 +190,12 @@
     {
       "name": "Pipeline: update-show-status",
       "status": "pass",
-      "message": "Last success 11h ago"
+      "message": "Last success 15h ago"
     },
     {
       "name": "Pipeline: collect-review-texts",
       "status": "pass",
-      "message": "Last success 0h ago"
+      "message": "Last success 1h ago"
     },
     {
       "name": "Pipeline: weekly-grosses",
@@ -205,7 +205,7 @@
     {
       "name": "Pipeline: weekly-integrity",
       "status": "pass",
-      "message": "Last success 6d ago"
+      "message": "Last success 1h ago"
     },
     {
       "name": "Pipeline: test",
@@ -215,7 +215,7 @@
     {
       "name": "Pipeline: ibdb-near-opening",
       "status": "pass",
-      "message": "Last success 11h ago"
+      "message": "Last success 15h ago"
     },
     {
       "name": "Scoring: batch state",
@@ -240,17 +240,17 @@
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 617 hand-corrected ratings (525 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 621 hand-corrected ratings (525 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.4% scored (74372/75577)"
+      "message": "98.4% scored (74481/75691)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
+      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -265,7 +265,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 582 unregistered host(s)"
+      "message": "No probable domain moves in 586 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -285,32 +285,32 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2179 outlet(s), 109287 review(s)"
+      "message": "No broken-extractor signature in 2177 outlet(s), 109476 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
-      "status": "warn",
-      "message": "1 outlet(s) show a broken-extractor signature (worst: bristol247 — 8/11 recent invalid, 73% vs 0% baseline)"
+      "status": "pass",
+      "message": "No broken-extractor signature in 2177 outlet(s), 109476 review(s)"
     },
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 52 of 88 fixes old enough to judge (at least 3 to 4 weeks since they landed). 36 came back. 19 newer fixes have already come back too. Last week: 37 of 63. 105 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 84% of the 653 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 74%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
+      "message": "Fixes that held: 51 of 88 fixes old enough to judge (at least 3 to 4 weeks since they landed). 37 came back. 19 newer fixes have already come back too. Last week: 37 of 63. 105 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 85% of the 646 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 74%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 93% (1054 of 1132) over 30 days, 94% (334 of 355) over 7 days; 25 more could not be checked on the recheck machine. On the first independent check: 89% (1021 of 1143)."
+      "message": "Done cards whose own test still passes: 93% (1070 of 1150) over 30 days, 94% (350 of 373) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 89% (1037 of 1161)."
     },
     {
       "name": "Revenue: affiliate health",
-      "status": "warn",
-      "message": "1 anomaly: Bot click divergence"
+      "status": "pass",
+      "message": "12 checks healthy (0h ago)"
     },
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-31) 1d past its end-of-day"
+      "message": "Newest entry (day=2027-01-01) 7h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
@@ -320,27 +320,27 @@
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
       "status": "pass",
-      "message": "No new unhandled violations since last run (0 known baseline across 6571 show(s), 0h ago)"
+      "message": "No new unhandled violations since last run (0 known baseline across 6610 show(s), 0h ago)"
     },
     {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (1094 known baseline across 6571 show(s); 20 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (1095 known baseline across 6610 show(s); 5 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: slug-mismatch lifetime sweep",
       "status": "warn",
-      "message": "1 cross-show URL mismatch(es) with contamination evidence open (1 new since last run; 274 total across 247 show(s), 0h ago)"
+      "message": "1 cross-show URL mismatch(es) with contamination evidence open (0 new since last run; 273 total across 247 show(s), 0h ago)"
     },
     {
       "name": "Data quality: roundup-url-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No open violations with an address and a text that do not show it is about this show (35 known baseline across 6571 show(s), 0h ago)"
+      "message": "No open violations with an address and a text that do not show it is about this show (35 known baseline across 6610 show(s), 0h ago)"
     },
     {
       "name": "Data quality: revival-unverified lifetime sweep",
       "status": "pass",
-      "message": "No open violations with a same-title earlier production (16 known baseline across 6571 show(s); 1 new hit(s) with no a same-title earlier production added to the backlog, 0h ago)"
+      "message": "No open violations with a same-title earlier production (16 known baseline across 6610 show(s), 0h ago)"
     },
     {
       "name": "Data quality: missed opening-night broadcasts",
@@ -355,7 +355,7 @@
     {
       "name": "Coverage: SERP census recall",
       "status": "pass",
-      "message": "a plain Google search found 72%, reviews already collected found 67%, our targeted searches found 61% — across 5 recent opening(s); 18 review pages any of our searches could find; 3 search method(s) steady vs recent weeks (2h ago)"
+      "message": "a plain Google search found 72%, reviews already collected found 67%, our targeted searches found 61% — across 5 recent opening(s); 18 review pages any of our searches could find; 3 search method(s) steady vs recent weeks (6h ago)"
     },
     {
       "name": "Coverage: adversarial probe",
@@ -380,22 +380,22 @@
     {
       "name": "Backlog forecast: Wayback archive lookups queue",
       "status": "pass",
-      "message": "5 left, finishes within the limit (about 0 days) (nightly row 21h old)"
+      "message": "5 left, finishes within the limit (about 0 days) (nightly row 25h old)"
     },
     {
       "name": "Backlog forecast: missing review texts",
       "status": "error",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 21h old)"
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 25h old)"
     },
     {
       "name": "Backlog forecast: paid-fetch queue",
       "status": "pass",
-      "message": "36 left, finishes within the limit (about 1 days) (nightly row 21h old)"
+      "message": "36 left, finishes within the limit (about 1 days) (nightly row 25h old)"
     },
     {
       "name": "Backlog forecast: link-sweep search budget",
       "status": "pass",
-      "message": "finishes within the limit (nightly row 21h old)"
+      "message": "finishes within the limit (nightly row 25h old)"
     },
     {
       "name": "Memory: cloud mirror reconcile failing",
@@ -515,7 +515,7 @@
     {
       "name": "CWV: performance",
       "status": "pass",
-      "message": "All metrics within thresholds (5d ago)"
+      "message": "All metrics within thresholds (6d ago)"
     },
     {
       "name": "SEO: health",
@@ -525,7 +525,7 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "18h ago, success (newest run failure — superseded, not a failure)"
+      "message": "22h ago, success (newest run failure — superseded, not a failure)"
     },
     {
       "name": "Cron: Rebuild Reviews",
@@ -535,27 +535,27 @@
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "2h ago, success (newest run in progress)"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: LLM Ensemble Score",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "0h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Test Suite",
       "status": "pass",
-      "message": "2h ago, success (newest run in progress)"
+      "message": "3h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "0h ago, success (newest run skipped — superseded, not a failure)"
     },
     {
       "name": "Cron: Update Lottery/Rush",
       "status": "pass",
-      "message": "1d ago, success"
+      "message": "2d ago, success"
     },
     {
       "name": "Cron: Weekly Grosses",
@@ -565,22 +565,22 @@
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "11h ago, success"
+      "message": "15h ago, success (newest run failure — superseded, not a failure)"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -595,12 +595,12 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "5h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "8h ago, ran (success; liveness-only check)"
+      "message": "12h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
@@ -610,12 +610,12 @@
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "8h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
-      "status": "pass",
-      "message": "135 exempt scheduled workflow(s) started on cadence."
+      "status": "warn",
+      "message": "1 of 135 exempt scheduled workflow(s) stopped starting: rebuild-fast.yml (last start 30h ago, limit 28h)."
     },
     {
       "name": "Cron: failing every scheduled run",
@@ -630,22 +630,22 @@
     {
       "name": "Main: green rate",
       "status": "pass",
-      "message": "rate 89.6% (green 646 / red 75, 721 runs, 10 hung (cancelled >= 10 min, counted red)), 7d trend from 74.7%, day 6 of 14 at ≥80% → PASS"
+      "message": "rate 89.5% (green 642 / red 75, 717 runs, 10 hung (cancelled >= 10 min, counted red)), 7d trend from 74.7%, day 6 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 6 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 1 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
-      "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: Unit Tests p90 16 of 30 min (52%, n=6))"
+      "status": "warn",
+      "message": "no test.yml job had 5+ timed runs in the sample (13 jobs read) — no reading"
     },
     {
       "name": "Secrets: health",
       "status": "pass",
-      "message": "Last check passed (19h ago)"
+      "message": "Last check passed (23h ago)"
     },
     {
       "name": "Credits: ScrapingBee",
@@ -670,17 +670,17 @@
     {
       "name": "Deploy: production freshness",
       "status": "pass",
-      "message": "Latest READY production deploy: 6194934de5, age 0.7h"
+      "message": "Latest READY production deploy: 953ba54c82, age 0.4h"
     },
     {
       "name": "Alert Router: dispatch deadman",
       "status": "pass",
-      "message": "80/80 auto-dispatch attempts LAUNCHED ok in the last 7d (launch only — see \"Autofix: jobs actually succeeding\" for whether they fixed anything)"
+      "message": "82/82 auto-dispatch attempts LAUNCHED ok in the last 7d (launch only — see \"Autofix: jobs actually succeeding\" for whether they fixed anything)"
     },
     {
       "name": "Codex runner: landing cards",
       "status": "pass",
-      "message": "18 run(s), 13 card(s) landed, 0 crashed mid-card in the last 24h."
+      "message": "16 run(s), 15 card(s) landed, 0 crashed mid-card in the last 24h."
     },
     {
       "name": "Push-retry deadman",
@@ -695,7 +695,7 @@
     {
       "name": "Skeptic review: gate telemetry",
       "status": "pass",
-      "message": "Skeptic review (last 7 days, from session retros): 76 blocks in 31 of 229 recorded sessions (34 sessions with a gate hit); ship-check skeptic runs: 340 runs in 121 sessions, 321 gaps found, 310 answered (7 sessions left gaps unanswered; 76 \"ran\" answers older than a later code edit), 27 errors"
+      "message": "Skeptic review (last 7 days, from session retros): 75 blocks in 30 of 222 recorded sessions (33 sessions with a gate hit); ship-check skeptic runs: 348 runs in 117 sessions, 308 gaps found, 298 answered (6 sessions left gaps unanswered; 73 \"ran\" answers older than a later code edit), 27 errors"
     },
     {
       "name": "Dispatch outcomes: abandoned",
@@ -725,12 +725,12 @@
     {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
       "status": "warn",
-      "message": "23 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines."
+      "message": "42 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines."
     },
     {
       "name": "Feedback: needs-manual-review backlog",
       "status": "pass",
-      "message": "No user-feedback issue without a ticket (1 open, each ticketed and touched in the last day)"
+      "message": "No open user-feedback issues awaiting manual review"
     },
     {
       "name": "Feedback: reader reports still open",
@@ -770,7 +770,7 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 4 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 15 with a blocked URL (0 published on the site), across 932 current shows"
+      "message": "Unexplained: 5 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 970 current shows. The automatic repair ran this morning and this is still listed."
     },
     {
       "name": "Press night: openings not watched",
@@ -780,27 +780,27 @@
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (71706 checked)"
+      "message": "No published review score contradicts the critic's rating (71809 checked; 2 newer rating(s) waiting for the next rebuild)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "49 early publish date(s) awaiting recheck, over the limit of 40 for less than 2 days; the daily recheck has not had two runs at them"
+      "message": "50 early publish date(s) awaiting recheck, over the limit of 40 for less than 2 days; the daily recheck has not had two runs at them"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 12059 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 12203 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
-      "status": "pass",
-      "message": "duplicate-flag inheritance audit is within its committed floor"
+      "status": "warn",
+      "message": "scripts/audit-duplicate-flag-inheritance.js failed: Found 1 live duplicate-of-inherited-flag leak(s) (floor: 0)."
     },
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 386 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 387 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
@@ -824,8 +824,8 @@
     },
     {
       "name": "Workflow coverage: invalid files",
-      "status": "pass",
-      "message": "No workflow shows the invalid-file signature in the last 24h"
+      "status": "warn",
+      "message": "Run list was truncated (page cap or a failed page), so an invalid workflow file could be missed"
     },
     {
       "name": "Workflow coverage: never-run",
@@ -835,7 +835,7 @@
     {
       "name": "Infra: disk space",
       "status": "ok",
-      "message": "78GB free (46% used)"
+      "message": "74GB free (49% used)"
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
@@ -845,17 +845,17 @@
     {
       "name": "Push: Git Data API fallback usage (24h)",
       "status": "pass",
-      "message": "70 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 10, Ingest Review URLs: 44, Enrich Reviews: 7, LLM Ensemble Score Reviews: 2, Audit Census Recall: 2, Enrich West End Dates: 1, Codex card runner: 1, Audit Aggregator Review Gap: 1, Commercial Pending Review: 1, Opening Night Poller: 1."
+      "message": "34 push(es) landed via the API fallback instead of a normal local push in the last 24h — Ingest Review URLs: 30, Opening Night Poller: 1, Land: 2, Enrich Reviews: 1."
     }
   ],
   "lastCleanStreak": 0,
   "lastErrorFingerprint": "Backlog forecast: missing review texts|Push-retry deadman",
   "lastVisitorErrorFingerprint": "",
   "firstSeen": {
-    "Quality: outlet invalid-content rate": "2027-01-02T03:37:45.824Z",
-    "Revenue: affiliate health": "2026-12-21T08:57:25.599Z",
     "Data quality: slug-mismatch lifetime sweep": "2027-01-02T03:29:10.256Z",
     "Backlog forecast: missing review texts": "2026-12-08T13:18:55.621Z",
+    "Cron: exempt-cron liveness": "1970-01-01T00:00:00.000Z",
+    "Main: job time headroom": "2027-01-02T07:21:22.489Z",
     "Push-retry deadman": "1970-01-01T00:00:00.000Z",
     "Infra-review: gate telemetry": "1970-01-01T00:00:00.000Z",
     "Dispatch outcomes: abandoned": "1970-01-01T00:00:00.000Z",
@@ -863,17 +863,24 @@
     "Headless dispatch: success rate (unmeasurable here)": "1970-01-01T00:00:00.000Z",
     "cmux socket: reachability (unmeasurable here)": "1970-01-01T00:00:00.000Z",
     "Data freshness: shows missing poster/synopsis/tickets": "2027-01-02T03:37:45.824Z",
-    "Data: review coverage holes": "2027-01-01T13:47:50.506Z"
+    "Data: review coverage holes": "2027-01-01T13:47:50.506Z",
+    "Data: duplicate-flag leaks (a wrong twin dropping a good review)": "2026-12-29T09:49:50.326Z",
+    "Workflow coverage: invalid files": "2026-12-30T07:01:43.928Z"
   },
   "cleared": {
+    "Quality: outlet invalid-content rate": {
+      "at": "2027-01-02T07:21:22.489Z",
+      "firstSeen": "2027-01-02T03:37:45.824Z",
+      "status": "warn"
+    },
+    "Revenue: affiliate health": {
+      "at": "2027-01-02T07:21:22.489Z",
+      "firstSeen": "2026-12-21T08:57:25.599Z",
+      "status": "warn"
+    },
     "Data quality: roundup-url-mismatch lifetime sweep": {
       "at": "2027-01-02T03:37:45.824Z",
       "firstSeen": "2027-01-01T15:28:09.683Z",
-      "status": "warn"
-    },
-    "Cron: exempt-cron liveness": {
-      "at": "2027-01-02T03:37:45.824Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Data quality: cross-outlet attribution drift": {
@@ -1011,19 +1018,9 @@
       "firstSeen": "2026-12-30T16:25:15.332Z",
       "status": "warn"
     },
-    "Data: duplicate-flag leaks (a wrong twin dropping a good review)": {
-      "at": "2026-12-30T23:52:10.178Z",
-      "firstSeen": "2026-12-29T09:49:50.326Z",
-      "status": "warn"
-    },
     "Workflow repeat-failure: Cron re-dispatch / sweep / Sweep": {
       "at": "2026-12-30T23:52:10.178Z",
       "firstSeen": "2026-12-30T16:25:15.332Z",
-      "status": "warn"
-    },
-    "Workflow coverage: invalid files": {
-      "at": "2026-12-30T16:25:15.332Z",
-      "firstSeen": "2026-12-30T07:01:43.928Z",
       "status": "warn"
     },
     "Data: uncollected live review strands": {
@@ -1088,10 +1085,10 @@
     }
   },
   "openStatus": {
-    "Quality: outlet invalid-content rate": "warn",
-    "Revenue: affiliate health": "warn",
     "Data quality: slug-mismatch lifetime sweep": "warn",
     "Backlog forecast: missing review texts": "error",
+    "Cron: exempt-cron liveness": "warn",
+    "Main: job time headroom": "warn",
     "Push-retry deadman": "error",
     "Infra-review: gate telemetry": "warn",
     "Dispatch outcomes: abandoned": "warn",
@@ -1099,7 +1096,9 @@
     "Headless dispatch: success rate (unmeasurable here)": "warn",
     "cmux socket: reachability (unmeasurable here)": "warn",
     "Data freshness: shows missing poster/synopsis/tickets": "warn",
-    "Data: review coverage holes": "warn"
+    "Data: review coverage holes": "warn",
+    "Data: duplicate-flag leaks (a wrong twin dropping a good review)": "warn",
+    "Workflow coverage: invalid files": "warn"
   },
   "rowHistory": {
     "Main: red streak": {
@@ -1136,7 +1135,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T03:37:45.824Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "days": {
@@ -1661,7 +1660,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T03:37:45.824Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "reports": true,
@@ -1743,7 +1742,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T03:37:45.824Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "reports": true,
@@ -2163,8 +2162,9 @@
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "listed"
-      }
+        "2027-01-02": "gone"
+      },
+      "absentSince": "2027-01-02T07:21:22.489Z"
     },
     "Workflow repeat-failure: Land retry on cancel": {
       "name": "Workflow repeat-failure: Land retry on cancel",
@@ -2246,7 +2246,7 @@
         ],
         [
           "2027-01-02T03:37:45.824Z",
-          "2027-01-02T03:37:45.824Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "returnedAt": "2027-01-02T03:37:45.824Z",
@@ -2549,15 +2549,18 @@
         [
           "2026-12-29T09:49:50.326Z",
           "2026-12-30T16:25:15.332Z"
+        ],
+        [
+          "2027-01-02T07:21:22.489Z",
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
-      "returnedAt": "2026-12-29T09:49:50.326Z",
+      "returnedAt": "2027-01-02T07:21:22.489Z",
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z",
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "gone"
+        "2027-01-02": "listed"
       }
     },
     "Workflow repeat-failure: Check Performance Budget": {
@@ -2739,9 +2742,10 @@
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "held"
+        "2027-01-02": "gone"
       },
-      "returnedAt": "2027-01-02T03:37:45.824Z"
+      "returnedAt": "2027-01-02T03:37:45.824Z",
+      "absentSince": "2027-01-02T07:21:22.489Z"
     },
     "Alert Router: dispatch deadman": {
       "name": "Alert Router: dispatch deadman",
@@ -3125,15 +3129,19 @@
         [
           "2026-11-08T09:07:18.221Z",
           "2026-11-08T09:07:18.221Z"
+        ],
+        [
+          "2027-01-02T07:21:22.489Z",
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
-      "absentSince": "2026-11-09T09:53:17.023Z",
       "reports": true,
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "gone"
-      }
+        "2027-01-02": "held"
+      },
+      "returnedAt": "2027-01-02T07:21:22.489Z"
     },
     "Quality: expected critics missing": {
       "name": "Quality: expected critics missing",
@@ -3338,15 +3346,18 @@
         [
           "2026-12-30T07:01:43.928Z",
           "2026-12-30T10:26:39.902Z"
+        ],
+        [
+          "2027-01-02T07:21:22.489Z",
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "reports": true,
-      "returnedAt": "2026-12-30T07:01:43.928Z",
-      "absentSince": "2026-12-30T16:25:15.332Z",
+      "returnedAt": "2027-01-02T07:21:22.489Z",
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "gone"
+        "2027-01-02": "listed"
       }
     },
     "Workflow repeat-failure: Fetch Guardian Reviews via API / fetch-guardian / Fetch Guardian reviews": {
@@ -3740,7 +3751,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-02T03:37:45.824Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "days": {
@@ -3901,17 +3912,16 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2027-01-01T15:37:29.813Z"
+          "2027-01-02T07:21:22.489Z"
         ]
       ],
       "reports": true,
-      "returnedAt": "2027-01-01T11:10:53.812Z",
+      "returnedAt": "2027-01-02T07:21:22.489Z",
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "minor",
-        "2027-01-02": "gone"
-      },
-      "absentSince": "2027-01-02T03:37:45.824Z"
+        "2027-01-02": "minor"
+      }
     },
     "Commercial model: Boring Waltz fit": {
       "name": "Commercial model: Boring Waltz fit",
@@ -4148,271 +4158,483 @@
       },
       "a-little-night-music-royal-exchange-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-little-night-music-royal-exchange-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-little-night-music-royal-exchange-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-birmingham-rep-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-birmingham-rep-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-birmingham-rep-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "scrooge-the-musical-sec-armadillo-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "scrooge-the-musical-sec-armadillo-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "scrooge-the-musical-sec-armadillo-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-three-musketeers-rsc-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-three-musketeers-rsc-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-three-musketeers-rsc-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "dr-seusss-how-the-grinch-stole-christmas-the-musical-leeds-playhouse-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "dr-seusss-how-the-grinch-stole-christmas-the-musical-leeds-playhouse-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "dr-seusss-how-the-grinch-stole-christmas-the-musical-leeds-playhouse-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-nottingham-playhouse-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-nottingham-playhouse-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-nottingham-playhouse-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-kings-glasgow-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-kings-glasgow-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "aladdin-kings-glasgow-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-sorcerers-apprentice-home-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-sorcerers-apprentice-home-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-sorcerers-apprentice-home-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-royal-lyceum-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-royal-lyceum-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-royal-lyceum-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-birmingham-hippodrome-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-birmingham-hippodrome-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-birmingham-hippodrome-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "once-upon-a-time-in-sokoto-uk-tour-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "once-upon-a-time-in-sokoto-uk-tour-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-borrowers-new-vic-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-borrowers-new-vic-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "the-borrowers-new-vic-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-reading-rep-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-reading-rep-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "a-christmas-carol-reading-rep-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "snow-white-oxford-playhouse-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "snow-white-oxford-playhouse-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "snow-white-oxford-playhouse-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "honk-barn-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "honk-barn-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "honk-barn-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "goldilocks-and-the-three-bonnie-bears-pavilion-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "goldilocks-and-the-three-bonnie-bears-pavilion-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "goldilocks-and-the-three-bonnie-bears-pavilion-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "cinderella-lyceum-sheffield-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "cinderella-lyceum-sheffield-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "cinderella-lyceum-sheffield-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "treasure-island-wolverhampton-grand-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "treasure-island-wolverhampton-grand-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "treasure-island-wolverhampton-grand-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "stick-man-montgomery-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "stick-man-montgomery-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "stick-man-montgomery-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-yvonne-arnaud-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-yvonne-arnaud-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "sleeping-beauty-yvonne-arnaud-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "one-tiny-penguin-birmingham-hippodrome-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "one-tiny-penguin-birmingham-hippodrome-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "one-tiny-penguin-birmingham-hippodrome-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-wycombe-swan-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-wycombe-swan-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "peter-pan-wycombe-swan-regional-2026:tickets": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "billy-elliot-the-musical-uk-tour-regional-2026:poster": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "billy-elliot-the-musical-uk-tour-regional-2026:synopsis": {
         "first": "2027-01-02T03:37:45.824Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "blood-brothers-uk-tour-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "blood-brothers-uk-tour-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "by-royal-appointment-uk-tour-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "by-royal-appointment-uk-tour-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-hollow-uk-tour-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-hollow-uk-tour-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "christmas-carol-shakespeare-north-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "christmas-carol-shakespeare-north-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "christmas-carol-shakespeare-north-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-newcastle-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-windsor-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-windsor-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-theatre-royal-windsor-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "cinderella-a-fairytale-octagon-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "cinderella-a-fairytale-octagon-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "cinderella-a-fairytale-octagon-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-carriageworks-leeds-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-carriageworks-leeds-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-carriageworks-leeds-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "pinocchio-watermill-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "pinocchio-watermill-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "pinocchio-watermill-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-wind-in-the-willows-hull-truck-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-wind-in-the-willows-hull-truck-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-wind-in-the-willows-hull-truck-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "sleeping-beauty-corn-exchange-newbury-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "sleeping-beauty-corn-exchange-newbury-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "sleeping-beauty-corn-exchange-newbury-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-mercury-colchester-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-mercury-colchester-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "jack-and-the-beanstalk-mercury-colchester-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "snow-white-and-the-seven-dwarfs-york-theatre-royal-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "goldilocks-and-the-three-bears-new-victoria-woking-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "goldilocks-and-the-three-bears-new-victoria-woking-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "goldilocks-and-the-three-bears-new-victoria-woking-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-all-new-adventures-of-peter-pan-theatre-royal-norwich-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-further-adventures-of-peter-pan-the-return-of-captain-hook-sunderland-empire-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-bear-and-the-piano-rsc-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-bear-and-the-piano-rsc-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "the-bear-and-the-piano-rsc-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "a-christmas-carol-lowry-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "a-christmas-carol-lowry-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "a-christmas-carol-lowry-regional-2026:tickets": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "paranormal-activity-uk-tour-regional-2026:poster": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
+      },
+      "paranormal-activity-uk-tour-regional-2026:synopsis": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
       }
     },
     "Feedback: needs-manual-review backlog": {
@@ -4448,19 +4670,19 @@
     "Data: review coverage holes": {
       "A:419d02ae9c6c": {
         "first": "2027-01-01T13:47:50.506Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "A:258d65512eb0": {
         "first": "2027-01-01T13:47:50.506Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "A:6487b517473b": {
         "first": "2027-01-01T14:43:47.482Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "A:88b762784e43": {
         "first": "2027-01-01T14:43:47.482Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       },
       "B:74331bd96438": {
         "first": "2027-01-01T14:43:47.482Z",
@@ -4469,6 +4691,10 @@
       "B:bbbbf8c53743": {
         "first": "2027-01-02T03:37:45.824Z",
         "last": "2027-01-02T03:37:45.824Z"
+      },
+      "A:ac3b10310463": {
+        "first": "2027-01-02T07:21:22.489Z",
+        "last": "2027-01-02T07:21:22.489Z"
       }
     },
     "Data quality: roundup-url-mismatch lifetime sweep": {
@@ -4486,7 +4712,7 @@
     "Data quality: slug-mismatch lifetime sweep": {
       "cabaret-at-the-kit-kat-club-west-end-2021::https://www.theguardian.com/stage/2023/jun/18/romeo-and-juliet-almeida-rebecca-frecknall-review-when-winston-went-to-war-with-the-wireless-donmar-warehouse-jack-thorne-groundhog-day-old-vic": {
         "first": "2027-01-02T03:29:10.256Z",
-        "last": "2027-01-02T03:37:45.824Z"
+        "last": "2027-01-02T07:21:22.489Z"
       }
     }
   }

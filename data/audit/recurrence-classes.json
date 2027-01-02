@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:30:40.977Z",
+  "generatedAt": "2027-01-02T07:12:38.519Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1148,18 +1148,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 653,
-      "root-cause": 249,
-      "system": 302,
-      "instance": 102,
-      "share": 84.4
+      "total": 646,
+      "root-cause": 248,
+      "system": 299,
+      "instance": 99,
+      "share": 84.7
     },
     "lastWeek": {
-      "total": 316,
+      "total": 321,
       "root-cause": 91,
-      "system": 142,
-      "instance": 83,
-      "share": 73.7
+      "system": 146,
+      "instance": 84,
+      "share": 73.8
     }
   },
   "recurringCount": 65,
@@ -4177,33 +4177,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "opening night reviews stuck min",
-      "slug": "opening-night-reviews-stuck-min",
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-12-03T04:40:05.969Z",
-      "lastSeen": "2026-12-19T06:22:08.643Z",
-      "rootCause": "BRO-9604",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-19T07:54:41.777Z",
-      "rootCauseStartedAt": "2027-01-01T03:01:40.149Z",
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "Opening-night reviews stuck ≥60 min: fly-you-fools-off-broadway-2026 (2)",
-      "instances": [
-        "BRO-8720",
-        "BRO-8836",
-        "BRO-8871",
-        "BRO-9599"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "show need review",
       "slug": "show-need-review",
       "inWindow": 4,
@@ -4605,7 +4578,7 @@
       "firstSeen": "2026-12-12T14:40:08.393Z",
       "lastSeen": "2027-01-01T17:40:29.161Z",
       "rootCause": "BRO-8229",
-      "rootCauseState": "completed",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-24T03:37:19.846Z",
       "rootCauseStartedAt": null,
@@ -4620,9 +4593,7 @@
         "BRO-10504"
       ],
       "failedPreventions": [],
-      "recurredAfterRootClosed": [
-        "BRO-10504"
-      ]
+      "recurredAfterRootClosed": []
     },
     {
       "key": "expo free plan struggling move back starter",
@@ -4646,6 +4617,33 @@
         "BRO-9193",
         "BRO-9460",
         "BRO-9613"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "opening night reviews stuck min",
+      "slug": "opening-night-reviews-stuck-min",
+      "inWindow": 3,
+      "total": 4,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-12-03T04:40:05.969Z",
+      "lastSeen": "2026-12-19T06:22:08.643Z",
+      "rootCause": "BRO-9604",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-19T07:54:41.777Z",
+      "rootCauseStartedAt": "2027-01-01T03:01:40.149Z",
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "Opening-night reviews stuck ≥60 min: fly-you-fools-off-broadway-2026 (2)",
+      "instances": [
+        "BRO-8720",
+        "BRO-8836",
+        "BRO-8871",
+        "BRO-9599"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -4859,22 +4857,6 @@
       "rootCause": "BRO-9542",
       "classKey": "placeholder synopsis"
     },
-    "BRO-8720": {
-      "rootCause": "BRO-9604",
-      "classKey": "opening night reviews stuck min"
-    },
-    "BRO-8836": {
-      "rootCause": "BRO-9604",
-      "classKey": "opening night reviews stuck min"
-    },
-    "BRO-8871": {
-      "rootCause": "BRO-9604",
-      "classKey": "opening night reviews stuck min"
-    },
-    "BRO-9599": {
-      "rootCause": "BRO-9604",
-      "classKey": "opening night reviews stuck min"
-    },
     "BRO-8732": {
       "rootCause": "BRO-7275",
       "classKey": "show need review"
@@ -5055,6 +5037,22 @@
       "rootCause": "BRO-9216",
       "classKey": "expo free plan struggling move back starter"
     },
+    "BRO-8720": {
+      "rootCause": "BRO-9604",
+      "classKey": "opening night reviews stuck min"
+    },
+    "BRO-8836": {
+      "rootCause": "BRO-9604",
+      "classKey": "opening night reviews stuck min"
+    },
+    "BRO-8871": {
+      "rootCause": "BRO-9604",
+      "classKey": "opening night reviews stuck min"
+    },
+    "BRO-9599": {
+      "rootCause": "BRO-9604",
+      "classKey": "opening night reviews stuck min"
+    },
     "BRO-8425": {
       "rootCause": "BRO-8511",
       "classKey": "ledger explains only billed"
@@ -5093,6 +5091,13 @@
     }
   },
   "lastSeenByKey": {
+    "five articles counted twice under both times sunday": "2027-01-02T06:54:54.566Z",
+    "stub teaser paper can displace full unnamed copy": "2027-01-02T06:27:31.445Z",
+    "bristol24 reviews hidden paywalled one cabaret review linked": "2027-01-02T04:46:36.407Z",
+    "new christmas carol record makes also match plain": "2027-01-02T04:42:10.302Z",
+    "clarify whether personal review saved public": "2027-01-02T04:34:30.350Z",
+    "daily digest cards built mac only logs should": "2027-01-02T04:12:34.064Z",
+    "reader report same took back reopened reply drafted": "2027-01-02T03:42:53.393Z",
     "mary talkin broadway review filed under matthew murray": "2027-01-02T02:45:09.449Z",
     "tours reviewed road list": "2027-01-02T02:23:14.929Z",
     "elephant shoes missing from body": "2027-01-02T02:11:02.527Z",
@@ -5708,7 +5713,7 @@
     "cache answers unresolved tokens then opt into censusserpoptions": "2026-12-24T02:36:39.236Z",
     "add git lazy fetch remaining tip probes": "2026-12-24T01:01:45.346Z",
     "correct galileo broadway closing date january": "2026-12-24T00:33:30.898Z",
-    "revenue affiliate health": "2026-12-24T00:21:19.840Z",
+    "revenue affiliate health": "2027-01-02T03:37:45.824Z",
     "add tango after dark peacock theatre runs their": "2026-12-23T23:58:25.145Z",
     "ios app watch practice run alert hand off": "2026-12-23T22:37:39.279Z",
     "reviewed shows missing from json": "2026-12-23T22:34:52.710Z",
@@ -6540,8 +6545,6 @@
     "displayable opening date fail needs theatre record ocr": "2026-12-03T16:59:16.140Z",
     "opening window subscriber recovery covers every paywalled outlet": "2026-12-03T15:03:16.735Z",
     "each current upcoming off west end venue own": "2026-12-03T10:50:33.025Z",
-    "review link search throws away results uses over": "2026-12-03T05:58:25.086Z",
-    "accept option letter reply when asked yes": "2026-12-03T03:50:55.138Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6693,6 +6696,7 @@
     "missed-at-first-pass:off-broadway:aaron-in-nyc": "2026-12-19T03:00:00.000Z",
     "missed-at-first-pass:*:aaron-in-nyc": "2026-12-19T03:00:00.000Z",
     "sync cast coverage": "2026-12-30T16:25:15.332Z",
+    "slug mismatch lifetime sweep": "2027-01-02T03:37:45.824Z",
     "early publish dates awaiting page date recheck": "2026-12-07T11:37:05.360Z"
   },
   "knownKeys": [
@@ -6918,8 +6922,8 @@
   "fixOutcomes": {
     "method": 2,
     "judged": 88,
-    "held": 52,
-    "cameBack": 36,
+    "held": 51,
+    "cameBack": 37,
     "cameBackEarly": 19,
     "untested": 0,
     "tooEarly": 105,
@@ -6956,10 +6960,11 @@
       "BRO-7277",
       "BRO-7276",
       "BRO-7275",
+      "BRO-7204",
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-02T03:30:40.977Z"
+    "at": "2027-01-02T07:12:38.519Z"
   },
   "fixOutcomesHistory": [
     {
@@ -6973,8 +6978,8 @@
       "method": 2,
       "week": "2026-12-28",
       "judged": 88,
-      "held": 52,
-      "cameBack": 36
+      "held": 51,
+      "cameBack": 37
     }
   ]
 }

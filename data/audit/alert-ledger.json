@@ -811,7 +811,7 @@
       "silentRefires": 14
     },
     "affiliate:bot-divergence": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Affiliate revenue: Bot click divergence — anomaly",
       "firstSeen": "2026-08-09T07:42:19.544Z",
@@ -821,7 +821,8 @@
       "lastSurfacedAt": "2027-01-02T03:30:08.702Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T07:12:17.945Z"
     },
     "health-check:Revenue: affiliate health": {
       "status": "open",
@@ -17123,12 +17124,13 @@
       "firstSeen": "2026-10-13T09:28:34.760Z",
       "incidentOpenedAt": "2027-01-02T03:37:47.902Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T03:37:47.902Z",
+      "lastSeen": "2027-01-02T07:21:22.613Z",
       "lastNotifiedAt": "2027-01-02T03:37:47.902Z",
       "lastSurfacedAt": "2027-01-02T03:37:47.902Z",
       "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "health-check:Data quality: revival-unverified lifetime sweep": {
       "status": "resolved",
@@ -17285,13 +17287,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T03:37:47.927Z",
+      "lastSeen": "2027-01-02T07:21:22.652Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -29647,18 +29649,17 @@
     },
     "health-check:Data: duplicate-flag leaks (a wrong twin dropping a good review)": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "BSC Daily: Data: duplicate-flag leaks (a wrong twin dropping a good review)",
       "firstSeen": "2026-10-28T08:30:36.400Z",
       "incidentOpenedAt": "2026-12-29T09:49:51.343Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T16:25:16.688Z",
-      "lastNotifiedAt": "2026-12-29T09:49:51.343Z",
-      "lastSurfacedAt": "2026-12-29T09:49:51.343Z",
-      "notifyCount": 3,
+      "lastSeen": "2027-01-02T07:21:22.830Z",
+      "lastNotifiedAt": "2027-01-02T07:21:22.830Z",
+      "lastSurfacedAt": "2027-01-02T07:21:22.830Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4
+      "linearIdentifier": "BRO-10549"
     },
     "review-gap:opening-window:the-revlon-girl-off-west-end-2026": {
       "status": "resolved",

@@ -65,8 +65,8 @@
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
-      "verdict": "warn",
-      "reason": "Network clicks are high relative to site activity. Compare partner and site reports."
+      "verdict": "pass",
+      "reason": "No alert triggered."
     },
     {
       "key": "affiliate:payout-anomaly",
@@ -75,6 +75,6 @@
       "reason": "No alert triggered."
     }
   ],
-  "failingCount": 1,
-  "updatedAt": "2027-01-02T03:30:08.737Z"
+  "failingCount": 0,
+  "updatedAt": "2027-01-02T07:12:17.984Z"
 }
