@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded } = require('./lib/rescore-flagging');
-const { isLegacyWebSearchOnly } = require('./lib/legacy-web-search');
+const { isLegacyWebSearchOnly, isInventedTextScore, withoutInventedText } = require('./lib/legacy-web-search');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseMaxArgOrExit } = require('./lib/parse-max-arg.js');
 
@@ -82,6 +82,7 @@ function loadShowTitles() {
 // the file now carries usable full text.
 function isCandidate(data) {
   if (!data) return false;
+  if (isInventedTextScore(data)) return true; // BRO-10533
   if (data.contentTier !== 'complete' && data.contentTier !== 'truncated') return false;
   // BRO-10439: a legacy web-search row's score with no record of what it was read from can be from that step's invented
   // excerpt, and the site holds a short-page one until it is rescored on its page, so something has to queue it.
@@ -146,8 +147,9 @@ function main() {
   if (opts.fix && results.fixableFiles.length) {
     const { safeWriteReview } = require('./lib/review-write-guard');
     for (const f of results.fixableFiles) {
-      const d = JSON.parse(fs.readFileSync(f.path, 'utf8'));
-      markRescoreNeeded(d, 'fullText added after excerpt-based score (backfill)');
+      const stored = JSON.parse(fs.readFileSync(f.path, 'utf8'));
+      const d = withoutInventedText(stored); // BRO-10533
+      markRescoreNeeded(d, isInventedTextScore(stored) ? 'scored from invented excerpt' : 'fullText added after excerpt-based score (backfill)');
       safeWriteReview(f.path, d, { force: true });
     }
   }

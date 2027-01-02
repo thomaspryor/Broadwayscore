@@ -113,7 +113,8 @@ test('the scorer may rescore a legacy row on its recovered page text (BRO-5222)'
 
 test('the scorer stays out when it would fall back to the invented excerpt (BRO-5222)', () => {
   const garbage = { ...ROW, fullText: PAGE, dtliExcerpt: 'An invented summary of the revival that reads like a verdict but came from the search step itself, not the page. '.repeat(3) };
-  assert.equal(selectScorableText(garbage, {}).isExcerpt, true, 'fixture page text is rejected, excerpt fallback');
+  assert.equal(selectScorableText({ ...garbage, source: 'dtli', sources: ['dtli'] }, {}).isExcerpt, true, 'fixture page text is rejected, excerpt fallback');
+  assert.equal(selectScorableText(garbage, {}), null, 'the invented excerpt is never the fallback (BRO-10533)');
   assert.equal(isUnverifiableWebSearchRow(garbage, { forScoring: true }), true);
   assert.equal(isScoreable(garbage), false);
   assert.equal(isUnverifiableWebSearchRow({ ...ROW, fullText: 'short stub text', url: ROW.url }, { forScoring: true }), true, 'text-proof clauses still apply');

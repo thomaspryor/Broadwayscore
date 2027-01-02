@@ -140,6 +140,7 @@ const NAMED_READERS = {
   'spreads the whole row first, so no field is lost': ['extract-stagedoor-reviews'],
   'reads the other fields too': ['classifier-prompts', 'rebuild-all-reviews', 'find-duplicate-reviews', 'clean-review-entities', 'propose-mid-quotation-pullquote-fixes',
     'explain-silent-gaps', 'audit-pull-quotes'],
+  'knows the two fields the deleted web-search step filled with a made-up sentence': ['legacy-web-search'],
   'keeps the two fields that always saved a file, then reads the whole list': ['wrong-show-blocker-cleanup'],
   'New York runs only': ['import-date-piles'],
   'could queue paid rescores if widened': ['flag-rescore-needed', 'mark-excerpt-scores'],

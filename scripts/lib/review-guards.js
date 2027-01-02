@@ -11,7 +11,7 @@
 const crypto = require('crypto');
 const { productionTitleKey } = require('./production-title-key');
 const { WRONG_CITY_HUB_REASON } = require('./bww-hub-city'); // BRO-8473
-const { isLegacyWebSearchOnly } = require('./legacy-web-search');
+const { isLegacyWebSearchOnly, isWebSearchRow, inventedTextFields, withoutInventedText, isInventedTextScore } = require('./legacy-web-search');
 const { isNonEvidenceFailure, isStrictFailureReason, effectiveFailureReason, SOFT_404_REASON } = require('./failed-fetch-policy');
 
 // BRO-3116: a soft-404 means "not published yet": short cooldown, never abandoned.
@@ -5516,6 +5516,20 @@ const UNVERIFIABLE_SEARCH_SOURCES = new Set([...require('./unvetted-serp-sources
 function isUnverifiableWebSearchRow(data, opts) {
   if (!data) return false;
   const sources = [].concat(data.sources || [], data.source || []).filter((x) => typeof x === 'string' && x);
+  // BRO-10533: another list naming the review does not vouch for the sentence the old step made up. Nothing stands
+  // behind a score read from it when nothing real is left to read, or when no rescore can come: the page fetched later
+  // is an interview or a preview, or the scorer refuses the file as scraper garbage and it has no page.
+  if (isWebSearchRow(data) && (data.inventedTextRemoved || inventedTextFields(data).length)
+      && !data.humanReviewScore && !data.adjudicatedScore && !(data.originalScore && data.originalScoreSource)) {
+    const invented = isInventedTextScore(data);
+    const real = withoutInventedText(data);
+    const noPage = String(real.fullText || '').trim().length < 300;
+    if (invented && (isCvWrongArticleHighConfidence(data, opts) || (noPage && data.incompleteReason === 'scraper_garbage'))) return true;
+    if (!isLegacyWebSearchOnly(data) && (invented || noPage)) {
+      const pick = require('./scorable-text').selectScorableText(real, {});
+      if (!pick || (!pick.isExcerpt && pick.text.length < 300)) return true;
+    }
+  }
   if (!sources.length || !(isLegacyWebSearchOnly(data) || sources.every((x) => UNVERIFIABLE_SEARCH_SOURCES.has(x)))) return false;
   // BRO-5081: a url does not rescue a row the legacy LLM web-search step wrote
   // on its own. With no stored text, its score came from excerpt fields that

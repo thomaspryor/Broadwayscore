@@ -201,5 +201,5 @@ test('refetching the url does not vouch for the invented excerpt or the score re
   writeFileSync(join(dir, SEARCH_ROW.showId, 'observer--rex-reed.json'), JSON.stringify(unknownBasis));
   const show = { id: SEARCH_ROW.showId, title: 'An Invented Play', openingDate: '2017-04-27', category: 'broadway', status: 'closed' };
   assert.equal(scan(dir, new Map([[show.id, show]])).fixable, 1, 'a score with no record of its source is queued for a rescore');
-  assert.equal(isCandidate({ ...unknownBasis, sources: ['web-search', 'bww-roundup'] }), false, 'aggregator-backed row: not this rule');
+  assert.equal(isCandidate({ ...unknownBasis, sources: ['web-search', 'bww-roundup'] }), true, 'a roundup naming the review does not vouch for its excerpt (BRO-10533)');
 });

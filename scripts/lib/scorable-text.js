@@ -49,7 +49,8 @@ const DEFAULT_MIN_TEXT_LENGTH = 50;
  *   for index.ts's garbageSkips ledger)
  * @returns {{ text: string, isExcerpt: boolean } | null} null when nothing is scoreable
  */
-function selectScorableText(data, options) {
+function selectScorableText(record, options) {
+  const data = require('./legacy-web-search').withoutInventedText(record);
   // BRO-8264: do not pay the ensemble to reject an explicitly locked teaser.
   // The locked body is skipped, but independent excerpts can still be scored.
   const walled = require('./paywall-detector').isPaywalledText(data);

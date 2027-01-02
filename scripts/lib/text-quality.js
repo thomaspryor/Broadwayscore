@@ -10,7 +10,7 @@
 const { EXCERPT_FIELDS: _EXCERPT_FIELD_NAMES } = require('./excerpt-fields');
 const { startsWithProse } = require('./prose-tail');
 const { stripOtherCriticsBlock } = require('./other-critics-block');
-const { isLegacyWebSearchOnly } = require('./legacy-web-search');
+const { isLegacyWebSearchOnly, withoutInventedText } = require('./legacy-web-search');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 // Bot-wall stub patterns (NYT anti-bot JS-loader + verify-access interstitial) —
 // imported from content-quality.js rather than re-declared here (BRO-36). This
@@ -551,6 +551,7 @@ function restoreLostShowSection(raw, cleaned, showTitle) {
 }
 
 function getBestTextForScoring(review) {
+  review = withoutInventedText(review); // another list naming the review does not make that sentence real (BRO-10533)
   // 2B: Skip scoring of flagged text — treat fullText as null so excerpt fallback is used
   const hasDataQualityFlag = review.misattributedFullText || review.wrongShow ||
     review.wrongProduction || review.showNotMentioned;

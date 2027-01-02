@@ -9,7 +9,7 @@ import { getOutletTier } from './config';
 
 // Import text quality functions - use require for JS module
 const textQuality = require('../lib/text-quality.js');
-const { isLegacyWebSearchOnly } = require('../lib/legacy-web-search');
+const { isLegacyWebSearchOnly, withoutInventedText } = require('../lib/legacy-web-search');
 // Canonical opera discriminator — single source of truth shared with
 // classify-wrong-production.js and classify-wrong-show.js. Ship-check P1-C
 // (2026-05-17): previously this file inlined `review.type === 'opera'` and
@@ -168,8 +168,9 @@ function getTierName(tier: number): string {
  * fields separately, so blank them here once for every later read.
  */
 export function withoutInventedExcerpts<T extends ReviewInputData>(review: T): T {
-  if (!isLegacyWebSearchOnly(review)) return review;
-  const copy: any = { ...review };
+  const clean = withoutInventedText(review); // BRO-10533: also the copy stored as fullText, and rows another list names
+  if (!isLegacyWebSearchOnly(review)) return clean;
+  const copy: any = { ...clean };
   for (const { field } of textQuality.EXCERPT_FIELDS) copy[field] = null;
   return copy as T;
 }

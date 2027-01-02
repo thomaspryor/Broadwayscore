@@ -73,7 +73,8 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
 // BRO-10342: Stage footer rules widened (older copyright, awards advert); the selector calls
 // stripKnownTrailers without an outlet id, so selection is unchanged: repinned without a CHANGED_AT bump.
-const TEXT_SELECTOR_SOURCE_SHA256 = 'cd73fbd1160f66208ee5b8f8055c5ce3d391e93aa6bb847910fabb92fc08fbc8';
+// BRO-10533: the picker no longer reads a made-up excerpt; repinned without a CHANGED_AT bump: isInventedTextScore re-queues those files.
+const TEXT_SELECTOR_SOURCE_SHA256 = '5fa978e2a839355ed88a731305d9143a2581a96b49cfcd7b3c756444e784f6b0';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
@@ -248,6 +249,14 @@ function isStaleScoreInput(data, show, filePath) {
   // write-time hook must avoid: treating "about to be scored for the first
   // time" as "stale."
   if (typeof data.assignedScore !== 'number') return false;
+  // BRO-10533: possibly read from the sentence the old web-search step made up. Self-ending: a rescore dates it past the fix.
+  // Judged on the cleaned record, which the sweep saves: with the sentence stored as its article a file reads as a
+  // too-short page and a rescore already asked for could never run.
+  const { isInventedTextScore, withoutInventedText } = require('./legacy-web-search');
+  if (isInventedTextScore(data) && !(data.scoreSource && !isLlmScoreSource(data.scoreSource))) {
+    const clean = withoutInventedText(data);
+    return (data.needsRescore !== true || clean !== data) && isScoreable(clean, show, filePath);
+  }
   // Already scored off the full text — nothing stale about the input, unless
   // that "full text" was a paywall-cut copy and a complete one landed since.
   if (data.llmMetadata?.textSource?.type === 'fullText' && !isTruncatedScoreNowComplete(data)) return false;

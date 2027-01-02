@@ -1599,6 +1599,8 @@ function applyScoreRelevantMigrations(data) {
       result.garbageRecovered = true;
     }
   }
+  // Text the deleted web-search step made up is never a quote, a score input or proof of a page (BRO-10533).
+  require('./legacy-web-search').removeInventedText(data);
   return result;
 }
 

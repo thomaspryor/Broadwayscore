@@ -1576,6 +1576,7 @@ function pullQuotePrelude(rec) {
 /** The migration half of pullQuotePrelude (the wrong-author check reads the record before the migration changes it). */
 function pullQuoteMigrationPrelude(rec) {
   if (!isFullTextWrongAuthorActive(rec)) applyScoreRelevantMigrations(rec);
+  else require('./lib/legacy-web-search').removeInventedText(rec); // BRO-10533
 }
 
 /** The post-selection rejections, shared by the full and the settled path of finalizePullQuote. */
@@ -1599,19 +1600,19 @@ const PULL_QUOTE_TIER_FIELDS = Object.freeze([
   '_authorMismatch', 'aggregatorStars', 'allowCrossMarket', 'allowEarlyDate', 'bwwExcerpt', 'category', 'contentTier',
   'contentTierReason', 'corroboratedComplete', 'criticName', 'dtliExcerpt', 'fetchMethod', 'firstSeenAt', 'fullText', 'fullTextRecoveredFrom',
   'fullTextTrimmed', 'fullTextWrongAuthor', 'garbageFullText', 'garbageFullTextNote', 'garbageReason',
-  'humanReviewedWrongProduction', 'isFullReview', 'lboRoundupExcerpt', 'manualContentTier', 'metaExcerpt',
-  'multiShowSplitChild', 'multiShowSplitParent', 'nycTheatreExcerpt', 'originalScore', 'originalScoreNormalized',
+  'humanReviewedWrongProduction', 'inventedTextRemoved', 'isFullReview', 'lboRoundupExcerpt', 'manualContentTier', 'metaExcerpt',
+  'misattributedFullText', 'multiShowSplitChild', 'multiShowSplitParent', 'nycTheatreExcerpt', 'originalScore', 'originalScoreNormalized',
   'originalScoreSource', 'outletId', 'playbillVerdictExcerpt', 'publishDate', 'scoreSource', 'showNotMentioned',
-  'showScoreExcerpt', 'sourceMethod', 'stagedoorExcerpt', 'textQuality', 'textStatus', 'theStageExcerpt',
+  'showScoreExcerpt', 'source', 'sourceMethod', 'sources', 'stagedoorExcerpt', 'textQuality', 'textStatus', 'theStageExcerpt',
   'theatreReviewsExcerpt', 'tierReason', 'truncationSignals', 'url', 'westEndTheatreExcerpt', 'wrongFullText',
   'wrongProduction', 'wrongProductionAutoCleared', 'wrongProductionCleared', 'wrongProductionManualClear',
   'wrongProductionOverride', 'wrongShow', 'wrongShowManualClear', 'wrongShowOverride', 'wrongShowReason',
 ]);
 // The subset pullQuoteMigrationPrelude reads or writes (same Proxy probe, same test).
 const PULL_QUOTE_MIGRATION_FIELDS = new Set([
-  '_authorMismatch', 'aggregatorStars', 'criticName', 'fullText', 'fullTextRecoveredFrom', 'fullTextWrongAuthor',
-  'garbageFullText', 'garbageFullTextNote', 'garbageReason', 'originalScore', 'originalScoreNormalized',
-  'originalScoreSource', 'outletId', 'scoreSource', 'showNotMentioned', 'wrongShowReason',
+  '_authorMismatch', 'aggregatorStars', 'criticName', 'dtliExcerpt', 'fullText', 'fullTextRecoveredFrom', 'fullTextWrongAuthor',
+  'garbageFullText', 'garbageFullTextNote', 'garbageReason', 'inventedTextRemoved', 'misattributedFullText', 'originalScore', 'originalScoreNormalized',
+  'originalScoreSource', 'outletId', 'scoreSource', 'showNotMentioned', 'showScoreExcerpt', 'source', 'sources', 'wrongProduction', 'wrongShow', 'wrongShowReason',
 ]);
 // The values of those fields as the per-file tier step left them. isPullQuoteSettled() is true only while each one
 // is still the same value (=== , and present or absent as before), so a later heal that puts fullText back

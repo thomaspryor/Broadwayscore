@@ -7,7 +7,7 @@
  * to find any hardcoded lists that need updating.
  */
 
-const { isLegacyWebSearchOnly } = require('./legacy-web-search');
+const { isLegacyWebSearchOnly, withoutInventedText } = require('./legacy-web-search');
 const { foldDiacritics } = require('./url-slug');
 
 const EXCERPT_FIELDS = [
@@ -71,7 +71,8 @@ function getLongestExcerpt(data) {
  */
 function verifierExcerpt(data, opts = {}) {
   if (!data || isLegacyWebSearchOnly(data)) return '';
-  const excerpts = EXCERPT_FIELDS.map((f) => data[f]).filter(Boolean);
+  const real = withoutInventedText(data); // BRO-10533: a real page was refused for not matching a made-up quote
+  const excerpts = EXCERPT_FIELDS.map((f) => real[f]).filter(Boolean);
   if (!opts.skipNonQuotes) return excerpts[0] || '';
   const text = quoteHaystack(data);
   return excerpts.find((e) => isQuoteOfFullText(e, data, text)) || '';
