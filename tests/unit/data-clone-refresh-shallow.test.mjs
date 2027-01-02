@@ -27,6 +27,8 @@ function fixture(t) {
   const writer = path.join(root, 'writer');
   const clone = path.join(root, 'clone');
   git(root, 'init', '-q', '--bare', '-b', 'main', remote);
+  // Global config is nulled above, so the bare repo turns git auto-maintenance off itself (it races rmSync).
+  for (const [k, v] of [['gc.auto', '0'], ['gc.autoDetach', 'false'], ['maintenance.auto', 'false'], ['receive.autogc', 'false']]) git(remote, 'config', k, v);
   git(root, 'clone', '-q', remote, writer);
   commit(writer, 'a');
   commit(writer, 'b');
