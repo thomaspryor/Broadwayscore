@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2027-01-01T15:54:59.751Z",
+  "generatedAt": "2027-01-02T03:53:52.511Z",
   "window": {
-    "since": "2026-12-26",
-    "until": "2027-01-01"
+    "since": "2026-12-27",
+    "until": "2027-01-02"
   },
   "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
@@ -47,11 +47,11 @@
         "note": "n/a (no skip label)"
       },
       "drift": {
-        "ceiling": 2750,
+        "ceiling": 2450,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 13,
+        "median14d": 12,
         "drift": false,
         "note": null
       }
@@ -74,11 +74,11 @@
         "caveat": "'bd-budget' also marks per-run budget skips"
       },
       "drift": {
-        "ceiling": 2750,
+        "ceiling": 2450,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 1486,
+        "median14d": 1430,
         "drift": false,
         "note": null
       }
@@ -155,21 +155,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 1140599,
+        "ceiling": 1346286,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 118506,
+        "median14d": 118684,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-19": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-20": {
       "partial": false,
       "guards": {}
@@ -219,14 +215,18 @@
       "guards": {}
     },
     "2027-01-01": {
+      "partial": false,
+      "guards": {}
+    },
+    "2027-01-02": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-26",
-      "untilDay": "2027-01-01",
+      "sinceDay": "2026-12-27",
+      "untilDay": "2027-01-02",
       "days": 7
     },
     "providers": {

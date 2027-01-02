@@ -1355,6 +1355,48 @@
     "queuedAt": "2027-01-02T03:37:47.902Z"
   },
   {
+    "conditionKey": "priority-queue:overdue",
+    "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 16 P1 older than 7d (still open — BRO-5613)",
+    "description": "Still firing after 89 notifications since it was filed. Tracked at BRO-5613.\n\n3 P0 open (1 older than 24h, oldest 13d); 40 P1 open (16 older than 7d); 164 open issues of any priority. 7 old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.\n\nOldest overdue P0s:\n- BRO-9661 (13d): App simulator tests blocked on the Mac Studio for an hour",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5613",
+    "fields": [],
+    "queuedAt": "2027-01-02T03:41:09.895Z"
+  },
+  {
+    "conditionKey": "llm-scoring:daily-cost-breach",
+    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
+    "description": "Still firing after 35 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $17.37/day on re-scoring over the last 7 measured days, above the $10 llmScoringDailyUsd line. 2027-01-01: $69.91, of which $18.5 for first scores.",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM scoring daily spend over budget: averaging $17.37/day on re-scoring over the last 7 measured days, above the $10 llmScoringDailyUsd line. Raise the line, or re-score old reviews less often? New reviews keep being scored either way.",
+    "model": null,
+    "tracked": "BRO-10125",
+    "fields": [],
+    "queuedAt": "2027-01-02T03:53:54.153Z"
+  },
+  {
+    "conditionKey": "llm-session:daily-spend",
+    "title": "LLM reviewer daily spend over budget",
+    "description": "LLM reviewer daily spend over budget: $56.7 on 2027-01-01, above the $25 llmSessionDailyUsd line.",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM reviewer daily spend over budget: an estimated $56.7 (list prices, not the invoice) on 2027-01-01 against a $25/day line. Raise the line, or switch the reviewers to a cheaper model?",
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T03:53:54.177Z"
+  },
+  {
     "conditionKey": "land:land/bro-10380-att",
     "title": "Landing blocked: rebase red on land/bro-10380-att",
     "description": "land.yml did not land land/bro-10380-att: the rebase gate went red at fa0aee60e6. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10380-att @ fa0aee60e6 (origin/land/bro-10380-att) → origin/main @ ba228961df REFUSED: rebase: branch would not rebase cleanly onto origin/main @ ba228961df: Rebasing (1/2) Rebasing (2/2) error: could not apply fa0aee60e68... chore: repin text-selector source hash for the Around the Town trailer rule (BRO-10380) hint: Resolve all conflicts manually, mark them as resolved with hint: Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53239720668",

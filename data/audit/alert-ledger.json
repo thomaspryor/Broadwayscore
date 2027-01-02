@@ -10015,16 +10015,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 16 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T15:40:44.868Z",
-      "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
-      "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
-      "notifyCount": 88,
+      "lastSeen": "2027-01-02T03:41:09.766Z",
+      "lastNotifiedAt": "2027-01-02T03:41:09.766Z",
+      "lastSurfacedAt": "2027-01-02T03:41:09.766Z",
+      "notifyCount": 89,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 7
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18872,13 +18871,12 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T15:55:01.931Z",
-      "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
-      "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
-      "notifyCount": 34,
+      "lastSeen": "2027-01-02T03:53:54.030Z",
+      "lastNotifiedAt": "2027-01-02T03:53:54.030Z",
+      "lastSurfacedAt": "2027-01-02T03:53:54.030Z",
+      "notifyCount": 35,
       "cardId": null,
-      "linearIdentifier": "BRO-10125",
-      "silentRefires": 7
+      "linearIdentifier": "BRO-10125"
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40541,13 +40539,13 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2027-01-01T14:46:27.597Z",
-      "lastSeen": "2027-01-01T15:41:18.202Z",
+      "lastSeen": "2027-01-02T03:41:29.750Z",
       "lastNotifiedAt": "2027-01-01T14:46:27.597Z",
       "lastSurfacedAt": null,
       "notifyCount": 52,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -69176,7 +69174,7 @@
       "resolveReason": "superseded: land/bro-10310-audit-reports-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10412-stalled-fixes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10412-stalled-fixes",
       "firstSeen": "2026-12-31T18:21:29.250Z",
@@ -69186,7 +69184,9 @@
       "lastSurfacedAt": "2026-12-31T18:21:29.250Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:43:46.910Z",
+      "resolveReason": "card BRO-10412 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-7894-first-seen": {
       "status": "resolved",
@@ -69381,13 +69381,12 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T15:55:01.961Z",
-      "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
-      "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
-      "notifyCount": 1,
+      "lastSeen": "2027-01-02T03:53:54.177Z",
+      "lastNotifiedAt": "2027-01-02T03:53:54.177Z",
+      "lastSurfacedAt": "2027-01-02T03:53:54.177Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": null
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
@@ -69741,7 +69740,7 @@
       "resolvedAt": "2027-01-01T16:11:03.052Z"
     },
     "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2027-01-01T15:13:15.597Z",
@@ -69752,7 +69751,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 14,
+      "resolvedAt": "2027-01-02T03:42:51.161Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10500-signin-renewals": {
       "status": "resolved",
@@ -69834,7 +69835,7 @@
       "resolvedAt": "2027-01-01T17:52:50.602Z"
     },
     "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.111Z",
@@ -69845,10 +69846,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 19,
+      "resolvedAt": "2027-01-02T03:42:51.444Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 w#453c1ff4eb": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.165Z",
@@ -69859,7 +69862,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 19,
+      "resolvedAt": "2027-01-02T03:42:51.488Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "feedback-outcomes:2027-01-01T17:37:56.988586+00:00": {
       "status": "open",
@@ -69876,7 +69881,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-10466": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/codex-bro-10466",
       "firstSeen": "2027-01-01T17:49:10.987Z",
@@ -69886,7 +69891,9 @@
       "lastSurfacedAt": "2027-01-01T17:49:10.987Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:43:47.314Z",
+      "resolveReason": "superseded: land/codex-bro-10466-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-9183-critic-credits-and-stuck-work": {
       "status": "open",
@@ -69985,7 +69992,7 @@
       "resolveReason": "live-data test green"
     },
     "land:land/bro-10493-thin-copy": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-10493-thin-copy",
       "firstSeen": "2027-01-01T20:27:01.972Z",
@@ -69995,7 +70002,9 @@
       "lastSurfacedAt": "2027-01-01T20:27:01.972Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:43:47.659Z",
+      "resolveReason": "superseded: land/bro-10493-thin-copy-3 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10439-inlander": {
       "status": "resolved",
@@ -70012,7 +70021,7 @@
       "resolvedAt": "2027-01-01T21:23:48.016Z"
     },
     "land:land/bro-10493-thin-copy-2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-10493-thin-copy-2",
       "firstSeen": "2027-01-01T21:04:05.308Z",
@@ -70022,7 +70031,9 @@
       "lastSurfacedAt": "2027-01-01T21:04:05.308Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:43:47.698Z",
+      "resolveReason": "superseded: land/bro-10493-thin-copy-3 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2027-01-01T21:31:52.106214+00:00,2027-01-01T21:33:25.815127+00:00": {
       "status": "open",
@@ -70053,7 +70064,7 @@
       "linearIdentifier": null
     },
     "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct p#280e6497c0": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] (opening-night-lane-sources.test.mjs)",
       "firstSeen": "2027-01-01T22:10:04.440Z",
@@ -70064,7 +70075,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 12,
+      "resolvedAt": "2027-01-02T03:42:53.642Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10486-gemini-costs": {
       "status": "resolved",
@@ -70098,7 +70111,7 @@
       "resolveReason": "live-data test green"
     },
     "land:land/bro-10487-openai-models": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-10487-openai-models",
       "firstSeen": "2027-01-01T22:47:15.532Z",
@@ -70109,7 +70122,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2027-01-02T03:43:47.843Z",
+      "resolveReason": "superseded: land/bro-10487-openai-models-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10515-single-theatre-check": {
       "status": "resolved",
