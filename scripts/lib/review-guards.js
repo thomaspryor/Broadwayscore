@@ -7651,6 +7651,7 @@ function isSyndicatedDuplicateActive(data, filePath) {
 }
 
 module.exports = {
+  publishedCriticName,
   humanClearsWrongProduction,
   urlNamesOtherArticle,
   isSyndicatedDuplicateActive,

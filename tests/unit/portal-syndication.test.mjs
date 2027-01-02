@@ -73,7 +73,7 @@ test('the rebuild and the exclusion mirror both use the folder-aware helper (cla
   const guards = fs.readFileSync(path.join(root, 'lib', 'review-guards.js'), 'utf8');
   assert.equal((rebuild.match(/getSyndicationPrimariesInDir\(/g) || []).length, 2, 'rebuild skip + inline census');
   assert.doesNotMatch(rebuild, /[^.\w]getSyndicationPrimaries\(\s*criticSynd|[^.\w]getSyndicationPrimaries\(\s*criticLc/);
-  assert.match(guards, /getSyndicationPrimariesInDir\(data\.criticName, outletSynd/);
+  assert.match(guards, /getSyndicationPrimariesInDir\(critic, outletSynd/);
 });
 
 test('BRO-7238 part 3: critic-owned repost sites defer to the publisher that ran the review first', () => {

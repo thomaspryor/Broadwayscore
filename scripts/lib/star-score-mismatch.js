@@ -132,8 +132,10 @@ function humanScoreResolvesBand(review) {
 // A secondary whose primary is missing, excluded or unscored still alerts.
 function isShieldedSyndicatedCopy(review, filePath, show) {
   const { normalizeOutlet } = require('./review-normalization');
-  const primaries = getSyndicationPrimariesInDir(review && review.criticName,
-    normalizeOutlet((review && (review.outletId || review.outlet)) || ''),
+  const outletId = normalizeOutlet((review && (review.outletId || review.outlet)) || '');
+  const critic = review && require('./review-guards').publishedCriticName(review, outletId); // BRO-10476
+  const primaries = getSyndicationPrimariesInDir(critic,
+    outletId,
     () => { try { return require('fs').readdirSync(require('path').dirname(filePath)); } catch { return []; } }, normalizeOutlet, { show });
   if (!primaries.length) return false;
   try {

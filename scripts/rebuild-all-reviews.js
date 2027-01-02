@@ -7000,8 +7000,8 @@ if (fs.existsSync(reviewsJsonPath)) {
                 }
                 // 3. Syndication dedup
                 if (!wouldBeExcluded) {
-                  const criticLc = (d.criticName || '').toLowerCase().trim();
                   const outletLc = normalizeOutletCanonical(d.outletId || d.outlet || '');
+                  const criticLc = (publishedCritic(d.criticName, outletRegistry.outlets[outletLc], isPlaceholderBylineFor(d.criticName, outletLc)) || '').toLowerCase().trim();
                   const prims = getSyndicationPrimariesInDir(criticLc, outletLc, () => fs.readdirSync(showDir), normalizeOutletCanonical, { show: showById[showId] });
                   if (prims.length && hasIncludableSyndicationPrimary(d, showById[showId], path.join(showDir, f), { primaries: prims })) wouldBeExcluded = true;
                 }

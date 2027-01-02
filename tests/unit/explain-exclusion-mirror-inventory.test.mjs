@@ -31,6 +31,8 @@ const INVENTORY = {
   // both call, so they can no longer drift.
   decideEarlyFileExclusion: 'live',
   hasIncludableSyndicationPrimary: 'live',
+  // BRO-10476: the rebuild names a nameless single-critic file with the same lib rule (publishedCritic) inline.
+  publishedCriticName: 'mirror-only: the rebuild calls critic-fill-rules publishedCritic with its own isPlaceholderBylineFor, the two calls this helper wraps',
   cvFlagVetoedInWindow: 'live',
   getCriticRegistry: 'live',
   isBodylessAggregatorScoreUncorroborated: 'live',
