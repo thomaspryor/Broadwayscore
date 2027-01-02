@@ -319,7 +319,7 @@ const PLACES = [
   { ok: true, title: 'With a worker, or in line for one', note: 'Being worked on now, or queued. Some wait a few days for their turn.', keys: ['being-worked', 'ready', 'cooling-off', 'scheduled', 'codex-bounced'] },
   { ok: true, title: 'Automatic alerts and logs', note: 'Most close once the problem clears.', keys: ['parked-automatic'] },
   { ok: true, title: 'On hold on purpose', note: 'Parked or paused, for example behind another card or until the Mac Studio is free.', keys: ['paused', 'parked-other', 'mac-lane'] },
-  { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email.', keys: ['waiting-owner'] },
+  { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email, or in the project chat first for its first day.', keys: ['waiting-owner'] },
   // BRO-10028: filled per card from report.stranded (card-next-step.js), which takes those cards out of the rows they sit in.
   { ok: false, title: 'Nothing lined up to move them', note: 'A check every 4 hours gives each one a next step.', keys: [], stranded: true },
   { ok: false, title: 'Went quiet', note: 'A worker started, then nothing for 2+ days. A daily sweep closes these or sends them back.', keys: ['started-idle'] },
