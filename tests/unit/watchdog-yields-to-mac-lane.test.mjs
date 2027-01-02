@@ -171,9 +171,9 @@ const SWEEP_PLAN = {
 
 test('the real executeSweep skips toDispatch, and only that, when the lane took the slot', async () => {
   const toDispatch = { [Symbol.iterator]() { throw new Error('toDispatch was read'); } };
-  const r = await watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, laneTookSlot: async () => true });
+  const r = await watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, recoverPressure: () => {}, laneTookSlot: async () => true });
   assert.deepEqual(r.dispatched, []);
-  await assert.rejects(watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, laneTookSlot: async () => false }), /toDispatch was read/);
+  await assert.rejects(watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, recoverPressure: () => {}, laneTookSlot: async () => false }), /toDispatch was read/);
 });
 
 test('Mac-only cards that launched count as work; one whose launch was refused does not', () => {
