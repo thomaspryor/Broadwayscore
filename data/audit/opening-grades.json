@@ -1,15 +1,15 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2027-01-01T14:41:22.515Z",
+  "generatedAt": "2027-01-02T10:56:56.409Z",
   "generator": "scripts/grade-openings.js (BRO-7082)",
-  "from": "2026-12-18",
-  "to": "2027-01-01",
+  "from": "2026-12-19",
+  "to": "2027-01-02",
   "windowHours": {
     "before": 72,
     "after": 168
   },
-  "historyFrom": "2026-12-07T14:47:19.000Z",
-  "commitsScanned": 2231,
+  "historyFrom": "2026-12-08T10:57:14.000Z",
+  "commitsScanned": 2487,
   "summary": {
     "broadway": {
       "openings": 0,
@@ -23,13 +23,13 @@
       "notGradable": 0
     },
     "off-broadway": {
-      "openings": 7,
-      "onItsOwn": 1,
-      "neededHands": 0,
+      "openings": 5,
+      "onItsOwn": 0,
+      "neededHands": 1,
       "neededHandsIngestOnly": 0,
-      "incomplete": 1,
-      "noReviews": 5,
-      "noReviewsClosed": 4,
+      "incomplete": 2,
+      "noReviews": 2,
+      "noReviewsClosed": 2,
       "coverageUnknown": 0,
       "notGradable": 0
     },
@@ -45,9 +45,9 @@
       "notGradable": 0
     },
     "off-west-end": {
-      "openings": 4,
+      "openings": 5,
       "onItsOwn": 1,
-      "neededHands": 1,
+      "neededHands": 2,
       "neededHandsIngestOnly": 0,
       "incomplete": 1,
       "noReviews": 1,
@@ -66,16 +66,96 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2027-01-08T03:00:00.000Z",
       "windowClosed": false,
-      "live": 0,
+      "live": 4,
       "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
+      "openingWeekLive": 4,
+      "known": 4,
       "missing": 0,
-      "censusCandidates": 0,
+      "censusCandidates": 2,
       "hoursToLive": null,
-      "verdict": "no-reviews",
+      "verdict": "needed-hands",
       "onlyIngestDispatches": false,
-      "signals": [],
+      "signals": [
+        {
+          "kind": "ingest-dispatch",
+          "at": "2027-01-02T07:20:37.000Z",
+          "outletId": "new-york-classical-review",
+          "cause": "discovery-gap",
+          "source": "4dc7bae5 ingest-urls: 1 review(s) for la-fanciulla-del-west-off-broadway-2026",
+          "fileChange": "added"
+        },
+        {
+          "kind": "hand-created-file",
+          "at": "2027-01-02T07:20:19.099Z",
+          "file": "la-fanciulla-del-west-off-broadway-2026/new-york-classical-review--rick-perdian.json",
+          "outletId": "new-york-classical-review",
+          "cause": "discovery-gap",
+          "by": "manual"
+        }
+      ],
+      "historyCovers": true,
+      "expectedMissing": null
+    },
+    {
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "category": "off-west-end",
+      "openingDate": "2026-12-26",
+      "embargoAt": "2026-12-26T22:00:00.000Z",
+      "embargoFrom": "22:00 local estimate",
+      "windowEnd": "2027-01-02T22:00:00.000Z",
+      "windowClosed": false,
+      "live": 3,
+      "lateLive": 0,
+      "openingWeekLive": 3,
+      "known": 3,
+      "missing": 0,
+      "censusCandidates": 9,
+      "hoursToLive": null,
+      "verdict": "needed-hands",
+      "onlyIngestDispatches": false,
+      "signals": [
+        {
+          "kind": "ingest-dispatch",
+          "at": "2027-01-02T09:38:37.000Z",
+          "outletId": "thereviewshub",
+          "cause": "discovery-gap",
+          "source": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026",
+          "fileChange": "added"
+        },
+        {
+          "kind": "ingest-dispatch",
+          "at": "2027-01-02T09:38:37.000Z",
+          "outletId": "thestage",
+          "cause": "discovery-gap",
+          "source": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026",
+          "fileChange": "added"
+        },
+        {
+          "kind": "ingest-dispatch",
+          "at": "2027-01-02T09:38:37.000Z",
+          "outletId": "thetheatreflyer-co-uk",
+          "cause": "discovery-gap",
+          "source": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026",
+          "fileChange": "added"
+        },
+        {
+          "kind": "ingest-dispatch",
+          "at": "2027-01-02T09:38:37.000Z",
+          "outletId": "west-end-best-friend",
+          "cause": "discovery-gap",
+          "source": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026",
+          "fileChange": "added"
+        },
+        {
+          "kind": "hand-created-file",
+          "at": "2027-01-02T09:38:33.769Z",
+          "file": "cinderella-off-west-end-2026/thetheatreflyer-co-uk--unknown.json",
+          "outletId": "thetheatreflyer-co-uk",
+          "cause": "discovery-gap",
+          "by": "manual"
+        }
+      ],
       "historyCovers": true,
       "expectedMissing": null
     },
@@ -219,16 +299,39 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-27T03:00:00.000Z",
       "windowClosed": true,
-      "live": 0,
-      "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
+      "live": 2,
+      "lateLive": 1,
+      "openingWeekLive": 1,
+      "known": 1,
       "missing": 0,
-      "censusCandidates": 6,
+      "censusCandidates": 5,
       "hoursToLive": null,
-      "verdict": "no-reviews",
+      "verdict": "incomplete",
       "onlyIngestDispatches": false,
       "signals": [],
+      "historyCovers": true,
+      "expectedMissing": null
+    },
+    {
+      "showId": "robyn-hood-off-west-end-2026",
+      "title": "Robyn Hood",
+      "category": "off-west-end",
+      "openingDate": "2026-12-19",
+      "embargoAt": "2026-12-19T22:00:00.000Z",
+      "embargoFrom": "22:00 local estimate",
+      "windowEnd": "2026-12-26T22:00:00.000Z",
+      "windowClosed": true,
+      "live": 3,
+      "lateLive": 3,
+      "openingWeekLive": 0,
+      "known": 3,
+      "missing": 3,
+      "censusCandidates": 8,
+      "hoursToLive": null,
+      "verdict": "incomplete",
+      "onlyIngestDispatches": false,
+      "signals": [],
+      "showArrivedLateAt": "2027-01-02T10:03:45.000Z",
       "historyCovers": true,
       "expectedMissing": null
     },
@@ -247,108 +350,6 @@
       "known": 0,
       "missing": 0,
       "censusCandidates": 0,
-      "hoursToLive": null,
-      "verdict": "no-reviews",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "dickens-christmas-off-west-end-2026",
-      "title": "A Dickens of a Christmas",
-      "category": "off-west-end",
-      "openingDate": "2026-12-18",
-      "embargoAt": "2026-12-18T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-25T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 8,
-      "lateLive": 1,
-      "openingWeekLive": 7,
-      "known": 7,
-      "missing": 0,
-      "censusCandidates": 11,
-      "hoursToLive": null,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T06:49:10.000Z",
-          "outletId": "everything-theatre",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "8f6df292 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T15:28:55.000Z",
-          "outletId": "londontheatre1",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "rowling-in-it-villain-in-progress-off-broadway-2026",
-      "title": "Rowling In It: Villain in Progress",
-      "category": "off-broadway",
-      "openingDate": "2026-12-18",
-      "embargoAt": "2026-12-19T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-26T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 2,
-      "lateLive": 0,
-      "openingWeekLive": 2,
-      "known": 2,
-      "missing": 0,
-      "censusCandidates": 4,
-      "hoursToLive": null,
-      "verdict": "on-its-own",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-25T01:38:27.000Z",
-          "outletId": "aaron-in-nyc",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "3162c1c6 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-25T01:38:27.000Z",
-          "outletId": "openingnight",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "3162c1c6 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "the-secret-diary-of-mrs-santa-off-broadway-2026",
-      "title": "The Secret Diary of Mrs. Santa",
-      "category": "off-broadway",
-      "openingDate": "2026-12-18",
-      "embargoAt": "2026-12-19T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-26T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 0,
-      "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
-      "missing": 0,
-      "censusCandidates": 1,
       "hoursToLive": null,
       "verdict": "no-reviews",
       "onlyIngestDispatches": false,
@@ -3641,17 +3642,6 @@
     },
     {
       "category": "broadway",
-      "outletId": "headtopics",
-      "showId": "galileo-2026",
-      "title": "Galileo",
-      "embargoAt": "2026-12-07T03:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-12-09T00:10:53.000Z",
-      "via": "a58476db ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "broadway",
       "outletId": "nydailynews",
       "showId": "galileo-2026",
       "title": "Galileo",
@@ -4473,6 +4463,56 @@
       "at": "2026-12-30T15:42:23.000Z",
       "via": "597fc7bb ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "thereviewshub",
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "embargoAt": "2026-12-26T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2027-01-02T09:38:37.000Z",
+      "via": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "thestage",
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "embargoAt": "2026-12-26T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2027-01-02T09:38:37.000Z",
+      "via": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "thetheatreflyer-co-uk",
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "embargoAt": "2026-12-26T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2027-01-02T09:38:33.769Z",
+      "via": "review file created by hand"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "west-end-best-friend",
+      "showId": "cinderella-off-west-end-2026",
+      "title": "Cinderella",
+      "embargoAt": "2026-12-26T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2027-01-02T09:38:37.000Z",
+      "via": "3966881a ingest-urls: 4 review(s) for cinderella-off-west-end-2026"
+    },
+    {
+      "category": "off-broadway",
+      "outletId": "new-york-classical-review",
+      "showId": "la-fanciulla-del-west-off-broadway-2026",
+      "title": "La Fanciulla del West",
+      "embargoAt": "2027-01-01T03:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2027-01-02T07:20:19.099Z",
+      "via": "review file created by hand"
     }
   ]
 }
