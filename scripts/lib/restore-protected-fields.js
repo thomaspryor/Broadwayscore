@@ -22,6 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isDeepStrictEqual } = require('util');
 const { execSync } = require('child_process');
 // Generalized intentional-clear breadcrumbs — single source of truth. When the
 // LOCAL record deliberately cleared a field (durable breadcrumb present), we
@@ -324,6 +325,28 @@ function restoreRemotePageFacts(local, remote, base, contentRestored) {
 }
 
 /**
+ * BRO-10527: `-X theirs` can put our checked-out verdict back over a newer recheck on origin. Only when
+ * our verdict still equals the common base's (we never changed it) and the body is the same: then origin's
+ * verdict is the newer one. Timestamps are not used: several clears rewrite a verdict and keep or drop
+ * verifiedAt, so only the base can tell our deliberate edit from a stale copy.
+ * @returns {boolean} whether local was changed
+ */
+function restoreRemoteVerdict(local, remote, opts) {
+  const lcv = local.contentVerification;
+  const rcv = remote.contentVerification;
+  if (!lcv || !rcv || isDeepStrictEqual(lcv, rcv)) return false;
+  if (local.url !== remote.url || (local.fullText || '') !== (remote.fullText || '')) return false;
+  const base = opts.base();
+  if (!base || !isDeepStrictEqual(lcv, base.contentVerification)) return false;
+  // A remote verdict that flags what a person cleared here would be re-promoted by the rebuild.
+  if (MANUAL_CV_FIELDS.some((k) => rcv[k] === true && lcv[k] !== true
+    && isIntentionalClear(CV_FIELD_TO_TOPLEVEL[k], local, remote))) return false;
+  if (isIntentionalClear('contentVerification', local, remote)) return false;
+  local.contentVerification = JSON.parse(JSON.stringify(rcv));
+  return true;
+}
+
+/**
  * Pure reconciliation for one review file after a `-X theirs` rebase.
  * Mutates and returns `local`.
  *
@@ -522,6 +545,12 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
   // the stale version IS ours. When origin's version is strictly richer, pull
   // its content back, unless the local emptiness is an intentional clear.
   let contentRestoredFromRemote = false;
+  let baseRead;
+  // One git read per file at most, and only for a file that needs it.
+  const base = () => {
+    if (baseRead === undefined) baseRead = (typeof opts.base === 'function' ? opts.base() : opts.base) || null;
+    return baseRead;
+  };
   if (staleCheckoutGuard) {
     const remoteText = remote.fullText || '';
     const localTextNow = local.fullText || '';
@@ -578,8 +607,13 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
     }
   }
 
+  if (staleCheckoutGuard && restoreRemoteVerdict(local, remote, { base })) {
+    modified = true;
+    notes.push('Restored contentVerification: the remote rechecked it and this side never changed it');
+  }
+
   if (staleCheckoutGuard) {
-    const added = restoreRemotePageFacts(local, remote, opts.base || null, contentRestoredFromRemote);
+    const added = restoreRemotePageFacts(local, remote, base, contentRestoredFromRemote);
     if (added.length) {
       modified = true;
       notes.push(`Restored page facts only the remote added: ${added.join(', ')}`);
