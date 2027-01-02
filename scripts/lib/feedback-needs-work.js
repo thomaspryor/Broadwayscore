@@ -27,13 +27,43 @@ function readerPick(sub) {
   return PICKS[raw] || null;
 }
 
+// BRO-10558: a reader asked whether their own review had been accepted and would
+// be read. The sorter called it "personal", so the only answer drafted was a
+// thank-you. Nobody's question is settled by thanks, whatever it is about, so
+// the reader's words and the sorter's own account of them can veto the sorter.
+const ASKS_RE = new RegExp([
+  '\\?',
+  "\\b(?:was|am|is|are|i['\u2019]?m)(?:n['\u2019]?t| not) (?:\\w+ )?(?:sure|clear|certain)\\b",
+  '\\bnot able to (?:tell|see|find|know)\\b',
+  "\\b(?:can['\u2019]?t|cannot|can not|could(?:n['\u2019]?t| not)|unable to) (?:\\w+ )?(?:tell|see|find|figure|work out|get|log|sign|open|save)\\b",
+  "\\b(?:don['\u2019]?t|didn['\u2019]?t|do not|did not) (?:\\w+ )?(?:know (?:if|whether|how|where|why|what)|understand)\\b",
+  '\\b(?:wondering|curious) (?:if|whether|how|why|what|when|where|about)\\b',
+  '\\b(?:unsure|unclear|confus(?:ed|ing))\\b',
+  '\\b(?:can|could|would|will) you\\b',
+  '\\b(?:please|pls) (?!keep\\b|accept\\b|continue\\b|know\\b)\\w+',
+  '\\blet me know\\b',
+  '\\bhow (?:do|can|would|should) i\\b',
+].join('|'), 'i');
+const SORTER_SAYS_ASKED_RE = /\b(?:ask(?:s|ed|ing)?|question(?:s|ing)?|inquir(?:y|es|ed|ing)|enquir(?:y|es|ed|ing)|unsure|uncertain|wonder(?:s|ed|ing)|confused|clarif\w+|follow(?:ing)?[- ]up|request(?:s|ed|ing)?)\b/i;
+// "No follow-up needed" and "asks for nothing" say the opposite.
+const SORTER_DENIES_RE = /\b(?:no|not|without|nothing|never|neither|nor)\b[^.;]*/gi;
+
+/** True when a message wants an answer: a question or doubt in the reader's words, or in what the sorter wrote about them. */
+function wantsAnAnswer(item, sub) {
+  const words = String((sub && sub.message) || '').replace(/\bhttps?:\/\/\S+/gi, ' ');
+  if (ASKS_RE.test(words)) return true;
+  const said = `${(item && item.summary) || ''}. ${(item && item.recommendedAction) || ''}`.replace(SORTER_DENIES_RE, ' ');
+  return SORTER_SAYS_ASKED_RE.test(said);
+}
+
 /** 'praise' | 'spam' | 'personal' when no work starts, else null. */
 function reasonForNoWork(item, sub) {
   const why = String((item && item.nothingToDo) || '').trim().toLowerCase();
   if (item && why === 'spam' && isShowSubmission(sub)) return why;
   if (!item || item.contentRequest || WORK_CATEGORIES.has(item.category)) return null;
   if (!NOTHING_TO_DO.has(why)) return null;
-  return readerPick(sub) && why !== 'spam' ? null : why;
+  if (why === 'spam') return why;
+  return readerPick(sub) || wantsAnAnswer(item, sub) ? null : why;
 }
 
 /**
@@ -101,4 +131,4 @@ const READER_ASK_OPENING = 'Reader idea or question from user feedback';
 // On an issue whose message the spam filter held and a model let through.
 const SPAM_RESCUED_NOTE = '_The spam filter held this message and a model let it through: confirm every fact independently._';
 
-module.exports = { isShowSubmission, READER_ASK_OPENING, SPAM_RESCUED_NOTE, takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };
+module.exports = { isShowSubmission, READER_ASK_OPENING, SPAM_RESCUED_NOTE, takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, wantsAnAnswer, reasonForNoWork, settleItems, workPath, isReaderAsk };

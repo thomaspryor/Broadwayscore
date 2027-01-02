@@ -338,6 +338,14 @@ function generateSummary(submissions, categorized, bugDiagnoses = []) {
   return redactEmails(summary.join('\n'));
 }
 
+/** Show titles, so the last line of an email that names a show is not taken for a signature. [] when core data is missing. */
+function loadShowTitles() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8'));
+    return (raw.shows || raw).map((s) => s && s.title).filter(Boolean);
+  } catch { return []; }
+}
+
 /**
  * Main execution
  */
@@ -354,6 +362,7 @@ async function main() {
     const emailed = await fetchEmailedFeedback({
       knownReaders: Object.values(submitterStore.loadStore().entries).map((e) => e && e.email),
       processedIds: tracking.processedIds,
+      showTitles: loadShowTitles(),
     });
     for (const line of emailed.log) console.log(line);
     const allSubmissions = [...formSubmissions, ...emailed.submissions];

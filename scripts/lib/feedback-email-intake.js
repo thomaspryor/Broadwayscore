@@ -69,7 +69,38 @@ function ownWords(text) {
     /^[ \t]*>/m,
   ];
   for (const re of cuts) { const m = re.exec(t); if (m) t = t.slice(0, m.index); }
-  return t.replace(/^[ \t]*(?:Sent from my \w[\w ]*|Get Outlook for \w+)[ \t]*$/gmi, '').replace(/\uFFFC|\u200B|\uFEFF/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return t.replace(/^[ \t]*(?:Sent from (?:my|the|a|an|Yahoo|AOL|Outlook|Mail|Proton|Samsung|Gmail)\b[^\n.!?]{0,60}|Get Outlook for \w+)[ \t]*$/gmi, '').replace(/\uFFFC|\u200B|\uFEFF/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const CLOSING_RE = /^(?:(?:many |with |kind |best |warm |all )*(?:thanks|thank you|thx|cheers|best|regards|wishes|sincerely|yours|love|warmly|cordially|respectfully|gratefully)(?: (?:so much|again|a lot|very much|in advance|and regards|regards|wishes|truly|sincerely))*)[,.!\s-]*$/i;
+const NAME_RE = "\\p{Lu}[\\p{L}'\u2019-]+(?: \\p{Lu}(?:[\\p{L}'\u2019-]+|\\.?))?";
+// Capitalised last words that are not the writer. "Tom" is who they are writing to.
+const NOT_A_SIGNATURE = new Set(['tom', 'bravo', 'brava', 'congrats', 'congratulations', 'wow', 'amen', 'yes', 'no', 'ok', 'okay', 'hooray', 'amazing', 'awesome', 'great', 'perfect', 'broadway', 'london', 'enjoy', 'please', 'hello', 'hi', 'bye', 'goodbye', 'ps']);
+
+/**
+ * The name a reader signed an email with, or null. A mail account can carry a
+ * legal name nobody uses (BRO-10558: the reply greeted the account, not the
+ * person). Read from the last line when it follows a closing ("Thanks,") or a
+ * finished sentence, or glued to the end of one, as some mail apps leave it
+ * ("...a great show.Sam"). A show title is not a name, so without the titles to
+ * check against only a closing counts. Two words count only when one of them is
+ * in the account's own name.
+ */
+function signedName(words, { titles = null, accountName = null } = {}) {
+  const lines = String(words || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  const last = lines[lines.length - 1].replace(/^[-\u2013\u2014~*\s]+/, '');
+  const before = lines[lines.length - 2] || '';
+  const whole = new RegExp(`^(${NAME_RE}),?$`, 'u').exec(last);
+  const closed = Boolean(whole) && CLOSING_RE.test(before);
+  const glued = new RegExp(`[.!?)](${NAME_RE})$`, 'u').exec(last);
+  const name = closed || (whole && /[.!?)]$/.test(before)) ? whole[1] : glued && glued[1];
+  if (!name || CLOSING_RE.test(name)) return null;
+  const parts = name.toLowerCase().split(' ');
+  if (NOT_A_SIGNATURE.has(parts[0])) return null;
+  if (parts.length > 1 && !String(accountName || '').toLowerCase().split(/[\s,]+/).some((w) => w.length > 1 && parts.includes(w))) return null;
+  if (titles && titles.size ? titles.has(name.toLowerCase()) : !closed) return null;
+  return name;
 }
 
 /** Why a message is not a person writing to us, or null when it is. */
@@ -89,7 +120,7 @@ function reasonToSkip(msg, { startIso = START_ISO } = {}) {
 }
 
 /** One form-shaped submission from a full Gmail message. null when nothing is left once the quoted mail is gone. */
-function toSubmission(msg, { followUp = false } = {}) {
+function toSubmission(msg, { followUp = false, titles = null } = {}) {
   const h = headersOf(msg);
   const { name, email } = parseFrom(h.get('from'));
   const { text, files } = plainText(msg.payload);
@@ -101,14 +132,15 @@ function toSubmission(msg, { followUp = false } = {}) {
     words.slice(0, MAX_CHARS),
     files ? `(${files} file${files === 1 ? '' : 's'} attached; ${files === 1 ? 'it is' : 'they are'} in the owner's Gmail)` : null,
   ].filter(Boolean).join('\n\n');
-  return { _date: new Date(Number(msg.internalDate)).toISOString(), name, email, message: body, category: null, show: null, _isSpam: false, _byEmail: true, _followUp: followUp };
+  return { _date: new Date(Number(msg.internalDate)).toISOString(), name: signedName(words, { titles, accountName: name }) || name, email, message: body, category: null, show: null, _isSpam: false, _byEmail: true, _followUp: followUp };
 }
 
 /**
- * @param {{knownReaders?: string[], processedIds?: string[], env?: object, fetchImpl?: Function, startIso?: string}} p
+ * @param {{knownReaders?: string[], processedIds?: string[], env?: object, fetchImpl?: Function, startIso?: string, showTitles?: string[]}} p
  * @returns {Promise<{submissions: object[], log: string[]}>} never throws; the log names nobody
  */
-async function fetchEmailedFeedback({ knownReaders = [], processedIds = [], env = process.env, fetchImpl = fetch, startIso = START_ISO } = {}) {
+async function fetchEmailedFeedback({ knownReaders = [], processedIds = [], env = process.env, fetchImpl = fetch, startIso = START_ISO, showTitles = [] } = {}) {
+  const titles = new Set(showTitles.map((t) => String(t || '').trim().toLowerCase()).filter(Boolean));
   const log = [];
   if (env.FEEDBACK_EMAIL_INTAKE_DISABLED === '1') return { submissions: [], log: ['emailed feedback: switched off'] };
   try {
@@ -164,7 +196,7 @@ async function fetchEmailedFeedback({ knownReaders = [], processedIds = [], env 
       const thread = await get(`${THREADS_URL}/${encodeURIComponent(msg.threadId)}?format=minimal`);
       const sent = (thread.messages || []).filter((m) => (m.labelIds || []).includes('SENT')).map((m) => Number(m.internalDate));
       if (sent.some((t) => t > Number(msg.internalDate))) { skip('the owner already answered'); continue; }
-      const sub = toSubmission(msg, { followUp: sent.length > 0 });
+      const sub = toSubmission(msg, { followUp: sent.length > 0, titles });
       if (sub) submissions.push(sub); else skip('empty');
     } catch (err) { skip(`could not be read (${err.message}), tried again next run`); }
     log.push(`emailed feedback: ${submissions.length} new${Object.keys(skipped).length ? `; skipped ${Object.entries(skipped).map(([k, n]) => `${n} ${k}`).join(', ')}` : ''}`);
@@ -174,4 +206,4 @@ async function fetchEmailedFeedback({ knownReaders = [], processedIds = [], env 
   }
 }
 
-module.exports = { fetchEmailedFeedback, toSubmission, ownWords, reasonToSkip, parseFrom, START_ISO };
+module.exports = { fetchEmailedFeedback, toSubmission, signedName, ownWords, reasonToSkip, parseFrom, START_ISO };
