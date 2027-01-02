@@ -1,5 +1,6 @@
 // SEO Utilities - Structured Data Schemas for Rich Search Results
 
+import { labelRepeatsVenue, whereQuestionLabel } from '../../scripts/lib/reader-wording';
 import { ComputedShow } from './engine';
 import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel } from './venue-classification';
 import { isOperaShow, getOperaHouseSuffix } from './show-market';
@@ -815,11 +816,11 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   const at = ukTour || !show.venue ? '' : ` at ${show.venue}`;
   // An opera at a non-Met house carries its venue as the market label ("at BAM Harvey Theater",
   // BRO-9256): don't print the venue twice.
-  const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
-  const playingWhere = labelRepeatsVenue ? at : `${at} ${marketLabel}`;
+  const venueSaidTwice = labelRepeatsVenue(marketLabel, show.venue);
+  const playingWhere = venueSaidTwice ? at : `${at} ${marketLabel}`;
   // Previews count as playing; upcoming and announced do not.
   const notPlayingYet = show.status === 'upcoming' || show.status === 'announced';
-  const whereLabel = labelRepeatsVenue ? '' : ` ${marketLabel}`;
+  const whereLabel = whereQuestionLabel(marketLabel);
   if (!isTour) faqs.push({
     // A show that has not opened can't be "still running" (BRO-9795). Ask only what the
     // answer below can say: "when does it open" needs an opening date.

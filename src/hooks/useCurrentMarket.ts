@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import type { EffectiveMarket } from '@/lib/show-market';
+import { comparisonMarket } from '../../scripts/lib/reader-wording';
 
 export type MarketId = 'nyc' | 'west-end' | 'off-west-end' | 'off-broadway' | 'regional' | 'uk-regional' | 'au-regional' | 'tour';
 // 'au-regional' is navigation-only (BRO-8411): the Australia menu row. Everywhere else an AU show is plain 'regional'.
@@ -55,6 +56,14 @@ export function getMarketFromPath(pathname: string, showMarkets: ShowMarketOverr
   }
   // National tours hub (BRO-4211)
   if (pathname.startsWith('/browse/broadway-national-tours')) return 'tour';
+
+  // A comparison wears its two shows' market (BRO-10399): two London shows got the Broadway header.
+  if (pathname.startsWith('/compare/')) {
+    const slugs = pathname.slice(9).replace(/\/$/, '').split('-vs-');
+    if (slugs.length === 2) {
+      return comparisonMarket(getMarketFromPath(`/show/${slugs[0]}`, showMarkets), getMarketFromPath(`/show/${slugs[1]}`, showMarkets)) as MarketId;
+    }
+  }
 
   // Show detail pages: /show/{slug} where slug contains market suffix
   // Slugs may end with market (hamilton-west-end) or have year (hamilton-west-end-2021)

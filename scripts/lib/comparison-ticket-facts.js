@@ -36,7 +36,10 @@ function closingRowLabel(shows) {
 // Tags that say something other than genre: format, status (BRO-3208), deals and
 // awards (each has its own row), and editorial labels.
 const NOT_GENRE = new Set(['musical', 'play', 'new', 'revival', 'limited-run', 'limited run', 'upcoming',
-  'lottery', 'rush', 'tony-winner', 'tony winner', 'olivier-winner', 'award-winner', 'accessible', 'iconic', 'short']);
+  'lottery', 'rush', 'tony-winner', 'tony winner', 'olivier-winner', 'award-winner', 'accessible', 'iconic', 'short',
+  // BRO-10399: market, run-state and catalogue markers are not genres ("west-end" showed in the Genre row).
+  'west-end', 'off-west-end', 'off-broadway', 'regional', 'tour', 'uk-tour', 'national-tour', 'west-end-transfer',
+  'return-engagement', 'closed', 'historical', 'special', 'tony-nominated', 'jamie-lloyd']);
 
 /** Does this show tag belong in the "Genre" row? */
 function isGenreTag(tag) {
