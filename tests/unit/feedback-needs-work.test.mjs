@@ -45,16 +45,16 @@ test('no category ends without work unless the model names why there is nothing 
 });
 
 test('kind words, notes to the owner and spam start nothing; only spam gets no thank-you', () => {
-  assert.equal(workPath(one({ category: 'Praise', nothingToDo: 'praise' }, 'praise')), 'none');
-  assert.equal(shouldSendThankYouNow(one({ category: 'Praise', nothingToDo: 'praise' }, 'praise')), true);
-  assert.equal(shouldSendThankYouNow(one({ category: 'Other', nothingToDo: 'personal' }, 'other')), true);
+  assert.equal(workPath(one({ category: 'Praise', nothingToDo: 'praise', expectsAnswer: false }, 'praise')), 'none');
+  assert.equal(shouldSendThankYouNow(one({ category: 'Praise', nothingToDo: 'praise', expectsAnswer: false }, 'praise')), true);
+  assert.equal(shouldSendThankYouNow(one({ category: 'Other', nothingToDo: 'personal', expectsAnswer: false }, 'other')), true);
   const spam = one({ category: 'Other', nothingToDo: 'spam' }, 'content-error');
   assert.equal(workPath(spam), 'none');
   assert.equal(shouldSendThankYouNow(spam), false);
 });
 
 test('a message the model left out of its answer still starts work', () => {
-  const items = settleItems([{ submissionNumber: 2, category: 'Praise', nothingToDo: 'praise' }], [{ category: 'other' }, { category: 'praise' }]);
+  const items = settleItems([{ submissionNumber: 2, category: 'Praise', nothingToDo: 'praise', expectsAnswer: false }], [{ category: 'other' }, { category: 'praise' }]);
   assert.deepEqual(items.map((i) => [i.submissionNumber, i.needsWork]), [[1, true], [2, false]]);
   assert.equal(workPath(items[0]), 'worker');
 });

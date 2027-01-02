@@ -31,29 +31,39 @@ function readerPick(sub) {
 // be read. The sorter called it "personal", so the only answer drafted was a
 // thank-you. Nobody's question is settled by thanks, whatever it is about, so
 // the reader's words and the sorter's own account of them can veto the sorter.
+const N = "(?:n['\u2019]?t| not)";
 const ASKS_RE = new RegExp([
   '\\?',
-  "\\b(?:was|am|is|are|i['\u2019]?m)(?:n['\u2019]?t| not) (?:\\w+ )?(?:sure|clear|certain)\\b",
-  '\\bnot able to (?:tell|see|find|know)\\b',
-  "\\b(?:can['\u2019]?t|cannot|can not|could(?:n['\u2019]?t| not)|unable to) (?:\\w+ )?(?:tell|see|find|figure|work out|get|log|sign|open|save)\\b",
-  "\\b(?:don['\u2019]?t|didn['\u2019]?t|do not|did not) (?:\\w+ )?(?:know (?:if|whether|how|where|why|what)|understand)\\b",
-  '\\b(?:wondering|curious) (?:if|whether|how|why|what|when|where|about)\\b',
-  '\\b(?:unsure|unclear|confus(?:ed|ing))\\b',
+  '\\bnot (?:\\w+ )?(?:sure|clear|certain)\\b',
+  `\\b(?:is|was|are)${N} (?:\\w+ )?(?:sure|clear|certain)\\b`,
+  '\\bnot able to\\b',
+  `\\b(?:can['\u2019]?t|cannot|can not|could${N}|unable to) (?:\\w+ )?(?:tell|see|find|figure|work out|get|log|sign|open|save)\\b(?! (?:enough|a better|anything better))`,
+  `\\b(?:do|did)${N} (?:\\w+ )?(?:know|understand|get|receive|save|work|show up|appear)\\b`,
+  '\\bnever (?:got|received|heard|appeared|arrived|showed up|saved|worked)\\b',
+  '\\b(?:disappeared|vanished|went missing|is gone|are gone)\\b',
+  '\\bdid (?:my|it|you|the)\\b',
+  '\\b(?:wondering|wonder|curious) (?:if|whether|how|why|what|when|where|about)\\b',
+  '\\b(?:unsure|unclear|confus(?:ed|ing)|unsubscribe)\\b',
   '\\b(?:can|could|would|will) you\\b',
-  '\\b(?:please|pls) (?!keep\\b|accept\\b|continue\\b|know\\b)\\w+',
+  "\\b(?:i['\u2019]d|i would|would) (?:love|like) (?:to|you|if|a|an|it)\\b(?! (?:say|thank|express|tell))",
+  '\\b(?:please|pls) (?!keep\\b|accept\\b|continue\\b|know\\b|never\\b|don)\\w+',
   '\\blet me know\\b',
+  '\\b(?:delete|remove|close|cancel) my\\b',
   '\\bhow (?:do|can|would|should) i\\b',
 ].join('|'), 'i');
-const SORTER_SAYS_ASKED_RE = /\b(?:ask(?:s|ed|ing)?|question(?:s|ing)?|inquir(?:y|es|ed|ing)|enquir(?:y|es|ed|ing)|unsure|uncertain|wonder(?:s|ed|ing)|confused|clarif\w+|follow(?:ing)?[- ]up|request(?:s|ed|ing)?)\b/i;
-// "No follow-up needed" and "asks for nothing" say the opposite.
-const SORTER_DENIES_RE = /\b(?:no|not|without|nothing|never|neither|nor)\b[^.;]*/gi;
+const SORTER_SAYS_ASKED_RE = /\b(?:asks|asked|asking|to ask|wonders|wondering|unsure|not sure|uncertain|inquir\w+|enquir\w+|wants to know)\b(?! (?:for )?(?:nothing|no\b))/i;
 
-/** True when a message wants an answer: a question or doubt in the reader's words, or in what the sorter wrote about them. */
+/**
+ * True when a message wants an answer: the sorter did not plainly say it
+ * expects none, or the reader's words or the sorter's summary hold a question,
+ * doubt or request. Errs toward starting work: a needless look costs one
+ * worker, a missed question costs the reader their answer.
+ */
 function wantsAnAnswer(item, sub) {
+  const said = item && item.expectsAnswer;
+  if (said !== false && said !== 'false') return true;
   const words = String((sub && sub.message) || '').replace(/\bhttps?:\/\/\S+/gi, ' ');
-  if (ASKS_RE.test(words)) return true;
-  const said = `${(item && item.summary) || ''}. ${(item && item.recommendedAction) || ''}`.replace(SORTER_DENIES_RE, ' ');
-  return SORTER_SAYS_ASKED_RE.test(said);
+  return ASKS_RE.test(words) || SORTER_SAYS_ASKED_RE.test(String(item.summary || ''));
 }
 
 /** 'praise' | 'spam' | 'personal' when no work starts, else null. */

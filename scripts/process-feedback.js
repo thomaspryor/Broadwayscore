@@ -30,7 +30,7 @@ const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
 const { settleItems, workPath, roomToday, takeForRun } = require('./lib/feedback-needs-work.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
-const { fetchEmailedFeedback } = require('./lib/feedback-email-intake.js');
+const { fetchEmailedFeedback, givenNamesFrom } = require('./lib/feedback-email-intake.js');
 const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
 const { settleAmbiguousRequest } = require('./lib/feedback-ambiguity-pick.js');
 
@@ -338,12 +338,12 @@ function generateSummary(submissions, categorized, bugDiagnoses = []) {
   return redactEmails(summary.join('\n'));
 }
 
-/** Show titles, so the last line of an email that names a show is not taken for a signature. [] when core data is missing. */
-function loadShowTitles() {
+/** First names from our show credits, to tell a signature from a show title. null when core data is missing: only "Thanks, <name>" counts then. */
+function loadGivenNames() {
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8'));
-    return (raw.shows || raw).map((s) => s && s.title).filter(Boolean);
-  } catch { return []; }
+    return givenNamesFrom(raw.shows || raw);
+  } catch { return null; }
 }
 
 /**
@@ -362,7 +362,7 @@ async function main() {
     const emailed = await fetchEmailedFeedback({
       knownReaders: Object.values(submitterStore.loadStore().entries).map((e) => e && e.email),
       processedIds: tracking.processedIds,
-      showTitles: loadShowTitles(),
+      givenNames: loadGivenNames(),
     });
     for (const line of emailed.log) console.log(line);
     const allSubmissions = [...formSubmissions, ...emailed.submissions];

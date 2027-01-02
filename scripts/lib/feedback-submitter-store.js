@@ -77,6 +77,7 @@ function recordSubmitter(store, sub, now = Date.now()) {
   const prev = store.entries[key];
   store.entries[key] = {
     name,
+    ...(clean(sub.accountName) && sub.accountName !== name ? { accountName: sub.accountName } : {}),
     email,
     show: clean(sub.show),
     message,
@@ -161,7 +162,7 @@ function writePendingWithPrivateReaders(entries, { pendingPath, storePath = STOR
   // prose is scrubbed too, not just the submission.
   const publicEntries = entries.map((d) => {
     if (!d || !d.submission) return d;
-    const reader = { name: d.submission.name, message: d.submission.message, show: d.submission.show };
+    const reader = { name: d.submission.name, accountName: d.submission.accountName, message: d.submission.message, show: d.submission.show };
     return scrubForPublic({ ...d, submission: redactSubmission(d.submission) }, reader);
   });
   fs.writeFileSync(pendingPath, JSON.stringify(publicEntries, null, 2) + '\n');
@@ -184,9 +185,9 @@ function scrubPublicText(text, reader = {}) {
   if (message && message.length >= 20) {
     for (const form of [message, JSON.stringify(message).slice(1, -1)]) out = out.split(form).join('[reader message]');
   }
-  const name = clean(reader.name) && reader.name.trim();
   const show = String(reader.show || '').toLowerCase();
-  if (name && /\s/.test(name) && name.toLowerCase() !== 'anonymous' && !show.includes(name.toLowerCase())) {
+  // An emailed message may be signed with another name than the mail account's (BRO-10558): both go.
+  for (const name of [reader.accountName, reader.name].map((n) => clean(n) && n.trim())) if (name && /\s/.test(name) && name.toLowerCase() !== 'anonymous' && !show.includes(name.toLowerCase())) {
     out = out.replace(new RegExp(`(^|[^\\p{L}])${escapeRe(name)}(?![\\p{L}])`, 'giu'), '$1[reader]');
   }
   return redactEmails(out);
