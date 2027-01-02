@@ -25,5 +25,7 @@ test('a comparison of two shows in one city wears that city', () => {
   assert.equal(comparisonMarket('west-end', 'off-west-end'), 'west-end');
   assert.equal(comparisonMarket('off-broadway', 'off-broadway'), 'off-broadway');
   assert.equal(comparisonMarket('west-end', 'nyc'), 'nyc');
-  assert.match(readFileSync(new URL('../../src/hooks/useCurrentMarket.ts', import.meta.url), 'utf8'), /comparisonMarket\(getMarketFromPath/);
+  const hook = readFileSync(new URL('../../src/hooks/useCurrentMarket.ts', import.meta.url), 'utf8');
+  assert.match(hook, /comparisonMarket\(getMarketFromPath/);
+  assert.match(hook, /!isOperaShowPath/);
 });

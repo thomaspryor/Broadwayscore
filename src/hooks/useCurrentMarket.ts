@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import type { EffectiveMarket } from '@/lib/show-market';
+import { isOperaShowPath } from '@/lib/opera-show-ids';
 import { comparisonMarket } from '../../scripts/lib/reader-wording';
 
 export type MarketId = 'nyc' | 'west-end' | 'off-west-end' | 'off-broadway' | 'regional' | 'uk-regional' | 'au-regional' | 'tour';
@@ -59,9 +60,11 @@ export function getMarketFromPath(pathname: string, showMarkets: ShowMarketOverr
 
   // A comparison wears its two shows' market (BRO-10399): two London shows got the Broadway header.
   if (pathname.startsWith('/compare/')) {
-    const slugs = pathname.slice(9).replace(/\/$/, '').split('-vs-');
-    if (slugs.length === 2) {
-      return comparisonMarket(getMarketFromPath(`/show/${slugs[0]}`, showMarkets), getMarketFromPath(`/show/${slugs[1]}`, showMarkets)) as MarketId;
+    // Same greedy split as parseComparisonSlug: a slug may itself contain "-vs-".
+    const pair = /^(.+)-vs-(.+?)\/?$/.exec(pathname.slice(9));
+    // Opera keeps the default: MarketNav's opera rule only knows show pages (owner: opera is not West End).
+    if (pair && !isOperaShowPath(`/show/${pair[1]}`) && !isOperaShowPath(`/show/${pair[2]}`)) {
+      return comparisonMarket(getMarketFromPath(`/show/${pair[1]}`, showMarkets), getMarketFromPath(`/show/${pair[2]}`, showMarkets)) as MarketId;
     }
   }
 
