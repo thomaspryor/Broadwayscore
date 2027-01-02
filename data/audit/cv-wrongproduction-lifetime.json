@@ -1,48 +1,33 @@
 {
-  "updatedAt": "2027-01-02T07:10:58.530Z",
-  "scanned": 6610,
+  "updatedAt": "2027-01-02T08:16:23.933Z",
+  "scanned": 6612,
   "showsWithViolations": 0,
   "totalViolations": 0,
   "newSinceLastRun": 0,
   "handled": {
-    "not-shipped": 80,
-    "live-vote-kept": 2944,
+    "not-shipped": 84,
+    "live-vote-kept": 2950,
     "duplicate-not-shipped": 95,
     "rebuild-skip-audit": 30,
     "manual-clear-reason": 11,
-    "prior-run-or-tour-leg": 89,
+    "prior-run-or-tour-leg": 90,
     "self-healed": 74,
     "temporal-override-low-confidence": 5,
-    "awaiting-rebuild": 3,
-    "awaiting-live-vote": 2
+    "awaiting-live-vote": 1,
+    "awaiting-rebuild": 1
   },
   "newViolationKeys": [],
   "violationKeys": [],
   "pendingSince": {
-    "the-rocky-horror-show-off-west-end-2023::times-uk--martin-samuel.json": {
-      "settler": "awaiting-rebuild",
-      "since": "2027-01-02T07:10:56.737Z",
-      "first": "2027-01-02T07:10:56.737Z"
-    },
-    "operation-mincemeat-uk-tour-regional-2026::the-skinny--unknown.json": {
+    "rent-tour-2016::san-jose-mercury-news--reviews-sam-hurwitt.json": {
       "settler": "awaiting-live-vote",
-      "since": "2027-01-02T07:10:57.336Z",
-      "first": "2027-01-02T07:10:57.336Z"
+      "since": "2027-01-02T08:16:23.655Z",
+      "first": "2027-01-02T08:16:23.655Z"
     },
-    "back-to-the-future-uk-tour-regional-2026::the-skinny--unknown.json": {
-      "settler": "awaiting-live-vote",
-      "since": "2027-01-02T07:10:58.140Z",
-      "first": "2027-01-02T07:10:58.140Z"
-    },
-    "american-utopia-regional-2019::times-uk--unknown.json": {
+    "sleeping-beauty-corn-exchange-newbury-regional-2026::broadwayworld--unknown.json": {
       "settler": "awaiting-rebuild",
-      "since": "2027-01-02T07:10:58.344Z",
-      "first": "2027-01-02T07:10:58.344Z"
-    },
-    "jack-and-the-beanstalk-carriageworks-leeds-regional-2026::broadwayworld--unknown.json": {
-      "settler": "awaiting-rebuild",
-      "since": "2027-01-02T07:10:58.521Z",
-      "first": "2027-01-02T07:10:58.521Z"
+      "since": "2027-01-02T08:16:23.929Z",
+      "first": "2027-01-02T08:16:23.929Z"
     }
   },
   "hits": []
