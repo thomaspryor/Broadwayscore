@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10533-c",
   "planId": "2f143e26-ee75-4d06-971d-c537b694fa75",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T04:32:44.432Z",
   "afterPlan": "bro-10533-b",
   "submitter": {
@@ -231,5 +231,129 @@
         "description": "BRO-10533: the NYT ran Ben Brantley's review (Critics' Pick) for the Broadway opening; the 'news' verdict read the line about its first printing."
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T06:40:55.272Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "side-show-2014/ew--melissa-rose-bernardo.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunset-boulevard-2017/nytimes--jesse-green.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tammy-faye-2024/guardian--arifa-akbar.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tammy-faye-2024/guardian--arifa-akbar.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tammy-faye-2024/nytimes--elisabeth-vincentelli.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-boys-in-the-band-2018/nytimes--ben-brantley.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cher-show-2018/thewrap--robert-hofler.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-king-and-i-2015/ew--jason-clark.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-music-man-2022/variety--marilyn-stasio.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-river-2014/guardian--alexis-soloski.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-river-2014/guardian--alexis-soloski.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-is-our-youth-2014/guardian--alexis-soloski.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "this-is-our-youth-2014/guardian--alexis-soloski.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "time-stands-still-2010/hollywood-reporter--frank-scheck.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "title-of-show-2008/nytimes--anita-gates.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "title-of-show-2008/nytimes--anita-gates.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "venus-in-fur-2011/nytimes--charles-isherwood.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "violet-2014/nytimes--charles-isherwood.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "water-for-elephants-2024/theatrely--juan-a-ramirez.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderland-2011/vulture--scott-brown.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderland-2011/vulture--scott-brown.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "yellow-face-2024/washpost--naveen-kumar.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-glass-menagerie-2017/wsj--terry-teachout.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lieutenant-of-inishmore-2006/nytimes--ben-brantley.json wrongArticleManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
