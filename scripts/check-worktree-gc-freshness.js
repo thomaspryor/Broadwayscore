@@ -11,6 +11,8 @@
  */
 'use strict';
 
+require('./lib/mac-only-check').exitOffMac(module);
+
 const fs = require('fs');
 const path = require('path');
 

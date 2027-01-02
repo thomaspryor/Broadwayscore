@@ -22,6 +22,8 @@
  */
 'use strict';
 
+require('./lib/mac-only-check').exitOffMac(module);
+
 const path = require('path');
 
 require('./lib/load-env.js').loadEnv(path.join(__dirname, '..'));
