@@ -356,6 +356,7 @@ function phaseA(unknownOutlets) {
 // creative, not an aggregator URL, no sibling with this URL/critic, rename at
 // once). Nothing is ever deleted here.
 const CRITIC_RETRY_DAYS = 14;
+const namedShows = new Set(); // shows where a review got its critic in this run
 // Which generation of stored-text readers a no-author stamp was made with (BRO-7165). Bump it when an
 // outlet reader is added to byline-from-text.js / critic-byline-backfill.js: files stamped by an older
 // generation whose text now names the critic skip the cooldown once. 3 = The 100 Word Review sign-off. 5 = LouReviews hand-off line.
@@ -525,6 +526,7 @@ async function phaseB(unknownCritics) {
     const report = (res, critic, method) => {
       if (res.applied) {
         counts.applied++;
+        namedShows.add(u.dir);
         if (counts.applied <= 40 || i % 100 === 0) {
           console.log(`  [${i + 1}] ${dryRun ? 'WOULD NAME' : 'NAMED'} (${method}): ${u.dir}/${u.file} → ${critic}${res.newPath ? ` (${path.basename(res.newPath)})` : ''}`);
         }
@@ -631,6 +633,7 @@ async function main() {
     await phaseB(unknownCritics);
   }
 
+  if (!dryRun) require('./lib/flag-copies-after-naming').flagCopiesAfterNaming(namedShows);
   await cleanupScraper();
   console.log('\nDone.');
 }

@@ -1,12 +1,20 @@
 {
   "processed": [
-    "oslo-2017/nytimes--ben-brantley.json"
+    "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
+    "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
   ],
-  "failed": [],
+  "failed": [
+    "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
+    "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "oslo-2017/nytimes--ben-brantley.json"
+      "fly-you-fools-off-broadway-2026/la-voce-di-new-york--elise-nussbaum.json",
+      "fly-you-fools-off-broadway-2026/adriandimanlig--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -18,21 +26,11 @@
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json"
+    ]
   },
-  "startTime": "2027-01-02T06:21:52.387Z",
-  "lastProcessed": "oslo-2017/nytimes--ben-brantley.json",
-  "log": [
-    {
-      "t": "2027-01-02T06:21:58.683Z",
-      "event": "bb-session",
-      "session": "51e993d9",
-      "url": "https://www.nytimes.com/2017/04/13/theater/oslo-broadway-review.html"
-    },
-    {
-      "t": "2027-01-02T06:21:59.399Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2027-01-02T07:12:48.897Z",
+  "lastProcessed": "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+  "log": []
 }

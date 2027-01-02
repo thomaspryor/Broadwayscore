@@ -6618,20 +6618,25 @@ function explainExclusion(data, show, filePath, opts) {
   // Chris Jones's chicagotribune review is primary, nydailynews is secondary.
   // Needs filePath (like duplicateOf above) to scan sibling files — opt-in,
   // skipped when filePath is undefined.
-  if (filePath && data.criticName && !(opts && opts.ignoreKnownSyndication)) {
+  if (filePath && !(opts && opts.ignoreKnownSyndication)) {
+    const outletSynd = require('./review-normalization').normalizeOutlet(data.outletId || data.outlet || '');
+    // BRO-10476: from here to the end of the block `data` carries the name the rebuild will publish.
+    const stored = data;
     {
-      const outletSynd = require('./review-normalization').normalizeOutlet(data.outletId || data.outlet || '');
+      const data = { ...stored, criticName: publishedCriticName(stored, outletSynd) };
+      if (data.criticName) {
       const synd = require('./syndication-pairs');
       const listDir = () => { try { return require('fs').readdirSync(require('path').dirname(filePath)); } catch { return []; } }; // unreadable dir: no portal rule
       // BRO-7327: a stub primary is the copy when a complete secondary exists (mirrors rebuild).
-      if (synd.hasFullerSecondary(require('path').dirname(filePath), require('path').basename(filePath), data, { show })) return 'knownSyndicationSecondary';
+      if (synd.hasFullerSecondary(require('path').dirname(filePath), require('path').basename(filePath), stored, { show })) return 'knownSyndicationSecondary';
       const syndPrimaries = synd.getSyndicationPrimariesInDir(data.criticName, outletSynd, listDir, require('./review-normalization').normalizeOutlet, { show });
       if (syndPrimaries.length) {
         let hasPrimary = false;
         try {
-          hasPrimary = hasIncludableSyndicationPrimary(data, show, filePath, { primaries: syndPrimaries, opts });
+          hasPrimary = hasIncludableSyndicationPrimary(stored, show, filePath, { primaries: syndPrimaries, opts });
         } catch { /* show dir unreadable — fall through, don't exclude */ }
         if (hasPrimary) return 'knownSyndicationSecondary';
+      }
       }
     }
   }
@@ -6796,6 +6801,15 @@ function explainExclusion(data, show, filePath, opts) {
   return null;
 }
 
+/** The stored critic, or the single-critic outlet's defaultCritic the rebuild fills in for a nameless file. */
+function publishedCriticName(data, outletId) {
+  const norm = require('./review-normalization');
+  const entry = (norm.loadOutletRegistry()?.outlets || {})[outletId];
+  const raw = data.criticName;
+  const placeholder = !!raw && require('./critic-display-name').isPlaceholderCritic(norm.normalizeCritic(raw), norm.getOutletDisplayName(outletId) || outletId, entry ? { id: outletId, ...entry } : undefined);
+  return require('./critic-fill-rules').publishedCritic(raw, entry, placeholder);
+}
+
 /**
  * BRO-5901: a syndication primary shields its secondary only when the primary
  * can itself reach the site: explainExclusion(primary) === null (scored OR still
@@ -6821,9 +6835,11 @@ function hasIncludableSyndicationPrimary(data, show, filePath, { primaries, requ
   const synd = require('./syndication-pairs');
   const norm = require('./review-normalization').normalizeOutlet;
   const listDir = () => { try { return require('fs').readdirSync(require('path').dirname(filePath)); } catch { return []; } };
-  const prims = primaries || synd.getSyndicationPrimariesInDir(data.criticName, norm(data.outletId || data.outlet || ''), listDir, norm, { show });
+  const outletId = norm(data.outletId || data.outlet || '');
+  const critic = publishedCriticName(data, outletId); // a nameless single-critic file is that critic (BRO-10476)
+  const prims = primaries || synd.getSyndicationPrimariesInDir(critic, outletId, listDir, norm, { show });
   if (!prims.length) return false;
-  return synd.hasLiveSyndicationPrimary(require('path').dirname(filePath), prims, data.criticName, {
+  return synd.hasLiveSyndicationPrimary(require('path').dirname(filePath), prims, critic, {
     extraCheck: (p, pPath) => {
       // BRO-7393: let the scorer populate the unique complete secondary's score.
       // Publishing still keeps the stub until hasFullerSecondary can see a valid score.
@@ -7639,6 +7655,7 @@ function isSyndicatedDuplicateActive(data, filePath) {
 }
 
 module.exports = {
+  publishedCriticName,
   humanClearsWrongProduction,
   urlNamesOtherArticle,
   isSyndicatedDuplicateActive,

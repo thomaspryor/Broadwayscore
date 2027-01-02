@@ -14,7 +14,7 @@
  *
  * Options:
  *   --dry-run       Log what would change without writing files
- *   --show=SLUG     Only process one show
+ *   --show=A,B      Only process these shows
  *   --threshold=N   Similarity threshold 0-100 (default: 50)
  *   --containment-threshold=N  Truncated-copy containment threshold (default: 90, BRO-7391)
  *   --no-containment           Jaccard only (pre-BRO-7391 behaviour)
@@ -36,6 +36,8 @@ const DRY_RUN = args.includes('--dry-run') || args.includes('--report');
 const REPORT = args.includes('--report');
 const VERBOSE = args.includes('--verbose');
 const SHOW_FILTER = (args.find(a => a.startsWith('--show=')) || '').split('=')[1] || '';
+const SHOW_SET = new Set(SHOW_FILTER.split(',').filter(Boolean));
+const outsideFilter = (id) => SHOW_SET.size > 0 && !SHOW_SET.has(id);
 const THRESHOLD = parseInt((args.find(a => a.startsWith('--threshold=')) || '').split('=')[1]) || 50;
 
 const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
@@ -102,13 +104,33 @@ console.log('');
 
 // Load reviews.json for critic+outlet+show mapping
 const reviewsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/reviews.json'), 'utf8'));
-const reviews = reviewsData.reviews;
+let reviews = reviewsData.reviews;
+
+/** Files of a show the site counts, as { file, outletId, data }. */
+function countedFiles(showId) {
+  const showDir = path.join(REVIEW_TEXTS_DIR, showId);
+  const out = [];
+  for (const file of fs.existsSync(showDir) ? fs.readdirSync(showDir).filter((f) => isReviewTextFile(f)) : []) {
+    const filePath = path.join(showDir, file);
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (!primaryNotCounted({ data, path: filePath }, showById[showId])) out.push({ file, outletId: data.outletId || file.split('--')[0], data });
+    } catch { /* skip corrupt files */ }
+  }
+  return out;
+}
+
+// A --show run follows a job that just named a critic there; the published list does not know that name yet (BRO-9183).
+if (SHOW_SET.size) {
+  const { rowsAsFiledNow } = require('./lib/same-text-across-outlets');
+  reviews = [...SHOW_SET].flatMap((id) => rowsAsFiledNow(countedFiles(id), reviews.filter((r) => r.showId === id)));
+}
 
 // Group reviews by critic+show (excluding Unknown)
 const criticShowGroups = {};
 reviews.forEach(r => {
   if (!r.criticName || r.criticName === 'Unknown') return;
-  if (SHOW_FILTER && r.showId !== SHOW_FILTER) return;
+  if (outsideFilter(r.showId)) return;
   const key = `${r.criticName.toLowerCase()}|${r.showId}`;
   if (!criticShowGroups[key]) criticShowGroups[key] = [];
   criticShowGroups[key].push(r);
@@ -255,6 +277,8 @@ for (const [key, revs] of multiOutlet) {
         scoreDiff: Math.abs((r1?.assignedScore || 0) - (r2?.assignedScore || 0)),
       });
 
+      console.log(`  ${revs[0].showId}: ${secondaryFile.filename} is a copy of ${primaryFile.filename} (${sim}%, same critic)`);
+
       // Write the flag to the secondary file
       if (!DRY_RUN) {
         const skip = shouldSkipLockedEnrichment(secondaryFile.data);
@@ -283,7 +307,7 @@ console.log('\n--- Unknown-Critic Outlet-Pair Scan ---');
 const unknownByShow = {};
 reviews.forEach(r => {
   if (r.criticName !== 'Unknown') return;
-  if (SHOW_FILTER && r.showId !== SHOW_FILTER) return;
+  if (outsideFilter(r.showId)) return;
   if (!unknownByShow[r.showId]) unknownByShow[r.showId] = [];
   unknownByShow[r.showId].push(r);
 });
@@ -371,19 +395,10 @@ for (const r of reviews) { if (!rowsByShow.has(r.showId)) rowsByShow.set(r.showI
 const flaggedAbove = new Set(flagged.map((f) => `${f.showId}/${f.secondaryFile}`)); // a dry run leaves them unmarked on disk
 let sameTextFlagged = 0;
 for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
-  if (SHOW_FILTER && showId !== SHOW_FILTER) continue;
+  if (outsideFilter(showId)) continue;
   if ((rowsByShow.get(showId) || []).length < 2) continue;
   const showDir = path.join(REVIEW_TEXTS_DIR, showId);
-  const counted = [];
-  for (const file of fs.readdirSync(showDir).filter((f) => isReviewTextFile(f))) {
-    if (flaggedAbove.has(`${showId}/${file}`)) continue;
-    const filePath = path.join(showDir, file);
-    try {
-      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (primaryNotCounted({ data, path: filePath }, showById[showId])) continue;
-      counted.push({ file, outletId: data.outletId || file.split('--')[0], data });
-    } catch { /* skip corrupt files */ }
-  }
+  const counted = countedFiles(showId).filter((f) => !flaggedAbove.has(`${showId}/${f.file}`));
   const rowOf = matchPublishedFiles(counted, rowsByShow.get(showId));
   const live = new Map(counted.filter((f) => rowOf.has(f.file)).map((f) => [f.file, { ...f, row: rowOf.get(f.file) }]));
   for (const { copy, keep, overlap, reason } of findSameTextCopies([...live.values()], { show: showById[showId], getTier })) {
@@ -436,7 +451,7 @@ function isLiveApPrimary(showDir, f) {
   } catch { return false; }
 }
 const showDirs = listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true }).filter(d => {
-  if (SHOW_FILTER && d !== SHOW_FILTER) return false;
+  if (outsideFilter(d)) return false;
   return true;
 });
 
@@ -648,7 +663,10 @@ const report = {
 
 if (!fs.existsSync(AUDIT_DIR)) fs.mkdirSync(AUDIT_DIR, { recursive: true });
 const reportPath = path.join(AUDIT_DIR, 'syndicated-duplicates.json');
-fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
-console.log(`\nAudit report: ${reportPath}`);
+// A one-show run must not replace the whole-site report that apply-audit-flags reads.
+if (!SHOW_FILTER) {
+  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+  console.log(`\nAudit report: ${reportPath}`);
+}
 console.log(`[LOCKED-SKIP-COUNT] detect-syndicated-duplicates: ${lockedSkipCount}`);
 console.log('\nDone.');

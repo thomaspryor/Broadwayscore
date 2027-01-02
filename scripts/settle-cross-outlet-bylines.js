@@ -152,6 +152,7 @@ async function main() {
   const tally = {};
   const count = (k) => { tally[k] = (tally[k] || 0) + 1; };
   let refused = 0;
+  const named = new Set(); // shows where a review got another name
   let paidLeft = PAID_MAX;
   const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
   for (const [rel, rec] of twoWay) {
@@ -203,10 +204,11 @@ async function main() {
         count('corrected');
         say(rel, `${d.criticName} -> ${name}; ${taken.twin} was held as its copy`);
         // The held file is only retired once the shown one carries the right name.
-        if (write(taken.shown)) write(taken.twinRecord, path.join(path.dirname(filePath), taken.twin));
+        if (write(taken.shown)) { named.add(showId); write(taken.twinRecord, path.join(path.dirname(filePath), taken.twin)); }
         continue;
       }
       const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
+      if (r.applied) named.add(showId);
       count(r.applied ? 'corrected' : `not corrected (${r.reason})`);
       say(rel, r.applied ? `${d.criticName} -> ${name}` : `the page names ${name}, not applied: ${r.reason}`);
       // Still listed by the audit: the page contradicts the name on show. Read again tomorrow, not every run.
@@ -217,6 +219,7 @@ async function main() {
     if (suspect && what !== 'confirm') say(rel, `${d.criticName}: ${got.why}`);
     write(B.apply(d, what, undefined, got.why));
   }
+  if (APPLY) require('./lib/flag-copies-after-naming').flagCopiesAfterNaming(named);
   const line = Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to read';
   console.log(`${TAG} ${line}`);
   if (process.env.GITHUB_STEP_SUMMARY) {

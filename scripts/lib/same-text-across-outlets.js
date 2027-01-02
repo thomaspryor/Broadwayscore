@@ -164,4 +164,18 @@ function matchPublishedFiles(files, rows) {
   return out;
 }
 
-module.exports = { findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS };
+/**
+ * BRO-9183: the published rows of one show with the critic names its files carry now. A job that has just named a critic
+ * runs before the next rebuild, so the list still says "Unknown" or the old wrong name. A counted file the
+ * list does not hold gets no row: the rebuild leaves such files out on purpose (The Times beside The Sunday Times), and
+ * one that is merely new waits for the full rebuild's own pass.
+ * @param {Array<{file:string,outletId:string,data:object}>} files counted files of the show
+ */
+function rowsAsFiledNow(files, rows) {
+  const named = (n) => !!n && !/^unknown$/i.test(String(n).trim());
+  const rowOf = matchPublishedFiles(files, rows || []);
+  const fileOf = new Map([...rowOf].map(([file, row]) => [row, files.find((f) => f.file === file)]));
+  return (rows || []).map((r) => (fileOf.has(r) && named(fileOf.get(r).data.criticName) ? { ...r, criticName: fileOf.get(r).data.criticName } : r));
+}
+
+module.exports = { rowsAsFiledNow, findSameTextCopies, matchPublishedFiles, sixWordRuns, runOverlap, SAME_CRITIC_MIN, OTHER_MIN, MIN_RUNS };

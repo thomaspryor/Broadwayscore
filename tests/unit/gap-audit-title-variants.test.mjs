@@ -68,6 +68,15 @@ test('possessives that are part of the title stay whole', () => {
   }
 });
 
+test("a character's name is not a billing credit even when the rest is another show's title", () => {
+  // injected so the guard holds whatever data/shows.json says today (BRO-10543)
+  const titles = new Map([['christmas carol', new Set(['other'])], ['young frankenstein', new Set(['yf'])]]);
+  const people = new Set(['mel brooks']);
+  const t = "Jacob Marley's Christmas Carol";
+  assert.deepEqual(titleVariants({ title: t }, { titles, people }), [t]);
+  assert.deepEqual(titleVariants({ title: "Mel Brooks' Young Frankenstein" }, { titles, people }).slice(1), ['Young Frankenstein']);
+});
+
 test('dash and bracket suffixes drop only when they name the venue', () => {
   assert.deepEqual(titleVariants({ title: 'Jack and the Beanstalk - Theatre on Kew', venue: 'Theatre on Kew' }).slice(1), ['Jack and the Beanstalk']);
   assert.deepEqual(titleVariants({ title: 'Patti LuPone - Matters Of The Heart', venue: 'Vivian Beaumont' }).slice(1), []);

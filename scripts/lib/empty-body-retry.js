@@ -189,7 +189,7 @@ async function retryEmptyBodyReviews({ root, shows, showIds, dryRun = false, lim
           const r = applyPageByline(filepath, JSON.parse(fs.readFileSync(filepath, 'utf8')),
             { showId: id, criticName: pageName, source: 'text-retry-html', pageText: patch.fullText });
           named = r.applied ? `, critic ${pageName} (now ${path.basename(r.newPath)})` : `, page byline ${pageName} not applied: ${r.reason}`;
-          if (r.applied) summary.named = (summary.named || 0) + 1;
+          if (r.applied) { summary.named = (summary.named || 0) + 1; (summary.namedShows ||= []).push(id); }
         }
         log(`[text-retry] recovered ${id}/${file}: ${patch.fullText.length} chars, ${patch.contentTier}${named}`);
       } else {

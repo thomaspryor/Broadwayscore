@@ -46,8 +46,9 @@ function titleTokens(title) {
 // Every variant is a title the show is billed or reviewed under:
 //   - akaTitles from shows.json
 //   - minus a possessive author credit ("Clifford Odets’ ", "Irving Berlin's "),
-//     only when the possessor is a cast/creative name or the remainder is another
-//     show's exact title (the same work billed bare). Otherwise the possessive is
+//     only when the possessor is a cast/creative name on this show, or is credited
+//     on some show AND the remainder is another show's exact title (the same work
+//     billed bare). Otherwise the possessive is
 //     part of the title: "Ma Rainey's Black Bottom", "Jacob Marley's Christmas Carol".
 //   - "Performer: Title" → "Title", only when the prefix is a cast/creative name
 //     ("Kelly McCaughan: Catholic Guilt"). Most colon titles are "Title: Subtitle"
@@ -89,6 +90,20 @@ function knownTitles() {
   }
   return _knownTitles;
 }
+let _knownPeople = null;
+// normalised names credited (cast or creative team) on any show
+function knownPeople() {
+  if (!_knownPeople) {
+    _knownPeople = new Set();
+    try {
+      const raw = require('../../data/shows.json');
+      for (const s of (Array.isArray(raw) ? raw : raw.shows || [])) {
+        if (s) for (const n of creditNames(s)) _knownPeople.add(n);
+      }
+    } catch (_) { /* no shows.json: the possessive rule then needs this show's own credit */ }
+  }
+  return _knownPeople;
+}
 // Words every venue name shares; they say nothing about WHICH house.
 // opera/music: a /opera/ or /music/ section path is not a venue (Metropolitan Opera House).
 const GENERIC_VENUE_WORDS = new Set(['opera', 'music', 'theatre', 'theater', 'theatres', 'theaters', 'house', 'company', 'stage',
@@ -109,7 +124,8 @@ function significantCount(t) {
  * exactly this variant ("Waiting for Lefty" is also the 2024 regional's title), so
  * a URL naming it may be that production's. fromVenue: made by dropping the venue.
  * @param {object|string} showOrTitle a shows.json row or a bare title
- * @param {{titles?: Map<string, Set<string>>}} [opts] normalised title -> ids (default: data/shows.json)
+ * @param {{titles?: Map<string, Set<string>>, people?: Set<string>}} [opts] normalised title -> ids,
+ *   and normalised credited names (defaults: data/shows.json)
  * @returns {{title: string, kind: string, clashIds: string[], fromVenue: boolean}[]}
  */
 function titleVariantInfo(showOrTitle, opts = {}) {
@@ -130,7 +146,10 @@ function titleVariantInfo(showOrTitle, opts = {}) {
   for (const aka of (Array.isArray(show.akaTitles) ? show.akaTitles : [])) add(aka, 'aka', 1);
   const credit = title.match(/^((?:[A-Z][\w.\-]*\s+){1,3}[A-Z][\w.\-]*)[’']s?\s+(.+)$/);
   if (credit && !CREDIT_LEAD_WORDS.has(credit[1].split(/\s+/)[0].toLowerCase())
-      && (credits.has(normName(credit[1])) || titles.has(normName(credit[2])))) add(credit[2], 'derived', 2);
+      && (credits.has(normName(credit[1]))
+        // A matching title alone is not enough: "Jacob Marley" is a character,
+        // credited nowhere, and "Christmas Carol" is another show's title (BRO-10543).
+        || (titles.has(normName(credit[2])) && (opts.people || knownPeople()).has(normName(credit[1]))))) add(credit[2], 'derived', 2);
   const colon = title.match(/^([^:]{2,80}):\s+(.+)$/);
   if (colon && credits.has(normName(colon[1]))) add(colon[2], 'derived', 2);
   const sub = title.match(/^(.+?)\s+(?:[–—-]\s+(.+)|\((.+)\))$/);

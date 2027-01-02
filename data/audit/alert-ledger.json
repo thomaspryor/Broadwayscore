@@ -3733,28 +3733,26 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2027-01-02T05:07:01.833Z",
+      "lastSeen": "2027-01-02T07:01:31.564Z",
       "lastNotifiedAt": "2027-01-01T17:40:29.723Z",
       "lastSurfacedAt": "2026-12-30T16:32:54.876Z",
       "notifyCount": 96,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Corpus drift: a record carrying a live duplicateOf pointer AND a stale _duplicateOfCleared breadcrumb for the same url (zero-tolerance)",
       "firstSeen": "2026-09-16T06:16:49.526Z",
-      "incidentOpenedAt": "2026-10-25T09:22:42.540Z",
-      "lastSeen": "2026-12-02T04:28:37.974Z",
-      "lastNotifiedAt": "2026-12-01T10:54:44.685Z",
-      "lastSurfacedAt": "2026-12-01T10:54:44.685Z",
-      "notifyCount": 64,
+      "incidentOpenedAt": "2027-01-02T07:01:31.624Z",
+      "lastSeen": "2027-01-02T07:01:31.624Z",
+      "lastNotifiedAt": "2027-01-02T07:01:31.624Z",
+      "lastSurfacedAt": "2027-01-02T07:01:31.624Z",
+      "notifyCount": 65,
       "cardId": null,
-      "linearIdentifier": "BRO-5503",
-      "silentRefires": 4,
-      "resolvedAt": "2026-12-02T06:16:25.279Z"
+      "linearIdentifier": "BRO-5503"
     },
     "opening-night-cv-wrongproduction-unhandled-in-honor-of-jean-michel-basquiat-off-broadway-2026": {
       "status": "resolved",
@@ -4932,13 +4930,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2027-01-02T05:07:01.732Z",
+      "lastSeen": "2027-01-02T07:01:31.462Z",
       "lastNotifiedAt": "2027-01-01T17:40:26.407Z",
       "lastSurfacedAt": "2027-01-01T17:40:26.407Z",
       "notifyCount": 68,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6701,13 +6699,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-28T21:23:33.097Z",
-      "lastSeen": "2027-01-02T05:07:01.582Z",
+      "lastSeen": "2027-01-02T07:01:31.316Z",
       "lastNotifiedAt": "2027-01-02T02:15:34.492Z",
       "lastSurfacedAt": "2027-01-01T01:58:29.431Z",
       "notifyCount": 82,
       "cardId": null,
       "linearIdentifier": "BRO-9345",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10373,13 +10371,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-29T05:02:53.321Z",
-      "lastSeen": "2027-01-02T05:07:01.803Z",
+      "lastSeen": "2027-01-02T07:01:31.535Z",
       "lastNotifiedAt": "2027-01-01T10:13:44.050Z",
       "lastSurfacedAt": "2026-12-31T06:59:37.330Z",
       "notifyCount": 70,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 17
+      "silentRefires": 18
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40108,13 +40106,13 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2027-01-02T06:24:04.737Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T06:52:15.846Z",
+      "lastSeen": "2027-01-02T07:04:49.075Z",
       "lastNotifiedAt": "2027-01-02T05:35:25.217Z",
       "lastSurfacedAt": "2027-01-02T05:35:25.217Z",
       "notifyCount": 41,
@@ -40122,7 +40120,8 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 1
+      "resolvedAt": "2027-01-02T07:15:31.037Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -41866,19 +41865,21 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit non-review content (weather/sports/junk pages)",
       "firstSeen": "2026-11-10T15:36:09.456Z",
       "incidentOpenedAt": "2027-01-01T17:05:05.607Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T06:52:15.904Z",
+      "lastSeen": "2027-01-02T07:04:49.116Z",
       "lastNotifiedAt": "2027-01-01T16:26:45.298Z",
       "lastSurfacedAt": "2027-01-01T16:26:45.298Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 19,
+      "resolvedAt": "2027-01-02T07:15:31.082Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
       "status": "resolved",
@@ -50796,7 +50797,7 @@
       "resolveReason": "absent"
     },
     "pending-drain-growth": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "_pending grew by 64 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
@@ -50806,7 +50807,9 @@
       "lastSurfacedAt": "2027-01-02T03:37:31.350Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T06:50:46.003Z",
+      "resolveReason": "drain healthy on the latest sweep"
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
@@ -66423,13 +66426,13 @@
       "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
       "firstSeen": "2026-12-27T05:45:45.284Z",
       "incidentOpenedAt": "2026-12-28T18:31:50.071Z",
-      "lastSeen": "2027-01-02T05:07:01.658Z",
+      "lastSeen": "2027-01-02T07:01:31.386Z",
       "lastNotifiedAt": "2027-01-02T02:15:35.866Z",
       "lastSurfacedAt": "2027-01-02T02:15:35.866Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries": {
       "status": "resolved",
@@ -67818,13 +67821,13 @@
       "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
       "firstSeen": "2026-12-29T09:51:24.264Z",
       "incidentOpenedAt": "2026-12-29T09:51:24.264Z",
-      "lastSeen": "2027-01-02T05:07:01.761Z",
+      "lastSeen": "2027-01-02T07:01:31.491Z",
       "lastNotifiedAt": "2027-01-01T12:20:33.289Z",
       "lastSurfacedAt": "2027-01-01T12:20:33.289Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "health-check:Quality: extractor vs hand-corrected ratings": {
       "status": "open",
@@ -70307,13 +70310,13 @@
       "title": "Test red on main: possessives that are part of the title stay whole [testCodeFailure] (gap-audit-title-variants.test.mjs)",
       "firstSeen": "2027-01-02T04:50:02.798Z",
       "incidentOpenedAt": "2027-01-02T04:50:02.798Z",
-      "lastSeen": "2027-01-02T06:54:35.415Z",
+      "lastSeen": "2027-01-02T07:13:22.713Z",
       "lastNotifiedAt": "2027-01-02T04:50:02.798Z",
       "lastSurfacedAt": "2027-01-02T04:50:02.798Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "feedback-outcomes:2027-01-02T04:24:24.000Z": {
       "status": "open",
