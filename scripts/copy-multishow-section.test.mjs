@@ -179,3 +179,27 @@ test('held trim: a whole column under the second show is cut to its own section,
   assert.equal(again.status, 0, again.stderr);
   assert.match(again.stdout, /ALREADY TRIMMED/);
 });
+
+// BRO-10470 (shipwreck-off-west-end-2019 shape): a Sunday column stored whole, its stars
+// read off another show's item. Trim-only cuts the row to its own part and clears them.
+test('trim-only: the row keeps its own section, borrowed rating and scores go, rescore queued', (t) => {
+  const fx = fixture();
+  t.after(() => fs.rmSync(fx.dir, { recursive: true, force: true }));
+  const own = `Act One opens on a bare stage. ${ACTONE}The memoir finally ends at midnight.`;
+  const file = path.join(fx.root, 'act-one-2014/wsj--terry-teachout.json');
+  fs.writeFileSync(file, JSON.stringify({
+    ...column('act-one-2014', `${MICE} ${own}`, '2014-04-18'), originalScore: '4/5 stars', assignedScore: 76, llmScore: { score: 70 },
+  }));
+  const args = ['--from=act-one-2014/wsj--terry-teachout.json', '--trim-only', '--own-start=Act_One_opens_on', '--own-end=finally_ends_at_midnight'];
+  const dry = run(fx, args);
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.match(dry.stdout, /WOULD TRIM/);
+  assert.equal(read(fx, 'act-one-2014/wsj--terry-teachout.json').originalScore, '4/5 stars');
+  const r = run(fx, [...args, '--apply']);
+  assert.equal(r.status, 0, r.stderr);
+  const row = read(fx, 'act-one-2014/wsj--terry-teachout.json');
+  assert.equal(row.fullText, own);
+  assert.ok(!row.originalScore && !row.assignedScore && !row.llmScore);
+  assert.equal(row.needsRescore, true);
+  assert.match(run(fx, [...args, '--apply']).stdout, /ALREADY TRIMMED/);
+});

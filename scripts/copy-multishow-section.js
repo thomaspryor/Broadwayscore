@@ -34,13 +34,14 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
-const { planSectionCopy, sectionByMarkers, isHeldSplitSibling } = require('./lib/multishow-section-copy');
+const { planSectionCopy, planOwnTrim, sectionByMarkers, isHeldSplitSibling } = require('./lib/multishow-section-copy');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `copy-multishow-section.js — copy one show's section of a multi-review column into its own row
 Usage:
   node scripts/copy-multishow-section.js --from=<show>/<file>.json --to-show=<showId> --expect-start=w1_w2_w3_w4 --expect-end=w1_w2_w3_w4 [--apply]
   ... --method=markers [--own-start=w1_w2_w3_w4 --own-end=w1_w2_w3_w4]   (no venue boxes: cut by markers, optionally trim the source to its own section)
+  node scripts/copy-multishow-section.js --from=<show>/<file>.json --trim-only --own-start=w1_w2_w3_w4 --own-end=w1_w2_w3_w4 [--apply]
 `;
 
 function loadSectionExtractor(showsPath) {
@@ -66,12 +67,31 @@ function showTitle(showsPath, showId) {
   } catch { return null; }
 }
 
+/** BRO-10470: cut the --from row to its own section; no second row is filed. */
+function trimOnly({ from, toShow, arg, apply }) {
+  if (!from || toShow || from.includes('..') || !arg('own-start') || !arg('own-end')) { console.error(USAGE); return 2; }
+  const sourcePath = path.join(arg('dir') || path.join(__dirname, '..', 'data', 'review-texts'), from);
+  if (!fs.existsSync(sourcePath)) { console.error(`not found: ${from}`); return 1; }
+  const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+  if (source.multiShowOwnTrim) { console.log(`ALREADY TRIMMED ${from}`); return 0; }
+  const plan = planOwnTrim({ source, sourceShowId: from.split('/')[0], ownSection: sectionByMarkers(source.fullText || '', arg('own-start'), arg('own-end')) });
+  if (!plan.ok) { console.error(`REFUSED ${from}: ${plan.reason}`); return 1; }
+  console.log(`${apply ? 'TRIMMED' : 'WOULD TRIM'} ${from}: ${plan.reason}`);
+  if (!apply) return 0;
+  require('./lib/rescore-flagging').markRescoreNeeded(plan.parent, 'text cut to its own section of a multi-show page (BRO-10470)');
+  const { safeWriteReview } = require('./lib/review-write-guard');
+  const w = safeWriteReview(sourcePath, plan.parent, { merge: false, force: true });
+  if (w && w.wrote === false) { console.error(`trim write refused: ${JSON.stringify(w)}`); return 1; }
+  return 0;
+}
+
 function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   const arg = (k) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=').slice(1).join('=') : null; };
   const from = arg('from');
   const toShow = arg('to-show');
+  if (argv.includes('--trim-only')) return trimOnly({ from, toShow, arg, apply: argv.includes('--apply') });
   if (!from || !toShow || from.includes('..') || toShow.includes('/') || toShow.includes('..')) { console.error(USAGE); return 2; }
   const root = arg('dir') || path.join(__dirname, '..', 'data', 'review-texts');
   const sourceShowId = from.split('/')[0];

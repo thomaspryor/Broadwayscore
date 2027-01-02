@@ -230,4 +230,25 @@ function planSectionCopy({ source, sourceShowId, section, target, targetShowId, 
   return { ok: true, reason: `${action}: ${section.text.length}-char section`, row, parent, action };
 }
 
-module.exports = { planSectionCopy, isHeldSplitSibling, sectionByMarkers, markersMatch, parseMarker, SOURCE_BLOCKING, TARGET_BLOCKING };
+/**
+ * BRO-10470: cut a stored column down to this show's own part when there is no
+ * second row to file: a Sunday Times page held whole, its star rating read off
+ * another show's item. The ratings and scores read from the whole page go with
+ * the text; the caller queues the rescore.
+ */
+function planOwnTrim({ source, sourceShowId, ownSection, now = new Date().toISOString() }) {
+  if (!source || typeof source !== 'object') return { ok: false, reason: 'source row missing' };
+  const blocked = SOURCE_BLOCKING.find((k) => source[k]);
+  if (blocked) return { ok: false, reason: `source is ${blocked}` };
+  if (source.contentTier !== 'complete') return { ok: false, reason: `source contentTier is ${source.contentTier}, not complete` };
+  const locked = ['_locked', 'manualContentTier'].find((k) => source[k]) || (source.humanReviewScore != null && source.humanReviewScoreProvisional !== true ? 'humanReviewScore' : null);
+  if (locked) return { ok: false, reason: `source is ${locked}, will not trim it` };
+  if (!ownSection || !ownSection.ok || typeof ownSection.text !== 'string') return { ok: false, reason: `no unambiguous own section: ${(ownSection && ownSection.reason) || 'none'}` };
+  if (ownSection.text.length < MIN_OWN_SECTION_CHARS) return { ok: false, reason: `own section is only ${ownSection.text.length} chars` };
+  const children = Array.isArray(source.multiShowSplitChildShowIds) ? source.multiShowSplitChildShowIds : [];
+  const parent = { ...rewriteParent(source, { sectionText: ownSection.text, anchorKind: 'joint' }, children, now), multiShowSplitMethod: 'markers', multiShowSplitAnchorKind: 'markers', multiShowOwnTrim: { from: sourceShowId, at: now } };
+  for (const k of ['assignedScore', 'originalScore', 'llmScore', 'ensembleData', 'llmMetadata', 'scoreSource']) if (k in parent) parent[k] = null;
+  return { ok: true, reason: `own-trim: cut to its own ${ownSection.text.length}-char section`, parent };
+}
+
+module.exports = { planOwnTrim, planSectionCopy, isHeldSplitSibling, sectionByMarkers, markersMatch, parseMarker, SOURCE_BLOCKING, TARGET_BLOCKING };
