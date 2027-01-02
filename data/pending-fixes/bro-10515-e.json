@@ -1,0 +1,700 @@
+{
+  "issueNumber": "bro-10515-e",
+  "planId": "43765390-abba-4740-857a-151dd7ccdd11",
+  "status": "pending",
+  "createdAt": "2027-01-02T08:18:54.751Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 44 more UK shows outside London that Best of Theatre's review round-ups name, with 5 to 13 reviews each (BRO-10515) (part 1 of 2)",
+    "steps": [
+      "BRO-10515: add my-fair-lady-pitlochry-regional-2026 (17 outlets)",
+      "BRO-10515: add a-christmas-carol-tobacco-factory-regional-2026 (10 outlets)",
+      "BRO-10515: add beauty-and-the-beast-new-theatre-cardiff-regional-2026 (11 outlets)",
+      "BRO-10515: add sleeping-beauty-bristol-hippodrome-regional-2026 (9 outlets)",
+      "BRO-10515: add sleeping-beauty-milton-keynes-theatre-regional-2026 (6 outlets)",
+      "BRO-10515: add beauty-and-the-beast-liverpool-everyman-regional-2026 (11 outlets)",
+      "BRO-10515: add the-adventures-of-pinocchio-kings-edinburgh-regional-2026 (10 outlets)",
+      "BRO-10515: add rapunzel-storyhouse-regional-2026 (7 outlets)",
+      "BRO-10515: add rapunzel-the-rock-n-roll-panto-city-varieties-leeds-regional-2026 (8 outlets)",
+      "BRO-10515: add jack-and-the-beanstalk-lighthouse-poole-regional-2026 (7 outlets)",
+      "BRO-10515: add a-christmas-carol-theatre-by-the-lake-regional-2026 (7 outlets)",
+      "BRO-10515: add beauty-and-the-beast-salisbury-playhouse-regional-2026 (9 outlets)",
+      "BRO-10515: add robin-hood-mayflower-southampton-regional-2026 (6 outlets)",
+      "BRO-10515: add jack-and-the-beanstalk-theatre-royal-nottingham-regional-2026 (8 outlets)",
+      "BRO-10515: add cinderella-orchard-dartford-regional-2026 (7 outlets)",
+      "BRO-10515: add a-christmas-carol-the-panto-watford-palace-regional-2026 (5 outlets)",
+      "BRO-10515: add the-all-new-adventures-of-peter-pan-marlowe-canterbury-regional-2026 (7 outlets)",
+      "BRO-10515: add beauty-and-the-beast-theatre-royal-bath-regional-2026 (7 outlets)",
+      "BRO-10515: add the-railway-children-derby-theatre-regional-2026 (7 outlets)",
+      "BRO-10515: add the-snow-queen-dundee-rep-regional-2026 (6 outlets)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add my-fair-lady-pitlochry-regional-2026 (17 outlets)",
+        "show": {
+          "id": "my-fair-lady-pitlochry-regional-2026",
+          "slug": "my-fair-lady-pitlochry-regional-2026",
+          "title": "My Fair Lady",
+          "venue": "Pitlochry Festival Theatre, Pitlochry",
+          "closingDate": "2026-12-31",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional",
+            "musical",
+            "revival"
+          ],
+          "city": "pitlochry-uk",
+          "officialUrl": "https://www.pitlochryfestivaltheatre.com/whats-on/my-fair-lady/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-my-fair-lady-pitlochry-festival-theatre",
+            "https://www.whatsonstage.com/news/my-fair-lady-with-alan-cumming-and-verity-power-at-pitlochry-festival-theatre-review_1738436/",
+            "https://www.thereviewshub.com/my-fair-lady-pitlochry-festival-theatre/",
+            "https://www.westendbestfriend.co.uk/news/review-my-fair-lady-pitlochry-festival-theatre"
+          ],
+          "statusSource": "Runs to 2026-12-31 per the run line of the linked round-up and the theatre's page (BRO-10515)",
+          "openingDate": "2026-11-28"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add a-christmas-carol-tobacco-factory-regional-2026 (10 outlets)",
+        "show": {
+          "id": "a-christmas-carol-tobacco-factory-regional-2026",
+          "slug": "a-christmas-carol-tobacco-factory-regional-2026",
+          "title": "A Christmas Carol",
+          "venue": "Tobacco Factory Theatres, Bristol",
+          "openingDate": "2026-11-26",
+          "closingDate": "2027-01-09",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "bristol-uk",
+          "officialUrl": "https://tobaccofactorytheatres.com/shows/a-christmas-carol-tft/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-a-christmas-carol-tobacco-factory-theatres-bristol",
+            "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
+            "https://playsinternational.org.uk/a-christmas-carol-tobacco-factory-bristol/",
+            "https://stagetalkmagazine.com/p/42064"
+          ],
+          "statusSource": "Runs to 2027-01-09 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add beauty-and-the-beast-new-theatre-cardiff-regional-2026 (11 outlets)",
+        "show": {
+          "id": "beauty-and-the-beast-new-theatre-cardiff-regional-2026",
+          "slug": "beauty-and-the-beast-new-theatre-cardiff-regional-2026",
+          "title": "Beauty and the Beast",
+          "venue": "New Theatre, Cardiff",
+          "openingDate": "2026-12-08",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "cardiff-uk",
+          "officialUrl": "https://trafalgartickets.com/new-theatre-cardiff/en-GB/event/pantomime/beauty-and-the-beast-tickets",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-beauty-and-the-beast-new-theatre-cardiff",
+            "https://www.theeditwales.com/theedit-articles/review-beauty-and-the-beast-new-theatre-cardiff",
+            "https://www.harrytheatrelife.co.uk/post/review-beauty-and-the-beast-new-theatre-cardiff",
+            "https://theatreandtonic.co.uk/blog/beauty-and-the-beast-at-new-theatre-cardiff-review"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add sleeping-beauty-bristol-hippodrome-regional-2026 (9 outlets)",
+        "show": {
+          "id": "sleeping-beauty-bristol-hippodrome-regional-2026",
+          "slug": "sleeping-beauty-bristol-hippodrome-regional-2026",
+          "title": "Sleeping Beauty",
+          "venue": "Bristol Hippodrome, Bristol",
+          "openingDate": "2026-12-08",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "bristol-uk",
+          "officialUrl": "https://www.atgtickets.com/shows/sleeping-beauty-pantomime/bristol-hippodrome/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sleeping-beauty-bristol-hippodrome",
+            "https://matineedog.com/sleeping-beauty-bristol-hippodrome-review/",
+            "https://citygirlnetwork.com/magazine/bristol-hippodrome-sleeping-beauty-theatre-review-2026",
+            "https://stagetalkmagazine.com/p/42188"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add sleeping-beauty-milton-keynes-theatre-regional-2026 (6 outlets)",
+        "show": {
+          "id": "sleeping-beauty-milton-keynes-theatre-regional-2026",
+          "slug": "sleeping-beauty-milton-keynes-theatre-regional-2026",
+          "title": "Sleeping Beauty",
+          "venue": "Milton Keynes Theatre, Milton Keynes",
+          "openingDate": "2026-12-10",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "milton-keynes-uk",
+          "officialUrl": "https://www.atgtickets.com/shows/sleeping-beauty-pantomime/milton-keynes-theatre/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sleeping-beauty-milton-keynes-theatre",
+            "https://www.thereviewshub.com/sleeping-beauty-milton-keynes-theatre/",
+            "https://citygirlnetwork.com/magazine/mk-theatre-sleeping-beauty",
+            "https://theatreandartreviews.com/2026/12/10/sleeping-beauty-milton-keynes-theatre/"
+          ],
+          "statusSource": "Runs to 2027-01-10 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add beauty-and-the-beast-liverpool-everyman-regional-2026 (11 outlets)",
+        "show": {
+          "id": "beauty-and-the-beast-liverpool-everyman-regional-2026",
+          "slug": "beauty-and-the-beast-liverpool-everyman-regional-2026",
+          "title": "Beauty and the Beast",
+          "venue": "Liverpool Everyman, Liverpool",
+          "openingDate": "2026-11-19",
+          "closingDate": "2027-01-16",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "liverpool-uk",
+          "officialUrl": "https://everymanplayhouse.com/event/the-rock-n-roll-panto-2026-beauty-and-the-beast/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-beauty-and-the-beast-liverpool-everyman",
+            "https://northwestend.com/beauty-and-the-beast-the-everyman-rock-n-roll-panto/",
+            "https://fairypoweredproductions.com/beauty-and-the-beast-review-18/",
+            "https://www.artscityliverpool.com/single-post/review-beauty-and-the-beast-at-liverpool-everyman-1-2"
+          ],
+          "statusSource": "Runs to 2027-01-16 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add the-adventures-of-pinocchio-kings-edinburgh-regional-2026 (10 outlets)",
+        "show": {
+          "id": "the-adventures-of-pinocchio-kings-edinburgh-regional-2026",
+          "slug": "the-adventures-of-pinocchio-kings-edinburgh-regional-2026",
+          "title": "The Adventures of Pinocchio",
+          "venue": "King's Theatre, Edinburgh",
+          "openingDate": "2026-12-02",
+          "closingDate": "2027-01-17",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "edinburgh-uk",
+          "officialUrl": "https://www.capitaltheatres.com/shows/pinocchio/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-adventures-of-pinocchio-kings-theatre-edinburgh",
+            "https://ayoungishperspective.co.uk/2026/12/03/review-the-adventures-of-pinocchio/",
+            "https://mustseetheatre.com/review-edinburgh-kings-adventures-of-pinocchio-will-blow-you-away/",
+            "https://www.alledinburghtheatre.com/the-adventures-of-pinocchio-kings-theatre-december-2026-review/"
+          ],
+          "statusSource": "Runs to 2027-01-17 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add rapunzel-storyhouse-regional-2026 (7 outlets)",
+        "show": {
+          "id": "rapunzel-storyhouse-regional-2026",
+          "slug": "rapunzel-storyhouse-regional-2026",
+          "title": "Rapunzel",
+          "venue": "Storyhouse, Chester",
+          "openingDate": "2026-12-06",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "chester-uk",
+          "officialUrl": "https://www.storyhouse.com/whats-on/rapunzel/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-rapunzel-storyhouse-chester",
+            "https://fairypoweredproductions.com/rapunzel-review-2/",
+            "https://www.chesterstandard.co.uk/news/26809641.review---rapunzel-storyhouses-traditional-panto-return/",
+            "https://northwestend.com/rapunzel-storyhouse/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add rapunzel-the-rock-n-roll-panto-city-varieties-leeds-regional-2026 (8 outlets)",
+        "show": {
+          "id": "rapunzel-the-rock-n-roll-panto-city-varieties-leeds-regional-2026",
+          "slug": "rapunzel-the-rock-n-roll-panto-city-varieties-leeds-regional-2026",
+          "title": "Rapunzel: The Rock 'n' Roll Panto",
+          "venue": "City Varieties Music Hall, Leeds",
+          "openingDate": "2026-12-04",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "leeds-uk",
+          "officialUrl": "https://leedsheritagetheatres.com/whats-on/the-rock-n-roll-panto-2026-27/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-rapunzel-rock-n-roll-panto-city-varieties-leeds",
+            "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
+            "https://www.examinerlive.co.uk/news/review-rapunzel-rock-n-roll-35008952",
+            "https://northernartsreview.co.uk/music/review-rapunzel-the-rock-n-roll-panto-at-city-varieties-music-hall-leeds/"
+          ],
+          "statusSource": "Runs to 2027-01-10 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add jack-and-the-beanstalk-lighthouse-poole-regional-2026 (7 outlets)",
+        "show": {
+          "id": "jack-and-the-beanstalk-lighthouse-poole-regional-2026",
+          "slug": "jack-and-the-beanstalk-lighthouse-poole-regional-2026",
+          "title": "Jack and the Beanstalk",
+          "venue": "Lighthouse, Poole",
+          "openingDate": "2026-12-11",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "poole-uk",
+          "officialUrl": "https://www.lighthousepoole.co.uk/event/jack-and-the-beanstalk-panto-2026-27/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-lighthouse-poole",
+            "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-lighthouse-poole",
+            "https://www.voicefmradio.co.uk/community/blogs/entertainment-reviews/post/review-jack-and-the-beanstalk-lighthouse-poole/",
+            "https://evenangelsfall.com/2026/12/11/jack-and-the-beanstalk-hits-lighthouse-poole/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add a-christmas-carol-theatre-by-the-lake-regional-2026 (7 outlets)",
+        "show": {
+          "id": "a-christmas-carol-theatre-by-the-lake-regional-2026",
+          "slug": "a-christmas-carol-theatre-by-the-lake-regional-2026",
+          "title": "A Christmas Carol",
+          "venue": "Theatre by the Lake, Keswick",
+          "openingDate": "2026-11-18",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "keswick-uk",
+          "officialUrl": "https://www.theatrebythelake.com/event/a-christmas-carol-keswick-lake-district-theatre/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-a-christmas-carol-theatre-by-the-lake-keswick",
+            "https://northernartsreview.co.uk/north-west/review-a-christmas-carol-at-theatre-by-the-lake/",
+            "https://whatsgoodtodo.com/a-christmas-carol-at-theatre-by-the-lake-keswick-review/",
+            "https://keswickreminder.co.uk/2026/11/23/keswick-theatres-dickens-christmas-tale-is-a-heart-warming-five-star-production/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add beauty-and-the-beast-salisbury-playhouse-regional-2026 (9 outlets)",
+        "show": {
+          "id": "beauty-and-the-beast-salisbury-playhouse-regional-2026",
+          "slug": "beauty-and-the-beast-salisbury-playhouse-regional-2026",
+          "title": "Beauty and the Beast",
+          "venue": "Salisbury Playhouse, Salisbury",
+          "openingDate": "2026-12-03",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "salisbury-uk",
+          "officialUrl": "https://www.wiltshirecreative.co.uk/events/beauty-and-the-beast",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-beauty-and-the-beast-salisbury-playhouse",
+            "https://fairypoweredproductions.com/beauty-and-the-beast-review-20/",
+            "https://theatreandartreviews.com/2026/12/03/beauty-and-the-beast-salisbury-playhouse/",
+            "https://www.westendbestfriend.co.uk/news/review-beauty-and-the-beast-salisbury-playhouse"
+          ],
+          "statusSource": "Runs to 2027-01-10 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add robin-hood-mayflower-southampton-regional-2026 (6 outlets)",
+        "show": {
+          "id": "robin-hood-mayflower-southampton-regional-2026",
+          "slug": "robin-hood-mayflower-southampton-regional-2026",
+          "title": "Robin Hood",
+          "venue": "Mayflower Theatre, Southampton",
+          "openingDate": "2026-12-16",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "southampton-uk",
+          "officialUrl": "https://www.mayflower.org.uk/whats-on/robin-hood-2026/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-robin-hood-mayflower-theatre-southampton",
+            "https://www.westendbestfriend.co.uk/news/review-robin-hood-mayflower-theatre",
+            "https://www.dailyecho.co.uk/news/26820089.robin-hood-pantomime-mayflower-theatre-reviewed/",
+            "https://www.advertiserandtimes.co.uk/lifestyle/review-robin-hood-mayflower-theatre-southampton-9495848/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add jack-and-the-beanstalk-theatre-royal-nottingham-regional-2026 (8 outlets)",
+        "show": {
+          "id": "jack-and-the-beanstalk-theatre-royal-nottingham-regional-2026",
+          "slug": "jack-and-the-beanstalk-theatre-royal-nottingham-regional-2026",
+          "title": "Jack and the Beanstalk",
+          "venue": "Theatre Royal, Nottingham",
+          "openingDate": "2026-11-29",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "nottingham-uk",
+          "officialUrl": "https://www.trch.co.uk/whats-on/jack-and-the-beanstalk-n2df",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-jack-and-the-beanstalk-theatre-royal-nottingham",
+            "https://eastmidlandstheatre.com/2026/11/30/review-jack-and-the-beanstalk-theatre-royal-nottingham/",
+            "https://fairypoweredproductions.com/jack-and-the-beanstalk-review-20/",
+            "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-theatre-royal-nottingham-review"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add cinderella-orchard-dartford-regional-2026 (7 outlets)",
+        "show": {
+          "id": "cinderella-orchard-dartford-regional-2026",
+          "slug": "cinderella-orchard-dartford-regional-2026",
+          "title": "Cinderella",
+          "venue": "Orchard Theatre, Dartford",
+          "openingDate": "2026-12-17",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "dartford-uk",
+          "officialUrl": "https://www.imaginetheatre.co.uk/pantomimes/2026-cinderella-dartford",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-cinderella-orchard-theatre-dartford",
+            "https://readaboutstuff.com/2026/12/19/review-cinderella-orchard-theatre-dartford/",
+            "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
+            "https://www.thetheatreflyer.co.uk/review-cinderella-at-the-orchard-theatre-december-2026"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add a-christmas-carol-the-panto-watford-palace-regional-2026 (5 outlets)",
+        "show": {
+          "id": "a-christmas-carol-the-panto-watford-palace-regional-2026",
+          "slug": "a-christmas-carol-the-panto-watford-palace-regional-2026",
+          "title": "A Christmas Carol: The Panto",
+          "venue": "Watford Palace Theatre, Watford",
+          "openingDate": "2026-12-04",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "watford-uk",
+          "officialUrl": "https://watfordpalacetheatre.co.uk/events/a-christmas-carol-the-pantomime/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-a-christmas-carol-the-panto-watford-palace-theatre",
+            "https://www.thetheatreflyer.co.uk/review-a-christmas-carol-panto-at-watford-palace-theatre-december-2026",
+            "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
+            "https://loureviews.blog/2026/12/23/panto-review-a-christmas-carol-at-watford-palace/"
+          ],
+          "statusSource": "Runs to 2027-01-03 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add the-all-new-adventures-of-peter-pan-marlowe-canterbury-regional-2026 (7 outlets)",
+        "show": {
+          "id": "the-all-new-adventures-of-peter-pan-marlowe-canterbury-regional-2026",
+          "slug": "the-all-new-adventures-of-peter-pan-marlowe-canterbury-regional-2026",
+          "title": "The All-New Adventures of Peter Pan",
+          "venue": "The Marlowe Theatre, Canterbury",
+          "openingDate": "2026-12-02",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "canterbury-uk",
+          "officialUrl": "https://marlowetheatre.com/shows/the-all-new-adventures-of-peter-pan/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-all-new-adventures-of-peter-pan-marlowe-theatre-canterbury",
+            "https://www.allthatdazzles.co.uk/post/panto-review-the-all-new-adventures-of-peter-pan-marlowe-theatre-canterbury",
+            "https://theatreandtonic.co.uk/blog/the-all-new-adventures-of-peter-pan-at-marlowe-theatre-canterbury-review",
+            "https://readaboutstuff.com/2026/12/02/review-the-all-new-adventures-of-peter-pan-marlowe-theatre-canterbury/"
+          ],
+          "statusSource": "Runs to 2027-01-10 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add beauty-and-the-beast-theatre-royal-bath-regional-2026 (7 outlets)",
+        "show": {
+          "id": "beauty-and-the-beast-theatre-royal-bath-regional-2026",
+          "slug": "beauty-and-the-beast-theatre-royal-bath-regional-2026",
+          "title": "Beauty and the Beast",
+          "venue": "Theatre Royal Bath, Bath",
+          "openingDate": "2026-12-12",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "bath-uk",
+          "officialUrl": "https://www.theatreroyal.org.uk/events/beauty-and-the-beast/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-beauty-and-the-beast-theatre-royal-bath",
+            "https://stagetalkmagazine.com/p/42265",
+            "https://www.allthatdazzles.co.uk/post/panto-review-beauty-and-the-beast-theatre-royal-bath",
+            "https://citygirlnetwork.com/magazine/theatre-bath-royal-beauty-and-the-beast-theatre-review-2026"
+          ],
+          "statusSource": "Runs to 2027-01-10 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add the-railway-children-derby-theatre-regional-2026 (7 outlets)",
+        "show": {
+          "id": "the-railway-children-derby-theatre-regional-2026",
+          "slug": "the-railway-children-derby-theatre-regional-2026",
+          "title": "The Railway Children",
+          "venue": "Derby Theatre, Derby",
+          "openingDate": "2026-12-02",
+          "closingDate": "2027-01-02",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "derby-uk",
+          "officialUrl": "https://derbytheatre.co.uk/event/the-railway-children/",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-railway-children-derby-theatre",
+            "https://www.jackstage.co.uk/post/the-railway-children-review-derby-theatre",
+            "https://whatsgoodtodo.com/the-railway-children-at-derby-theatre-review/",
+            "https://www.westendbestfriend.co.uk/news/review-the-railway-children-derby-theatre"
+          ],
+          "statusSource": "Runs to 2027-01-02 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10515: add the-snow-queen-dundee-rep-regional-2026 (6 outlets)",
+        "show": {
+          "id": "the-snow-queen-dundee-rep-regional-2026",
+          "slug": "the-snow-queen-dundee-rep-regional-2026",
+          "title": "The Snow Queen",
+          "venue": "Dundee Rep, Dundee",
+          "openingDate": "2026-12-07",
+          "closingDate": "2026-12-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional"
+          ],
+          "city": "dundee-uk",
+          "officialUrl": "https://dundeerep.co.uk/events/the-snow-queen",
+          "discoverySource": "uk-regional-census-backfill",
+          "provisional": true,
+          "openingDateSource": "census-review",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-snow-queen-dundee-rep",
+            "https://www.heraldscotland.com/life_style/arts_ents/26795099.panto-review-snow-queen-dundee-rep-neil-cooper-four-stars/",
+            "https://www.broadwayworld.com/scotland/article/Review-THE-SNOW-QUEEN-Dundee-Rep-20261219",
+            "https://musicaltheatrereview.com/the-snow-queen-dundee-rep/"
+          ],
+          "statusSource": "Runs to 2026-12-30 per the run line of the linked round-up and the theatre's page (BRO-10515)"
+        }
+      }
+    ]
+  }
+}

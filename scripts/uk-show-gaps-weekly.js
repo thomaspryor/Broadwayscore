@@ -11,7 +11,10 @@
  * each show with the venue, dates and review links an add-show plan needs. Shows the tour finder lists are left to it.
  * Exits 1 when the listings were not refreshed in this run, so a blind week cannot read as "nothing missing".
  *
- * FREE: reads local files. The one outbound call is the Linear card.
+ * It also reads the Best of Theatre round-ups (lib/uk-roundup-reviews.js): most pantomimes are in only one of the ~16
+ * listings, so 36 shows with 5 to 13 reviews each were still missing on 2027-01-02. Off: UK_ROUNDUPS_DISABLED=1.
+ *
+ * FREE: local files, about 100 plain page reads, and the Linear card.
  */
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
@@ -19,6 +22,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { norm } = require('./lib/venue-metro');
 const { sameShow, missingShows, townIn } = require('./lib/uk-show-gaps');
+const { readRoundups } = require('./lib/uk-roundup-reviews');
 const { missingTours } = require('./lib/uk-tour-gaps');
 const { loadListings } = require('./uk-tour-gaps-weekly');
 const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
@@ -81,13 +85,15 @@ function buildPlan({ rows, listings, incomplete = [], leads = [] }, shows, { now
 
 function cardNotes(plan) {
   const lines = [
-    `Weekly list (${plan.week}): ${plan.shows.length} show(s) outside London that two or more of our listed outlets reviewed and data/shows.json has no page for.`, '',
-    'We list only about 16 outlets, so for a show with two, search the web for more reviews first (title, theatre, "review"). A page needs three for a score; with fewer than three after searching, give it a disposition instead.', '',
+    `Weekly list (${plan.week}): ${plan.shows.length} show(s) outside London that two or more outlets reviewed and data/shows.json has no page for.`, '',
+    'We list about 16 outlets and the Best of Theatre round-ups, so for a show with two, search the web for more reviews first (title, theatre, "review"). A page needs three for a score; with fewer than three after searching, give it a disposition instead.', '',
     'For each: (1) open the links and confirm they review the same production; (2) read the run dates on the theatre\'s own site; (3) add it with an add-show approved-fix plan (data/pending-fixes/bro-10515.json is the model: id `<title>-<house>-regional-<year>`, or `<title>-uk-tour-regional-<year>` with tags `regional`, `uk-tour` and the tour\'s officialUrl when it goes on to other theatres); (4) send the links through ingest-urls.yml, one per outlet, and confirm the page shows a score. "theatre not in our table" means data/uk-regional-venues.json, data/venue-metros.json and scripts/lib/venue-addresses.js need the house first, or the page lands on the wrong shelf. If the page exists already, or this is opera, dance or a one-off, add {"shows": {"<key>": {"decision": "...", "reason": "...", "decidedAt": "YYYY-MM-DD"}}} to data/audit/uk-tour-dispositions.json so it is not listed again.', '',
   ];
   plan.shows.forEach((g, i) => {
     const where = g.entry ? `${g.entry.venue || g.entry.match} (house key ${g.entry.idKey})` : `${g.house || g.town}, theatre not in our table`;
     lines.push(`${i + 1}. ${g.title || g.key} at ${where} (key: ${keyOf(g)}; ${g.outlets.length} outlets; ${g.first} to ${g.last}${g.towns.length > 1 ? `; also reviewed in ${g.towns.filter((t) => t !== g.town).join(', ')}, so perhaps a tour` : ''})`);
+    const ru = g.reviews.find((r) => r.roundup);
+    if (ru) lines.push(`   round-up: ${ru.roundup}${ru.closes ? ` (runs until ${ru.closes})` : ''}`);
     const seen = new Set();
     for (const r of g.reviews) if (!seen.has(r.o)) { seen.add(r.o); lines.push(`   ${r.d} ${r.o} ${r.u}`); }
   });
@@ -96,17 +102,31 @@ function cardNotes(plan) {
   return lines.join('\n');
 }
 
-function main(argv, file = fileListCard) {
+/** The round-ups of the last recentDays as finder rows, or null when they could not be read. */
+async function roundupRows(o, fetchPage = (u) => require('./lib/scraper').fetchPage(u, { directOnly: true })) {
+  if (process.env.UK_ROUNDUPS_DISABLED === '1') return [];
+  try {
+    const r = await readRoundups({ fetchPage, since: new Date(Date.parse(o.now) - o.recentDays * DAY).toISOString().slice(0, 10) });
+    console.log(`Best of Theatre: ${r.roundups.length} round-ups outside London read, ${r.failed.length} failed, ${r.unplaced.length} with no town we know (London, or add it to MORE_TOWNS)`);
+    if (r.unplaced.length) console.log(`  no town: ${r.unplaced.join('; ')}`);
+    return !r.roundups.length || r.failed.length > r.roundups.length ? null : r.roundups.flatMap((x) => x.rows);
+  } catch (e) { console.log(`Best of Theatre: ${e.message}`); return null; }
+}
+
+// hygiene-help-flag-ok: the fetch above only runs when main calls roundupRows, after its hasHelpFlag check
+async function main(argv, file = fileListCard, readRows = roundupRows) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   let o;
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
   const j = readJson(o.shows, []);
   const leads = o.leads ? readJson(o.leads, null) : [];
-  const plan = buildPlan({ ...loadListings(o.reportsDir), leads: leads || [] }, Array.isArray(j) ? j : j.shows || [], { ...o, dispositions: (readJson(o.dispositions, {}) || {}).shows || {} });
+  const roundups = await readRows(o);
+  const plan = buildPlan({ ...loadListings(o.reportsDir), leads: [...(leads || []), ...(roundups || [])] }, Array.isArray(j) ? j : j.shows || [], { ...o, dispositions: (readJson(o.dispositions, {}) || {}).shows || {} });
   const md = [`### UK shows outside London we do not list (${plan.week})`, `${plan.shows.length} listed, ${plan.capped.length} over the cap.`,
     ...plan.shows.map((g) => `- ${g.title || g.key}, ${g.town}: ${g.outlets.length} outlets (${g.first} to ${g.last})`)];
   if (!plan.ok) md.push('', `HEALTH: ${plan.problems.join('; ')}`);
   if (!leads) md.push('', 'HEALTH: the Mail+ leads were not written, so Daily Mail reviews were not counted');
+  if (!roundups) md.push('', 'HEALTH: the Best of Theatre round-ups could not be read, so shows only they name are missing');
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
@@ -122,9 +142,9 @@ function main(argv, file = fileListCard) {
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK show card step failed (${r.action})`); return 1; }
   }
-  return leads ? 0 : 1;
+  return leads && roundups ? 0 : 1;
 }
 
-if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
+if (require.main === module) main(process.argv.slice(2)).then(require('./lib/exit-flushed').exitFlushed, (e) => { console.error(e.stack || e.message); process.exitCode = 1; });
 
-module.exports = { main, parseArgs, buildPlan, cardNotes, CARD_TITLE };
+module.exports = { main, parseArgs, buildPlan, cardNotes, roundupRows, CARD_TITLE };
