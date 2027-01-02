@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9183-h",
   "planId": "fcc283a4-44bc-4896-80d8-4f3b8998ef30",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T00:19:39.382Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,15 @@
         "description": "jane-eyre-west-end-2017/sunday-times--thomas-w-hodgkinson.json: duplicateOf"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T01:39:05.853Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jane-eyre-west-end-2017/sunday-times--thomas-w-hodgkinson.json duplicateOf: null -> \"times-uk--thomas-w-hodgkinson.json\"",
+      "reviewUrl": "no-address:jane-eyre-west-end-2017|sunday-times|thomaswhodgkinson"
+    }
+  ],
+  "executedIn": "ci"
 }
