@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2027-01-02T07:21:22.496Z",
+  "lastChecked": "2027-01-02T08:25:12.423Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -29,12 +29,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.4% scored (74481/75691)"
+      "message": "98.4% scored (74567/75794)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
+      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2177 outlet(s), 109476 review(s)"
+      "message": "No broken-extractor signature in 2177 outlet(s), 109484 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2177 outlet(s), 109476 review(s)"
+      "message": "No broken-extractor signature in 2177 outlet(s), 109484 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",

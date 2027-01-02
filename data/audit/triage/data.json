@@ -1,7 +1,7 @@
 {
   "system": "data",
-  "status": "warn",
-  "lastChecked": "2027-01-02T07:21:22.495Z",
+  "status": "error",
+  "lastChecked": "2027-01-02T08:25:12.422Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review; 1 waiting for the daily automatic move: sleeping-beauty-corn-exchange-newbury-regional-2026"
+      "status": "warn",
+      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. jane-eyre-uk-tour-regional-2026)."
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -94,12 +94,12 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 5 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 970 current shows. The automatic repair ran this morning and this is still listed."
+      "message": "Unexplained: 5 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 970 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "status": "pass",
-      "message": "No published review score contradicts the critic's rating (71809 checked; 2 newer rating(s) waiting for the next rebuild)"
+      "status": "warn",
+      "message": "14 published review score(s) contradict the critic's own rating or every model's verdict (17 more already queued for rescore), of 71891 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -109,22 +109,27 @@
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 12203 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 12229 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
-      "status": "warn",
-      "message": "scripts/audit-duplicate-flag-inheritance.js failed: Found 1 live duplicate-of-inherited-flag leak(s) (floor: 0)."
+      "status": "pass",
+      "message": "duplicate-flag inheritance audit is within its committed floor"
     },
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 387 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 385 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
       "status": "pass",
       "message": "No aggregator-reviewed show is missing from the catalogue"
+    },
+    {
+      "name": "Data: T1/T2 silent review gaps",
+      "status": "error",
+      "message": "1 discovered review(s) not reaching the composite score (0 T1). Oldest: cinderella-lyceum-sheffield-regional-2026 — british-theatre (unscored); 2 newer still in flight"
     }
   ]
 }
