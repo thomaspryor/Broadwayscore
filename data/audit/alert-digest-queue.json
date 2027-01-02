@@ -1384,5 +1384,36 @@
       }
     ],
     "queuedAt": "2027-01-02T03:41:42.995Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10525-west-end-best-of",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10525-west-end-best-of",
+    "description": "land.yml did not land land/bro-10525-west-end-best-of: the unit-tests-node gate went red at cdd3c22c6f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53242657334",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10525-west-end-best-of"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cdd3c22c6f17e5317da4325803f8226c18f76d37"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53242657334"
+      }
+    ],
+    "queuedAt": "2027-01-02T03:46:06.432Z"
   }
 ]
