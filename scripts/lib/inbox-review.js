@@ -523,6 +523,48 @@ function buildNeedsReplyPrompt(t) {
   ].join('\n');
 }
 
+/** The problem and quote lines a card of ours was filed with. PURE. */
+function cardProblem(issue) {
+  const d = String((issue && issue.description) || '');
+  const line = (re) => ((re.exec(d) || [])[1] || '').trim();
+  return [line(/(?:^|\n)Problem: (.*)/), line(/(?:^|\n)It says: (.*)/)].filter(Boolean).join(' It said: ');
+}
+
+/**
+ * RULE21 BRO-10468: the key is a few topic words a model picked, so "6 shows have no reviews" was filed as the return of
+ * "Penelope has 4 of 7 reviews", and a worker was told a good fix had failed. 6 of the 7 "came back" claims up to
+ * Jan 1 2027 were different problems. The panel is asked before one is made. PURE.
+ */
+function buildSameProblemPrompt(found, earlier) {
+  return [
+    'Two problems were reported in automated emails about a theater review site, at different times. They share a broad topic.',
+    'Is the SECOND the same fault as the FIRST, seen again? Answer yes only if one fix would have prevented both: the same check, count or message failing in the same way. A different show failing in the same way is the same fault.',
+    'Two different faults in the same area (one show short of some reviews; several shows with none found) are "no".',
+    `FIRST: ${scrubForModels(redact(cardProblem(earlier))).slice(0, 900)}`,
+    `SECOND: ${scrubForModels(redact([found.issue, found.quote].filter(Boolean).join(' It said: '))).slice(0, 900)}`,
+    'Answer with one word: yes or no.',
+  ].join('\n');
+}
+
+/**
+ * The earlier cards that are about this very problem. `ask(prompt)` resolves to the votes ('yes'|'no'). A card two voters call
+ * different is left out; without two votes it stays in and is marked unproven, so nothing is refiled on a guess.
+ * Private-tracker cards are keyed on the report's own words and never leave for a vendor again.
+ */
+async function sameProblemCards(found, issues, ask) {
+  const same = [];
+  let proven = true;
+  for (const card of cardsForKey(issues, found.key)) {
+    if (!ask || generatorFor(found.email).key === 'private-tracker' || !cardProblem(card)) { same.push(card); proven = false; continue; }
+    const votes = await ask(buildSameProblemPrompt(found, card));
+    const n = (v) => votes.filter((x) => x === v).length;
+    if (n('no') >= 2) continue;
+    if (n('yes') < 2) proven = false;
+    same.push(card);
+  }
+  return { same, proven };
+}
+
 const parseYesNo = (s) => { const m = /\b(yes|no)\b/i.exec(String(s || '')); return m ? m[1].toLowerCase() : null; };
 
 // ── The owner's note ────────────────────────────────────────────────────────
@@ -646,8 +688,19 @@ const AUDIENCE_EVIDENCE = [
   'Critic review counts are independent of audience ratings. An opened show with critic reviews need not have audience data.',
   `An audience grade requires at least ${minAudienceReviews} eligible audience reviews. A missing audience score or grade alone is not evidence of a collection or display failure; no collected ratings or too few eligible ratings can legitimately leave it blank.`,
   'Other open shows having audience grades does not prove every opened show should have one. Do not infer that source ratings are absent or available from a blank grade; use explicit report evidence or supplied facts.',
+  'An opening date in the future does not mean nobody has seen the show. Shows play paid previews for weeks before it, and audiences rate those. A grade on an upcoming show is a problem only when the report says it has had no performance yet, or that the ratings belong to another production.',
   'Still flag evidence of failed collection, a previously available score or ratings being lost, known unlinked source ratings, or a missing grade despite enough verified eligible ratings. Do not dismiss those problems as a small sample.',
 ].join('\n');
+
+/**
+ * BRO-10390: the morning digest's Stuck panel prints "Longest quiet: N days" even on a day it calls
+ * good (a handful of cards waiting for the Mac). A model read that age as a crossed limit and filed a
+ * card. A candidate quoting those lines is dropped when the same report calls the day good. PURE.
+ */
+function isGoodDayStuckClaim(candidate, body) {
+  if (!/Stuck: quiet for \d+ days[\s\S]{0,300}?Good day \(\d+ or fewer\)/.test(String(body || ''))) return false;
+  return /Stuck: quiet for|Longest quiet: \d+ days|touched this week but have been open/i.test(String((candidate && candidate.quote) || ''));
+}
 
 // RULE21 BRO-9815: BRO-9529 explained waiting in the digest footer. Both
 // active reviewer stages also need explicit instructions for judging it.
@@ -857,18 +910,19 @@ function holdsSlot(issue) {
  * (a blank return estimate, an unconfirmed deposit) got the same ones, so a worker
  * was told an earlier fix had failed when it had not. PURE.
  */
-function cameBackNote(gen, cameBack, key) {
+function cameBackNote(gen, cameBack, key, proven = true) {
+  if (gen.key !== 'private-tracker' && !proven) return `${cameBack} was closed on the same topic. It may be a different problem: compare the two before calling that fix failed.`;
   if (gen.key !== 'private-tracker') return `This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`;
   return `This came back after ${cameBack} was closed, matched by ${isItemKey(key) ? 'the item\'s name or report line only: it can be a different problem with the same item' : 'topic words only: tracker findings about different shows or items can share them'}. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
 }
 
 /** A newly filed card's status in the owner's note: an item-only tracker match is not claimed as "came back" (BRO-9981). PURE. */
-function filedStatus(email, cameBack) {
-  return cameBack && generatorFor(email).key !== 'private-tracker' ? 'came-back' : 'filed';
+function filedStatus(email, cameBack, proven = true) {
+  return cameBack && proven && generatorFor(email).key !== 'private-tracker' ? 'came-back' : 'filed';
 }
 
 /** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
-function issueCardFor(found, { cameBack = null } = {}) {
+function issueCardFor(found, { cameBack = null, proven = true } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
@@ -890,7 +944,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
-    ...(cameBack ? [cameBackNote(gen, cameBack, found.key), ''] : []),
+    ...(cameBack ? [cameBackNote(gen, cameBack, found.key, proven), ''] : []),
     `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
     '',
     `Problem: ${redact(found.issue)}`,
@@ -967,6 +1021,7 @@ function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiti
 
 module.exports = {
   knownTopics,
+  isGoodDayStuckClaim,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
   issueKey, findingKey, isItemKey, sameFinding, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
@@ -976,6 +1031,6 @@ module.exports = {
   scoreClaims, checkScoreClaims, checkDecisionFacts,
   buildPanelPrompt, parsePanelAnswer, mergePanel,
   conditionKey, groupRootCauses, cardFor, redact,
-  unansweredCandidates, buildNeedsReplyPrompt, parseYesNo,
+  unansweredCandidates, buildNeedsReplyPrompt, parseYesNo, cardProblem, buildSameProblemPrompt, sameProblemCards,
   ownerNote, fixedLine, foundLine,
 };

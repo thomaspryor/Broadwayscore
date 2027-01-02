@@ -112,6 +112,42 @@ test('a check that approves a review but names another house sends it to the vot
   assert.equal(S.namesAnotherVenue(at('The Jack Studio'), { ...show, priorRuns: [{ venue: 'Jack Studio', openingDate: '2022-11-20', closingDate: '2022-12-10', inheritReviews: false }] }), true, 'that run has its own page');
 });
 
+test('a scored live page an ordinary check is sure is a preview or another article goes to the vote too (BRO-10370)', () => {
+  const at = (cv, extra = {}) => review({ url: 'https://example.org/stage/carol-first-look', assignedScore: 70, contentVerification: { ...clean, ...cv }, ...extra });
+  const picked = (d) => collectRows({ ...corpus({ 'a--b.json': d }), now: NOW }).rows.map((r) => r.articleDoubt);
+  assert.deepEqual(picked(at({ confidence: 'high', articleType: 'preview' })), [true]);
+  assert.deepEqual(picked(at({ confidence: 'high', wrongArticle: true, articleType: 'feature' })), [true], 'the rebuild publishes a scored one, whatever explainExclusion says');
+  assert.deepEqual(picked(at({ confidence: 'low', articleType: 'preview' })), [], 'an unsure ordinary check is not a doubt');
+  assert.deepEqual(picked(at({ confidence: 'high', articleType: 'review' })), []);
+  const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+  const wrong = { confidence: 'high', wrongArticle: true, articleType: 'feature' };
+  const live = (d) => F.isLiveForVote(d, show, '/tmp/x/a--b.json', explainExclusion);
+  assert.equal(live(at(wrong)), true);
+  assert.equal(live(at(wrong, { assignedScore: null })), false, 'an unscored one is not on the site');
+  assert.equal(live(at(wrong, { rejectionReason: 'not_a_review' })), false, 'another rule hides it');
+  assert.equal(live(at(wrong, { isNonReview: true })), false, 'a flag takes it down');
+  assert.deepEqual(picked(at(wrong, { wrongArticleManualClear: true })), [], 'a person said it is a review');
+  assert.deepEqual(picked(at(wrong, { humanReviewedWrongArticle: false })), []);
+});
+
+test('the live vote is told the earlier runs the page declares as the same production (BRO-10370)', () => {
+  const run = { venue: 'West End Theatre', previewsStartDate: '2026-04-19', openingDate: '2026-05-03', closingDate: '2026-05-31' };
+  const asked = (priorRuns) => S.buildPrompt({ ...show, priorRuns }, review({}), []);
+  assert.match(asked([run]), /Earlier runs of this same production[^\n]*\n- West End Theatre, 2026-04-19 to 2026-05-31/);
+  assert.doesNotMatch(asked([{ ...run, inheritReviews: false }]), /Earlier runs/, 'that run has its own page');
+  assert.doesNotMatch(asked(undefined), /Earlier runs/);
+});
+
+test('the vote is told that an article on several shows still reviews this one (BRO-10370)', () => {
+  // NYT 2026-05-06 reviews the BAM Hamlet, then Bedlam's Othello; both models called it another production.
+  const forms = [{}, { venueMismatch: 'BAM' }, { urlPlace: 'BAM' }, { otherRun: { theater: 'BAM' } }];
+  for (const form of forms) {
+    const p = S.buildPrompt(show, review({}), [], form);
+    const at = p.indexOf('one article may review several shows');
+    assert.ok(at > 0 && at < p.indexOf('Answer with one verdict:'), JSON.stringify(form));
+  }
+});
+
 test('a first check that doubts it is a review at all goes to the vote, and only a unanimous "not a review" takes it down', async () => {
   const d = review({ url: 'https://example.org/news/carol-casting', contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true, articleType: 'news' }, NOW) });
   const c = corpus({ 'a--news.json': d });

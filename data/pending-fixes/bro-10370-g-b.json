@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-g-b",
   "planId": "8cd736d4-5026-475d-ae69-41c940be4c43",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:47:28.248Z",
   "afterPlan": "bro-10370-g",
   "submitter": {
@@ -213,5 +213,129 @@
         "description": "wicked-2003/about-entertainment--chris-caggiano.json: isNonReview"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T23:35:58.516Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://chicagoreader.com/arts-culture/theater/theater-review/bottle-fly-redtwist/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://chicagoreader.com/arts-culture/theater/theater-review/bottle-fly-redtwist/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bottle-fly-regional-2024/chicago-reader--kimzyn-campbell.json isNonReview: true -> false",
+      "reviewUrl": "https://chicagoreader.com/arts-culture/theater/theater-review/bottle-fly-redtwist/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-apple-circus-off-broadway-2026/theater-life--ellis-nassour.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-apple-circus-off-broadway-2026/theater-life--ellis-nassour.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-apple-circus-off-broadway-2026/theater-life--ellis-nassour.json isNonReview: true -> false",
+      "reviewUrl": "https://theaterlife.com/big-apple-circus-circus-vazquez-explodes-with-holiday-cheer-through-january-18/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "and-juliet-tour-2024/apt-613--unknown.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://apt613.ca/review-juliet-at-the-nac-until-march-29/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "and-juliet-tour-2024/apt-613--unknown.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "and-juliet-tour-2024/apt-613--unknown.json isNonReview: true -> false",
+      "reviewUrl": "https://apt613.ca/review-juliet-at-the-nac-until-march-29/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json rejectedAt: \"2026-03-08T01:37:28.694Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://www.out.com/michael-musto/2016/4/18/my-proud-life-gay-stereotype"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json rejectionReasoning: \"claude: This is primarily a personal essay about gay stereotypes with brief mentions of multiple shows mixed in, not a focused review of any single Broadway production; openai: The text is a personal essay about the author's experiences and stereotypes, not a review of a Broadway show.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json wrongArticleManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-father-2016/out-magazine--michael-musto.json isNonReview: true -> false",
+      "reviewUrl": "https://www.out.com/michael-musto/2016/4/18/my-proud-life-gay-stereotype"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/about-entertainment--chris-caggiano.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://theater.about.com/od/reviewsandrecommendations/tp/Reviews-The-Book-of-Mormon-Matilda-and-Wicked.htm"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/about-entertainment--chris-caggiano.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/about-entertainment--chris-caggiano.json isNonReview: true -> false",
+      "reviewUrl": "https://theater.about.com/od/reviewsandrecommendations/tp/Reviews-The-Book-of-Mormon-Matilda-and-Wicked.htm"
+    }
+  ],
+  "executedIn": "ci"
 }

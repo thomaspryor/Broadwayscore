@@ -140,7 +140,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
       if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
       let live = false;
-      try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
+      try { live = F.isLiveForVote(d, show, filePath, explainExclusion); } catch { live = false; }
       const { why } = S.queueDecision(d, show, { live, borrowed: !!borrowed, venueMismatch, articleDoubt, reask: !!hidden, now });
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
@@ -294,7 +294,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt, urlPlace: row.urlPlace || null,
+      show, filePath, explain: (r, s, f) => (F.isLiveForVote(r, s, f, explainExclusion) ? null : 'hidden'), voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt, urlPlace: row.urlPlace || null,
       ...(row.verdictFrom ? { doubted: true } : {}), // the doubt is on the same-url duplicate (BRO-9511)
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), S.promptContext(row, () => venueNamed(d, show))),
       castVote: (p) => castVote(voters, p, S.parseVerdict),

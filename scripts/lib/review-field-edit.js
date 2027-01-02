@@ -352,6 +352,14 @@ function checkedPrintUrlRepair(record, v) {
 
 const clearOnlyLink = (v) => (v === null ? null : 'an aggregator page link may only be cleared (null), never written by a plan');
 const FIELD_VALUE_CHECKS = {
+  // BRO-10519: rebuild-all-reviews derives NYT badges from the pick URL list.
+  // A review-field edit can succeed here and disappear on the next rebuild.
+  designation: (v, record) => {
+    if (String(record.outletId || '').startsWith('nytimes')) {
+      return 'NYT designation is derived from data/nyt-critics-picks.json and data/designations.json; verify the article and correct the authoritative pick source instead';
+    }
+    return v === 'Critics_Pick' ? 'Critics_Pick is NYT-only; a non-NYT review cannot receive it' : null;
+  },
   bwwRoundupUrl: clearOnlyLink,
   dtliUrl: clearOnlyLink,
   showScoreUrl: clearOnlyLink,

@@ -61,6 +61,39 @@ test('a FIX survives a ledger commit, and a FIX with trailing words or notes sti
   assert.match(rv.checkRecordable(root).reason, /said FIX/);
 });
 
+test('BRO-10486: a SHIP survives the spend rows the record step commits, and nothing else, not even a moved line', async () => {
+  const LEDGER = 'data/audit/llm-session-usage.jsonl';
+  const { root, git, commit } = scratch();
+  const spend = (rows) => { fs.mkdirSync(path.join(root, 'data/audit'), { recursive: true }); fs.appendFileSync(path.join(root, LEDGER), rows); git('add', LEDGER); git('commit', '-q', '--amend', '--no-edit'); }; // test-data-write-guard-allow: root is a temp scratch repo
+  commit('const one = 2;\nconst two = 2;\nconst three = 3;\n');
+  await run(root, answer('VERDICT: SHIP'));
+  const row = JSON.stringify({ ts: 't', provider: 'gemini', kind: 'session', costUsd: 0.1, runId: null }) + '\n';
+  spend(row);
+  assert.equal(rv.checkRecordable(root).ok, true, 'only spend rows were added');
+  spend('free text about a reader\n');
+  assert.equal(rv.checkRecordable(root).ok, false, 'anything that is not a spend row was never reviewed');
+  fs.writeFileSync(path.join(root, LEDGER), row); // test-data-write-guard-allow: root is a temp scratch repo
+  git('commit', '-qa', '--amend', '--no-edit');
+  assert.equal(rv.checkRecordable(root).ok, true);
+  fs.writeFileSync(path.join(root, 'b.js'), 'x\n'); git('add', 'b.js'); git('commit', '-qm', 'more');
+  assert.equal(rv.checkRecordable(root).ok, false, 'a new file is not covered');
+
+  assert.equal(rv.onlySpendRowsAdded(`@@ -1 +0,0 @@\n-${row}`), false, 'a removed row');
+
+  const m = scratch();
+  m.commit('a();\nb();\nc();\n');
+  await run(m.root, answer('VERDICT: SHIP'));
+  m.commit('b();\nc();\na();\n');
+  assert.equal(rv.checkRecordable(m.root).ok, false, 'the same lines in another order are other code');
+
+  const f = scratch();
+  await run(f.root, answer('bug\nVERDICT: FIX'));
+  fs.mkdirSync(path.join(f.root, 'data/audit'), { recursive: true });
+  fs.writeFileSync(path.join(f.root, LEDGER), '{"kind":"session","provider":"gemini"}\n'); // test-data-write-guard-allow: root is a temp scratch repo
+  f.git('add', '.'); f.git('commit', '-qm', 'ledger');
+  assert.match(rv.checkRecordable(f.root).reason, /said FIX/, 'and a FIX survives it too');
+});
+
 test('only an exact final line of a complete answer is a verdict', async () => {
   assert.equal(rv.parseVerdict('VERDICT: SHIP\nbut actually there is a bug'), 'none');
   assert.equal(rv.parseVerdict('I would say VERDICT: SHIP'), 'none');

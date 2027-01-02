@@ -41,6 +41,20 @@ test('a call records workflow, model, tokens and cost', () => {
   assert.equal(row.costUsd, 3.25); // 1.25 + 0.2*10
 });
 
+test('BRO-10486: a flex answer is priced at half and kept in its own row; cached input is priced per model', () => {
+  assert.equal(L.extractUsage({ usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 1, serviceTier: 'flex' } }).flex, true);
+  assert.equal(L.extractUsage({ usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 1, serviceTier: 'standard' } }).flex, undefined);
+  const a = () => ({ calls: 1, unknownCalls: 0, inputTokens: 1e6, outputTokens: 1e5 });
+  const rows = L.buildRows(new Map([['gemini|gemini-3.5-flash-lite|api|', a()], ['gemini|gemini-3.5-flash-lite|api||flex', a()]]), { workflow: 'w', script: 's' });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].tier, undefined);
+  assert.equal(rows[1].tier, 'flex');
+  assert.equal(rows[1].model, 'gemini-3.5-flash-lite');
+  assert.ok(Math.abs(rows[1].costUsd - rows[0].costUsd / 2) < 1e-6);
+  const cachedShare = (m) => L.estimateCostUsd(m, 1e6, 0, { cachedInputTokens: 1e6 }) / L.estimateCostUsd(m, 1e6, 0);
+  assert.deepEqual(['gemini-4-neon', 'gemini-3.5-flash-lite', 'gemini-2.5-pro'].map((m) => +cachedShare(m).toFixed(3)), [0.05, 0.1, 0.25]);
+});
+
 test('missing usageMetadata records tokens as unknown, not zero', () => {
   assert.equal(L.extractUsage({}), null);
   const agg = new Map([['gemini-2.5-pro', { calls: 2, unknownCalls: 2, inputTokens: 0, outputTokens: 0 }]]);
@@ -104,6 +118,8 @@ test('Gemini grounding is detected and priced per call; cached prompt tokens bil
   assert.equal(u.cachedInputTokens, 1000000);
   // pro: 1M cached * 1.25 * 0.25 = 0.3125, plus one grounded prompt 0.035
   assert.equal(L.estimateCostUsd('gemini-2.5-pro', 1000000, 0, { cachedInputTokens: 1000000, groundedCalls: 1 }), 0.3475);
+  const half = (o) => L.estimateCostUsd('gemini-3.5-flash-lite', 1e6, 0, { discount: 0.5, ...o });
+  assert.equal(+(half({ groundedCalls: 2 }) - half({})).toFixed(6), +(2 * 0.035).toFixed(6), 'the half price never touches the search fee');
 });
 
 test('classifyUrl meters generate/chat/responses/embeddings and skips batch, files and models', () => {

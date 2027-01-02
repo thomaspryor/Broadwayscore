@@ -55,6 +55,7 @@ const OPENAI_HOST = 'api.openai.com';
 const ANTHROPIC_HOST = 'api.anthropic.com';
 // Batch APIs bill at half the synchronous list price (all three vendors).
 const BATCH_DISCOUNT = 0.5;
+const FLEX_DISCOUNT = 0.5; // Gemini's flex lane (gemini-flex.js, BRO-10486)
 const REPO_ROOT = path.join(__dirname, '..', '..');
 // Session rows folded in at wrap-up (BRO-8108); see foldSessionRows().
 const TRACKED_SESSION_LEDGER_PATH = path.join(REPO_ROOT, 'data', 'audit', 'llm-session-usage.jsonl');
@@ -73,7 +74,9 @@ const PRICES_PER_M = [
   [/gemini-2\.5-flash/, [0.30, 2.50]],
   [/gemini-2\.0-flash/, [0.10, 0.40]],
 ];
+// Newer models discount cached input more (Google caching page, 2027-01-01): Gemini 4 bills 5%, Gemini 3.x 10%.
 const GEMINI_CACHED_FACTOR = 0.25;
+const geminiCachedFactor = (model) => (/gemini-4/.test(model) ? 0.05 : /gemini-3/.test(model) ? 0.1 : GEMINI_CACHED_FACTOR);
 // Grounding with Google Search: $35 per 1k grounded prompts above the free
 // daily tier. Charged per call here, so it is an upper bound.
 const GEMINI_GROUNDED_USD = 0.035;
@@ -122,6 +125,7 @@ function extractUsage(json) {
   // Thinking tokens bill as output. Cached tokens are a subset of the prompt.
   const out = { inputTokens: inTok, outputTokens: cand + thoughts };
   if (Number.isFinite(u.cachedContentTokenCount) && u.cachedContentTokenCount > 0) out.cachedInputTokens = u.cachedContentTokenCount;
+  if (u.serviceTier === 'flex') out.flex = true; // billed at half
   return out;
 }
 
@@ -181,6 +185,7 @@ function estimateCostUsd(model, inputTokens, outputTokens, opts = {}) {
   const factor = Number.isFinite(opts.discount) && opts.discount > 0 ? opts.discount : 1;
   const write = Math.min(inputTokens - cached, Number(opts.cacheWriteTokens) || 0);
   let usd;
+  let fee = 0; // search fees: batch and flex halve tokens only
   if (provider === 'anthropic') {
     const r = anthropicRates(model);
     if (!r) return null;
@@ -188,14 +193,16 @@ function estimateCostUsd(model, inputTokens, outputTokens, opts = {}) {
   } else if (provider === 'openai') {
     const r = openaiRates(model);
     if (!r) return null;
-    usd = ((inputTokens - cached) * r.input + cached * r.cached + outputTokens * r.output) / 1e6 + searches * OPENAI_SEARCH_USD;
+    usd = ((inputTokens - cached) * r.input + cached * r.cached + outputTokens * r.output) / 1e6;
+    fee = searches * OPENAI_SEARCH_USD;
   } else {
     const hit = PRICES_PER_M.find(([re]) => re.test(String(model || '')));
     if (!hit) return null;
     const [pin, pout] = hit[1];
-    usd = ((inputTokens - cached) * pin + cached * pin * GEMINI_CACHED_FACTOR + outputTokens * pout) / 1e6 + searches * GEMINI_GROUNDED_USD;
+    usd = ((inputTokens - cached) * pin + cached * pin * geminiCachedFactor(model) + outputTokens * pout) / 1e6;
+    fee = searches * GEMINI_GROUNDED_USD;
   }
-  return +(usd * factor).toFixed(6);
+  return +(usd * factor + fee).toFixed(6);
 }
 
 function modelFromUrl(url) {
@@ -229,7 +236,7 @@ function _counter(key) {
 function recordUsage({ provider = 'gemini', model, usage, grounded = 0, dup = false, kind = 'api', caller = null }) {
   try {
     if (kind === 'api' && _sessionUsageCaller) { kind = 'session'; caller = _sessionUsageCaller; }
-    const a = _counter([provider, model || 'unknown', kind, caller || ''].join('|'));
+    const a = _counter([provider, model || 'unknown', kind, caller || '', ...(usage && usage.flex ? ['flex'] : [])].join('|'));
     a.calls += 1;
     if (dup) a.dupCalls += 1;
     a.groundedCalls += Number(grounded) || 0;
@@ -261,12 +268,13 @@ function _scriptName() {
 function buildRows(agg, { now = new Date(), workflow, script } = {}) {
   const rows = [];
   for (const [key, a] of agg) {
-    // key = provider|model|kind|caller (older callers pass `provider|model` or bare model).
+    // key = provider|model|kind|caller[|flex] (older callers pass `provider|model` or bare model).
     const parts = key.split('|');
     const provider = parts.length === 1 ? 'gemini' : parts[0];
     const model = parts.length === 1 ? key : parts[1];
     const kind = parts[2] || 'api';
     const caller = parts[3] || '';
+    const flex = parts[4] === 'flex';
     const allUnknown = a.calls - a.unknownCalls === 0;
     const cached = a.cachedInputTokens || 0;
     const grounded = a.groundedCalls || 0;
@@ -283,8 +291,9 @@ function buildRows(agg, { now = new Date(), workflow, script } = {}) {
       unknownCalls: a.unknownCalls,
       inputTokens: allUnknown ? null : a.inputTokens,
       outputTokens: allUnknown ? null : a.outputTokens,
-      costUsd: allUnknown ? null : estimateCostUsd(model, a.inputTokens, a.outputTokens, { provider, cachedInputTokens: cached, cacheWriteTokens: a.cacheWriteTokens || 0, groundedCalls: grounded, discount: kind === 'batch' ? BATCH_DISCOUNT : 1 }),
+      costUsd: allUnknown ? null : estimateCostUsd(model, a.inputTokens, a.outputTokens, { provider, cachedInputTokens: cached, cacheWriteTokens: a.cacheWriteTokens || 0, groundedCalls: grounded, discount: kind === 'batch' ? BATCH_DISCOUNT : flex ? FLEX_DISCOUNT : 1 }),
     };
+    if (flex) row.tier = 'flex';
     if (cached) row.cachedInputTokens = cached;
     if (a.cacheWriteTokens) row.cacheWriteTokens = a.cacheWriteTokens;
     if (grounded) row.groundedCalls = grounded;
@@ -624,6 +633,7 @@ function install() {
     return res; // the caller always gets the original response
   };
   process.once('exit', flush);
+  try { require('./gemini-flex').installFlex(); } catch { /* standard price */ } // opt-in by GEMINI_FLEX=1, outermost so every attempt is metered
 }
 
 module.exports = {
@@ -632,6 +642,7 @@ module.exports = {
   extractAnthropicUsage,
   observeHttpsResponse,
   BATCH_DISCOUNT,
+  FLEX_DISCOUNT,
   geminiGrounded,
   openaiSearchCalls,
   estimateCostUsd,

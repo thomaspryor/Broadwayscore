@@ -556,9 +556,11 @@ function stopHookMain() {
 /**
  * Amend HEAD's message with the Review-Receipt trailer (BRO-5411) when it is safe:
  * HEAD is not already on origin/main, does not already carry one, and only the message changes (--only keeps any
- * staged files out). Never throws. -> { stamped, reason }
+ * staged files out). BRO-10486: the same amend also saves this session's reviewer spend rows, because the other place
+ * that saves them (wrap-up) was reached by only 287 of ~708 landing sessions in December. Spend is a record: any
+ * trouble with it puts the file back and leaves the plain receipt. Never throws. -> { stamped, reason, spendRows }
  */
-export function stampReceipt({ cwd, evidence, run = execFileSync, env = process.env }) {
+export function stampReceipt({ cwd, evidence, run = execFileSync, env = process.env, fold = null }) {
   if (env.REVIEW_RECEIPT_STAMP === '0') return { stamped: false, reason: 'REVIEW_RECEIPT_STAMP=0 (opt-out)' };
   const g = (args) => String(run('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   try {
@@ -575,11 +577,41 @@ export function stampReceipt({ cwd, evidence, run = execFileSync, env = process.
     let remotes = 'unknown';
     try { remotes = g(['branch', '-r', '--contains', 'HEAD']).trim(); } catch { /* keep 'unknown' */ }
     if (remotes) return { stamped: false, reason: `HEAD is already pushed (${remotes.split('\n')[0].trim()}); commit first, then record` };
-    g(['commit', '--amend', '--only', '--allow-empty', '--no-verify', '--cleanup=verbatim', '-m', `${msg}\n\n${line}`]);
-    return { stamped: true, reason: line };
+    const amend = (paths) => g(['commit', '--amend', '--only', '--allow-empty', '--no-verify', '--cleanup=verbatim', '-m', `${msg}\n\n${line}`, ...(paths.length ? ['--', ...paths] : [])]);
+    const spend = foldSpend({ g, cwd, fold });
+    if (spend.rows) {
+      try { amend([`:/${SPEND_LEDGER}`]); return { stamped: true, reason: line, spendRows: spend.rows }; } catch { spend.undo(); }
+    }
+    amend([]);
+    return { stamped: true, reason: line, spendRows: 0 };
   } catch (e) {
     return { stamped: false, reason: `git failed: ${String(e && e.message).split('\n')[0]}` };
   }
+}
+
+const SPEND_LEDGER = 'data/audit/llm-session-usage.jsonl';
+/** Copy this session's spend rows into the tracked ledger of the checkout being landed. -> { rows, undo }. Never throws. */
+function foldSpend({ g, cwd, fold }) {
+  const none = { rows: 0, undo() {} };
+  let file = '';
+  let before = null;
+  let after = null;
+  const seen = () => { try { after = fs.readFileSync(file); } catch { after = null; } };
+  // Put back only our own append: if someone else wrote to the file since, leave it alone.
+  const undo = () => { try { if (before && after && fs.readFileSync(file).equals(after)) fs.writeFileSync(file, before); } catch { /* best effort */ } };
+  try {
+    file = path.join(g(['rev-parse', '--show-toplevel']).trim(), SPEND_LEDGER);
+    // Landing rebases without --rebase-merges, which drops a merge commit and anything amended into it.
+    if (g(['rev-list', '--parents', '-n', '1', 'HEAD']).trim().split(' ').length > 2) return none;
+    // Only a tracked, untouched ledger: someone else's uncommitted rows must not ride along.
+    g(['ls-files', '--error-unmatch', '--', `:/${SPEND_LEDGER}`]);
+    if (g(['status', '--porcelain', '--', `:/${SPEND_LEDGER}`]).trim()) return none;
+    before = fs.readFileSync(file);
+    const doFold = fold || createRequire(import.meta.url)('./gemini-usage-ledger.js').foldSessionRows;
+    const rows = doFold({ to: file });
+    seen();
+    return { rows, undo };
+  } catch { seen(); undo(); return none; }
 }
 
 /** Find this session's transcript (cloud keeps them under ~/.claude/projects/*). */
@@ -644,7 +676,7 @@ async function main(argv) {
     // recorded head off HEAD's ancestry). Before this, `review-receipt.js stamp` was a separate step almost no session
     // ran: 4 of 307 receipt-required landings since 2026-11-12 carried one.
     const st = stampReceipt({ cwd: process.cwd(), evidence: cov.evidence });
-    process.stderr.write(`review-coverage: receipt ${st.stamped ? 'stamped on HEAD' : `not stamped (${st.reason})`}\n`);
+    process.stderr.write(`review-coverage: receipt ${st.stamped ? `stamped on HEAD${st.spendRows ? `, with ${st.spendRows} spend row(s)` : ''}` : `not stamped (${st.reason})`}\n`);
     const { recordVerdict } = await import('./review-gate.mjs');
     const r = recordVerdict({ repoRoot, reviewer: cov.skill, result: 'pass', sessionId: process.env.CLAUDE_CODE_SESSION_ID || null, evidence: cov.evidence });
     process.stdout.write(JSON.stringify(r) + '\n');

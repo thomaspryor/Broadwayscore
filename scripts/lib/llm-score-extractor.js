@@ -195,7 +195,7 @@ function extractFromJsonLd(html, starScale, outletId) {
 // ============================================================
 // LLM Providers
 // ============================================================
-function callGemini(systemPrompt, userPrompt) {
+async function callGemini(systemPrompt, userPrompt) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY not set');
 
@@ -207,35 +207,22 @@ function callGemini(systemPrompt, userPrompt) {
     generationConfig: { temperature: 0.0, maxOutputTokens: 200, thinkingConfig: geminiThinkingOff(GEMINI_FLASH) }
   });
 
-  return new Promise((resolve, reject) => {
-    const req = https.request(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    }, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('error', reject);
-      res.on('end', () => {
-        if (res.statusCode === 200) {
-          try {
-            const json = JSON.parse(data);
-            const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            resolve(text);
-          } catch (e) {
-            reject(new Error(`Gemini parse error: ${e.message}`));
-          }
-        } else if (res.statusCode === 429) {
-          reject(new Error('RATE_LIMIT'));
-        } else {
-          reject(new Error(`Gemini HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
-        }
-      });
-    });
-    req.setTimeout(300000, () => req.destroy(new Error('request timed out after 300s idle')));
-    req.on('error', reject);
-    req.write(body);
-    req.end();
-  });
+  // fetch, not https.request: the half-price lane (gemini-flex.js, GEMINI_FLEX=1) only covers fetch.
+  let res;
+  let data;
+  try {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(300000) });
+    data = await res.text();
+  } catch (e) {
+    // Never pass on a message that could quote the URL: it carries the key.
+    throw new Error(e && e.name === 'TimeoutError' ? 'request timed out after 300s' : `Gemini network error: ${(e && e.cause && e.cause.code) || (e && e.name) || 'unknown'}`);
+  }
+  if (res.status === 429) throw new Error('RATE_LIMIT');
+  if (res.status !== 200) throw new Error(`Gemini HTTP ${res.status}: ${data.slice(0, 200)}`);
+  let json;
+  try { json = JSON.parse(data); } catch (e) { throw new Error(`Gemini parse error: ${e.message}`); }
+  const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return text;
 }
 
 function callOpenAI(systemPrompt, userPrompt) {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T22:53:35.106Z",
+  "generatedAt": "2027-01-02T00:37:46.470Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -436,7 +436,7 @@
       "status": "upcoming",
       "slug": "vineland-place-regional-2027",
       "thumbnail": "/images/shows/vineland-place-regional-2027/thumbnail.webp",
-      "daysUntil": 5,
+      "daysUntil": 4,
       "readinessChecks": {
         "wrongProduction": {
           "pass": true,
@@ -475,7 +475,7 @@
       "status": "upcoming",
       "slug": "godspell-regional-2027",
       "thumbnail": "/images/shows/godspell-regional-2027/thumbnail.jpg",
-      "daysUntil": 5,
+      "daysUntil": 4,
       "readinessChecks": {
         "wrongProduction": {
           "pass": true,
@@ -514,7 +514,7 @@
       "status": "previews",
       "slug": "awake-and-sing",
       "thumbnail": "/images/shows/awake-and-sing-2026/thumbnail.webp",
-      "daysUntil": 6,
+      "daysUntil": 5,
       "readinessChecks": {
         "wrongProduction": {
           "pass": true,
@@ -553,7 +553,46 @@
       "status": "upcoming",
       "slug": "the-obligation-with-victor-talmadge-regional-2027",
       "thumbnail": "/images/shows/the-obligation-with-victor-talmadge-regional-2027/thumbnail.webp",
-      "daysUntil": 6,
+      "daysUntil": 5,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 3,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "aasif-mandvi-a-work-in-progress-off-broadway-2027",
+      "title": "Aasif Mandvi: A Work in Progress",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "play",
+      "openingDate": "2027-01-09",
+      "status": "upcoming",
+      "slug": "aasif-mandvi-a-work-in-progress-off-broadway",
+      "thumbnail": "/images/shows/aasif-mandvi-a-work-in-progress-off-broadway-2027/thumbnail.webp",
+      "daysUntil": 7,
       "readinessChecks": {
         "wrongProduction": {
           "pass": true,

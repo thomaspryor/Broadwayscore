@@ -77,7 +77,7 @@ function shouldUseCensus({ outletId, hasFeed, health = null, latestReviewDate = 
   if (!hasFeed) return { use: true, reason: 'no-feed' };
   if (!health) return reconcileDue(outletId, now) ? { use: true, reason: 'reconcile' } : { use: false, reason: 'none' };
   if (health.error) return { use: true, reason: 'feed-error' };
-  if (isFeedStale({ newestFiltered: health.newestFiltered, filteredCount: health.filteredCount, newestAny: health.newestAny, oldestAny: health.oldestAny, latestReviewDate, now })) {
+  if (isFeedStale({ newestFiltered: health.newestFiltered, filteredCount: health.filteredCount, anyCount: health.anyCount, newestAny: health.newestAny, oldestAny: health.oldestAny, latestReviewDate, now })) {
     return { use: true, reason: 'stale' };
   }
   if (health.oldestAny) {

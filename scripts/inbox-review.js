@@ -192,7 +192,7 @@ async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
         if (v && Array.isArray(v.verdict)) break;
       }
       if (!v || !Array.isArray(v.verdict)) { stats.panelShort += 1; candidates[i] = []; continue; }
-      candidates[i] = v.verdict.map((c) => ({ ...c, email: reports[i] }));
+      candidates[i] = v.verdict.filter((c) => !R.isGoodDayStuckClaim(c, reports[i].body)).map((c) => ({ ...c, email: reports[i] }));
     }
   };
   await Promise.all(Array.from({ length: Math.min(6, reports.length) }, worker));
@@ -248,7 +248,7 @@ async function quiet(fn) {
   try { return await fn(); } finally { for (const [k, f] of saved) console[k] = f; }
 }
 
-async function fileCards(problems, prior, { workKnown = true } = {}) {
+async function fileCards(problems, prior, { workKnown = true, panel = null } = {}) {
   const { createLinearIssue } = require('./lib/linear-issue-create');
   // Only this reviewer's problem cards count (the Dec 14 wording cards do not).
   const mine = prior.filter(R.isIssueCard);
@@ -258,17 +258,20 @@ async function fileCards(problems, prior, { workKnown = true } = {}) {
   for (const p of problems) {
     if (p.handledBy) { p.status = 'handled'; continue; }
     if (!workKnown) { p.status = 'unchecked'; continue; }
-    const d = R.filingDecision(mine, p.key);
+    // Earlier cards on the same topic count only when they are about this very problem (BRO-10468).
+    const ask = panel && (async (prompt) => (await castVote(panel.voters, prompt, R.parseYesNo)).map((v) => v.verdict));
+    const { same, proven } = await R.sameProblemCards(p, mine, ask);
+    const d = R.filingDecision(same, p.key);
     if (!d.file) { p.status = d.why; continue; }
     if (open >= MAX_CARDS) { p.held = true; p.status = 'held'; continue; }
-    const card = R.issueCardFor(p, { cameBack: d.cameBack });
+    const card = R.issueCardFor(p, { cameBack: d.cameBack, proven });
     try {
       // No conditionKey: it reopens a recently Done card, which skips filingDecision's cooldown and give-up.
       const { issue } = await quiet(() => createLinearIssue({ title: card.title, description: card.notes, dispatch: true, source: 'inbox-review',
         noVerify: 'the daily inbox reviewer re-reads every report and files a new card if this comes back' }));
       p.filed = issue.identifier;
       p.cameBack = d.cameBack;
-      p.status = R.filedStatus(p.email, d.cameBack);
+      p.status = R.filedStatus(p.email, d.cameBack, proven);
       open += 1;
       // Two problems with the same key in one run: the second sees this card as open.
       mine.push({ identifier: issue.identifier, description: card.notes, state: { type: 'unstarted' } });
@@ -402,7 +405,7 @@ async function main() {
     return;
   }
 
-  const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null });
+  const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null, panel });
   log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
   // When the newest morning digest went out: a previous run after it was never shown (carryUnshown).
   const digestSentAt = automated.filter((e) => /^Morning digest\b/i.test(e.subject)).reduce((m, e) => Math.max(m, e.at), 0) || null;

@@ -281,5 +281,17 @@ test('the kept file never points back at its copy, through the real write guard 
     assert.equal(now.duplicateTextOf, undefined, 'the guard does not put the pointer back');
     assert.deepEqual(B.bothWays([[name, now], files[1]]), []);
     assert.equal(B.freeKeeper({ ...kept, duplicateTextOf: 'vulture--other.json' }, 'vulture--jackson-mchenry.json'), null, 'a pointer at another file stays');
+    // Marking the copy frees the kept file first, whichever of the two is kept.
+    const d = { ...copy, duplicateOf: undefined, duplicateReason: undefined };
+    const writes = B.retire(d, files[1][0], name, kept, 'Sara Holdren');
+    assert.deepEqual(writes.map(([n]) => n), [name, files[1][0]]);
+    assert.equal(writes[0][1].duplicateTextOf, undefined);
+    assert.equal(B.retire(d, files[1][0], name, now, 'Sara Holdren').length, 1);
+    const taken = B.takeName({ ...d, duplicateTextOf: name }, files[1][0], 'Sara Holdren', [[name, { ...now, duplicateOf: files[1][0] }]], () => false);
+    assert.equal(taken.shown.duplicateTextOf, undefined, 'the shown file is freed too');
+    // A file set by hand is never rewritten, and its pair is left whole.
+    const locked = { ...kept, _locked: true };
+    assert.deepEqual(B.bothWays([[name, locked], files[1]]), []);
+    assert.deepEqual(B.retire(d, files[1][0], name, locked, 'Sara Holdren'), []);
   } finally { rmSync(join(dir, '..', '..'), { recursive: true, force: true, maxRetries: 5 }); }
 });

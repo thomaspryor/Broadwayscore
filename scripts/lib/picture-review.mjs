@@ -61,7 +61,7 @@ export async function askGemini({ parts, model, apiKey, generationConfig, timeou
   const res = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, // never in the URL: errors quote it, and verdict.json is published
-    body: JSON.stringify({ contents: [{ parts }], generationConfig }),
+    body: JSON.stringify({ contents: [{ parts }], generationConfig, ...llmBatch.gemini4CacheOff(model) }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
