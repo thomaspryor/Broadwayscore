@@ -30,12 +30,13 @@ function canonicalPickUrl(u) {
   }
 }
 
+/**
+ * Hidden from the site by one of these verdicts. Reads only the top-level flags, which is what the rebuild goes by:
+ * contentVerification is one early model opinion that later checks often overrule without rewriting it. Trusting it
+ * kept 74 reviews that are live on the site from ever being read for the label (BRO-10540). A needless read is cheap.
+ */
 function isFlagged(data) {
-  const cv = data.contentVerification || {};
-  return Boolean(
-    data.wrongProduction || data.wrongShow || data.isRoundupArticle ||
-    cv.wrongProduction || cv.wrongShow || cv.isRoundupArticle
-  );
+  return Boolean(data.wrongProduction || data.wrongShow || data.isRoundupArticle);
 }
 
 function isNytReview(data) {

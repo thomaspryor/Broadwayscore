@@ -32,13 +32,19 @@ test('old NYT review (e.g. a prior production kept in the folder) is ignored', (
   assert.deepEqual(out, []);
 });
 
-test('flagged NYT reviews are ignored (top-level or contentVerification)', () => {
+test('flagged NYT reviews are ignored by their own flags', () => {
   const reviews = [
     nyt({ wrongProduction: true }),
-    nyt({ contentVerification: { wrongShow: true } }),
+    nyt({ wrongShow: true }),
     nyt({ isRoundupArticle: true }),
   ];
   assert.deepEqual(findUnpickedNytUrls({ shows: [{ showId: 's', reviews }], pickUrls: [], now: NOW }), []);
+});
+
+test('a live review an early model opinion doubted is still checked (BRO-10540)', () => {
+  const doubted = { contentVerification: { wrongProduction: true, wrongShow: true, isRoundupArticle: true } };
+  assert.equal(findUnpickedNytUrls({ shows: [{ showId: 's', reviews: [nyt(doubted)] }], pickUrls: [], now: NOW }).length, 1);
+  assert.equal(findUnpickedNytUrls({ shows: [{ showId: 's', reviews: [nyt({ ...doubted, wrongProduction: false, wrongProductionManualClear: true })] }], pickUrls: [], now: NOW }).length, 1);
 });
 
 test('non-NYT reviews and missing dates are ignored', () => {
