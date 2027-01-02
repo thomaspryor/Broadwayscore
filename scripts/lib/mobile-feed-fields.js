@@ -1,10 +1,22 @@
 /**
  * Small app-feed field builders (BRO-9111), shared by
  * scripts/generate-mobile-show-details.js (per-show `sh`, `lr`, `aw.oth`) and
- * scripts/generate-mobile-data.js (`tl`). Pure: tests/unit/mobile-feed-fields.test.mjs.
+ * scripts/generate-mobile-data.js (`tl`, `closingExtensionCount`).
+ * Pure: tests/unit/mobile-feed-fields.test.mjs.
  */
 
 const { tidyRush, programLabel } = require('./special-lottery');
+const { getClosingExtensionCount } = require('../../src/lib/closing-extensions');
+
+/**
+ * Optional app index field (BRO-10460). Consumers should default an absent
+ * count to zero. Send the website's effective count so final/cut-short extensions
+ * still read "Closes"; raw history length would mislabel those runs.
+ */
+function mobileClosingFields(show) {
+  const count = getClosingExtensionCount(show);
+  return count > 0 ? { closingExtensionCount: count } : {};
+}
 
 /** Weeks sent in `sh.ws`: the current week plus up to three ahead. */
 const SHOWTIMES_MAX_WEEKS = 4;
@@ -115,6 +127,7 @@ function mobileTicketLinks(links) {
 module.exports = {
   SHOWTIMES_MAX_WEEKS,
   OTHER_CEREMONY_LABELS,
+  mobileClosingFields,
   mobileShowtimes,
   mobileDiscountOption,
   mobileLotteryRush,

@@ -684,7 +684,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                 <ul className="grid grid-cols-3 gap-2" data-testid="welcome-want-grid">
                   {wantShows.map(show => {
                     const saved = wants.has(show.id);
-                    const closes = welcomeClosesLabel(show.closingDate);
+                    const closes = welcomeClosesLabel(show.closingDate, show.closingExtensionCount);
                     return (
                       <li key={show.id}>
                         <button

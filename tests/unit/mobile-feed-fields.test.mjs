@@ -6,6 +6,38 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const f = require('../../scripts/lib/mobile-feed-fields.js');
+const { getClosingExtensionCount, closingPrefix } = require('../../src/lib/closing-extensions.js');
+
+// BRO-10460 / RULE21: the feed must carry the site's effective count, not
+// the raw history length (final and cut-short extensions still say Closes).
+test('closing fields preserve website wording through the compact app feed', () => {
+  const event = { from: '2027-01-24', to: '2027-02-28', announcedAt: '2026-12-01', source: 'press' };
+  const cases = [
+    [{ closingDate: event.to }, 0],
+    [{ closingDate: event.to, closingExtensions: [] }, 0],
+    [{ closingDate: event.to, closingExtensions: [event] }, 1],
+    [{ closingDate: event.to, closingExtensionCount: 13 }, 13],
+    [{ closingDate: event.to, closingExtensions: [event], closingExtensionCount: 2 }, 2],
+    [{ closingDate: event.to, closingExtensions: [{ ...event, isFinal: true }], closingExtensionCount: 2 }, 0],
+    [{ closingDate: '2027-01-10', closingExtensions: [event], closingExtensionCount: 2 }, 0],
+    [{ closingDate: event.to, closingExtensions: [{ ...event, isFinal: true, source: null }] }, 1],
+    [{ closingDate: '2027-03-14', closingExtensions: [{ ...event, isFinal: true }] }, 1],
+  ];
+  for (const [show, count] of cases) {
+    const before = structuredClone(show);
+    const fields = JSON.parse(JSON.stringify(f.mobileClosingFields(show)));
+    assert.deepEqual(fields, count ? { closingExtensionCount: count } : {});
+    assert.equal(getClosingExtensionCount(fields), getClosingExtensionCount(show));
+    assert.equal(closingPrefix(getClosingExtensionCount(fields)), count ? 'Extended through' : 'Closes');
+    assert.deepEqual(show, before, 'serialization must not alter the show or its history');
+  }
+});
+
+test('mobile index writer includes the closing fields for every show', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../../scripts/generate-mobile-data.js', import.meta.url), 'utf8');
+  assert.ok(/Object\.assign\(entry, mobileClosingFields\(show\)\)/.test(source), 'index writer must serialize closing fields');
+});
 
 const day = (m, e) => ({ m, e });
 const week = (e) => Array.from({ length: 7 }, () => day(null, e));

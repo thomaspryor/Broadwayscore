@@ -18,6 +18,11 @@ const DATE_SPACES = / (?=\d)/g; // keeps "Jun 13, 2027" on one line
 
 const NEARBY_DAYS = 300; // under a year, so a date without its year can only mean one day
 
+/** A closing alert promises a final date, never an ordinary extension's booking limit. */
+function hasFinalClosingDate(show) {
+  return Boolean(show?.closingDate) && getClosingExtensionCount(show) === 0;
+}
+
 /** "Jan 10, 2027", the short date the site's show cards use; "Jan 10" without the year. */
 function shortDate(iso, withYear = true) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear && { year: 'numeric' }), timeZone: 'UTC' });
@@ -47,4 +52,4 @@ function closingLineHtml(line) {
   return esc(line).replace(DATE_SPACES, '&nbsp;');
 }
 
-module.exports = { shortDate, closingLine, closingLineHtml, CLOSING_COLOR };
+module.exports = { shortDate, closingLine, closingLineHtml, hasFinalClosingDate, CLOSING_COLOR };
