@@ -1,105 +1,21 @@
 {
-  "updatedAt": "2027-01-02T13:42:58.895Z",
-  "processed": 126,
-  "failed": 185,
-  "successRate": "40.5%",
+  "updatedAt": "2027-01-02T13:59:55.948Z",
+  "processed": 136,
+  "failed": 197,
+  "successRate": "40.8%",
   "tierBreakdown": {
-    "playwright": 102,
+    "playwright": 108,
     "amp": 2,
     "browserbase": 3,
-    "directCookies": 0,
-    "scrapingdog": 11,
+    "directCookies": 1,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 22,
-    "archive": 9
+    "brightdata": 5,
+    "archiveToday": 32,
+    "archive": 8
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
-    {
-      "t": "2027-01-02T12:07:50.193Z",
-      "event": "bb-session",
-      "session": "9cd1f221",
-      "url": "https://www.wsj.com/arts-culture/film/michael-caine-the-muppet-christmas-carol-e"
-    },
-    {
-      "t": "2027-01-02T12:07:50.926Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2027-01-02T12:09:37.922Z",
-      "event": "bb-session",
-      "session": "c26427af",
-      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
-    },
-    {
-      "t": "2027-01-02T12:09:38.611Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T12:10:23.640Z",
-      "event": "bb-session",
-      "session": "a97b7518",
-      "url": "https://www.nytimes.com/theater/downstate-review-broadway-freeman-sadoski"
-    },
-    {
-      "t": "2027-01-02T12:10:24.299Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-02T12:18:50.893Z",
-      "event": "bb-session",
-      "session": "a96ff20b",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2027-01-02T12:18:50.948Z",
-      "event": "bb-session",
-      "session": "48b945c7",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2027-01-02T12:18:51.613Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2027-01-02T12:19:20.411Z",
-      "event": "bb-session",
-      "session": "2678b879",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2027-01-02T12:20:56.808Z",
-      "event": "bb-session",
-      "session": "9b698a51",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2027-01-02T12:23:24.622Z",
-      "event": "bb-session",
-      "session": "dfcc6908",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2027-01-02T12:23:25.319Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2027-01-02T12:23:42.073Z",
-      "event": "bb-session",
-      "session": "f4667d1c",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2027-01-02T12:23:42.747Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
     {
       "t": "2027-01-02T12:42:35.587Z",
       "event": "bb-session",
@@ -128,6 +44,90 @@
       "event": "bb-session",
       "session": "fc5e61a9",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2027-01-02T13:30:32.344Z",
+      "event": "bb-session",
+      "session": "87912c2e",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=3&html_title=&tols_title="
+    },
+    {
+      "t": "2027-01-02T13:30:32.465Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T13:34:05.200Z",
+      "event": "bb-session",
+      "session": "93d058e7",
+      "url": "https://www.nytimes.com/2009/10/11/theater/11mcgr.html"
+    },
+    {
+      "t": "2027-01-02T13:34:05.330Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T13:44:39.419Z",
+      "event": "bb-session",
+      "session": "aabe283d",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2027-01-02T13:44:39.531Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-02T13:49:45.938Z",
+      "event": "bb-session",
+      "session": "a884bb89",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2027-01-02T13:49:46.051Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2027-01-02T13:53:31.584Z",
+      "event": "bb-session",
+      "session": "7bee9687",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-02T13:54:17.131Z",
+      "event": "bb-session",
+      "session": "1d16bc76",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-02T13:54:17.240Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-02T13:54:36.298Z",
+      "event": "bb-session",
+      "session": "4a7c3052",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-02T13:56:26.578Z",
+      "event": "bb-session",
+      "session": "af6e1855",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-02T13:59:20.671Z",
+      "event": "bb-session",
+      "session": "75996eb2",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-02T13:59:20.803Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
