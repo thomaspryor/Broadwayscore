@@ -31,7 +31,7 @@ const ANY_PRAISE = [
   'triumph\\w*', 'dazzl\\w*', 'stun(?:s|ned|ning|ningly)?', 'master\\w*', 'exhilarat\\w*', 'irresistibl[ey]',
   'sensational\\w*', 'sublime\\w*', 'breathtaking\\w*', 'beaut\\w*', 'charm(?:s|ed|ing|ingly|er)?', 'powerhouse\\w*', 'fun', 'funny',
   'funnier', 'hilari\\w*', 'joy\\w*', 'love\\w*', 'enjoy\\w*', 'entertain\\w*', 'compelling\\w*', 'gorgeous\\w*',
-  'impress\\w*', 'engag\\w*', 'captivat\\w*', 'enchant\\w*', 'treat', 'improve\\w*', 'powerful\\w*', 'moving',
+  'impress\\w*', 'engag(?:ed|ing|es)', 'captivat\\w*', 'enchant\\w*', 'treat', 'improve\\w*', 'powerful\\w*', 'moving',
   'moved', 'rich\\w*', 'vivid\\w*', 'smart\\w*', 'clever\\w*', 'witty', 'wit', 'fresh\\w*', 'vibrant\\w*',
   'electri\\w*', 'riveting\\w*', 'gripping\\w*', 'mesmer\\w*', 'spellbind\\w*', 'remarkabl[ey]', 'extraordinar\\w*',
   'exquisite\\w*', 'splendid\\w*', 'outstanding', 'perfect\\w*', 'amazing\\w*', 'astonish\\w*', 'pleas\\w*',
