@@ -1418,7 +1418,7 @@
     "title": "Data audit failing: Run data validation — already tracked at BRO-9295",
     "description": "This condition already has an open tracker (BRO-9295); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53243285114",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53243970949",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -1435,10 +1435,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53243285114)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53243970949)"
       }
     ],
-    "queuedAt": "2027-01-02T04:52:17.346Z"
+    "queuedAt": "2027-01-02T05:26:44.866Z"
   },
   {
     "conditionKey": "land:land/bro-10525-west-end-best-of",
@@ -1530,20 +1530,6 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-02T04:07:28.151Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-02T05:07:01.973Z"
   },
   {
     "conditionKey": "land:land/bro-10540-settled-reader-reports",
