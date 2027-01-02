@@ -97,7 +97,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
     // A file already flagged needsRescore is being repaired by the drain; it is reported, not failed.
     const bad = v && !standingDispute;
     if (!bad || d.needsRescore === true) cleanKeys.add(rowKey({ file: rel }));
-    if (bad) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail, ...(v.kind === 'star-band' && publishedCarriesRating(d, pub.originalRating) && !nextRebuildSettles(d, TOL, getBestScore) ? { rebuildHadRating: true } : {}) });
+    if (bad) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail, ...(v.kind === 'star-band' && publishedCarriesRating(d, pub.originalRating) && !nextRebuildSettles({ ...d, _showCategory: show.category }, TOL, getBestScore) ? { rebuildHadRating: true } : {}) });
   }
   if (!shouldUseAnchoredMode({ category, envFlag: false })) continue;
   out.scanned++;

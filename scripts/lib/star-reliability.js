@@ -257,15 +257,16 @@ const PAGE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified']);
 const gradesInLetters = (outletId) => LETTER_GRADE_OUTLETS.has(outletId) || require('./score-parsers').LETTER_GRADE_OUTLETS.has(outletId);
 
 /**
- * PURE. Does the quote use this letter as praise instead of a mark? "A+ Revival" (a HuffPost headline) and 'solid "A" for
- * effort' (NY1 on The Prom) were both stored as the critic's grade (BRO-10441). A mark stands alone, ends its phrase or
- * carries a label ("Grade: B+", "my A- review"); praise runs straight on into the next word.
+ * PURE. Is this letter praise instead of a mark? Only the two shapes seen (BRO-10441): "for effort" (NY1's 'solid "A" for
+ * effort' on The Prom) and a quote that is nothing but the letter and one capitalised noun (HuffPost's "A+ Revival"
+ * headline). "a B+ overall", "B+ The production is lively" and "A Beautiful Noise gets an A." stay marks.
  */
 function gradeIsPraise(evidence, grade) {
-  const e = String(evidence || '').replace(/[\u2013\u2014\u2212]/g, '-');
-  if (/\b(?:grade|rating|score|review|verdict)\b/i.test(e)) return false;
+  const e = String(evidence || '').replace(/[\u2013\u2014\u2212]/g, '-').trim();
   const letter = normGrade(grade).replace('+', '\\+');
-  return new RegExp(`(?:^|[^A-Za-z])${letter}(?![+\\-])["'\u201d\u2019]*[ \\t]+[A-Za-z]`).test(e);
+  const quote = '["\'\u201c\u201d\u2018\u2019]*';
+  return new RegExp(`(?:^|[^A-Za-z])${letter}${quote}\\s+for\\s+effort\\b`, 'i').test(e)
+    || new RegExp(`^${quote}${letter}${quote}[ \\t]+(?!(?:Grade|Rating|Score|Review|Verdict|Overall)\\b)[A-Z][a-z]+\\W*$`).test(e);
 }
 
 /** Was this stored letter read off the page (by the models or a person), as a mark? */

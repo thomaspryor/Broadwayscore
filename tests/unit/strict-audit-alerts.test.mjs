@@ -341,8 +341,10 @@ test('BRO-10065: a rule newer than the last rebuild waits for it; a score today\
   assert.equal(nextRebuildSettles(grade, 2, () => ({ score: 64 })), true, 'in band 59-64 on the next rebuild');
   assert.equal(nextRebuildSettles(grade, 2, () => ({ score: 67 })), false, 'still outside: the published score is a real defect');
   assert.equal(nextRebuildSettles(grade, 2, () => null), false, 'unknown is reported');
+  const { getBestScore } = require('../../scripts/lib/rebuild-helpers.js');
+  assert.equal(nextRebuildSettles(grade, 2, getBestScore), true, 'the real scorer puts a stored C+ inside its band');
   const src = fs.readFileSync(new URL('../../scripts/audit-star-band-drift.js', import.meta.url), 'utf8');
-  assert.match(src, /publishedCarriesRating\(d, pub\.originalRating\) && !nextRebuildSettles\(d, TOL, getBestScore\) \? \{ rebuildHadRating: true \}/, 'the audit asks before calling it proof');
+  assert.match(src, /publishedCarriesRating\(d, pub\.originalRating\) && !nextRebuildSettles\(\{ \.\.\.d, _showCategory: show\.category \}, TOL, getBestScore\) \? \{ rebuildHadRating: true \}/, 'the audit asks before calling it proof');
 });
 
 // The audit's real runs of 2026-12-30/31 (data/audit/star-band-drift.json history). `scan`: the newest rebuild pushed to

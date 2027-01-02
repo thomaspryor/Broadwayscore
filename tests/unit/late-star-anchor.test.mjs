@@ -244,7 +244,8 @@ describe('needsLateStarReanchor agrees with the scorer (no paid re-score loop)',
     }
     // Every other shape the page reader has stored stays a grade.
     for (const [grade, evidence] of [['B', 'B'], ['B+', 'Grade: B+'], ['A+', "Critic's Score: A+"], ['A-', 'A Beautiful Noise: The Neil Diamond Musical gets an A-.'],
-      ['B+', 'Call it a solid B+.'], ['B', 'merits a bright, shiny, bedazzling \u201cB.\u201d'], ['A-', 'my A\u2013 review at EW.com'], ['C', 'Kid Victory\nC'], ['B-', 'Sweet Charity *** (3 asterisks)  B-'], ['C-', 'GRADE: C-']]) {
+      ['B+', 'Call it a solid B+.'], ['B', 'merits a bright, shiny, bedazzling \u201cB.\u201d'], ['A-', 'my A\u2013 review at EW.com'], ['C', 'Kid Victory\nC'], ['B-', 'Sweet Charity *** (3 asterisks)  B-'], ['C-', 'GRADE: C-'],
+      ['B+', 'B+ The production is lively'], ['B+', 'I give it a B+ overall'], ['A-', 'an A- from me'], ['B', 'B for Boffo'], ['A', 'A Chorus Line\nA'], ['A', 'A Beautiful Noise: The Neil Diamond Musical gets an A.'], ['A', 'an A for this one'], ['B+', 'B+ Overall']]) {
       assert.equal(gradeIsPraise(evidence, grade), false, evidence);
       assert.equal(falseLetterGrade(read(grade, evidence)), null, evidence);
     }
