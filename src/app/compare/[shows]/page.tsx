@@ -422,13 +422,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 label="Tonys"
                 valueA={awardsA?.tony ? (
                   <Link href={`/show/${showA.slug}#awards`} className="group">
-                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsA.tony.wins?.length ?? 0} wins</span>
+                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsA.tony.wins?.length ?? 0} {awardsA.tony.wins?.length === 1 ? 'win' : 'wins'}</span>
                     <span className="block text-[11px] text-fg-muted">{awardsA.tony.nominations ?? 0} {awardsA.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
                 valueB={awardsB?.tony ? (
                   <Link href={`/show/${showB.slug}#awards`} className="group">
-                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsB.tony.wins?.length ?? 0} wins</span>
+                    <span className="text-amber-400 font-bold group-hover:text-amber-300">🏆 {awardsB.tony.wins?.length ?? 0} {awardsB.tony.wins?.length === 1 ? 'win' : 'wins'}</span>
                     <span className="block text-[11px] text-fg-muted">{awardsB.tony.nominations ?? 0} {awardsB.tony.nominations === 1 ? 'nomination' : 'nominations'}</span>
                   </Link>
                 ) : <span className="text-fg-muted">–</span>}
