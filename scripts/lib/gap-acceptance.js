@@ -430,11 +430,33 @@ function pageHeadline(html) {
  * Matching uses title-match.normalizeTitle on both sides as a whole-phrase
  * match (no loose substring), and the generic-title gate still applies: a
  * generic or ambiguous one-word title must also find its venue / cast /
- * creative / year in the headline. The wrong-article, byline, date and
+ * creative / year in the headline. A generic title can alternatively use
+ * strong venue and cast evidence in the body. The wrong-article, byline, date and
  * identity checks after this one are unchanged.
  * @returns {{ok:boolean, why?:string}}
  */
-function headlineIdentity({ outletId, headline, show, showTitle }) {
+function bodyVenueIdentity(show, body) {
+  const normalize = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const venue = normalize(show.venue || show.theater).replace(/^the /, '');
+  // Single-word houses and names are too ambiguous in ordinary prose.
+  const meaningful = venue.split(' ').filter(w => w && !['theatre', 'theater', 'the', 'house', 'hall', 'centre', 'center'].includes(w));
+  if (meaningful.length < 2) return false;
+  const text = normalize(body);
+  const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A seated audience at the named house is stronger than a passing mention.
+  const occupied = String(body || '').split(/[.!?\n]/).some(sentence => {
+    const normalized = normalize(sentence);
+    return !/\b(?:unlike|previously|previous|formerly|instead|compared|rather|another|other)\b/.test(normalized)
+      && new RegExp(`\\b(?:in|at) (?:the )?${escape(venue)} (?:stalls|auditorium|audience)\\b`).test(normalized);
+  });
+  if (!occupied) return false;
+  return (show.cast || []).some(c => {
+    const name = normalize(typeof c === 'string' ? c : c && c.name);
+    return name.split(' ').filter(Boolean).length >= 2 && (` ${text} `).includes(` ${name} `);
+  });
+}
+
+function headlineIdentity({ outletId, headline, show, showTitle, body }) {
   if (!HEADLINE_IDENTITY_OUTLETS.has(outletId)) return { ok: false };
   if (!headline) return { ok: false, why: 'none on page' };
   const { normalizeTitle } = require('./title-match');
@@ -449,7 +471,10 @@ function headlineIdentity({ outletId, headline, show, showTitle }) {
   if (HEADLINE_NEEDS_REVIEW_WORD.has(outletId) && !/\breview\b/i.test(headline)) return { ok: false, why: `"${String(headline).slice(0, 80)}" names the show but is not headed as a review` };
   if (show) {
     const g = require('./generic-title-matching').checkGenericTitleCandidate({ show, candidate: { title: headline } });
-    if (!g.ok) return { ok: false, why: g.reason };
+    if (!g.ok) {
+      if (g.reason === 'generic-title-uncorroborated' && bodyVenueIdentity(show, body)) return { ok: true, bodyCorroborated: true };
+      return { ok: false, why: g.reason };
+    }
   }
   return { ok: true };
 }
@@ -565,8 +590,10 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   const showTitle = (ctx.show && ctx.show.title) || deriveShowTitle(showId);
   let identityHeadline = null;
   if (!validateShowMentioned(text, showTitle, showId).valid) {
-    const hl = headlineIdentity({ outletId: existing.outletId, headline: candidate.headline, show: ctx.show, showTitle });
+    const hl = headlineIdentity({ outletId: existing.outletId, headline: candidate.headline, show: ctx.show, showTitle, body: text });
     if (!hl.ok) return refuse('show_not_mentioned', `show not mentioned: "${showTitle}"${hl.why ? ` (headline: ${hl.why})` : ''}`);
+    const late = hl.bodyCorroborated && pageDateRefusal(candidate.pageDate, existing, ctx.show);
+    if (late) return refuse('date_implausible', `date implausible: ${late} (likely another production)`);
     identityHeadline = String(candidate.headline).trim();
   }
   if (ctx.show) {
