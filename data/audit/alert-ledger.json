@@ -70050,7 +70050,7 @@
       "title": "Test red on main: live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] (opening-night-lane-sources.test.mjs)",
       "firstSeen": "2027-01-01T22:10:04.440Z",
       "incidentOpenedAt": "2027-01-01T22:10:04.440Z",
-      "lastSeen": "2027-01-02T00:56:56.940Z",
+      "lastSeen": "2027-01-02T00:57:13.430Z",
       "lastNotifiedAt": "2027-01-01T22:10:04.440Z",
       "lastSurfacedAt": "2027-01-01T22:10:04.440Z",
       "notifyCount": 1,
@@ -70102,7 +70102,7 @@
       "silentRefires": 1
     },
     "land:land/bro-10515-single-theatre-check": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10515-single-theatre-check",
       "firstSeen": "2027-01-01T22:53:02.552Z",
@@ -70112,7 +70112,8 @@
       "lastSurfacedAt": "2027-01-01T22:53:02.552Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T00:57:13.304Z"
     },
     "land:land/bro-10468-multi-show-reviews": {
       "status": "resolved",
@@ -70134,13 +70135,13 @@
       "title": "Test red on main: broadway edition renders Out of Town section for the week a regional show is first reviewed [testCodeFailure] (out-of-town-openings.test.mjs)",
       "firstSeen": "2027-01-01T23:56:14.832Z",
       "incidentOpenedAt": "2027-01-01T23:56:14.832Z",
-      "lastSeen": "2027-01-02T00:56:56.979Z",
+      "lastSeen": "2027-01-02T00:57:13.468Z",
       "lastNotifiedAt": "2027-01-01T23:56:14.832Z",
       "lastSurfacedAt": "2027-01-01T23:56:14.832Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
       "status": "open",
