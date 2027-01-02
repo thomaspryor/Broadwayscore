@@ -123,6 +123,18 @@ function isHeldSplitSibling(target, source, sourceShowId) {
   return Array.isArray(target.multiShowSplitChildShowIds) && target.multiShowSplitChildShowIds.includes(sourceShowId);
 }
 
+/**
+ * Retire what was read off the whole article. A bare null is put back from the
+ * committed copy by push-review-texts, so clear through the helpers that stamp
+ * the clear (originalScoreCleared, staleTextVerdictScoreParked). BRO-10470.
+ */
+function retireWholeArticleScores(row, now) {
+  if (row.originalScore != null) {
+    require('./verified-original-score').applyVerifiedOriginalScore(row, null, 'read off the whole multi-show article (BRO-10470)');
+  }
+  require('./stale-automated-text-verdict').parkTextDerivedScore(row, now);
+}
+
 function planSectionCopy({ source, sourceShowId, section, target, targetShowId, targetTitle = null, expectStart, expectEnd, method = 'venue-box', ownSection = null, now = new Date().toISOString() }) {
   if (!source || typeof source !== 'object') return { ok: false, reason: 'source row missing' };
   if (!targetShowId || targetShowId === sourceShowId) return { ok: false, reason: 'target show must differ from the source show' };
@@ -174,7 +186,7 @@ function planSectionCopy({ source, sourceShowId, section, target, targetShowId, 
       multiShowSplitAnchorKind: method,
     };
     // Scores of the whole article must not publish against the trimmed text before the rescore.
-    for (const k of ['assignedScore', 'originalScore', 'llmMetadata', 'scoreSource']) if (k in parent) parent[k] = null;
+    retireWholeArticleScores(parent, now);
   }
   if (held) {
     if (!ownSection) return { ok: false, reason: 'target already holds its section: name the source\'s own section (--own-start/--own-end)' };
@@ -247,7 +259,7 @@ function planOwnTrim({ source, sourceShowId, ownSection, now = new Date().toISOS
   if (ownSection.text.length < MIN_OWN_SECTION_CHARS) return { ok: false, reason: `own section is only ${ownSection.text.length} chars` };
   const children = Array.isArray(source.multiShowSplitChildShowIds) ? source.multiShowSplitChildShowIds : [];
   const parent = { ...rewriteParent(source, { sectionText: ownSection.text, anchorKind: 'joint' }, children, now), multiShowSplitMethod: 'markers', multiShowSplitAnchorKind: 'markers', multiShowOwnTrim: { from: sourceShowId, at: now } };
-  for (const k of ['assignedScore', 'originalScore', 'llmScore', 'ensembleData', 'llmMetadata', 'scoreSource']) if (k in parent) parent[k] = null;
+  retireWholeArticleScores(parent, now);
   return { ok: true, reason: `own-trim: cut to its own ${ownSection.text.length}-char section`, parent };
 }
 

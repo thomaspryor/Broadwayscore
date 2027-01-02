@@ -5,6 +5,7 @@
 // Teachout row, the section in act-one-2014's column) and 9-to-5-2009 (its box
 // sits in a cluster in waiting-for-godot-2009's column, so the copy refuses).
 // Invented placeholder prose, not review text. Pure rules: tests/unit/multishow-section-copy.test.mjs.
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -200,6 +201,9 @@ test('trim-only: the row keeps its own section, borrowed rating and scores go, r
   const row = read(fx, 'act-one-2014/wsj--terry-teachout.json');
   assert.equal(row.fullText, own);
   assert.ok(!row.originalScore && !row.assignedScore && !row.llmScore);
+  // The push restores a bare null from the committed copy; each clear must be stamped.
+  const { isIntentionalClear } = createRequire(import.meta.url)('./lib/review-write-guard.js');
+  for (const f of ['originalScore', 'originalScoreNormalized', 'assignedScore', 'llmScore']) assert.equal(isIntentionalClear(f, row, {}), true, f);
   assert.equal(row.needsRescore, true);
   assert.match(run(fx, [...args, '--apply']).stdout, /ALREADY TRIMMED/);
 });
