@@ -94,12 +94,17 @@ function refreshDataClone(repo, { dataRepo = null, memoize = true } = {}) {
     // local commit is already on the remote. Fetch more history before judging. A commit that is really not upstream
     // is never found, so it stays 'unsafe'; a failed deepen also leaves the verdict as it was.
     if (!headInOrigin && !originInHead && git(clone, ['rev-parse', '--is-shallow-repository']) === 'true') {
+      // A common commit with neither tip behind the other is real divergence. One more step is allowed after first
+      // seeing it (a merge can join the tips by a longer path), then stop rather than pull most of the history.
+      let joined = 0;
       for (const depth of DEEPEN_STEPS) {
         try { git(clone, ['fetch', '--quiet', `--deepen=${depth}`, 'origin', 'main'], FETCH_TIMEOUT_MS); }
-        catch { break; }
+        catch (e) { console.error(`[data-clone-refresh] could not deepen ${clone}: ${String(e.stderr || e.message).trim().split('\n').pop()}`); break; }
         headInOrigin = isAncestor('HEAD', 'origin/main');
         originInHead = isAncestor('origin/main', 'HEAD');
         if (headInOrigin || originInHead) break;
+        try { git(clone, ['merge-base', 'HEAD', 'origin/main']); joined += 1; } catch { /* still not joined */ }
+        if (joined >= 2) break;
       }
     }
     const behind = !originInHead;

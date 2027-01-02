@@ -59,9 +59,15 @@ test('a commit that is not upstream stays unsafe and is kept', (t) => {
   commit(writer, 'c');
   git(writer, 'push', '-q', 'origin', 'HEAD:main');
   refetch();
+  const trace = path.join(path.dirname(clone), 'trace.log');
+  process.env.GIT_TRACE = trace;
+  t.after(() => { delete process.env.GIT_TRACE; });
 
   const r = refreshDataClone(clone, { dataRepo: clone, memoize: false });
+  delete process.env.GIT_TRACE;
   assert.equal(r.status, 'unsafe', r.detail);
+  const deepens = fs.readFileSync(trace, 'utf8').split('\n').filter((l) => /built-in: git fetch .*--deepen=/.test(l));
+  assert.equal(deepens.length, 2, `real divergence stops deepening early: ${deepens.join(' | ')}`);
   assert.match(r.detail, /diverged/);
   assert.equal(git(clone, 'rev-parse', 'HEAD'), head);
 });
