@@ -1,38 +1,22 @@
 {
-  "processed": [
-    "oslo-2017/nytimes--ben-brantley.json"
+  "processed": [],
+  "failed": [
+    "cabaret-at-the-kit-kat-club-west-end-2021/observer--susannah-clapp.json",
+    "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "oslo-2017/nytimes--ben-brantley.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2027-01-02T06:21:52.387Z",
-  "lastProcessed": "oslo-2017/nytimes--ben-brantley.json",
-  "log": [
-    {
-      "t": "2027-01-02T06:21:58.683Z",
-      "event": "bb-session",
-      "session": "51e993d9",
-      "url": "https://www.nytimes.com/2017/04/13/theater/oslo-broadway-review.html"
-    },
-    {
-      "t": "2027-01-02T06:21:59.399Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2027-01-02T07:12:48.897Z",
+  "lastProcessed": "cabaret-at-the-kit-kat-club-west-end-2021/telegraph--unknown.json",
+  "log": []
 }
