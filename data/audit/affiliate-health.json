@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-30",
+  "asOf": "2026-12-31",
   "shadow": false,
   "checks": [
     {
@@ -65,8 +65,8 @@
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
-      "verdict": "pass",
-      "reason": "No alert triggered."
+      "verdict": "warn",
+      "reason": "Network clicks are high relative to site activity. Compare partner and site reports."
     },
     {
       "key": "affiliate:payout-anomaly",
@@ -75,6 +75,6 @@
       "reason": "No alert triggered."
     }
   ],
-  "failingCount": 0,
-  "updatedAt": "2027-01-01T15:29:24.649Z"
+  "failingCount": 1,
+  "updatedAt": "2027-01-02T03:30:08.737Z"
 }

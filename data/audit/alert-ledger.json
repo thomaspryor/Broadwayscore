@@ -811,36 +811,31 @@
       "silentRefires": 13
     },
     "affiliate:bot-divergence": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Affiliate revenue: Bot click divergence — anomaly",
       "firstSeen": "2026-08-09T07:42:19.544Z",
-      "incidentOpenedAt": "2026-12-26T08:40:30.441Z",
-      "lastSeen": "2026-12-27T08:49:50.053Z",
-      "lastNotifiedAt": "2026-12-26T08:40:30.441Z",
-      "lastSurfacedAt": "2026-12-26T08:40:30.441Z",
-      "notifyCount": 9,
+      "incidentOpenedAt": "2027-01-02T03:30:08.702Z",
+      "lastSeen": "2027-01-02T03:30:08.702Z",
+      "lastNotifiedAt": "2027-01-02T03:30:08.702Z",
+      "lastSurfacedAt": "2027-01-02T03:30:08.702Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-28T09:49:03.082Z"
+      "linearIdentifier": null
     },
     "health-check:Revenue: affiliate health": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "BSC Daily: Revenue: affiliate health",
       "firstSeen": "2026-08-09T07:42:46.513Z",
-      "incidentOpenedAt": "2026-12-21T08:57:30.651Z",
+      "incidentOpenedAt": "2027-01-02T03:37:45.952Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T08:54:44.130Z",
-      "lastNotifiedAt": "2026-12-24T00:21:17.412Z",
-      "lastSurfacedAt": "2026-12-24T00:21:17.412Z",
-      "notifyCount": 11,
+      "lastSeen": "2027-01-02T03:37:45.952Z",
+      "lastNotifiedAt": "2027-01-02T03:37:45.952Z",
+      "lastSurfacedAt": "2027-01-02T03:37:45.952Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-9845",
-      "silentRefires": 6,
-      "resolvedAt": "2026-12-31T09:39:31.414Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-9845"
     },
     "health-check:Cron failed: Reverse Discovery": {
       "status": "resolved",
@@ -982,21 +977,18 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Quality: outlet invalid-content rate": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Quality: outlet invalid-content rate",
       "firstSeen": "2026-08-12T08:06:37.851Z",
-      "incidentOpenedAt": "2026-10-31T08:29:18.425Z",
+      "incidentOpenedAt": "2027-01-02T03:37:45.919Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-03T09:35:37.695Z",
-      "lastNotifiedAt": "2026-11-02T21:18:44.858Z",
-      "lastSurfacedAt": "2026-11-02T21:18:44.858Z",
-      "notifyCount": 7,
+      "lastSeen": "2027-01-02T03:37:45.919Z",
+      "lastNotifiedAt": "2027-01-02T03:37:45.919Z",
+      "lastSurfacedAt": "2027-01-02T03:37:45.919Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": "BRO-6824",
-      "silentRefires": 1,
-      "resolvedAt": "2026-11-08T09:07:16.770Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-t1-missing:death-note-the-musical-west-end-2026": {
       "status": "resolved",
@@ -17126,20 +17118,18 @@
       "silentRefires": 1
     },
     "health-check:Data quality: slug-mismatch lifetime sweep": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Data quality: slug-mismatch lifetime sweep",
       "firstSeen": "2026-10-13T09:28:34.760Z",
-      "incidentOpenedAt": "2026-11-19T10:31:19.339Z",
+      "incidentOpenedAt": "2027-01-02T03:37:47.902Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-22T09:58:59.867Z",
-      "lastNotifiedAt": "2026-11-22T09:58:59.867Z",
-      "lastSurfacedAt": "2026-11-22T09:58:59.867Z",
-      "notifyCount": 7,
+      "lastSeen": "2027-01-02T03:37:47.902Z",
+      "lastNotifiedAt": "2027-01-02T03:37:47.902Z",
+      "lastSurfacedAt": "2027-01-02T03:37:47.902Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": "BRO-7978",
-      "resolvedAt": "2026-11-26T11:05:44.526Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Data quality: revival-unverified lifetime sweep": {
       "status": "resolved",
@@ -17296,13 +17286,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T22:39:15.117Z",
+      "lastSeen": "2027-01-02T03:37:47.927Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -44157,7 +44147,7 @@
       "notifyCountAtRelease": 1
     },
     "prod-data-parity:mismatch": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Production show pages disagree with deployed critic data",
       "firstSeen": "2026-11-15T09:24:31.409Z",
@@ -44170,7 +44160,9 @@
       "linearIdentifier": "BRO-10497",
       "notifyCountAtRelease": 5,
       "sweptTracker": "BRO-8219",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2027-01-02T03:37:15.404Z",
+      "resolveReason": "All sampled production pages match their deployed data"
     },
     "anthropic-retirement:unregistered": {
       "status": "resolved",
@@ -53745,7 +53737,7 @@
       "resolvedAt": "2026-11-30T21:14:24.594Z"
     },
     "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
       "firstSeen": "2026-11-30T20:44:46.994Z",
@@ -53755,7 +53747,9 @@
       "lastSurfacedAt": "2026-12-28T21:54:59.360Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "resolved",
@@ -66901,7 +66895,7 @@
       "resolveReason": "live-data test green"
     },
     "cron-health-failed:Scrape New Aggregators": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
       "firstSeen": "2026-12-27T22:26:51.352Z",
@@ -66911,7 +66905,9 @@
       "lastSurfacedAt": "2026-12-28T21:54:59.267Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "cron-health-failed:Outlet Listing Poller (Opening Window)": {
       "status": "resolved",
@@ -67191,7 +67187,7 @@
       "resolvedAt": "2026-12-28T15:34:26.411Z"
     },
     "feedback-outcomes:2026-12-28T18:29:21.574121+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 being worked on",
@@ -67202,7 +67198,9 @@
       "lastSurfacedAt": "2026-12-28T18:32:44.719Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a": {
       "status": "resolved",
@@ -67280,7 +67278,7 @@
       "resolveReason": "superseded: land/bro-10153-batb-2 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2026-12-28T20:39:04.852254+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 being worked on",
@@ -67291,10 +67289,12 @@
       "lastSurfacedAt": "2026-12-28T20:42:48.793Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "feedback-outcomes:2026-12-28T20:49:10.278060+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 being worked on",
@@ -67305,7 +67305,9 @@
       "lastSurfacedAt": "2026-12-28T20:53:19.032Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9749-dash-cards": {
       "status": "resolved",
@@ -67323,7 +67325,7 @@
       "resolvedAt": "2026-12-28T22:29:32.876Z"
     },
     "feedback-outcomes:2026-12-28T20:54:03.315552+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 being worked on",
@@ -67334,7 +67336,9 @@
       "lastSurfacedAt": "2026-12-28T21:02:12.678Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-10164-ledger-test": {
       "status": "resolved",
@@ -67376,7 +67380,7 @@
       "resolveReason": "every fact is now on file (read-theater-newsletters)"
     },
     "cron-health-failed:Weekly Show Origins": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Weekly Show Origins",
       "firstSeen": "2026-12-28T21:54:59.318Z",
@@ -67386,7 +67390,9 @@
       "lastSurfacedAt": "2026-12-28T21:54:59.318Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-10153-archive": {
       "status": "resolved",
@@ -67419,7 +67425,7 @@
       "resolveReason": "superseded: land/bro-10153-archive-v3 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2026-12-28T23:09:37.803201+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 being worked on",
@@ -67430,7 +67436,9 @@
       "lastSurfacedAt": "2026-12-28T23:13:16.090Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T03:37:48.141Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-10173-codex-second-wave": {
       "status": "resolved",
