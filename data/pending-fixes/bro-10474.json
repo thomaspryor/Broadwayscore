@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10474",
   "planId": "20cfc67f-d98c-4fe5-8a18-73d8a57c2035",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T05:56:26.358Z",
   "submitter": {
     "name": null,
@@ -46,5 +46,34 @@
         "destPath": "present-laughter-2010/hollywood-reporter--associated-press.json"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T07:02:16.201Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-dolls-house-west-end-2013/timeout-london--daisy-bowie-sell.json criticName: \"Daisy Bowie-Sell\" -> \"Nina Caplan\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved a-dolls-house-west-end-2013/timeout-london--daisy-bowie-sell.json → a-dolls-house-west-end-2013/timeout-london--nina-caplan.json",
+      "cleared": [],
+      "removed": "a-dolls-house-west-end-2013/timeout-london--daisy-bowie-sell.json",
+      "reviewUrl": "https://www.timeout.com/london/theatre/a-dolls-house-17"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "present-laughter-2010/hollywood-reporter--david-rooney.json criticName: \"David Rooney\" -> \"Associated Press\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved present-laughter-2010/hollywood-reporter--david-rooney.json → present-laughter-2010/hollywood-reporter--associated-press.json",
+      "cleared": [],
+      "removed": "present-laughter-2010/hollywood-reporter--david-rooney.json"
+    }
+  ],
+  "executedIn": "ci"
 }
