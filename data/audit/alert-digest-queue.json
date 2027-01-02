@@ -1532,6 +1532,20 @@
     "queuedAt": "2027-01-02T04:07:28.151Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T05:07:01.973Z"
+  },
+  {
     "conditionKey": "land:land/bro-10540-settled-reader-reports",
     "title": "Landing blocked: resolve red on land/bro-10540-settled-reader-reports",
     "description": "land.yml did not land land/bro-10540-settled-reader-reports: the resolve gate went red at 3d5997c644. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: land/bro-10540-settled-reader-reports tip is f22331ed0f (origin/land/bro-10540-settled-reader-reports), not the verified tip 3d5997c644 — a newer push superseded this landing; nothing pushed (attempts 0, 2.7s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53246589049",
