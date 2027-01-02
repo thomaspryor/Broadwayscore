@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T01:44:55.375Z",
+  "generatedAt": "2027-01-02T02:07:58.659Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,10 +12,6 @@
   "skipped": [],
   "feedsChecked": 116,
   "feedsFailed": [
-    {
-      "outletId": "theatre-reviews-limited",
-      "error": "Timeout fetching https://www.theatrereviews.com/feed/"
-    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -49,7 +45,7 @@
       "error": "HTTP 500 for https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1025,
+  "itemsScanned": 1024,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

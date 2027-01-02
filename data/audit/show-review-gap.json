@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2027-01-02T01:41:37.473Z",
+  "generatedAt": "2027-01-02T02:04:00.345Z",
   "windowDays": 1095,
-  "targets": 0,
-  "auditedThisRun": 0,
-  "carriedForward": 3637,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3626,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 741,
-    "missingCurrentRun": 1971,
+    "missingCurrentRun": 1972,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 888,
+    "totalFlaggedMisses": 887,
     "totalRecoverable": 45,
     "totalRecovered": 285,
     "humanExcluded": 71,
-    "automatedExcluded": 911,
-    "automatedExcludedListed": 716,
+    "automatedExcluded": 910,
+    "automatedExcludedListed": 715,
     "priorProductionCitations": 11239
   },
   "results": [
@@ -37256,16 +37256,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 97,
+        "count": 96,
         "byReason": {
           "not-http-url": 20,
           "aggregator-internal-nav": 38,
-          "non-review-host": 21,
           "aggregator-section-root": 5,
+          "non-review-host": 21,
+          "production-database-listing": 9,
           "non-stage-review": 2,
-          "census-junk-host": 1,
-          "bare-host": 1,
-          "production-database-listing": 9
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -37310,7 +37309,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -37325,7 +37324,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-wonderful-life-regional-2026/mickeyjotheatre--mickey-jo-boucher.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -37527,7 +37526,7 @@
         "liveCount": 1,
         "candidateCount": 10
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -38626,7 +38625,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -208541,7 +208540,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -289843,7 +289842,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -375433,8 +375432,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -375637,7 +375635,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -434724,11 +434722,15 @@
         "https://theaterlife.com/penelope-an-epic-new-musical",
         "https://theaterlife.com/penelope-an-epic-new-musical/"
       ],
-      "dirFiles": 15,
-      "dirClean": 13,
+      "dirFiles": 16,
+      "dirClean": 14,
       "inReviewsJson": 13,
       "missing": [],
       "dirOnly": [
+        {
+          "host": "adriandimanlig.com",
+          "count": 1
+        },
         {
           "host": "newyorknotebook.substack.com",
           "count": 1
@@ -434762,8 +434764,8 @@
         "byReason": {
           "not-http-url": 54,
           "aggregator-internal-nav": 213,
-          "non-review-host": 24,
           "aggregator-section-root": 4,
+          "non-review-host": 24,
           "roundup-page": 2
         }
       },
@@ -434836,7 +434838,7 @@
         "liveCount": 8,
         "candidateCount": 8
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "penelope-regional-2024",
@@ -441413,7 +441415,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -505130,7 +505132,7 @@
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
       ],
-      "dirFiles": 25,
+      "dirFiles": 24,
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
@@ -505205,39 +505207,22 @@
               "sourceUrl": null
             }
           ]
-        }
-      ],
-      "dirOnly": [],
-      "flaggedMisses": [
+        },
         {
           "url": "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
           "host": "everything-theatre.co.uk",
           "knownOutletId": "everything-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "everything-theatre--joanne-thornewell.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
+          "serpCensus": true,
           "sources": [
             {
               "source": "serp-census",
               "sourceUrl": null
             }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [
         {
           "url": "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
           "host": "ayoungertheatre.com",
@@ -505313,7 +505298,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -505353,7 +505339,7 @@
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -505393,6 +505379,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+          "host": "everything-theatre.co.uk",
+          "outletId": "everything-theatre",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Cross-market reroute: stick-man-off-west-end-2026 → stick-man-montgomery-regional-2026 (sibling-venue-in-url: \"montgomery\")\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/stick-man-montgomery-regional-2026/everything-theatre--joanne-thornewell.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+        },
         {
           "url": "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
           "host": "acrossthearts.co.uk",
@@ -505567,7 +505568,7 @@
         "liveCount": 3,
         "candidateCount": 9
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -546674,7 +546675,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "the-crucible-crucible-regional-2024",
@@ -586456,7 +586457,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -586512,19 +586514,19 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
-          "host": "theguardian.com",
-          "outletId": "guardian",
+          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
+          "host": "edinburghguide.com",
+          "outletId": "edinburgh-guide",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "the-little-match-girl-off-west-end-2026: https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554 dated 2011-11-23, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
@@ -586569,7 +586571,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -586584,14 +586586,14 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-          "host": "edinburghguide.com",
-          "outletId": "edinburgh-guide"
+          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
+          "host": "theguardian.com",
+          "outletId": "guardian"
         }
       ],
       "listedGapSince": {},
@@ -586813,7 +586815,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -601695,7 +601697,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2027-01-01T13:58:49.194Z"
+      "computedAt": "2027-01-02T02:04:00.345Z"
     },
     {
       "showId": "the-party-girls-uk-tour-regional-2025",
@@ -696539,13 +696541,22 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-02T01:41:37.473Z",
+    "at": "2027-01-02T02:04:00.345Z",
     "reserveEvery": 4,
-    "reservedAttempted": [],
+    "reservedAttempted": [
+      "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
+      "the-crimes-of-pete-off-west-end-2027"
+    ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "the-little-match-girl-off-west-end-2026"
+    ],
     "neverAuditedDueAtStart": 0,
-    "oldestDueRowAtStart": null,
+    "oldestDueRowAtStart": {
+      "showId": "flying-monkeys-regional-2026",
+      "computedAt": "2027-01-01T13:58:49.194Z",
+      "ageHours": 12
+    },
     "oldestDueRowAfterRun": null
   }
 }
