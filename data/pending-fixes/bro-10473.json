@@ -1,16 +1,17 @@
 {
   "issueNumber": "bro-10473",
-  "planId": "cc0ae0eb-20ca-476b-b79e-6fa97b9c515c",
+  "planId": "570613bd-30e6-4603-8bb0-5c885eceab65",
   "status": "pending",
-  "createdAt": "2027-01-02T09:00:26.427Z",
+  "createdAt": "2027-01-02T09:41:39.405Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Clear unconfirmed Hollywood Reporter bylines",
+    "summary": "Correct Hollywood Reporter bylines while retaining the full-text review",
     "steps": [
       "american-idiot-2010/hollywood-reporter--david-rooney.json: criticName",
+      "american-idiot-2010/hollywood-reporter--frank-scheck.json: duplicateOf",
       "red-2010/hollywood-reporter--david-rooney.json: criticName",
       "present-laughter-2010/hollywood-reporter--david-rooney.json: criticName",
       "9-to-5-2009/hollywood-reporter--david-rooney.json: criticName"
@@ -22,8 +23,16 @@
         "file": "american-idiot-2010/hollywood-reporter--david-rooney.json",
         "field": "criticName",
         "oldValue": "David Rooney",
-        "newValue": null,
+        "newValue": "Frank Scheck",
         "description": "american-idiot-2010/hollywood-reporter--david-rooney.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-idiot-2010/hollywood-reporter--frank-scheck.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "hollywood-reporter--david-rooney.json",
+        "description": "american-idiot-2010/hollywood-reporter--frank-scheck.json: duplicateOf"
       },
       {
         "type": "review-field-edit",
