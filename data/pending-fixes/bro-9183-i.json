@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9183-i",
   "planId": "d7b167a1-7e5f-463c-906a-c044ea2d4630",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T01:29:15.337Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "slave-play-west-end-2024/daily-mail--patrick-marmion.json: criticName"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T02:27:23.660Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sound-of-music-tour-2025/maryland-theatre-guide--teniola-ayoola.json criticName: \"Posted By\" -> \"Teniola Ayoola\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "slave-play-west-end-2024/daily-mail--patrick-marmion.json criticName: \"Charlotte Dean\" -> \"Patrick Marmion\""
+    }
+  ],
+  "executedIn": "ci"
 }
