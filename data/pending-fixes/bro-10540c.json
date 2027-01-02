@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10540c",
   "planId": "6c30a276-3d21-4b62-8845-40c55f06e971",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T07:01:29.457Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "the-big-love-1991/nytimes--unknown.json: dtliExcerpt"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T07:22:32.046Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "glengarry-glen-ross-1984/nytimes--unknown.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "glengarry-glen-ross-1984/nytimes--unknown.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-big-love-1991/nytimes--unknown.json dtliExcerpt: [sha256 matched] -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
