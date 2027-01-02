@@ -192,6 +192,7 @@ test('the real importer save compares new rows and keeps ambiguous types for the
 test('a type set by a data edit is never reopened by the sibling vote', () => {
   const show = row('p', 'Company', { typeCheck: { result: 'set by a data edit' } });
   assert.equal(S.selectTypeCandidates([show, peer('Company')]).length, 0);
+  assert.deepEqual(S.newSiblingTypeMismatches([], [show, peer('Company')]), []);
 });
 
 test('an unresolved sibling lookup does not use up the ordinary synopsis check', () => {

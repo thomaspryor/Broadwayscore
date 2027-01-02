@@ -53,8 +53,8 @@ function findSiblingTypeMismatches(shows) {
 }
 
 function pendingSiblingTypeMismatches(shows) {
-  return findSiblingTypeMismatches(shows).filter(m => m.show.typeCheck?.siblingKey !== m.key
-    || m.show.typeCheck?.siblingKind !== m.show.type);
+  return findSiblingTypeMismatches(shows).filter(m => m.show.typeCheck?.result !== 'set by a data edit'
+    && (m.show.typeCheck?.siblingKey !== m.key || m.show.typeCheck?.siblingKind !== m.show.type));
 }
 
 /** Importers all use shows-write-guard: report new evidence at the write boundary. No majority relabelling. */
