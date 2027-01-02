@@ -100,10 +100,13 @@ async function automatedEmails(token) {
   return out;
 }
 
+const ownerAddresses = () => new Set([process.env.OWNER_EMAIL, ...(process.env.OWNER_EXTRA_EMAILS || '').split(',')].filter(Boolean).map((s) => s.trim().toLowerCase()));
+const draftRowsOf = (drafts) => drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') }));
+
 /**
  * Reply drafts to readers waiting in the owner's drafts folder. Only drafts that answer a site
- * message (a Formspree or broadwayscorecard.com email in the thread) or that talk about the site
- * count: his personal drafts never go to the models.
+ * message (a Formspree or broadwayscorecard.com email in the thread) or that talk about the site, in
+ * the subject or the body, count (R.countsAsReplyDraft).
  */
 async function readerDrafts(token, ownerAddrs) {
   const r = await gget(token, `${API}/drafts?maxResults=40`);
@@ -113,7 +116,7 @@ async function readerDrafts(token, ownerAddrs) {
     const full = await gget(token, `${API}/drafts/${d.id}?format=full`);
     const m = full.message || {};
     const at = Number(m.internalDate || 0);
-    if (Date.now() - at > 7 * 86400e3) { sawOld = true; continue; } // old drafts are not news
+    if (Date.now() - at > R.DRAFT_DAYS * 86400e3) { sawOld = true; continue; } // old drafts are not news
     const addrs = header(m, 'To').split(',').map((x) => x.replace(/^.*<|>.*$/g, '').trim().toLowerCase()).filter(Boolean);
     if (!addrs.length || addrs.some((a) => ownerAddrs.has(a) || /@broadwayscorecard\.com$/.test(a))) continue;
     let threaded = null;
@@ -125,17 +128,38 @@ async function readerDrafts(token, ownerAddrs) {
       siteThread = msgs.some((x) => /formspree|broadwayscorecard\.com/i.test(header(x, 'From')));
     } catch { threaded = null; }
     const body = bodyOf(m);
-    if (!siteThread && !/scorecard/i.test(R.ownWords(body))) continue;
-    out.push({ id: d.id, threadId: m.threadId, subject: header(m, 'Subject'), body, at, kind: 'reader-draft', to: addrs[0], threaded });
+    const subject = header(m, 'Subject');
+    if (!R.countsAsReplyDraft({ siteThread, threaded, subject, body, at })) continue;
+    out.push({ id: d.id, threadId: m.threadId, subject, body, at, kind: 'reader-draft', to: addrs[0], threaded });
   }
   // Capped only if more drafts exist and none of the 40 read was old (else the rest are older still).
   if (r.nextPageToken && !sawOld) stats.capped.push('reply drafts');
   return out;
 }
 
-/** Inbox threads from real people the owner has not answered (last 7 days). */
+/**
+ * RULE21 BRO-10468: the review runs hours before the digest, so a draft written in between was missed (one on Jan 2 2027).
+ * Later wakes skip the paid review but re-read the drafts and drop the emails answered since. No model call.
+ */
+async function refreshWaitingRows(last) {
+  const { graphql, getTeam } = require('./lib/linear-client');
+  const tok = await accessToken(process.env, fetch);
+  if (!tok.token) { log(`no Gmail access (${tok.reason}); waiting list not refreshed`); return; }
+  const drafts = await readerDrafts(tok.token, ownerAddresses());
+  const settled = new Set();
+  for (const w of last.waiting) {
+    const id = HANDOFF.threadIdOf(w.url);
+    if (!id) continue;
+    const t = await gget(tok.token, `${API}/threads/${id}?format=minimal`).catch(() => null); // unreadable: keep the row
+    if (t && R.threadSettled(t.messages || [])) settled.add(id);
+  }
+  await HANDOFF.writeHandoff(HANDOFF.refreshWaiting(last, { drafts: draftRowsOf(drafts), settled }), { graphql, getTeam });
+  log(`waiting list refreshed: ${drafts.length} reply drafts, ${settled.size} emails answered since`);
+}
+
+/** Inbox threads from real people the owner has not answered (last 14 days). */
 async function inboxThreads(token) {
-  const r = await gget(token, `${API}/threads?maxResults=40&q=${encodeURIComponent('in:inbox newer_than:7d category:primary -from:broadwayscorecard.com')}`);
+  const r = await gget(token, `${API}/threads?maxResults=40&q=${encodeURIComponent('in:inbox newer_than:14d category:primary -from:broadwayscorecard.com')}`);
   if (r.nextPageToken) stats.capped.push('inbox threads');
   const out = [];
   for (const t0 of r.threads || []) {
@@ -297,7 +321,7 @@ async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, c
     .filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3)
     .map((i) => String(i.title || '').replace(/^From the inbox:\s*/, '').replace(/\bBRO-\d+\b/g, '').trim());
   const waitingRows = waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) }));
-  const draftRows = drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') }));
+  const draftRows = draftRowsOf(drafts);
   try {
     const { graphql, getTeam } = require('./lib/linear-client');
     let next = HANDOFF.buildHandoff({ problems, fixed, waiting: waitingRows, drafts: draftRows, checked, unjudged, capped, inboxChecked });
@@ -345,7 +369,11 @@ async function main() {
     if (HANDOFF.tooEarly()) { log('before 2 AM ET; a later wake runs today\'s check'); return; }
     try {
       const last = await HANDOFF.readHandoff({ graphql: require('./lib/linear-client').graphql });
-      if (HANDOFF.ranToday(last)) { log('already ran today; nothing to do'); return; }
+      if (HANDOFF.ranToday(last)) {
+        log('already ran today; no second review');
+        await refreshWaitingRows(last).catch((err) => log(`waiting list not refreshed (${(err && err.name) || 'error'})`));
+        return;
+      }
     } catch { log('could not read the last run time from Linear'); }
     // The Linear save failed earlier today and the note went by email: that run counts too,
     // or every wake until midnight would pay for the panel again.
@@ -357,7 +385,7 @@ async function main() {
   }
   const tok = await accessToken(process.env, fetch);
   if (!tok.token) { log(`no Gmail access (${tok.reason})`); process.exit(1); }
-  const ownerAddrs = new Set([process.env.OWNER_EMAIL, ...(process.env.OWNER_EXTRA_EMAILS || '').split(',')].filter(Boolean).map((s) => s.trim().toLowerCase()));
+  const ownerAddrs = ownerAddresses();
 
   const automated = await automatedEmails(tok.token);
   const drafts = await readerDrafts(tok.token, ownerAddrs);

@@ -152,6 +152,25 @@ function ownWords(text) {
   return String(text || '').replace(/(?:^|\n)[ \t]*On [^\n]{5,200}?(?:\n[^\n]{0,120}?)? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
 }
 
+const DRAFT_DAYS = 14;
+/**
+ * Does a draft in the owner's folder wait on him? One in a site thread, or whose subject or own words name the site.
+ * RULE21 BRO-10468: only the body was read, so a volunteer's weekly-sheet reply that named the site in its subject never
+ * counted. Past a week only a reply still counts; a loose draft that old is a note to himself. PURE.
+ */
+function countsAsReplyDraft({ siteThread = false, threaded = null, subject = '', body = '', at = 0 }, nowMs = Date.now()) {
+  const days = (nowMs - at) / 86400e3;
+  if (days > DRAFT_DAYS || (days > 7 && !threaded)) return false;
+  return siteThread || /scorecard/i.test(subject) || /scorecard/i.test(ownWords(body));
+}
+
+/** The thread's newest real message is the owner's, or a reply is drafted (then the draft is the row). PURE. */
+function threadSettled(messages) {
+  const sent = messages.filter((m) => !(m.labelIds || []).includes('DRAFT'));
+  const last = sent[sent.length - 1];
+  return sent.length < messages.length || !!(last && (last.labelIds || []).includes('SENT'));
+}
+
 /** HTML to text that keeps line breaks (br, p, div, li, blockquote), so signatures and lists survive. PURE. */
 function htmlToLines(html) {
   const named = { nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', trade: '\u2122', copy: '\u00a9', amp: '&' };
@@ -1020,6 +1039,7 @@ function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiti
 }
 
 module.exports = {
+  DRAFT_DAYS, countsAsReplyDraft, threadSettled,
   knownTopics,
   isGoodDayStuckClaim,
   htmlToLines,

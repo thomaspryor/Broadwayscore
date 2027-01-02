@@ -245,3 +245,31 @@ test('live card states replace filing status in current and earlier findings', (
   assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'backlog' } }), /Its card is paused for now\./);
   assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'canceled' } }), /closed without a fix\./);
 });
+
+test('a draft waits on the owner when the subject names the site, and a loose old one does not (BRO-10468)', () => {
+  const R = require('../../scripts/lib/inbox-review.js');
+  const now = Date.parse('2027-01-02T12:00:00Z');
+  const ago = (d) => now - d * 86400e3;
+  const draft = { siteThread: false, threaded: true, subject: 'Re: example spreadsheet for BroadwayScorecard', body: "This week's sheet is ready.", at: ago(5) };
+  assert.equal(R.countsAsReplyDraft(draft, now), true);
+  assert.equal(R.countsAsReplyDraft({ ...draft, at: ago(10) }, now), true);
+  assert.equal(R.countsAsReplyDraft({ ...draft, threaded: false, at: ago(10) }, now), false);
+  assert.equal(R.countsAsReplyDraft({ ...draft, at: ago(20) }, now), false);
+  assert.equal(R.countsAsReplyDraft({ ...draft, subject: 'Re: Bathroom tiles' }, now), false);
+});
+
+test('a later wake picks up new drafts and drops answered emails, keeping the findings (BRO-10468)', () => {
+  const H = require('../../scripts/lib/inbox-check-handoff.js');
+  const R = require('../../scripts/lib/inbox-review.js');
+  const url = (id) => `https://mail.google.com/mail/u/0/#inbox/${id}`;
+  const last = H.buildHandoff({ problems: [{ plain: 'A count is wrong' }], waiting: [{ url: url('a1'), from: 'A', subject: 's' }, { url: url('b2'), from: 'B', subject: 's' }], drafts: [], checked: { reports: 3 } });
+  const next = H.refreshWaiting(last, { drafts: [{ url: 'x', to: 'larry' }], settled: new Set(['a1']) });
+  assert.deepEqual(next.waiting.map((w) => w.from), ['B']);
+  assert.deepEqual(next.drafts.map((d) => d.to), ['larry']);
+  assert.equal(next.at, last.at);
+  assert.deepEqual(next.problems, last.problems);
+  assert.ok(H.fromDocContent(H.toDocContent(next)));
+  assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }]), false);
+  assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['SENT'] }]), true);
+  assert.equal(R.threadSettled([{ labelIds: ['INBOX'] }, { labelIds: ['DRAFT'] }]), true);
+});

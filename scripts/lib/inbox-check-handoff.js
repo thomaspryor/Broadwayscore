@@ -123,6 +123,14 @@ function carryUnshown(next, prev, digestSentAt) {
   return { ...next, earlier: { ...shown, waiting: [], drafts: [] } };
 }
 
+/** Gmail thread id in a waiting row's link, or null. PURE. */
+const threadIdOf = (url) => (/#inbox\/([\w-]+)$/.exec(String(url || '')) || [])[1] || null;
+
+/** Today's saved run with its drafts read again and answered emails dropped; `at` and the findings stay. PURE. */
+function refreshWaiting(last, { drafts, settled }) {
+  return { ...last, waiting: last.waiting.filter((w) => !settled.has(threadIdOf(w.url))), drafts: drafts.map((d) => ({ url: d.url, to: clean(d.to, 80) })) };
+}
+
 /**
  * A line that counts things without naming them ("Several shows have no reviews", "11 check-ins
  * are overdue") tells Tom nothing he can check, so the digest adds what the report itself says.
@@ -347,4 +355,4 @@ function stripOwnText(text) {
   return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { sameProblem, dedupeProblems, dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, statusText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { threadIdOf, refreshWaiting, sameProblem, dedupeProblems, dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, statusText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
