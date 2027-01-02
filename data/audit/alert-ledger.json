@@ -65996,13 +65996,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T05:36:31.110Z",
+      "lastSeen": "2027-01-02T07:33:10.576Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -70175,7 +70175,7 @@
       "silentRefires": 25
     },
     "live-data-test:scripts/newsletter/out-of-town-openings.test.mjs::broadway edition renders Out of Town section for the week a regional show is first reviewed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: broadway edition renders Out of Town section for the week a regional show is first reviewed (scripts/newsletter/out-of-town-openings.test.mjs)",
       "firstSeen": "2027-01-02T00:31:52.926Z",
@@ -70187,7 +70187,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2027-01-02T07:33:10.609Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/job/linear-BRO-10086-mydmd98q": {
       "status": "resolved",
@@ -70283,13 +70285,13 @@
       "firstSeen": "2027-01-02T04:38:23.505Z",
       "incidentOpenedAt": "2027-01-02T04:38:23.505Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T05:36:31.079Z",
+      "lastSeen": "2027-01-02T07:33:10.539Z",
       "lastNotifiedAt": "2027-01-02T04:38:23.505Z",
       "lastSurfacedAt": "2027-01-02T04:38:23.505Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-10540-settled-reader-reports": {
       "status": "resolved",
