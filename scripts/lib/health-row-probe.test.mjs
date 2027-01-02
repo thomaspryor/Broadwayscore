@@ -63,11 +63,12 @@ const REPO_ROOT = path.join(__dirname, '..', '..');
 const untrackedData = require('node:child_process')
   .execFileSync('git', ['ls-files', '--others', '--directory', '-z', 'data'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   .split('\0').filter(Boolean)
-  .map((entry) => path.join(REPO_ROOT, entry));
-const untrackedDirs = untrackedData.filter((p) => p.endsWith(path.sep));
-const untrackedFiles = new Set(untrackedData.filter((p) => !p.endsWith(path.sep)));
+  .map((entry) => path.join(REPO_ROOT, entry))
+  // A symlinked directory (worktree setup links data/review-texts) is listed
+  // without a trailing separator, so match every entry as a prefix too.
+  .map((entry) => entry.replace(/[/\\]+$/, ''));
 const isUntrackedData = (file) => typeof file === 'string'
-  && (untrackedFiles.has(file) || untrackedDirs.some((dir) => file.startsWith(dir) || file + path.sep === dir));
+  && untrackedData.some((entry) => file === entry || file.startsWith(entry + path.sep));
 
 // BRO-4654: the two tests below run the REAL computeCoreHealthResults, whose
 // cron/secrets/push-verify/main-red-streak checks shell out to `gh api` ~30
@@ -77,6 +78,7 @@ const isUntrackedData = (file) => typeof file === 'string'
 // and report low headroom so the optional fan-outs skip; the checks still run
 // their real parse and fs code paths against the empty payloads.
 const ghApiCache = require('./gh-api-cache.js');
+const UNLANDED_PATH = require.resolve('./headless-unlanded-detection.js');
 async function withOfflineGh(fn) {
   const shellCalls = [];
   const shell = mock.method(ghApiCache, 'cachedShell', (key) => { shellCalls.push(key); return '[]'; });
@@ -115,8 +117,11 @@ async function withOfflineGh(fn) {
       return real(file, ...rest);
     });
   });
-  // health-check.js destructures these at load, so load it fresh under the mocks.
+  // These destructure child_process at load, so load them fresh under the mocks.
+  // headless-unlanded-detection.js matters (BRO-10402): its real `git cat-file` on
+  // a partial cloud clone downloads missing commits one at a time for minutes.
   delete require.cache[HEALTH_CHECK_PATH];
+  delete require.cache[UNLANDED_PATH];
   try {
     const result = await fn();
     assert.deepEqual(fetchCalls, [], 'probe attempted a cached network fetch');
@@ -131,6 +136,7 @@ async function withOfflineGh(fn) {
     shell.mock.restore();
     headroom.mock.restore();
     delete require.cache[HEALTH_CHECK_PATH];
+    delete require.cache[UNLANDED_PATH];
   }
 }
 
@@ -283,7 +289,10 @@ test('a probe run performs zero real fs writes (spy on the REAL, unpatched fs)',
     // Real (unstubbed) computeCoreHealthResults — exercises the actual
     // checkDispatchOutcomes dryRun path and the fs monkey-patch backstop
     // together, against this machine's real local data.
-    const { fetchCalls } = await withOfflineGh(() => probeHealthRowLive('__health-row-probe-test-zero-writes__'));
+    const { result, fetchCalls } = await withOfflineGh(() => probeHealthRowLive('__health-row-probe-test-zero-writes__'));
+    // The probe swaps fs writes for no-ops, so the spy above never sees one made
+    // inside it; writeAttempted is what records a blocked write.
+    assert.equal(result.writeAttempted, false, 'a core check attempted a write during the probe');
     // BRO-5164: checkFeedbackBacklog runs in core now; offline means zero live fetches.
     assert.deepEqual(fetchCalls, []);
   } finally {
