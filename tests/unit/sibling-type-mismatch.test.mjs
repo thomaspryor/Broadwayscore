@@ -210,5 +210,10 @@ test('a citation with tracking parameters or a trailing slash still counts', () 
 test('a long sibling queue does not crowd ordinary shows out of a run', () => {
   const rows = Array.from({ length: 9 }, (_, i) => [row(`p${i}`, `Title ${i}`), peer(`Title ${i}`, { id: `m${i}` })]).flat();
   rows.push(row('new', 'Unrelated', { category: 'west-end', status: 'open', synopsis: 'x'.repeat(100) }));
-  assert.equal(S.selectTypeCandidates(rows)[6].show.id, 'new');
+  const queue = S.selectTypeCandidates(rows);
+  assert.equal(queue[6].show.id, 'new');
+  const { first, rest } = S.splitSiblingQueue(queue);
+  assert.deepEqual([first.length, rest.length], [6, 3]);
+  const script = fs.readFileSync(new URL('../../scripts/settle-show-types.js', import.meta.url), 'utf8');
+  assert.match(script, /await readSiblings\(first\);[\s\S]*await pool\([\s\S]*await readSiblings\(rest\);/);
 });

@@ -77,6 +77,13 @@ function selectTypeCandidates(shows) {
   return [...siblings.slice(0, SIBLINGS_FIRST), ...ordered.filter(c => !c.mismatch), ...siblings.slice(SIBLINGS_FIRST)];
 }
 
+/** The sibling rows ahead of the first ordinary show, and those queued behind the ordinary ones. */
+function splitSiblingQueue(batch) {
+  const plain = batch.findIndex(x => !x.mismatch);
+  const cut = plain < 0 ? batch.length : plain;
+  return { first: batch.slice(0, cut), rest: batch.slice(cut).filter(x => x.mismatch) };
+}
+
 // Failed source lookups stay eligible, but must not consume every later run's budget ahead of unread rows.
 function unresolvedSiblingType(mismatch, at) {
   return { show: mismatch.show, typeCheck: { ...mismatch.show.typeCheck, result: mismatch.show.typeCheck?.result || 'sibling check unresolved',
@@ -123,4 +130,4 @@ function settleSiblingType(mismatch, web, kinds, at) {
 }
 
 module.exports = { titleKey, findSiblingTypeMismatches, pendingSiblingTypeMismatches, newSiblingTypeMismatches,
-  selectTypeCandidates, unresolvedSiblingType, buildSiblingWebPrompt, parseSiblingWebReply, buildSiblingVotePrompt, settleSiblingType };
+  selectTypeCandidates, splitSiblingQueue, unresolvedSiblingType, buildSiblingWebPrompt, parseSiblingWebReply, buildSiblingVotePrompt, settleSiblingType };

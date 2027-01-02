@@ -63,7 +63,8 @@ async function main() {
   const siblingIds = new Set(batch.filter(x => x.mismatch).map(x => x.show.id));
   // A synopsis can omit every song, or belong to another adaptation. Fetch production evidence BEFORE the vote.
   // Serial to keep this extra source check inside the existing run's spend and time budgets.
-  for (const { show, mismatch } of batch.filter(x => x.mismatch)) {
+  // The first few sibling rows go before the ordinary batch, the rest after it (selectTypeCandidates orders them so).
+  const readSiblings = async (rows) => { for (const { show, mismatch } of rows) {
     if (!canStart()) { deferred++; continue; }
     let web;
     try {
@@ -77,7 +78,9 @@ async function main() {
     const settled = S.settleSiblingType(mismatch, web, votes.map(v => v.verdict?.kind), at);
     if (settled) checked.push(settled);
     else { unread++; checked.push(S.unresolvedSiblingType(mismatch, at)); } // never a terminal "stands"
-  }
+  } };
+  const { first, rest } = S.splitSiblingQueue(batch);
+  await readSiblings(first);
   const ordinary = batch.filter(x => !x.mismatch).map(x => x.show);
   const groups = [];
   for (let i = 0; i < ordinary.length; i += BATCH) groups.push(ordinary.slice(i, i + BATCH));
@@ -104,6 +107,8 @@ async function main() {
     });
     await Promise.all(suspects.map(([show, kind]) => webCheck(show, kind)));
   });
+
+  await readSiblings(rest);
 
   const moves = checked.filter((c) => c.fields);
   for (const { show, fields, typeCheck } of moves) console.log(`  ${show.id}: ${typeCheck.result} -> ${JSON.stringify(fields)} (${typeCheck.source || 'no address given'})`);
