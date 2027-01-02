@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10533-d",
   "planId": "5bebd79d-d8e9-478b-9dcf-81a3c33bba77",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-02T04:32:44.432Z",
   "afterPlan": "bro-10533-c",
   "submitter": {
@@ -29,5 +29,19 @@
         "args": "--from=burn-this-2019/washpost--peter-marks.json --to-show=gary-a-sequel-to-titus-andronicus-2019 --method=markers --expect-start=To_dispense_first_with --expect-end=flat_notes_is_another --own-start=That_Adam_Driver_rises --own-end=every_time_he_entered"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-02T06:48:15.145Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran copy-multishow-section.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
