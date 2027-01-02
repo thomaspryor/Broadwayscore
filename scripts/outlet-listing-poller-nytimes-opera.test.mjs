@@ -89,6 +89,9 @@ test('the Music feed is free only, and its albums and news are dropped by the re
 test('the house can be written "the Met’s"; a Met Museum concert and the word "here" name no opera house', () => {
   const at = (headline, shows = SHOWS) => showsForItem(shows, musicItem(headline, 'https://www.nytimes.com/2026/11/17/arts/music/x-review.html')).map((s) => s.id);
   assert.ok(at('Review: The Met’s New ‘Tosca’').includes('tosca-off-broadway-2026'));
+  const slugOnly = { ...musicItem('Review: A Bold New Staging', 'https://www.nytimes.com/2026/11/17/arts/music/review-metropolitan-operas-new-tosca.html') };
+  assert.ok(showsForItem(SHOWS, slugOnly).length > 0, 'possessive slug');
+  assert.ok(showsForItem(SHOWS, { ...musicItem('Review: A Bold Tosca', 'https://www.nytimes.com/2026/11/17/arts/music/tosca.html'), description: 'The Met Opera’s new staging.' }).length > 0, 'standfirst');
   assert.deepEqual(at('Review: ‘Tosca’ Treasures at the Met Museum'), []);
   assert.deepEqual(at('Review: ‘Tosca’ Comes Here at Last', [show('tosca-here', 'Tosca', 'opera', 'HERE', '2026-11-14')]), []);
 });
