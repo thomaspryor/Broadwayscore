@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2027-01-01"
+    "lastUpdated": "2027-01-02"
   },
   "collections": {
     "best-of-2026": {
@@ -1801,7 +1801,7 @@
             },
             {
               "title": "Balloon Girl",
-              "showId": null
+              "showId": "balloon-girl-sherman-regional-2026"
             },
             {
               "title": "The Guilty",
@@ -2567,6 +2567,45 @@
             {
               "title": "Who's Afraid of Virginia Woolf?",
               "showId": "whos-afraid-of-virginia-woolf-west-end-2026"
+            }
+          ]
+        },
+        {
+          "id": "nn-dr-emily-garside",
+          "outlet": "Nerdy Notes",
+          "outletShort": "NN",
+          "critic": "Dr Emily Garside",
+          "url": "https://thenerdynotebook.substack.com/p/2026-round-up",
+          "publishedDate": "2026-12-31",
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "original",
+          "addedAt": "2027-01-02",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "As You Like It (RSC)",
+              "showId": null
+            },
+            {
+              "title": "The Last Five Years",
+              "showId": "the-last-five-years-west-end-2026"
+            },
+            {
+              "title": "Rent",
+              "showId": "rent-west-end-2026"
+            },
+            {
+              "title": "The Jonathan Larson Project",
+              "showId": "the-jonathan-larson-project-off-west-end-2026"
+            },
+            {
+              "title": "Sweeney Todd",
+              "showId": "sweeney-todd-birmingham-rep-regional-2026"
+            },
+            {
+              "title": "Pride",
+              "showId": "pride-west-end-2026"
             }
           ]
         }
