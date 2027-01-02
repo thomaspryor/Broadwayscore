@@ -122,3 +122,42 @@ test('Three different theatres in the overlapping phrasing still flag', () => {
   assert.strictEqual(result.detected, true);
   assert.match(result.reason, /3 unique of 3/);
 });
+
+// BRO-10544: an Observer column on three shows ends with one listing line per show. It is one article.
+const LISTINGS = [
+  'Cabaret is at the Playhouse, London, until 1 October 2022 (new cast after 21 March)',
+  'Best of Enemies is at the Young Vic, London, until 22 January 2022',
+  'Trouble in Mind is at the Dorfman, National Theatre, London, until 29 January 2022',
+];
+
+test("A column's closing listings block is one boundary, however many shows it lists", () => {
+  for (const joiner of ['\n\n', ' ']) {
+    const result = detectConcatenatedArticles(`${FILL.repeat(4)}${LISTINGS.join(joiner)}\n\nThis is the archive of the paper.`, 'test-show');
+    // The separate "other shows named" rule may still speak on so short a filler text; this is about boundaries.
+    assert.doesNotMatch(String(result.reason), /article boundaries/);
+  }
+});
+
+test('Three glued reviews that each end with their own listing line still flag', () => {
+  const result = detectConcatenatedArticles(LISTINGS.map((l) => `${FILL.repeat(4)}${l}\n\n`).join(''), 'test-show');
+  assert.strictEqual(result.detected, true);
+  assert.match(result.reason, /3 unique of 3/);
+});
+
+test('Three "playing at" teasers with no run dates still flag, even side by side', () => {
+  const text = `${FILL.repeat(4)}One is playing at the Almeida. Two is playing at the Barbican. Three is playing at the Garrick.`;
+  assert.strictEqual(detectConcatenatedArticles(text, 'test-show').detected, true);
+});
+
+test("A what's-on page that is all listings still flags, and so do listings in the middle of a text", () => {
+  const page = ['Almeida', 'Barbican', 'Garrick', 'Lyric'].map((v) => `A new show is at the ${v}, London, until 22 January 2022. A thrilling night out.`).join(' ');
+  for (const text of [`${FILL}${page}`, `${FILL.repeat(4)}${page}${FILL.repeat(4)}`]) {
+    const result = detectConcatenatedArticles(text, 'test-show');
+    assert.match(String(result.reason), /article boundaries/);
+  }
+});
+
+test('Prose that only looks like a run date is not a listing line', () => {
+  const text = `${FILL.repeat(4)}It is at the Almeida, to 20 People a night. It is at the Barbican, to 30 People. It is at the Garrick, to 40 People.`;
+  assert.strictEqual(detectConcatenatedArticles(text, 'test-show').detected, true);
+});

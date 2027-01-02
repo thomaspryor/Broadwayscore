@@ -1459,7 +1459,7 @@ function _isBreadcrumbClear(field, localData, committedData) {
 // needsReview can be about the critic: both stay restorable.)
 const ARTICLE_STATE_FIELDS = new Set([
   'tierReason', 'fetchDiscoveryAbandoned', 'fetchRetryAfter',
-  'contentMismatchReopenedFor', 'incompleteReason', 'incompleteDetail',
+  'contentMismatchReopenedFor', 'garbageRefusalReopenedFor', 'incompleteReason', 'incompleteDetail',
   'serpRetryAfter', 'serpRetryCount',
   'contentVerificationPromoted', 'stuckRescoreCleared', 'stuckRescoreClearedAt',
 ]);

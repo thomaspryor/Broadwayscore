@@ -140,7 +140,7 @@ const { isolateMultiShowSection, applySectionCritic, MULTI_SHOW_NOT_FOUND_REASON
 const { readPageBylineForShow } = require('./lib/page-byline-for-show');
 const { columnSectionAfterRoundupRejection } = require('./lib/column-section-extract');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
-const { assessTextQuality, qualityOptsFor, isGarbageContent, validateShowMentioned, extractByline, matchesCritic, computeContentFingerprint, classifyContentTier, verifyFullTextContent, extractHighConfidenceAuthor, URL_CONTENT_CHECK_VERSION } = require('./lib/content-quality');
+const { assessTextQuality, qualityOptsFor, isGarbageContent, validateShowMentioned, extractByline, matchesCritic, computeContentFingerprint, classifyContentTier, verifyFullTextContent, extractHighConfidenceAuthor, URL_CONTENT_CHECK_VERSION, TEXT_GARBAGE_RULES_VERSION } = require('./lib/content-quality');
 const { hasApprovedClear } = require('./lib/approved-fix-flag');
 const { chooseArticleBody, SHORT_JSONLD_MAX: JSONLD_TEASER_MAX } = require('./lib/jsonld-body-choice');
 const { resolveOutletFromUrl, getOutletDisplayName, generateReviewFilename, normalizeOutlet } = require('./lib/review-normalization');
@@ -708,7 +708,11 @@ function logMentionWaiver(sanity, result) {
 // Domain alias matching — imported from shared lib (scraper.js)
 const { domainMatchesExpected, isHomePageLanding, checkScrapingBeeCredits, getScraperStats, fetchWithScrapingdog, isTollbitGate, isChallengeOrGarbage } = require('./lib/scraper');
 const { isSoft404Body } = require('./lib/soft-404-body');
-const { shouldCountFailure, isPermanentlyFailed, shouldReopenStaleContentMismatch, classifyFetchFailure, routeCapFromBrowserbaseError, applyRouteCapDeferralLimit, isRouteCapCooldownActive, effectiveFailureReason, isOwnCodeException } = require('./lib/failed-fetch-policy');
+const { shouldCountFailure, isPermanentlyFailed, staleRefusalReopenStamp, refusalCheckVersion, projectLedgerEntry, updatesForUnjudgedReopen, classifyFetchFailure, routeCapFromBrowserbaseError, applyRouteCapDeferralLimit, isRouteCapCooldownActive, isOwnCodeException } = require('./lib/failed-fetch-policy');
+/** Which version of each text rule judges pages now: a refusal under an older one gets one fresh fetch. */
+const REFUSAL_RULE_VERSIONS = { mismatch: URL_CONTENT_CHECK_VERSION, garbage: TEXT_GARBAGE_RULES_VERSION };
+/** A refusal of an address the review no longer carries says nothing about the current one (BRO-3319). */
+const reopenStampFor = (entry, data) => (isFetchLedgerEntryForOtherUrl(entry, data) ? null : staleRefusalReopenStamp(entry, data, REFUSAL_RULE_VERSIONS));
 const { consultBrightData } = require('./lib/brightdata-caps');
 const { recordBdCall } = require('./lib/bd-telemetry');
 const { recordSbCall, sbBilledCredits, withSpendShow } = require('./lib/provider-telemetry');
@@ -6653,7 +6657,7 @@ function findReviewsToProcess() {
   // sorting (below), so candidates dropped by later filters or the maxReviews
   // slice never use a slot. Stored-text re-verifies need no fetch: uncapped.
   const DRAIN_NETWORK_PER_RUN = 15;
-  const MISMATCH_REOPEN_PER_RUN = 20;
+  const REFUSAL_REOPEN_PER_RUN = 20;
   const failedPath = path.join(CONFIG.reviewTextsDir, 'failed-fetches.json');
   if (fs.existsSync(failedPath)) {
     try {
@@ -6676,7 +6680,7 @@ function findReviewsToProcess() {
       }
       for (const f of failed) {
         const id = f.reviewId || `${f.showId}/${f.file}`;
-        const entry = { failureReason: effectiveFailureReason(f), failureCount: f.failureCount || 1, url: f.url || null, lastFailedAt: f.lastFailedAt || null, lastCappedAt: f.lastCappedAt || null };
+        const entry = projectLedgerEntry(f);
         failedFetchesByReviewId.set(id, entry);
         // budget_capped entries are excluded here as well as at write time:
         // belt-and-braces, so a ledger written before this fix still can't
@@ -6893,7 +6897,7 @@ function findReviewsToProcess() {
           const refetchRequested = CONFIG.reviewFilter.size > 0 || isShowFilterActive(CONFIG.showFilterSet, CONFIG.showFilter)
             || CONFIG.domainFilter.length > 0 || !!CONFIG.contentTierFilter || paywallRecheck || needsUrlDiscovery || urlCorrectedRefetch
             || !!data._datelessDateRetry || !!data._wrongShowRetrying || hasGarbageText || storedTextNeedsConsentRefetch(data)
-            || shouldReopenStaleContentMismatch(failedFetchesByReviewId.get(reviewId), data, URL_CONTENT_CHECK_VERSION);
+            || !!reopenStampFor(failedFetchesByReviewId.get(reviewId), data);
           if (isRecentRefetchOnHold(data, showsById.get(showId), { requested: refetchRequested })) {
             recentRefetchHeld++; // counted, not logExclusion'd: nothing is excluded, and a new reason would page the digest
             continue;
@@ -6911,18 +6915,18 @@ function findReviewsToProcess() {
         // corrected URL is a strong signal the next fetch will succeed, and
         // the OLD url's failure history says nothing about the NEW one.
         const fetchFailureEntry = failedFetchesByReviewId.get(reviewId);
-        // A content mismatch judged by an older version of the content check
-        // gets one fresh fetch under the current rule (BRO-4185 H).
+        // A content mismatch or garbage refusal judged by an older version of
+        // its rule gets one fresh fetch under the current one (BRO-4185 H, BRO-10544).
         // Capped per run; the once-per-version stamp is written when the
         // review is actually processed (processReview), so a reopen that
         // falls past this run's review limit keeps its attempt.
-        const reopenStaleMismatch = shouldReopenStaleContentMismatch(fetchFailureEntry, data, URL_CONTENT_CHECK_VERSION);
+        const reopenStamp = reopenStampFor(fetchFailureEntry, data);
         // A stored-text re-verify fetches nothing, so the fetch-retry
         // lifecycle (abandonment/cooldown) does not apply to it.
         const storedTextOnly = data._consentLayerRetry === true && !!salvageConsentPrefixedStoredText(data);
         // The ledger entry may describe a URL the review no longer carries (BRO-3319).
         const ledgerForOtherUrl = isFetchLedgerEntryForOtherUrl(fetchFailureEntry, data);
-        if (fetchFailureEntry && !bypassesFetchFailureGate(data) && !reopenStaleMismatch && !storedTextOnly && !ledgerForOtherUrl) {
+        if (fetchFailureEntry && !bypassesFetchFailureGate(data) && !reopenStamp && !storedTextOnly && !ledgerForOtherUrl) {
           let fetchGate = shouldRetryFetch(showsById.get(showId) || null, data, fetchFailureEntry);
           // A route capped today is capped until the UTC reset (BRO-5222).
           if (fetchGate.shouldRetry && isRouteCapCooldownActive(fetchFailureEntry)) {
@@ -7073,7 +7077,7 @@ function findReviewsToProcess() {
           // success, cooldown stamp on failure) only ran for the SERP path.
           _wrongShowRetrying: data._wrongShowRetrying === true,
           _consentLayerRetry: data._consentLayerRetry === true,
-          _mismatchReopen: reopenStaleMismatch,
+          _reopenStamp: reopenStamp,
           _networkDrain: data._networkDrain === true,
           _storedSalvage: data._consentLayerRetry === true && !!salvageConsentPrefixedStoredText(data),
           _paywallRecheck: data._paywallRecheck === true,
@@ -7163,10 +7167,10 @@ function findReviewsToProcess() {
     let drain = 0, reopen = 0, dropped = 0;
     const kept = reviews.filter(r => {
       if (r._networkDrain && ++drain > DRAIN_NETWORK_PER_RUN) { dropped++; return false; }
-      if (r._mismatchReopen && ++reopen > MISMATCH_REOPEN_PER_RUN) { dropped++; return false; }
+      if (r._reopenStamp && ++reopen > REFUSAL_REOPEN_PER_RUN) { dropped++; return false; }
       return true;
     });
-    if (dropped) console.log(`  Deferred ${dropped} network retries past this run's caps (drain ${DRAIN_NETWORK_PER_RUN}, reopen ${MISMATCH_REOPEN_PER_RUN})`);
+    if (dropped) console.log(`  Deferred ${dropped} network retries past this run's caps (drain ${DRAIN_NETWORK_PER_RUN}, reopen ${REFUSAL_REOPEN_PER_RUN})`);
     reviews.length = 0;
     reviews.push(...kept);
   }
@@ -7407,7 +7411,7 @@ function recordFailedFetch(review, reason, details = {}) {
     critic: review.critic,
     url: review.url,
     failureReason: reason,
-    ...(reason === 'url_content_mismatch' ? { checkVersion: URL_CONTENT_CHECK_VERSION } : {}),
+    ...refusalCheckVersion(reason, REFUSAL_RULE_VERSIONS),
     failureCount: counts ? prevCount + 1 : prevCount,
     lastFailedAt: new Date().toISOString(),
     firstFailedAt: existing?.firstFailedAt || new Date().toISOString(),
@@ -7456,6 +7460,7 @@ function recordFailedFetch(review, reason, details = {}) {
       // Non-fatal — worst case, no cooldown/abandonment is stamped this run
     }
   }
+  Object.assign(fetchAttemptUpdates, updatesForUnjudgedReopen(review, reason));
   try {
     if (reviewData) {
       const reasonResult = classifyIncompleteReason(reviewData, entry);
@@ -7816,12 +7821,12 @@ async function processReviewInner(review) {
     }
   }
 
-  // Stale-mismatch reopen (BRO-4185 H): stamp the once-per-version attempt now
+  // Stale-refusal reopen (BRO-4185 H, BRO-10544): stamp the once-per-version attempt now
   // that this review is really being fetched.
-  if (review._mismatchReopen && review.filePath) {
+  if (review._reopenStamp && review.filePath) {
     try {
       const d = readReviewForUpdate(review.filePath);
-      d.contentMismatchReopenedFor = URL_CONTENT_CHECK_VERSION;
+      Object.assign(d, review._reopenStamp);
       persistReviewSnapshot({ filePath: review.filePath, data: d, trailingNewline: true });
     } catch (e) {}
   }

@@ -406,7 +406,7 @@ test('BRO-10200: the collector wires every reason to fetch on purpose into the h
   const src = (await import('node:fs')).readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
   const requested = /const refetchRequested = ([\s\S]*?);\n/.exec(src)?.[1] || '';
   for (const r of ['reviewFilter', 'showFilter', 'domainFilter', 'contentTierFilter', 'paywallRecheck', 'needsUrlDiscovery',
-    'urlCorrectedRefetch', '_datelessDateRetry', '_wrongShowRetrying', 'hasGarbageText', 'storedTextNeedsConsentRefetch', 'shouldReopenStaleContentMismatch']) {
+    'urlCorrectedRefetch', '_datelessDateRetry', '_wrongShowRetrying', 'hasGarbageText', 'storedTextNeedsConsentRefetch', 'reopenStampFor']) {
     assert.ok(requested.includes(r), r);
   }
   assert.match(src, /if \(isRecentRefetchOnHold\(data, showsById\.get\(showId\), \{ requested: refetchRequested \}\)\) \{\s*recentRefetchHeld\+\+;[^\n]*\n\s*continue;/);

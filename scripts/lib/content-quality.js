@@ -1375,6 +1375,31 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
   return { detected: false, showsFound: foundShows, reason: null };
 }
 
+/** What follows the venue in a listing line: "…, London, until 22 January 2022". No sentence end before "until". */
+const LISTING_MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const LISTING_TAIL_RE = new RegExp(`^[^.!?\\n]{0,60}\\b(?:until|to|through)\\s+(?:\\d{1,2}(?:st|nd|rd|th)?\\s+${LISTING_MONTH}|${LISTING_MONTH}\\s+\\d{1,2})\\b`);
+/** Listing lines this close together (characters) are one block. Glued articles have a whole review between theirs. */
+const LISTINGS_BLOCK_GAP = 200;
+/** A closing block has a review before it and next to nothing after it. A page that is all listings has neither. */
+const MIN_CHARS_BEFORE_LISTINGS = 1500;
+const MAX_CHARS_AFTER_LISTINGS = 800;
+
+/**
+ * A critic's column on several shows ends with one line per show ("Best of Enemies is at the Young Vic, London, until
+ * 22 January 2022"). Those lines are one article's listings block, so the block counts as one boundary (BRO-10544: every
+ * three-show Observer column was refused as glued articles). Only the block that closes the text is joined.
+ * @param {string} text
+ * @param {{index:number, match:string}[]} matches - sorted by index, not overlapping
+ */
+function collapseClosingListings(text, matches) {
+  const endOf = (m) => m.index + m.match.length;
+  const isListing = (m) => LISTING_TAIL_RE.test(text.slice(endOf(m), endOf(m) + 120));
+  let first = matches.length - 1;
+  if (first < 1 || !isListing(matches[first]) || text.length - endOf(matches[first]) > MAX_CHARS_AFTER_LISTINGS) return matches;
+  while (first > 0 && isListing(matches[first - 1]) && matches[first].index - endOf(matches[first - 1]) <= LISTINGS_BLOCK_GAP) first--;
+  return matches[first].index < MIN_CHARS_BEFORE_LISTINGS ? matches : matches.slice(0, first + 1);
+}
+
 /**
  * Detect if text has multiple articles concatenated together
  * This happens when scrapers include "related articles" or "more reviews" sections
@@ -1416,6 +1441,7 @@ function detectConcatenatedArticles(text, expectedShowId) {
     coveredTo = Math.max(coveredTo, m.index + m.match.length);
     return !overlaps;
   });
+  boundaryMatches = collapseClosingListings(text, boundaryMatches);
   const uniqueMatchStrings = new Set(
     boundaryMatches.map(m => m.match.toLowerCase().replace(/\s+/g, ' ').trim())
   );
@@ -4418,8 +4444,13 @@ function extractHighConfidenceAuthor(html) {
 // ledger entries were never re-examined (BRO-4185 H).
 // 3 (BRO-7060): collect-review-texts.js now decides through
 // url-content-mismatch.js, which waives dedicated review headlines. Reopens
-// are capped at MISMATCH_REOPEN_PER_RUN (20) per collector run.
+// are capped at REFUSAL_REOPEN_PER_RUN (20) per collector run.
 const URL_CONTENT_CHECK_VERSION = 3;
+
+// Bump when assessTextQuality stops refusing long pages it used to refuse. A garbage_content refusal recorded under an
+// older version gets one fresh fetch (failed-fetch-policy.js shouldReopenStaleGarbageRefusal).
+// 2 (BRO-9452, BRO-10544): one "now playing at the X Theatre" line, or a column's closing listings, is one boundary.
+const TEXT_GARBAGE_RULES_VERSION = 2;
 
 function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
   const minLong = opts.minMentionsLong != null ? opts.minMentionsLong : 3;
@@ -4782,6 +4813,7 @@ module.exports = { detectScriptResidue, isExcludedName, outletBylineOverride, wi
   LISTING_PAGE_TEXT_PATTERNS,
   detectListingPageText,
   URL_CONTENT_CHECK_VERSION,
+  TEXT_GARBAGE_RULES_VERSION,
   stripVenueListingsTrailer,
   stripVenueListingsTrailerUncached,
   stripMemoStats,

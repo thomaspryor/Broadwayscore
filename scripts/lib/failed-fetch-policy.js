@@ -239,7 +239,87 @@ function shouldReopenStaleContentMismatch(entry, data, currentVersion) {
   return true;
 }
 
+/**
+ * What the collector keeps of a ledger row for its per-file gate. textLength and checkVersion are what the reopens
+ * below decide on: without them every reopen is silently off.
+ * @param {object} row - failed-fetches.json entry
+ */
+function projectLedgerEntry(row) {
+  return {
+    failureReason: effectiveFailureReason(row),
+    failureCount: row.failureCount || 1,
+    url: row.url || null,
+    lastFailedAt: row.lastFailedAt || null,
+    lastCappedAt: row.lastCappedAt || null,
+    ...(row.textLength ? { textLength: row.textLength } : {}),
+    ...(row.checkVersion ? { checkVersion: row.checkVersion } : {}),
+  };
+}
+
+/** A refused page shorter than this was a stub or a wall, not a review a stricter old rule could have thrown away. */
+const MIN_REFUSED_ARTICLE_CHARS = 1500;
+
+/**
+ * One fresh fetch for a long page an older version of the text rules refused as garbage (BRO-10544). The rule fix of
+ * BRO-9452 came after the collector had given up on 57 open, complete reviews, and nothing looked at them again.
+ * Same limits as the mismatch reopen above: no usable text, no exclusion flag, once per version.
+ *
+ * @param {object|null} entry - failed-fetches.json entry
+ * @param {object} data - review-text JSON
+ * @param {number} currentVersion - TEXT_GARBAGE_RULES_VERSION
+ */
+function shouldReopenStaleGarbageRefusal(entry, data, currentVersion) {
+  if (!entry || !data || entry.failureReason !== 'garbage_content') return false;
+  if (!(entry.textLength >= MIN_REFUSED_ARTICLE_CHARS)) return false;
+  if ((entry.checkVersion || 1) >= currentVersion) return false;
+  if (data.garbageRefusalReopenedFor === currentVersion) return false;
+  if (typeof data.fullText === 'string' && data.fullText.length >= MIN_REFUSED_ARTICLE_CHARS) return false;
+  if (data.wrongProduction || data.wrongShow || data.isNonReview || data.isRoundupArticle || data.duplicateOf || data.showNotMentioned) return false;
+  return !!data.url;
+}
+
+/**
+ * Was this review given up on by a rule that has changed since? Returns the once-per-version stamp to write when it
+ * is fetched again, or null.
+ * @param {object|null} entry
+ * @param {object} data
+ * @param {{mismatch: number, garbage: number}} versions
+ * @returns {Record<string, number>|null}
+ */
+function staleRefusalReopenStamp(entry, data, versions) {
+  if (shouldReopenStaleContentMismatch(entry, data, versions.mismatch)) return { contentMismatchReopenedFor: versions.mismatch };
+  if (shouldReopenStaleGarbageRefusal(entry, data, versions.garbage)) return { garbageRefusalReopenedFor: versions.garbage };
+  return null;
+}
+
+/**
+ * A reopened fetch that a budget cap, a capped route or our own exception stopped never reached the new rule, but its
+ * one stamp is spent and the old abandonment would end it. Lift the abandonment: the ordinary limits for these reasons
+ * take over (false, not null: the rebase guard puts a blank back).
+ * @param {{_reopenStamp?: object|null}} review - queued review
+ * @param {string} reason
+ */
+function updatesForUnjudgedReopen(review, reason) {
+  return review && review._reopenStamp && isNonEvidenceFailure(reason) ? { fetchDiscoveryAbandoned: false } : {};
+}
+
+/**
+ * The rule version a refusal is recorded under, so a later version can reopen it.
+ * @param {string} reason
+ * @param {{mismatch: number, garbage: number}} versions
+ */
+function refusalCheckVersion(reason, versions) {
+  if (reason === 'url_content_mismatch') return { checkVersion: versions.mismatch };
+  if (reason === 'garbage_content') return { checkVersion: versions.garbage };
+  return {};
+}
+
 module.exports = {
+  shouldReopenStaleGarbageRefusal,
+  staleRefusalReopenStamp,
+  refusalCheckVersion,
+  projectLedgerEntry,
+  updatesForUnjudgedReopen,
   SOFT_404_REASON,
   ROUTE_CAPPED_REASON,
   MAX_ROUTE_CAPPED_DEFERRALS,

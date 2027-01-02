@@ -108,6 +108,69 @@ test('shouldReopenStaleContentMismatch: old-version mismatch on a textless unfla
   assert.equal(shouldReopenStaleContentMismatch({ failureReason: 'url_dead' }, data, 2), false);
 });
 
+// BRO-10544: 57 complete reviews stayed abandoned after the rule that refused them was fixed.
+const { shouldReopenStaleGarbageRefusal, staleRefusalReopenStamp, refusalCheckVersion, projectLedgerEntry } = require('./failed-fetch-policy');
+test('a long page refused as garbage by an older rule is fetched once more, abandoned or not', () => {
+  const row = {
+    reviewId: 's/liamodell--liam-odell.json', failureReason: 'garbage_content', failureCount: 1, textLength: 4531,
+    garbageReason: 'Multiple article boundaries detected (3 unique of 3 total)',
+  };
+  const entry = projectLedgerEntry(row); // what the collector's per-file gate sees
+  const data = { url: 'https://example.com/review', fullText: null, fetchDiscoveryAbandoned: true };
+  assert.equal(shouldReopenStaleGarbageRefusal(entry, data, 2), true);
+  assert.equal(shouldReopenStaleGarbageRefusal(projectLedgerEntry({ ...row, checkVersion: 2 }), data, 2), false, 'refused by the current rule');
+  assert.equal(shouldReopenStaleGarbageRefusal(entry, { ...data, garbageRefusalReopenedFor: 2 }, 2), false, 'once per version');
+  assert.equal(shouldReopenStaleGarbageRefusal({ ...entry, textLength: 400 }, data, 2), false, 'a stub or wall');
+  assert.equal(shouldReopenStaleGarbageRefusal({ ...entry, textLength: undefined }, data, 2), false);
+  assert.equal(shouldReopenStaleGarbageRefusal(entry, { ...data, fullText: 'x'.repeat(2000) }, 2), false, 'has text');
+  for (const flag of ['wrongProduction', 'wrongShow', 'isNonReview', 'isRoundupArticle', 'duplicateOf', 'showNotMentioned']) {
+    assert.equal(shouldReopenStaleGarbageRefusal(entry, { ...data, [flag]: true }, 2), false, flag);
+  }
+  assert.equal(shouldReopenStaleGarbageRefusal(entry, { ...data, url: null }, 2), false);
+  assert.equal(shouldReopenStaleGarbageRefusal(null, data, 2), false);
+});
+
+test('each refusal reopens under its own rule version, and a new refusal records the version that made it', () => {
+  const v = { mismatch: 3, garbage: 2 };
+  const data = { url: 'https://example.com/review' };
+  assert.deepEqual(staleRefusalReopenStamp({ failureReason: 'garbage_content', textLength: 3000 }, data, v), { garbageRefusalReopenedFor: 2 });
+  assert.deepEqual(staleRefusalReopenStamp({ failureReason: 'url_content_mismatch' }, data, v), { contentMismatchReopenedFor: 3 });
+  assert.equal(staleRefusalReopenStamp({ failureReason: 'url_dead_404' }, data, v), null);
+  for (const reason of ['garbage_content', 'url_content_mismatch']) {
+    const again = projectLedgerEntry({ failureReason: reason, textLength: 3000, ...refusalCheckVersion(reason, v) });
+    assert.equal(staleRefusalReopenStamp(again, data, v), null, reason);
+  }
+  assert.deepEqual(refusalCheckVersion('fetch_error', v), {});
+});
+
+test('a reopened fetch stopped by a spending cap is not lost: the abandonment is lifted and the gate lets it retry', () => {
+  const { shouldRetryFetch } = require('./review-guards.js');
+  const { updatesForUnjudgedReopen } = policy;
+  const show = { id: 's', status: 'closed', closingDate: '2019-01-01', openingDate: '2018-10-01' };
+  const data = { url: 'https://example.com/review', fetchDiscoveryAbandoned: true };
+  const review = { _reopenStamp: { garbageRefusalReopenedFor: 2 } };
+  for (const reason of ['budget_capped', 'route_not_attempted_cap', 'code_error']) {
+    const after = { ...data, ...review._reopenStamp, ...updatesForUnjudgedReopen(review, reason) };
+    assert.equal(shouldRetryFetch(show, after, projectLedgerEntry({ failureReason: reason, failureCount: 3 })).shouldRetry, true, reason);
+  }
+  assert.deepEqual(updatesForUnjudgedReopen(review, 'garbage_content'), {}, 'judged again: stays abandoned');
+  assert.deepEqual(updatesForUnjudgedReopen({}, 'budget_capped'), {}, 'not a reopen');
+});
+
+test('the collector wires the reopen: past the gate, capped, stamped when fetched', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(fetchFailureEntry && [^\n]*!reopenStamp[^\n]*\) \{\s*let fetchGate = shouldRetryFetch/);
+  assert.match(src, /_reopenStamp: reopenStamp,/);
+  assert.match(src, /reopenStampFor = \(entry, data\) => \(isFetchLedgerEntryForOtherUrl\(entry, data\) \? null : staleRefusalReopenStamp\(/);
+  assert.match(src, /Object\.assign\(d, review\._reopenStamp\);\s*persistReviewSnapshot/);
+  assert.match(src, /Object\.assign\(fetchAttemptUpdates, updatesForUnjudgedReopen\(review, reason\)\);/);
+});
+
+test('the collector builds its gate entry with projectLedgerEntry, so the reopen fields reach the gate', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  assert.match(src, /const entry = projectLedgerEntry\(f\);\s*failedFetchesByReviewId\.set\(id, entry\);/);
+});
+
 // BRO-5933: a JS exception in our own fetch code is not evidence about the URL.
 test('code_error: judged from the error object, never from the waterfall aggregate', () => {
   const crash = "Cannot read properties of undefined (reading 'length')";
