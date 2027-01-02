@@ -495,15 +495,16 @@ function extractLsaBody(html) {
 }
 
 /**
- * British Theatre (britishtheatre.com): the review is the <p> prose inside `<div id="article-body">`. The generic
+ * British Theatre (britishtheatre.com): the review is the <p> prose inside the element with id="article-body" (a <div>
+ * until late 2026, an <article> since the redesign: BRO-10544). The generic
  * pass also keeps the site headline block above it ("Multiple article boundaries" on White Christmas, BRO-6487),
- * so read only that div. Null when the div or enough prose is missing (callers fall back to the generic pass).
+ * and the related-review cards below it, so read only that element. Null when it or enough prose is missing (callers fall back to the generic pass).
  */
 function extractBritishTheatreBody(html) {
-  const open = /<div\b[^>]*\bid=(?:"article-body"|'article-body')[^>]*>/i.exec(html);
+  const open = /<([a-z]+)\b[^>]*\bid=(?:"article-body"|'article-body')[^>]*>/i.exec(html);
   if (!open) return null;
   let depth = 1;
-  const tagRe = /<(\/?)div\b[^>]*>/gi;
+  const tagRe = new RegExp(`<(/?)${open[1]}\\b[^>]*>`, 'gi');
   tagRe.lastIndex = open.index + open[0].length;
   let end = -1, m;
   while ((m = tagRe.exec(html))) {
@@ -2203,7 +2204,10 @@ function isExclusiveExtractorHost(urlOrHost) {
 // the copyright footer (BRO-10453). An embed page with no body found is a failed fetch there too, never those captions.
 // Unlike an exclusive host, a miss on any other page still leaves the generic text.
 function outletResultIsFinal(urlOrHost, html, outletBody) {
-  return /(?:^|\.)theamerican\.co\.uk$/.test(effectiveHost(urlOrHost)) && (!!outletBody || CALAMEO_PAGE_EMBED_RE.test(html || ''));
+  const host = effectiveHost(urlOrHost);
+  // British Theatre: the generic pass adds cards for other reviews, which read as extra prose and won (BRO-10544).
+  if (/(?:^|\.)britishtheatre\.com$/.test(host)) return !!outletBody;
+  return /(?:^|\.)theamerican\.co\.uk$/.test(host) && (!!outletBody || CALAMEO_PAGE_EMBED_RE.test(html || ''));
 }
 
 module.exports = { outletResultIsFinal, extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };

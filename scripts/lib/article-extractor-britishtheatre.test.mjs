@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { extractArticleText, extractBritishTheatreBody } = require('./article-extractor.js');
+const { extractArticleText, extractBritishTheatreBody, outletResultIsFinal } = require('./article-extractor.js');
 
 const P = [
   '"What kind of a musical is this??!" cries Little Sally. The good kind, and the evening never lets up for a second of it.',
@@ -35,4 +35,15 @@ test('single-quoted id and nested divs inside article-body are handled', () => {
   const html = `<html><body><div id='article-body'><div><div>${ps(P)}</div></div></div><p>Outside paragraph that should never be part of the body at all.</p></body></html>`;
   const t = extractBritishTheatreBody(html);
   assert.ok(t && t.includes('Little Sally') && !t.includes('Outside paragraph'));
+});
+
+test('the redesigned page (an <article> body, then cards for other reviews) keeps only the review, and it beats the generic pass (BRO-10544)', () => {
+  const card = (show, house) => `<article class="bt-article-card"><h3>REVIEW: ${show}</h3><p>Tim Hochstrasser reviews ${show}, which is now playing at the ${house} Theatre, London.</p></article>`;
+  const html = `<html><body><main><h1>REVIEW: Urinetown, Apollo Theatre</h1><article id="article-body"><p>14 March 2019</p>${ps(P)}</article>`
+    + `<section class="bt-post-related">${card('Hadestown', 'Lyric')}${card('Hamnet', 'Garrick')}${card('The Old Man and the Pool', 'Wyndham')}</section></main></body></html>`;
+  const t = extractBritishTheatreBody(html);
+  assert.equal(t, P.join('\n\n'));
+  assert.equal(outletResultIsFinal('https://www.britishtheatre.com/posts/review-urinetown', html, t), true);
+  assert.equal(outletResultIsFinal('https://www.britishtheatre.com/posts/review-urinetown', html, null), false, 'no body found: the generic pass still counts');
+  assert.equal(outletResultIsFinal('https://notbritishtheatre.com/x', html, t), false);
 });

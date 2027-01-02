@@ -4450,7 +4450,8 @@ const URL_CONTENT_CHECK_VERSION = 3;
 // Bump when assessTextQuality stops refusing long pages it used to refuse. A garbage_content refusal recorded under an
 // older version gets one fresh fetch (failed-fetch-policy.js shouldReopenStaleGarbageRefusal).
 // 2 (BRO-9452, BRO-10544): one "now playing at the X Theatre" line, or a column's closing listings, is one boundary.
-const TEXT_GARBAGE_RULES_VERSION = 2;
+// 3 (BRO-10544): British Theatre's redesigned pages are read without the cards for other reviews below the article.
+const TEXT_GARBAGE_RULES_VERSION = 3;
 
 function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
   const minLong = opts.minMentionsLong != null ? opts.minMentionsLong : 3;
