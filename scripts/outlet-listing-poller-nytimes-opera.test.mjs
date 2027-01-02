@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { EventEmitter } from 'node:events';
 const require = createRequire(import.meta.url);
 const https = require('https');
+const { useShowsFixture } = require('./lib/shows-json-fixture');
 const poller = require('./outlet-listing-poller.js');
 const { decideFiling } = require('./lib/outlet-item-filing');
 const { reconcileFeedItems } = require('./lib/outlet-feed-reconcile');
@@ -25,6 +26,7 @@ const SHOWS = [
   show('resurrection-off-broadway-2026', 'Resurrection', 'play', 'Lincoln Center', '2026-11-14'),
   show('carousel-off-broadway-2026', 'Carousel', 'musical', 'New York City Center', '2026-11-14'),
 ];
+process.on('exit', useShowsFixture(SHOWS));
 
 const file = (item) => decideFiling(item, {
   outletId: 'nytimes', outletCfg: cfg, feedPool: SHOWS, liveShows: SHOWS, allShows: SHOWS, now: NOW, log: () => {},
