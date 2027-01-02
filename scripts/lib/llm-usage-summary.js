@@ -8,7 +8,7 @@
 'use strict';
 
 const fs = require('fs');
-const { LEDGER_PATH, TRACKED_SESSION_LEDGER_PATH, sessionLedgerPath, normalizeLegacySessionRow } = require('./gemini-usage-ledger');
+const { LEDGER_PATH, TRACKED_SESSION_LEDGER_PATH, sessionLedgerPaths, isSessionRow, normalizeLegacySessionRow } = require('./gemini-usage-ledger');
 
 function readFile(p) {
   try {
@@ -26,9 +26,9 @@ function readRows(p) {
   const base = process.env.GEMINI_USAGE_LEDGER_PATH || LEDGER_PATH;
   // Committed session rows (BRO-8108) plus this machine's own, each file once. A row folded
   // into the tracked file at wrap-up stays in the Mac's home file too: count it once.
-  const home = sessionLedgerPath();
-  const isHome = home !== base && home !== TRACKED_SESSION_LEDGER_PATH;
-  return mergeLedgerRows({ base: readFile(base), tracked: base === TRACKED_SESSION_LEDGER_PATH ? [] : readFile(TRACKED_SESSION_LEDGER_PATH), home: isHome ? readFile(home) : [] });
+  // Project threads also see the copies other threads left in the shared folder (BRO-10487).
+  const home = sessionLedgerPaths().filter((f) => f !== base && f !== TRACKED_SESSION_LEDGER_PATH);
+  return mergeLedgerRows({ base: readFile(base), tracked: base === TRACKED_SESSION_LEDGER_PATH ? [] : readFile(TRACKED_SESSION_LEDGER_PATH), home: home.flatMap(readFile) });
 }
 
 /**
@@ -37,7 +37,9 @@ function readRows(p) {
  * then dedupe, so the pair counts once. Pure.
  */
 function mergeLedgerRows({ base = [], tracked = [], home = [] }) {
-  return mergeRowSets([base, tracked, home.map(normalizeLegacySessionRow)]);
+  // The home file and its shared copy hold the same lines, whatever their kind: one of each.
+  const once = [...new Map(home.map((r) => [JSON.stringify(r), r])).values()];
+  return mergeRowSets([base, tracked, once.map(normalizeLegacySessionRow)]);
 }
 
 /**
@@ -49,7 +51,7 @@ function mergeRowSets(lists) {
   const seen = new Set();
   const out = [];
   for (const rows of lists) for (const r of rows) {
-    if (r && r.kind === 'session') {
+    if (isSessionRow(r)) {
       const k = JSON.stringify(r);
       if (seen.has(k)) continue;
       seen.add(k);

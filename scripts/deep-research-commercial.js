@@ -2,7 +2,7 @@
 /**
  * deep-research-commercial.js
  *
- * Uses an OpenAI reasoning model with web search (default gpt-5.6-sol) to
+ * Uses an OpenAI reasoning model with web search (default gpt-6.2-sol) to
  * research Broadway show commercial/financial data. Outputs to
  * commercial-pending-review.json for auto-apply or human review.
  *
@@ -17,7 +17,7 @@
  *   --all-tbd            Research all TBD + uncovered open Broadway shows
  *   --max-shows=N        Max shows per run (default 10)
  *   --budget=N           Max spend in dollars (default 15)
- *   --model=MODEL        gpt-5.6-sol (default), or gpt-5.4-mini (cheaper; weaker in the BRO-9171 bake-off)
+ *   --model=MODEL        gpt-6.2-sol (default), gpt-5.6-sol, or gpt-5.4-mini (cheaper; weaker in the BRO-9171 bake-off)
  *   --gaps               open/upcoming shows missing capitalization or weekly cost (daily schedule)
  *   --dry-run            Preview without writing files
  *   --queue              Also consume data/commercial-research-queue.json
@@ -130,7 +130,9 @@ const MODEL_MAP = {
 // 2026-07-23, o4-mini 2026-10-23, o3 goes 2026-12-11 (see MODEL_SHUTDOWNS).
 // BRO-9171 bake-off (Dec 2026, 5 shows scored against source pages): gpt-5.6-sol found 24 verified new
 // facts with 0 errors at ~$1.2/show; the monthly cap (money-research-budget.js) bounds the spend.
-const DEFAULT_MODEL = 'gpt-5.6-sol';
+// BRO-10487 (2027-01-01, 11 shows): gpt-6.2-sol matched it on every capitalization and recoupment answer at
+// about a third of the cost, and with the weekly-cost search step below it found every weekly cost gpt-5.6-sol did.
+const DEFAULT_MODEL = 'gpt-6.2-sol';
 const MODEL_INPUT = flags['model'] || DEFAULT_MODEL;
 const MODEL = MODEL_MAP[MODEL_INPUT] || MODEL_INPUT;
 const IS_DEEP_RESEARCH = MODEL.includes('deep-research');
@@ -301,7 +303,7 @@ Try these in order. Move to the next source only if the previous didn't have wha
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
 4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice, a producer announcement, or the legal pages of the show's official website (terms of use, privacy or cookie notice, contest rules, the copyright line in the footer), search EDGAR full-text search (efts.sec.gov) and Form D listing sites such as equityfiling.com for that name and for the lead producers' and general manager's names (cite the sec.gov filing itself as the figure's source: a listing site only helps find it), and list that page in sources too (the filing only counts once a cited page names the company with the show). Code names are common: Celebrity Autobiography filed as "Can't Make This Stuff Up LLC", It's a Wonderful Life as "Million Dollar Hot Dog LLC", The Heart as "Mend The Living LLC"
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
-6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say.
+6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say. Then search site:reddit.com/r/Broadway "grosses analysis" "${title}" "weekly operating cost": those weekly posts print an estimated weekly operating cost for each show. Do not conclude that there is no weekly cost before you have run both searches. A figure a news outlet or a filing reports beats one of these estimates, even an older one; between two reported figures, give the most recent.
 7. ${producerPageStep(title)}
 
 ## Rules
@@ -564,7 +566,7 @@ async function main() {
   // cost log so it holds across the weekly, Friday and on-demand callers.
   const monthCostLog = readCostLog(COST_LOG_PATH);
   const monthStartSpend = monthToDateSpend(monthCostLog, new Date().toISOString());
-  if (monthlyRunsLeft(monthCostLog, new Date().toISOString()) === 0) {
+  if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), 0, MODEL) === 0) {
     console.log(`Monthly money-research cap reached ($${monthStartSpend.toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Exiting.`);
     process.exit(0);
   }
@@ -883,7 +885,7 @@ async function main() {
       console.log(`\nWeekly spend cap reached ($${weeklySpend.toFixed(2)}). Stopping.`);
       break;
     }
-    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost) === 0) {
+    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost, MODEL) === 0) {
       console.log(`\nMonthly money-research cap reached ($${(monthStartSpend + totalCost).toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Stopping.`);
       break;
     }

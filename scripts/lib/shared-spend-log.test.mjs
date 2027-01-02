@@ -14,6 +14,7 @@ const cases = [
   ['guard-audit', 'Spend guard audit (last 7 days): 1 defect(s).\n  example: DEFECT: 4 trip day(s); rerouted spend on trip days $853.42 · CAP DRIFT: ceiling 400\nWrote fake-snapshot', /defect/i],
   ['check-provider-spend', '[provider-spend] 2026-01-02: OVER BUDGET: example $853.42\n[provider-spend] 2026-01-02: LLM scoring $853.42 (2 run summaries); 3-day average $12 vs $1 line: OVER', /over budget/i],
   ['reconcile-llm-spend', '2026-01 example: ledger $853.42 vs receipt $12 (90% over-reported) GAP over 20%\n::warning title=LLM spend gap::2026-01 example', /::warning title=LLM spend gap::/],
+  ['reconcile-llm-spend', "2026-01 example: ledger $853.42, no receipt recorded\n::warning title=LLM receipt missing::2026-01 example: add $853", /::warning title=LLM receipt missing::/],
 ];
 const secret = /853|example|marker-only|9000cr|\$|::notice/;
 

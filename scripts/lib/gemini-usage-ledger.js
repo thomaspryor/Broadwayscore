@@ -88,11 +88,6 @@ const OPENAI_EXTRA_RATES = {
   'gpt-4o-mini': { input: 0.15, cached: 0.075, output: 0.60 },
   'gpt-4.1': { input: 2.00, cached: 0.50, output: 8.00 },
   'gpt-4.1-mini': { input: 0.40, cached: 0.10, output: 1.60 },
-  // BRO-7341 candidates. luna = post-2026-07-30 list price (secondary sources);
-  // sol matches research-cost.js (checked 2026-11-11, BRO-7524).
-  'gpt-6-luna': { input: 0.20, cached: 0.02, output: 1.20 },
-  'gpt-5.6-luna': { input: 0.20, cached: 0.02, output: 1.20 },
-  'gpt-5.6-sol': { input: 4.00, cached: 0.40, output: 20.00 },
   'text-embedding-3-small': { input: 0.02, cached: 0.02, output: 0 },
   'text-embedding-3-large': { input: 0.13, cached: 0.13, output: 0 },
 };
@@ -149,6 +144,7 @@ function extractOpenAIUsage(json) {
   const det = u.input_tokens_details || u.prompt_tokens_details || {};
   const out = { inputTokens: input, outputTokens: output };
   if (Number.isFinite(det.cached_tokens) && det.cached_tokens > 0) out.cachedInputTokens = Math.min(input, det.cached_tokens);
+  if (Number.isFinite(det.cache_write_tokens) && det.cache_write_tokens > 0) out.cacheWriteTokens = Math.min(input, det.cache_write_tokens);
   return out;
 }
 
@@ -193,7 +189,7 @@ function estimateCostUsd(model, inputTokens, outputTokens, opts = {}) {
   } else if (provider === 'openai') {
     const r = openaiRates(model);
     if (!r) return null;
-    usd = ((inputTokens - cached) * r.input + cached * r.cached + outputTokens * r.output) / 1e6;
+    usd = ((inputTokens - cached - write) * r.input + write * (r.write || r.input) + cached * r.cached + outputTokens * r.output) / 1e6;
     fee = searches * OPENAI_SEARCH_USD;
   } else {
     const hit = PRICES_PER_M.find(([re]) => re.test(String(model || '')));
@@ -314,11 +310,13 @@ function _ledgerPath() {
 function flush() {
   try {
     if (process.env.GEMINI_USAGE_DISABLED === '1' || _agg.size === 0) { _agg.clear(); return []; }
-    const rows = buildRows(_agg);
+    const inSession = isSessionRun();
+    const rows = buildRows(_agg, inSession ? { workflow: 'session' } : {});
     _agg.clear();
-    const p = _ledgerPath();
+    const p = inSession ? sessionLedgerPath() : _ledgerPath();
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.appendFileSync(p, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+    mirrorSessionLedger(p);
     return rows;
   } catch { return []; }
 }
@@ -365,7 +363,68 @@ function usageFromResponse(provider, json) {
 function sessionLedgerPath() {
   if (process.env.LLM_SESSION_LEDGER_PATH) return process.env.LLM_SESSION_LEDGER_PATH;
   if (process.env.GEMINI_USAGE_LEDGER_PATH || process.env.GITHUB_ACTIONS || isTestRun()) return _ledgerPath();
-  return path.join(os.homedir(), '.claude', 'state', 'llm-session-usage.jsonl');
+  return homeSessionLedger();
+}
+const homeSessionLedger = () => path.join(os.homedir(), '.claude', 'state', 'llm-session-usage.jsonl');
+
+/**
+ * BRO-10487: a script a Claude session runs by hand used to append to the tracked CI ledger in its
+ * checkout. Nobody commits that stray change, so the spend died with the container ($438 of
+ * December's OpenAI bill came from sessions; the ledger had almost none of it). Such a run now
+ * writes the session ledger, with workflow 'session'. kind stays 'api': kind 'session' feeds the
+ * in-session reviewer alarm (llmSessionDailyUsd).
+ */
+function isSessionRun(env = process.env) {
+  return env.CLAUDECODE === '1' && !env.GITHUB_ACTIONS && !env.GEMINI_USAGE_LEDGER_PATH && !isTestRun();
+}
+
+/** A row that belongs to the session ledger, whichever way it was metered. Pure. */
+function isSessionRow(r) { return !!r && (r.kind === 'session' || r.workflow === 'session'); }
+
+/**
+ * Project threads share a folder that outlives their containers. Only 287 of the 708+ December
+ * sessions that landed code folded their rows at wrap-up, so each one keeps a copy of its home
+ * ledger there and the next fold, by any session, picks them all up. null outside such threads.
+ */
+function sharedSessionDir(env = process.env) {
+  if (env.LLM_SESSION_SHARED_DIR) return env.LLM_SESSION_SHARED_DIR;
+  return env.CLAUDE_CODE_ENTRYPOINT === 'remote_projects' && !env.GITHUB_ACTIONS && !isTestRun() ? '/mnt/project-files/llm-usage' : null;
+}
+
+/**
+ * Copy the whole home ledger (local, append-only) over this container's shared copy. Whole-file
+ * copies, because parallel appends to one file on the network mount can drop rows. The name carries
+ * the home file's first row, so a fresh container for the same session never overwrites the old copy.
+ */
+function mirrorSessionLedger(p, { dir = sharedSessionDir(), session = process.env.CLAUDE_CODE_SESSION_ID } = {}) {
+  try {
+    if (!dir || path.resolve(p) !== path.resolve(homeSessionLedger())) return null;
+    let body = fs.readFileSync(p, 'utf8');
+    const first = crypto.createHash('sha1').update(body.split('\n', 1)[0]).digest('hex').slice(0, 8);
+    fs.mkdirSync(dir, { recursive: true });
+    const to = path.join(dir, `${String(session || 'unknown').replace(/[^\w-]/g, '')}-${first}.jsonl`);
+    // Renamed into place, so a reader never sees half a file. A parallel process may have added rows
+    // while this one wrote: whoever finishes last re-checks, so the last copy is complete.
+    for (let i = 0; i < 5; i++) {
+      const usageCopyTmp = `${to}.${process.pid}.tmp`;
+      fs.writeFileSync(usageCopyTmp, body);
+      fs.renameSync(usageCopyTmp, to);
+      const now = fs.readFileSync(p, 'utf8');
+      if (now === body) break;
+      body = now;
+    }
+    return to;
+  } catch { return null; } // record only
+}
+
+/** Every session ledger this machine can read: its own file, then other sessions' shared copies. */
+function sessionLedgerPaths() {
+  const own = sessionLedgerPath();
+  const out = [own];
+  // An isolated ledger (CI, tests, GEMINI_USAGE_LEDGER_PATH) never pulls in other sessions.
+  const dir = path.resolve(own) === path.resolve(homeSessionLedger()) || process.env.LLM_SESSION_LEDGER_PATH ? sharedSessionDir() : null;
+  if (dir) try { for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.jsonl')) out.push(path.join(dir, f)); } catch { /* none yet */ }
+  return out;
 }
 
 /**
@@ -389,21 +448,24 @@ function normalizeLegacySessionRow(r) {
  * here at wrap-up (record-claude-session-cost.js), into the tracked merge=union file the
  * session commits with its cost row. Copies only lines not already there. Returns rows added.
  */
-function foldSessionRows({ from = sessionLedgerPath(), to = TRACKED_SESSION_LEDGER_PATH } = {}) {
+function foldSessionRows({ from = sessionLedgerPaths(), to = TRACKED_SESSION_LEDGER_PATH } = {}) {
   // Never fold the main ledger (CI, or GEMINI_USAGE_LEDGER_PATH set): it is committed already.
-  if (path.resolve(from) === path.resolve(to) || path.resolve(from) === path.resolve(_ledgerPath())) return 0;
+  const sources = [].concat(from).filter((f) => path.resolve(f) !== path.resolve(to) && path.resolve(f) !== path.resolve(_ledgerPath()));
   // A missing file is "nothing to fold"; any other read error throws so the caller reports it.
   const lines = (p) => { try { return fs.readFileSync(p, 'utf8').split(/\r?\n/).filter((l) => l.trim()); } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };
   const have = new Set(lines(to));
   // Native session lines are copied verbatim; a legacy reviewer api row as its session form.
   const asSessionLine = (l) => {
     let r; try { r = JSON.parse(l); } catch { return null; }
-    if (r && r.kind === 'session') return l;
+    if (isSessionRow(r)) return l;
     const n = normalizeLegacySessionRow(r);
     return n !== r ? JSON.stringify(n) : null;
   };
   const add = [];
-  for (const raw of lines(from)) { const l = asSessionLine(raw); if (l === null || have.has(l)) continue; have.add(l); add.push(l); }
+    // One unreadable shared copy must not stop this session's own rows; the own file still throws.
+  const own = path.resolve(sessionLedgerPath());
+  const read = (f) => { try { return lines(f); } catch (e) { if (sources.length === 1 || path.resolve(f) === own) throw e; return []; } };
+  for (const raw of sources.flatMap(read)) { const l = asSessionLine(raw); if (l === null || have.has(l)) continue; have.add(l); add.push(l); }
   if (!add.length) return 0;
   fs.mkdirSync(path.dirname(to), { recursive: true });
   // A hand-edited or conflict-resolved file may lack its final newline: never glue two rows.
@@ -436,6 +498,7 @@ function logSessionCall({ provider, model, response, caller, now = new Date() })
       const p = sessionLedgerPath();
       fs.mkdirSync(path.dirname(p), { recursive: true });
       fs.appendFileSync(p, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+      mirrorSessionLedger(p);
     }
     return rows[0];
   } catch { return null; }
@@ -665,5 +728,10 @@ module.exports = {
   LEDGER_PATH,
   TRACKED_SESSION_LEDGER_PATH,
   foldSessionRows,
+  isSessionRun,
+  isSessionRow,
+  sharedSessionDir,
+  sessionLedgerPaths,
+  mirrorSessionLedger,
   normalizeLegacySessionRow,
 };

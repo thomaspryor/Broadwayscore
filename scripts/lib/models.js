@@ -121,8 +121,11 @@ module.exports = {
   // Show Takes loved/gripes/split lists (BRO-9266, scripts/generate-show-takes.js).
   // 2026-12-13 bake-offs (3 shows): gpt-5.5 at medium thinking wrote the sharpest lines but cost
   // ~$0.35 a list; gpt-5.4-mini at low thinking with trimmed input matched it on most lines at
-  // ~$0.02. Its own pin so a swap never moves other callers. Rollback = this line.
-  SHOW_TAKES_MODEL: 'gpt-5.4-mini',
+  // ~$0.02. Its own pin so a swap never moves other callers.
+  // 2027-01-01 (BRO-10487): 40 lists old vs new, two blind judges: gpt-6-luna with the tuned phrase
+  // rules won 22-16 and 21-16, with fewer errors, at $0.002 instead of $0.029 a list. Without the
+  // tuned rules it lost. Rollback = this line.
+  SHOW_TAKES_MODEL: 'gpt-6-luna',
   // Social score posts (BRO-6959): Claude writes from the fact pool, GPT-5.5 fact-checks it.
   // BRO-9885 (2026-12-27): moved to 5.6 after old-vs-new drafts on 3 shows came out level (2 of 3
   // clean each, same failure). Rollback = this line. Eval: scripts/evals/social-reddit-model-check.js.

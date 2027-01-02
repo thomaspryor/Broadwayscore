@@ -40,7 +40,7 @@ function pickAudienceReviews(bySource, max = AUDIENCE_MAX) {
   return out;
 }
 
-const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Sentence case: capitalize only the first word and names (people, songs, other shows). No leading "the", no trailing period. Plain words a regular person uses. Each phrase must make sense to someone who has not seen the show ("Cast acting like dogs", not "Dog staging"), and names ONE thing: never join two different points with "and" or "or" unless the reviews treat them as one. No vague catch-alls ("Seat issues", "Story", "Atmosphere"): say what was good or bad about it. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say.`;
+const PHRASE_RULES = `Phrase rules: 2 to 6 words. Concrete and specific: a performer by name, a song, the book, the score, the set, the length, the price of seats. Sentence case: capitalize only the first word and names (people, songs, other shows). No leading "the", no trailing period. Plain words a regular person uses. Each phrase must make sense to someone who has not seen the show ("Cast acting like dogs", not "Dog staging"), and names ONE thing: never join two different points with "and" or "or" unless the reviews treat them as one. No vague catch-alls ("Seat issues", "Story", "Atmosphere"): say what was good or bad about it. No praise adjectives (no "electrifying", "stunning", "amazing", "brilliant", "masterful", "tour de force"). No em dashes. Use only what the reviews say. The heading above the list already says whether people liked it, so name the thing itself and never report that it was liked: "Animal puppetry", not "Puppetry drew praise"; "Jamie Muscato's singing", not "Jamie Muscato sang well". Never use "praised", "reviewers", "performed well", "works well", "stood out" or "was loved" in a phrase. A gripe still says what was wrong.`;
 
 function buildPrompt({ kind, title, good, items, min }) {
   const s = slots(good);
@@ -55,6 +55,7 @@ List the points they raise most often. Return JSON only:
 - loved: up to ${s.loved + 2} points they praised, most common first. Each {"phrase": "...", "ids": ["${label}3", ...]}.
 - gripes: up to ${s.gripes + 2} points they complained about, most common first, same shape.${split}
 "ids" must list EVERY review that makes that point, and only those. A point needs at least ${min} different reviews; drop any point with fewer, however vivid. Return fewer points rather than thin ones.
+Look for complaints as carefully as for praise: a mostly positive review often contains one. Group the same complaint worded differently into one gripe.
 ${PHRASE_RULES}
 
 REVIEWS:
@@ -284,7 +285,7 @@ const audienceEligible = n => n >= AUDIENCE_MIN_REVIEWS;
  */
 const wellFormed = s => String(s).toWellFormed();
 
-/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. Not bumped for the gpt-6-luna wording (BRO-10487): stored lists are still good, so each moves over when its reviews change. */
 const RULES_VERSION = 5;
 
 /** A stored critic list names an outlet that no longer has a counted review (it was hidden as a wrong find, say). */

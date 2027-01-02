@@ -8,7 +8,7 @@ require('./llm-usage-install'); // spend meter before any client is built
 
 const GEMINI_MODEL = process.env.AUDIT_GEMINI_MODEL || require('./models').GEMINI_FLASH;
 const { AUDIT_OPENAI } = require('./models');
-const { perTokenUsd } = require('./research-cost');
+const { perTokenUsd, oneShotCacheOptions } = require('./research-cost');
 const OPENAI_MODEL = process.env.AUDIT_OPENAI_MODEL || AUDIT_OPENAI;
 // OpenAI rates come from research-cost.js RATES (one table, BRO-7339).
 const PRICE = {
@@ -57,7 +57,7 @@ async function askOpenAI(prompt, opts = {}) {
   if (opts.image) content.push({ type: 'input_image', image_url: `data:${opts.image.mime};base64,${opts.image.b64}` });
   const model = opts.model || OPENAI_MODEL;
   const price = opts.model ? perTokenUsd(opts.model) : PRICE.openai;
-  const body = { model, input: [{ role: 'user', content }], reasoning: { effort: 'low' } };
+  const body = { model, input: [{ role: 'user', content }], reasoning: { effort: 'low' }, ...(opts.search ? {} : oneShotCacheOptions(model)) };
   if (opts.search) body.tools = [{ type: 'web_search' }];
   for (let a = 0; a < 4; a++) {
     const res = await fetchT('https://api.openai.com/v1/responses', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: JSON.stringify(body) });

@@ -34,6 +34,7 @@ import { isMainModule } from './is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
 const { GPT56_SOL } = require('./models.js');
+const { oneShotCacheOptions } = require('./research-cost.js');
 
 // 2026-12-27 replay: steadiest of the models tried. gpt-5.4-mini passed a known miss; gpt-5.6-luna and gpt-5.5 refused good messages.
 export const REVIEW_MODEL = GPT56_SOL;
@@ -166,6 +167,7 @@ export async function callReviewer(prompt, { env = process.env, fetchImpl = glob
         max_completion_tokens: 5000,
         response_format: { type: 'json_object' },
         reasoning_effort: 'low',
+        ...oneShotCacheOptions(model), // no storage fee: about 18% cheaper, same answers (BRO-10487)
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });

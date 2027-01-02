@@ -22,6 +22,10 @@ async function summarize(kind, input, write) {
         add('::warning title=LLM spend gap::A ledger differs from the recorded receipts.');
         return;
       }
+      if (line.startsWith('::warning title=LLM receipt missing::')) {
+        add('::warning title=LLM receipt missing::A vendor total for last month is not recorded.');
+        return;
+      }
       if (/^\d{4}-\d\d: no receipts in /.test(line)) {
         add('Missing receipts for the month.'); invoices = true; return;
       }

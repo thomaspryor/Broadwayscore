@@ -7,6 +7,8 @@ const budget = require('../../scripts/money-research-budget.js');
 const codex = require('../../scripts/money-research-codex.js');
 const audit = require('../../scripts/audit-closing-date-claims.js');
 
+const rc = require('../../scripts/lib/research-cost.js');
+
 describe('monthly money-research cap', () => {
   const log = [
     { cost: 40, timestamp: '2026-12-02T00:00:00Z' },
@@ -19,10 +21,16 @@ describe('monthly money-research cap', () => {
     assert.equal(budget.monthToDateSpend(log, '2026-12-14T08:00:00Z'), 70);
     assert.equal(budget.monthToDateSpend(log, '2027-01-01T00:00:00Z'), 0);
   });
+  it('a dearer model needs more room left under the cap (BRO-10487)', () => {
+    assert.ok(rc.runEstimateUsd('gpt-5.6-sol') > 1 && rc.runEstimateUsd('gpt-6.2-sol') <= rc.API_RUN_ESTIMATE_USD);
+    const near = [{ cost: 74.2, timestamp: '2026-12-02T00:00:00Z' }];
+    assert.equal(budget.monthlyRunsLeft(near, '2026-12-14T08:00:00Z', 0, 'gpt-6.2-sol'), 1);
+    assert.equal(budget.monthlyRunsLeft(near, '2026-12-14T08:00:00Z', 0, 'gpt-5.6-sol'), 0);
+  });
   it('stops once a run would cross $75, including spend inside the current run', () => {
-    assert.equal(budget.monthlyRunsLeft(log, '2026-12-14T08:00:00Z'), 4); // $5 left, $1.2 a run
-    assert.equal(budget.monthlyRunsLeft(log, '2026-12-14T08:00:00Z', 4), 0);
-    assert.equal(budget.monthlyRunsLeft([], '2026-12-14T08:00:00Z'), 62);
+    assert.equal(budget.monthlyRunsLeft(log, '2026-12-14T08:00:00Z'), Math.floor(5 / rc.API_RUN_ESTIMATE_USD)); // $5 left
+    assert.equal(budget.monthlyRunsLeft(log, '2026-12-14T08:00:00Z', 4.5), 0);
+    assert.equal(budget.monthlyRunsLeft([], '2026-12-14T08:00:00Z'), Math.floor(75 / rc.API_RUN_ESTIMATE_USD));
   });
 });
 

@@ -9,7 +9,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { apiRunsAllowed, MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
+const { apiRunsAllowed, runEstimateUsd, MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 
 /** Dollars of cost-log rows whose timestamp falls in the same UTC calendar month as nowIso. */
 function monthToDateSpend(costLog, nowIso) {
@@ -25,8 +25,8 @@ function monthToDateSpend(costLog, nowIso) {
 }
 
 /** Runs still allowed this month: cost-log rows this month plus this run's spend so far. */
-function monthlyRunsLeft(costLog, nowIso, runSpend = 0) {
-  return apiRunsAllowed(monthToDateSpend(costLog, nowIso) + (Number(runSpend) || 0));
+function monthlyRunsLeft(costLog, nowIso, runSpend = 0, model = null) {
+  return apiRunsAllowed(monthToDateSpend(costLog, nowIso) + (Number(runSpend) || 0), model ? { perRun: runEstimateUsd(model) } : {});
 }
 
 // A missing log is a first run (no spend). An unreadable or malformed one throws: counting it as $0 would

@@ -29,6 +29,7 @@ const { createHash } = require('node:crypto');
 const T = require('./lib/show-takes');
 const store = require('./lib/audience-text-store');
 const { SHOW_TAKES_MODEL } = require('./lib/models');
+const { oneShotCacheOptions } = require('./lib/research-cost');
 const { hasHelpFlag } = require('./lib/cli-help');
 
 const ROOT = path.join(__dirname, '..');
@@ -269,7 +270,7 @@ async function callModel(model, prompt, effort = 'low', retry = false) {
 async function requestModel(key, model, prompt, effort, timeout) {
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, input: T.wellFormed(prompt), text: { format: { type: 'json_object' } }, reasoning: { effort } }),
+    body: JSON.stringify({ model, input: T.wellFormed(prompt), text: { format: { type: 'json_object' } }, reasoning: { effort }, ...oneShotCacheOptions(model) }),
     signal: AbortSignal.timeout(timeout),
   });
   const j = await r.json();
