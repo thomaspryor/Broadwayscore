@@ -1,29 +1,24 @@
 {
-  "generatedAt": "2027-01-02T08:25:13.215Z",
-  "showDataAt": "2027-01-02T07:17:49.512Z",
-  "subject": "BSC URGENT (day 199): 4 unresolved errors",
-  "bannerText": "4 errors, 12 warnings",
-  "consecutiveErrorDays": 199,
+  "generatedAt": "2027-01-02T09:56:25.624Z",
+  "showDataAt": "2027-01-02T09:31:15.979Z",
+  "subject": "BSC Daily: 3 internal issues, no visitor-facing errors (day 200)",
+  "bannerText": "3 errors, 10 warnings",
+  "consecutiveErrorDays": 200,
   "errors": [
     {
       "name": "Backlog forecast: Wayback archive lookups queue",
-      "message": "FAIL: 633 left, no net progress in the last day, over the 14-day limit (nightly row 0h old)",
+      "message": "FAIL: 633 left, no net progress in the last day, over the 14-day limit (nightly row 2h old)",
       "firstSeen": "2027-01-02T08:25:12.418Z"
     },
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3774 left, no net progress in the last day, over the 14-day limit (1103 recovered in 7 days, 2491 new ones arrived; 970 more are parked with nothing to try now; 233 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 0h old)",
+      "message": "FAIL: 3774 left, no net progress in the last day, over the 14-day limit (1103 recovered in 7 days, 2491 new ones arrived; 970 more are parked with nothing to try now; 233 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 2h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
       "name": "Push-retry deadman",
       "message": "65 push-retry failure(s) in the last 7d across Broadwayscore:main [Ingest Review URLs x42, Gather Review Data x7, Collect Review Texts x4, Collect WE/OB Review Texts x2, NYT Critics Picks Refresh x2, City Finder Daily x1, Rebuild Reviews Data x1, Test Suite x1, Rebuild Reviews (Fast) x1, Outlet Listing Poller (Opening Window) x1, Scrape New Aggregators x1, Audit WE Closing Dates x1, Weekly Secret Health Check x1]. Most recent reason: retries-exhausted(deadline). 420 committed file(s) discarded across 63 run(s). 14 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: T1/T2 silent review gaps",
-      "message": "1 discovered review(s) not reaching the composite score (0 T1). Oldest: cinderella-lyceum-sheffield-regional-2026 — british-theatre (unscored); 2 newer still in flight",
-      "firstSeen": "2027-01-02T08:25:12.418Z"
     }
   ],
   "warns": [
@@ -34,18 +29,13 @@
     },
     {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
-      "message": "42 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
+      "message": "53 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
       "firstSeen": "2027-01-02T03:37:45.824Z"
     },
     {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 5 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 970 current shows",
+      "message": "Unexplained: 4 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 1003 current shows. The automatic repair ran this morning and this is still listed.",
       "firstSeen": "2027-01-01T13:47:50.506Z"
-    },
-    {
-      "name": "Data: published scores outside the critic's rating",
-      "message": "14 published review score(s) contradict the critic's own rating or every model's verdict (17 more already queued for rescore), of 71891 checked",
-      "firstSeen": "2027-01-02T08:25:12.418Z"
     },
     {
       "name": "Workflow coverage: invalid files",
@@ -54,6 +44,21 @@
     }
   ],
   "cleared": {
+    "Cron: NYT Critics Picks": {
+      "at": "2027-01-02T09:56:25.329Z",
+      "firstSeen": "2027-01-02T08:25:12.418Z",
+      "status": "warn"
+    },
+    "Data: published scores outside the critic's rating": {
+      "at": "2027-01-02T09:56:25.329Z",
+      "firstSeen": "2027-01-02T08:25:12.418Z",
+      "status": "warn"
+    },
+    "Data: T1/T2 silent review gaps": {
+      "at": "2027-01-02T09:56:25.329Z",
+      "firstSeen": "2027-01-02T08:25:12.418Z",
+      "status": "error"
+    },
     "Data quality: slug-mismatch lifetime sweep": {
       "at": "2027-01-02T08:25:12.418Z",
       "firstSeen": "2027-01-02T03:29:10.256Z",
@@ -310,7 +315,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "days": {
@@ -373,8 +378,9 @@
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "listed"
-      }
+        "2027-01-02": "gone"
+      },
+      "absentSince": "2027-01-02T09:56:25.329Z"
     },
     "Sync: cast coverage": {
       "name": "Sync: cast coverage",
@@ -838,7 +844,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "reports": true,
@@ -920,7 +926,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "reports": true,
@@ -960,8 +966,9 @@
       "days": {
         "2026-12-31": "gone",
         "2027-01-01": "gone",
-        "2027-01-02": "held"
-      }
+        "2027-01-02": "gone"
+      },
+      "absentSince": "2027-01-02T09:56:25.329Z"
     },
     "Data: reviewed shows missing from shows.json": {
       "name": "Data: reviewed shows missing from shows.json",
@@ -2000,7 +2007,7 @@
         ],
         [
           "2027-01-02T08:25:12.418Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "returnedAt": "2027-01-02T08:25:12.418Z",
@@ -2532,7 +2539,7 @@
         ],
         [
           "2027-01-02T07:21:22.489Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "reports": true,
@@ -2922,7 +2929,7 @@
         ],
         [
           "2027-01-02T08:25:12.418Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "reports": true,
@@ -2938,7 +2945,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "days": {
@@ -3099,7 +3106,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2027-01-02T08:25:12.418Z"
+          "2027-01-02T09:56:25.329Z"
         ]
       ],
       "reports": true,
@@ -3345,34 +3352,16 @@
         ]
       ],
       "days": {
-        "2027-01-02": "minor"
-      }
+        "2027-01-02": "gone"
+      },
+      "reports": true,
+      "absentSince": "2027-01-02T09:56:25.329Z"
     }
   },
   "queued": [
     {
-      "conditionKey": "health-check:Data: duplicate-flag leaks (a wrong twin dropping a good review)",
-      "title": "BSC Daily: Data: duplicate-flag leaks (a wrong twin dropping a good review) — still happening after 3 days",
-      "description": "Filed BRO-10549: this has been happening for 3+ days without clearing.\n\nscripts/audit-duplicate-flag-inheritance.js failed: Found 1 live duplicate-of-inherited-flag leak(s) (floor: 0).\n\nnode scripts/cloud-run-script.js --review-texts scripts/audit-duplicate-flag-inheritance.js lists the files; see BRO-5501 for the cause and fix.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10549",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: duplicate-flag leaks (a wrong twin dropping a good review)"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-02T07:21:24.458Z"
-    },
-    {
       "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-02.",
+      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
       "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
       "severity": "info",
       "url": null,
@@ -3383,10 +3372,10 @@
       "tracked": null,
       "fields": [],
       "testId": null,
-      "queuedAt": "2027-01-02T07:57:19.018Z"
+      "queuedAt": "2027-01-02T08:50:28.443Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 149,
-  "totalCount": 170
+  "passedCount": 151,
+  "totalCount": 169
 }

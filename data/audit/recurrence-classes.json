@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T08:17:46.266Z",
+  "generatedAt": "2027-01-02T09:48:46.676Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1148,18 +1148,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 649,
+      "total": 644,
       "root-cause": 250,
-      "system": 300,
-      "instance": 99,
-      "share": 84.7
+      "system": 301,
+      "instance": 93,
+      "share": 85.6
     },
     "lastWeek": {
-      "total": 324,
+      "total": 331,
       "root-cause": 90,
-      "system": 150,
-      "instance": 84,
-      "share": 74.1
+      "system": 152,
+      "instance": 89,
+      "share": 73.1
     }
   },
   "recurringCount": 65,
@@ -4742,7 +4742,7 @@
     },
     {
       "key": "opening night miss",
-      "inWindow": 5,
+      "inWindow": 4,
       "reason": "one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)"
     },
     {
@@ -5091,6 +5091,10 @@
     }
   },
   "lastSeenByKey": {
+    "full rebuild push merge drops good reviews fast": "2027-01-02T09:09:18.110Z",
+    "forced refetch wipes page rating vote star new": "2027-01-02T09:02:00.879Z",
+    "check first scheduled codex runner firing after two": "2027-01-02T08:48:40.265Z",
+    "add london shows review round ups but page": "2027-01-02T08:41:01.705Z",
     "reader question got thank you only draft addressed": "2027-01-02T07:43:46.630Z",
     "best list entries link collection page show pages": "2027-01-02T07:40:45.590Z",
     "overall top same average shown one show others": "2027-01-02T07:40:45.018Z",
@@ -5263,7 +5267,7 @@
     "credit times round reviews filed under another item": "2026-12-31T01:49:17.573Z",
     "pairs one critic counted twice": "2026-12-31T00:03:21.030Z",
     "failing files run main only branch": "2026-12-30T23:59:23.721Z",
-    "regional opening dates": "2026-12-30T23:52:12.421Z",
+    "regional opening dates": "2027-01-02T08:25:12.418Z",
     "sign ups from fell more than half": "2026-12-30T23:43:09.304Z",
     "gib needed about free": "2026-12-30T23:06:20.696Z",
     "two scanned review files hold another critic which": "2026-12-30T22:56:43.685Z",
@@ -6707,6 +6711,7 @@
     "missed-at-first-pass:*:theqr": "2026-12-17T22:00:00.000Z",
     "missed-at-first-pass:off-broadway:aaron-in-nyc": "2026-12-19T03:00:00.000Z",
     "missed-at-first-pass:*:aaron-in-nyc": "2026-12-19T03:00:00.000Z",
+    "silent review gaps": "2027-01-02T08:25:12.418Z",
     "sync cast coverage": "2026-12-30T16:25:15.332Z",
     "slug mismatch lifetime sweep": "2027-01-02T03:37:45.824Z",
     "early publish dates awaiting page date recheck": "2026-12-07T11:37:05.360Z"
@@ -6934,8 +6939,8 @@
   "fixOutcomes": {
     "method": 2,
     "judged": 88,
-    "held": 51,
-    "cameBack": 37,
+    "held": 50,
+    "cameBack": 38,
     "cameBackEarly": 19,
     "untested": 0,
     "tooEarly": 105,
@@ -6965,6 +6970,7 @@
       "BRO-7575",
       "BRO-7574",
       "BRO-7504",
+      "BRO-7472",
       "BRO-7401",
       "BRO-7356",
       "BRO-7355",
@@ -6976,7 +6982,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-02T08:17:46.266Z"
+    "at": "2027-01-02T09:48:46.676Z"
   },
   "fixOutcomesHistory": [
     {
@@ -6990,8 +6996,8 @@
       "method": 2,
       "week": "2026-12-28",
       "judged": 88,
-      "held": 51,
-      "cameBack": 37
+      "held": 50,
+      "cameBack": 38
     }
   ]
 }

@@ -185,7 +185,7 @@
       "resolveReason": "card canceled, quiet 30 days"
     },
     "health-check:Sync: baseline drift": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Sync: baseline drift",
       "firstSeen": "2026-07-24T07:50:35.775Z",
@@ -197,7 +197,9 @@
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9829",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2027-01-02T09:56:25.415Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Quality: corpus drift": {
       "status": "resolved",
@@ -17289,13 +17291,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T08:25:12.568Z",
+      "lastSeen": "2027-01-02T09:56:25.500Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -35315,13 +35317,13 @@
       "firstSeen": "2026-11-01T09:17:31.009Z",
       "incidentOpenedAt": "2026-12-30T23:52:10.515Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-02T08:25:12.544Z",
+      "lastSeen": "2027-01-02T09:56:25.471Z",
       "lastNotifiedAt": "2026-12-30T23:52:10.515Z",
       "lastSurfacedAt": "2026-12-30T23:52:10.515Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-10365",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "coverage-holes:a-few-good-men-2026": {
       "status": "resolved",
@@ -43087,7 +43089,7 @@
       "resolveReason": "absent"
     },
     "star-band-drift:published-out-of-band": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Star-band drift: 14 published scores outside the critic's own rating",
       "firstSeen": "2026-11-12T10:00:07.652Z",
@@ -43099,7 +43101,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-10065",
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-7956"
+      "sweptTracker": "BRO-7956",
+      "resolvedAt": "2027-01-02T09:50:25.795Z",
+      "resolveReason": "no published score out of band"
     },
     "land:land/job/linear-BRO-7401-mwdddk9w": {
       "status": "resolved",
@@ -67830,7 +67834,7 @@
       "silentRefires": 20
     },
     "health-check:Quality: extractor vs hand-corrected ratings": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Quality: extractor vs hand-corrected ratings",
       "firstSeen": "2026-12-29T09:49:50.852Z",
@@ -67841,7 +67845,9 @@
       "lastSurfacedAt": "2026-12-29T09:49:50.852Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-02T09:56:25.415Z",
+      "resolveReason": "health-check row passing"
     },
     "land:land/bro-10207-west-end-stats-theaters": {
       "status": "resolved",
