@@ -188,7 +188,7 @@ test('stampRows parks in place: strategy and reselect dropped, others untouched'
 
 test('ship-check: a filtered or sharded plan parks nothing (partial gap lists)', () => {
   assert.equal(LI.planFilterReason({}), null);
-  for (const [k, v] of [['outlets', new Set(['x'])], ['show', 'a'], ['classes', new Set(['NO_URL'])], ['recentOnly', true], ['historicOnly', true], ['shard', { i: 0, n: 4 }]]) {
+  for (const [k, v] of [['outlets', new Set(['x'])], ['show', 'a'], ['reviews', new Set(['a/b.json'])], ['classes', new Set(['NO_URL'])], ['recentOnly', true], ['historicOnly', true], ['shard', { i: 0, n: 4 }]]) {
     assert.ok(LI.planFilterReason({ [k]: v }), k);
   }
 });
