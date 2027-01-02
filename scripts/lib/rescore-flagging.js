@@ -73,7 +73,8 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
 // BRO-10342: Stage footer rules widened (older copyright, awards advert); the selector calls
 // stripKnownTrailers without an outlet id, so selection is unchanged: repinned without a CHANGED_AT bump.
-const TEXT_SELECTOR_SOURCE_SHA256 = 'cd73fbd1160f66208ee5b8f8055c5ce3d391e93aa6bb847910fabb92fc08fbc8';
+// BRO-10380: Around the Town navigation strip is keyed on outlet id; the selector supplies none: repinned, no CHANGED_AT bump.
+const TEXT_SELECTOR_SOURCE_SHA256 = '9cdaaa13978ff916c59797417c944f112f142ee8d0cb9eca47de620bad4c3d37';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
