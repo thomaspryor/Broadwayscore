@@ -1674,7 +1674,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     if (!blindRetry || !rs.length) return rs;
     const named = rowsThatCouldAnswer(rs, {
       onDomain: (u) => { try { return domainMatchesExpected((domain || oldDomain).replace(/^www\./, ''), new URL(u).hostname.replace(/^www\./, '')); } catch { return false; } },
-      urlNamesShow: (u) => [showInfo.title, ...altTitles].some((t) => urlLooksLikeReview(u, t)),
+      // the link already on file is skipped by the loop below, so it is no answer
+      urlNamesShow: (u) => u !== String(review.url || '').toLowerCase() && [showInfo.title, ...altTitles].some((t) => urlLooksLikeReview(u, t)),
       isNonReview: (r) => !!nonReviewTerm({ title: (r.title || '').toLowerCase(), url: String(r.url || r.link).toLowerCase(), showTitle: showInfo.title }),
     });
     if (named.length < rs.length) log(`    ↺ Ignoring ${rs.length - named.length} result(s) that cannot be this show's review`);
