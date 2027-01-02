@@ -1,19 +1,19 @@
 {
-  "timestamp": "2027-01-02T08:17:19.383Z",
+  "timestamp": "2027-01-02T10:43:50.614Z",
   "hasIssues": true,
   "current": {
+    "date": "2027-01-02",
+    "totalReviews": 109820,
+    "unknownOutlets": 85,
+    "duplicates": 36,
+    "syncDelta": 35042
+  },
+  "previous": {
     "date": "2027-01-02",
     "totalReviews": 109484,
     "unknownOutlets": 85,
     "duplicates": 35,
     "syncDelta": 34917
-  },
-  "previous": {
-    "date": "2027-01-02",
-    "totalReviews": 109453,
-    "unknownOutlets": 85,
-    "duplicates": 36,
-    "syncDelta": 34961
   },
   "issues": [
     {
@@ -76,7 +76,7 @@
     {
       "type": "duplicates",
       "severity": "critical",
-      "message": "35 duplicate reviews detected",
+      "message": "36 duplicate reviews detected",
       "examples": [
         {
           "file": "data/review-texts/baghdaddy-west-end-2022/times-uk--unknown.json",
@@ -123,13 +123,13 @@
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (109484) and reviews.json (74567) are out of sync by 34917 reviews"
+      "message": "review-texts (109820) and reviews.json (74778) are out of sync by 35042 reviews"
     }
   ],
   "summary": {
-    "totalReviews": 109484,
+    "totalReviews": 109820,
     "unknownOutlets": 85,
-    "duplicates": 35,
-    "syncDelta": 34917
+    "duplicates": 36,
+    "syncDelta": 35042
   }
 }
