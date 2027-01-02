@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2027-01-01T19:39:06.252Z",
+    "lastUpdated": "2027-01-02T07:47:33.998Z",
     "version": "2.1.0",
     "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
   },
@@ -18248,6 +18248,15 @@
       "domain": "rmcmedia.co.uk",
       "region": "london",
       "displayNameReviewed": true
+    },
+    "axscom": {
+      "displayName": "Axscom",
+      "tier": 3,
+      "aliases": [
+        "axscom"
+      ],
+      "autoRegistered": true,
+      "domain": "axs.com"
     }
   },
   "_aliasIndex": {
