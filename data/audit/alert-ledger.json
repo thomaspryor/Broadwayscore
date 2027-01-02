@@ -3741,13 +3741,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2027-01-02T02:15:36.102Z",
+      "lastSeen": "2027-01-02T03:13:59.795Z",
       "lastNotifiedAt": "2027-01-01T17:40:29.723Z",
       "lastSurfacedAt": "2026-12-30T16:32:54.876Z",
       "notifyCount": 96,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4940,13 +4940,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2027-01-02T02:15:35.963Z",
+      "lastSeen": "2027-01-02T03:13:59.709Z",
       "lastNotifiedAt": "2027-01-01T17:40:26.407Z",
       "lastSurfacedAt": "2027-01-01T17:40:26.407Z",
       "notifyCount": 68,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6709,12 +6709,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-28T21:23:33.097Z",
-      "lastSeen": "2027-01-02T02:15:34.492Z",
+      "lastSeen": "2027-01-02T03:13:59.593Z",
       "lastNotifiedAt": "2027-01-02T02:15:34.492Z",
       "lastSurfacedAt": "2027-01-01T01:58:29.431Z",
       "notifyCount": 82,
       "cardId": null,
-      "linearIdentifier": "BRO-9345"
+      "linearIdentifier": "BRO-9345",
+      "silentRefires": 1
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10381,13 +10382,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-29T05:02:53.321Z",
-      "lastSeen": "2027-01-02T02:15:36.065Z",
+      "lastSeen": "2027-01-02T03:13:59.769Z",
       "lastNotifiedAt": "2027-01-01T10:13:44.050Z",
       "lastSurfacedAt": "2026-12-31T06:59:37.330Z",
       "notifyCount": 70,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -66432,12 +66433,13 @@
       "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
       "firstSeen": "2026-12-27T05:45:45.284Z",
       "incidentOpenedAt": "2026-12-28T18:31:50.071Z",
-      "lastSeen": "2027-01-02T02:15:35.866Z",
+      "lastSeen": "2027-01-02T03:13:59.647Z",
       "lastNotifiedAt": "2027-01-02T02:15:35.866Z",
       "lastSurfacedAt": "2027-01-02T02:15:35.866Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries": {
       "status": "resolved",
@@ -67810,13 +67812,13 @@
       "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
       "firstSeen": "2026-12-29T09:51:24.264Z",
       "incidentOpenedAt": "2026-12-29T09:51:24.264Z",
-      "lastSeen": "2027-01-02T02:15:35.996Z",
+      "lastSeen": "2027-01-02T03:13:59.734Z",
       "lastNotifiedAt": "2027-01-01T12:20:33.289Z",
       "lastSurfacedAt": "2027-01-01T12:20:33.289Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "health-check:Quality: extractor vs hand-corrected ratings": {
       "status": "open",
