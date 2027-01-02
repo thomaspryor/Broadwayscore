@@ -33,3 +33,33 @@ export function showCountPhrase(count: number, market: string): string {
   const noun = `show${count === 1 ? '' : 's'}`;
   return market === 'Theater' ? `${count} ${noun}` : `${count} ${market} ${noun}`;
 }
+
+export type CriticMarketFilter = 'all' | 'broadway' | 'west-end' | 'off-west-end' | 'off-broadway';
+
+type MarketReview = { showCategory?: string | null };
+
+/** A market gets its own button on a critic page at this many reviews. */
+const MARKET_FILTER_MIN = 3;
+const MARKET_ORDER: ReadonlyArray<Exclude<CriticMarketFilter, 'all'>> = ['broadway', 'west-end', 'off-west-end', 'off-broadway'];
+
+const marketOf = (r: MarketReview): string => r.showCategory || 'broadway';
+
+/**
+ * Market buttons for a critic's page (none unless two markets qualify), and the
+ * view the page opens on. It always opens on every review: opening on one market
+ * made the rest look missing from the page (BRO-10582).
+ */
+export function criticMarketFilters(reviews: ReadonlyArray<MarketReview>): {
+  counts: Record<string, number>;
+  markets: Array<Exclude<CriticMarketFilter, 'all'>>;
+  initial: CriticMarketFilter;
+} {
+  const counts: Record<string, number> = {};
+  for (const r of reviews) counts[marketOf(r)] = (counts[marketOf(r)] || 0) + 1;
+  const markets = MARKET_ORDER.filter(m => (counts[m] || 0) >= MARKET_FILTER_MIN);
+  return { counts, markets: markets.length >= 2 ? markets : [], initial: 'all' };
+}
+
+export function filterReviewsByMarket<T extends MarketReview>(reviews: T[], filter: CriticMarketFilter): T[] {
+  return filter === 'all' ? reviews : reviews.filter(r => marketOf(r) === filter);
+}

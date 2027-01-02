@@ -13,22 +13,20 @@ import { getReviewKey } from '../../../../scripts/lib/review-list-key';
 import { nestQuotes } from '@/lib/nest-quotes';
 import { getInitials } from '@/lib/name-initials';
 import { getCriticBio } from '@/config/critic-bios';
+import { criticMarketFilters, filterReviewsByMarket, type CriticMarketFilter } from '@/lib/critic-market';
 import type { PublicCriticProfile } from '@/lib/critic-server-types';
 import CriticClaimPanel from '@/components/critics/CriticClaimPanel';
 import { FlagProblemModal } from '@/components/critics/CriticRequestModals';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 type SortMode = 'recent' | 'highest' | 'lowest';
-type MarketFilter = 'all' | 'broadway' | 'west-end' | 'off-west-end' | 'off-broadway';
 
-const MARKET_LABELS: Record<Exclude<MarketFilter, 'all'>, string> = {
+const MARKET_LABELS: Record<Exclude<CriticMarketFilter, 'all'>, string> = {
   'broadway': 'Broadway',
   'west-end': 'West End',
   'off-west-end': 'Off-West End',
   'off-broadway': 'Off-Broadway',
 };
-
-const MARKET_FILTER_MIN = 3;
 
 /** Extract opening year from showOpeningDate string (e.g., "2021-12-09" → "2021") */
 function getShowYear(review: ProfileReview): string | null {
@@ -137,30 +135,12 @@ export default function CriticDetailClient({ critic, profile, consensus = NO_CON
   const crowdGaps = useMemo(() => againstTheCrowd(critic.reviews, consensus), [critic.reviews, consensus]);
   const [showCount, setShowCount] = useState(INITIAL_REVIEWS);
 
-  const marketCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const r of critic.reviews) {
-      const m = r.showCategory || 'broadway';
-      counts[m] = (counts[m] || 0) + 1;
-    }
-    return counts;
-  }, [critic.reviews]);
-
-  const availableMarkets = useMemo(() => {
-    const order: MarketFilter[] = ['broadway', 'west-end', 'off-west-end', 'off-broadway'];
-    return order.filter(m => (marketCounts[m] || 0) >= MARKET_FILTER_MIN) as Exclude<MarketFilter, 'all'>[];
-  }, [marketCounts]);
-
-  const showMarketFilter = availableMarkets.length >= 2;
-  // Default preference: Broadway > West End > highest-volume remaining.
-  // Off-Broadway / Off-West End never default; they require an explicit click.
-  const defaultMarket: MarketFilter = (() => {
-    if (!showMarketFilter) return 'all';
-    if (availableMarkets.includes('broadway')) return 'broadway';
-    if (availableMarkets.includes('west-end')) return 'west-end';
-    return availableMarkets[0];
-  })();
-  const [marketFilter, setMarketFilter] = useState<MarketFilter>(defaultMarket);
+  const { counts: marketCounts, markets: availableMarkets, initial: initialMarket } = useMemo(
+    () => criticMarketFilters(critic.reviews),
+    [critic.reviews],
+  );
+  const showMarketFilter = availableMarkets.length > 0;
+  const [marketFilter, setMarketFilter] = useState<CriticMarketFilter>(initialMarket);
   // The summary uses all reviews, so name revivals by year across all of them.
   const crowdLine = useMemo(() => {
     if (crowdGaps.length === 0) return null;
@@ -175,10 +155,7 @@ export default function CriticDetailClient({ critic, profile, consensus = NO_CON
     return `${marketFilter !== 'all' ? 'Across all their reviews, went' : 'Went'} against the crowd most on: ${list}`;
   }, [crowdGaps, critic.reviews, marketFilter]);
 
-  const filteredReviews = useMemo(() => {
-    if (marketFilter === 'all') return critic.reviews;
-    return critic.reviews.filter(r => (r.showCategory || 'broadway') === marketFilter);
-  }, [critic.reviews, marketFilter]);
+  const filteredReviews = useMemo(() => filterReviewsByMarket(critic.reviews, marketFilter), [critic.reviews, marketFilter]);
 
   const filteredStats = useMemo(() => {
     if (marketFilter === 'all') {
@@ -363,9 +340,9 @@ export default function CriticDetailClient({ critic, profile, consensus = NO_CON
         <ToggleBar
           label="MARKET:"
           options={[
-            { value: 'all' as MarketFilter, label: `ALL (${critic.reviewCount})` },
+            { value: 'all' as CriticMarketFilter, label: `ALL (${critic.reviewCount})` },
             ...availableMarkets.map(m => ({
-              value: m as MarketFilter,
+              value: m as CriticMarketFilter,
               label: `${MARKET_LABELS[m].toUpperCase()} (${marketCounts[m]})`,
             })),
           ]}
