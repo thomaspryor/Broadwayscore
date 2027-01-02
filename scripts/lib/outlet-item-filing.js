@@ -226,7 +226,7 @@ async function decideFiling(item, ctx) {
   if (fromFeed && !viaCensus && matchedShows.length) {
     const { drop, add } = await settleContestedTitles({ url, headline, urlSlug, publishDate }, matchedShows, {
       allShows, rivalPool, readPage: ctx.readPage, holdShow: ctx.holdShow, isFiled, skipCandidate, nowMs: toDateMs(publishDate) || now, log,
-      mayAdd: (s) => closedOk(s) && !venueDropped.has(s.id) && !skipCandidate(s.id) && ow.poolForMarkets([s], outletCfg.markets).length > 0,
+      mayAdd: (s) => showsForItem([s], item).length > 0 && closedOk(s) && !venueDropped.has(s.id) && !skipCandidate(s.id) && ow.poolForMarkets([s], outletCfg.markets).length > 0,
     });
     if (drop.length) {
       for (const s of [...drop, ...add]) settled.add(s.id); // decided here: the page check below leaves them alone
@@ -271,7 +271,7 @@ async function decideFiling(item, ctx) {
     }
   }
   const byline = bylined && named.length === 0 && !slugNominee && titleMatched.length === 0 && !isHeld()
-    ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...allShows], { now, isFiled }) : [];
+    ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...showsForItem(allShows, item)], { now, isFiled }) : [];
   const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !settled.has(c.show.id) && !slugOtherHouse(c.show);
   const fits = byline.length ? [] : named.filter(fileable);
   if (slugNominee && fits.length === 0 && fileable(slugNominee)) fits.push(slugNominee);
