@@ -10018,13 +10018,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 16 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-02T07:25:01.154Z",
+      "lastSeen": "2027-01-02T08:28:54.093Z",
       "lastNotifiedAt": "2027-01-02T03:41:09.766Z",
       "lastSurfacedAt": "2027-01-02T03:41:09.766Z",
       "notifyCount": 89,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18872,13 +18872,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-02T07:44:42.155Z",
+      "lastSeen": "2027-01-02T08:43:36.369Z",
       "lastNotifiedAt": "2027-01-02T03:53:54.030Z",
       "lastSurfacedAt": "2027-01-02T03:53:54.030Z",
       "notifyCount": 35,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40537,20 +40537,17 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
-      "incidentOpenedAt": "2027-01-01T14:46:27.597Z",
-      "lastSeen": "2027-01-02T03:41:29.750Z",
-      "lastNotifiedAt": "2027-01-01T14:46:27.597Z",
+      "incidentOpenedAt": "2027-01-02T08:29:21.225Z",
+      "lastSeen": "2027-01-02T08:29:21.225Z",
+      "lastNotifiedAt": "2027-01-02T08:29:21.225Z",
       "lastSurfacedAt": null,
-      "notifyCount": 52,
+      "notifyCount": 53,
       "cardId": null,
-      "linearIdentifier": "BRO-9183",
-      "silentRefires": 2,
-      "resolvedAt": "2027-01-02T07:25:44.345Z",
-      "resolveReason": "no unexplained same-critic outlet pairs"
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -69390,13 +69387,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-02T07:44:42.207Z",
+      "lastSeen": "2027-01-02T08:43:36.393Z",
       "lastNotifiedAt": "2027-01-02T03:53:54.177Z",
       "lastSurfacedAt": "2027-01-02T03:53:54.177Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
