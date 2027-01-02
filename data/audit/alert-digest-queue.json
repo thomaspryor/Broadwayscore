@@ -1226,5 +1226,33 @@
     "tracked": "BRO-9676",
     "fields": [],
     "queuedAt": "2027-01-02T01:17:16.679Z"
+  },
+  {
+    "conditionKey": "404-watch:dead-link",
+    "title": "Links on our own pages lead to missing pages",
+    "description": "/rankings links to /browse/new-broadway-shows-2027, which does not exist",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53230828307",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T01:45:35.355Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site (still open — BRO-9498)",
+    "description": "Still firing after 19 notifications since it was filed. Tracked at BRO-9498.\n\n/critics/outlets/[slug]: 71 different missing addresses (e.g. /critics/outlets/co, /critics/outlets/letterboxd, /critics/outlets/londonlivinglarge)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53230828307",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9498",
+    "fields": [],
+    "queuedAt": "2027-01-02T01:45:35.699Z"
   }
 ]

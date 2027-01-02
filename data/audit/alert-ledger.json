@@ -57936,10 +57936,10 @@
       "title": "A burst of missing pages in one section of the site",
       "firstSeen": "2026-12-08T20:09:41.703Z",
       "incidentOpenedAt": "2027-01-01T01:43:21.717Z",
-      "lastSeen": "2027-01-01T01:43:21.717Z",
-      "lastNotifiedAt": "2027-01-01T01:43:21.717Z",
-      "lastSurfacedAt": "2026-12-26T00:36:59.508Z",
-      "notifyCount": 18,
+      "lastSeen": "2027-01-02T01:45:35.444Z",
+      "lastNotifiedAt": "2027-01-02T01:45:35.444Z",
+      "lastSurfacedAt": "2027-01-02T01:45:35.444Z",
+      "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-9498"
     },
@@ -70171,6 +70171,25 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2027-01-02T01:41:16.312Z"
+    },
+    "404-watch:dead-link": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Links on our own pages lead to missing pages",
+      "firstSeen": "2027-01-02T01:45:35.353Z",
+      "incidentOpenedAt": "2027-01-02T01:45:35.353Z",
+      "lastSeen": "2027-01-02T01:45:35.353Z",
+      "lastNotifiedAt": "2027-01-02T01:45:35.353Z",
+      "lastSurfacedAt": "2027-01-02T01:45:35.353Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "deadLinks": [
+        {
+          "path": "/browse/new-broadway-shows-2027",
+          "page": "/rankings"
+        }
+      ]
     }
   }
 }
