@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:18:40.983Z",
+  "generatedAt": "2027-01-02T02:08:52.763Z",
   "shows": {
     "parade-2023": {
       "capitalization": 7000000,
@@ -99,6 +99,44 @@
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
+    },
+    "the-amish-project": {
+      "capitalization": 6000000,
+      "capitalizationSource": "SEC Form D (Nov 2, 2026): “The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.” https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Capitalization is the Form D maximum, not the final amount raised. The filing lists a $4,500,000 minimum and $0 sold as of filing. The production is upcoming; weekly costs and recoupment are unverified.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-11-02"
+        },
+        {
+          "type": "manual",
+          "url": "https://amishprojectbroadway.com/gdpr",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/the-amish-project-548608",
+          "date": null
+        }
+      ],
+      "title": "The Amish Project",
+      "slug": "the-amish-project",
+      "openingDate": "2027-03-17",
+      "status": "upcoming",
+      "researchedAt": "2027-01-02T02:08:52.763Z",
+      "model": "gpt-6.2-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2027-01-01T15:38:43.895Z"
