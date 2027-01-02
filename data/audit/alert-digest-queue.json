@@ -1254,5 +1254,33 @@
     "tracked": "BRO-9498",
     "fields": [],
     "queuedAt": "2027-01-02T01:45:35.699Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 9 earlier run(s) with 4+ held reviews, no page and no verdict:\n  tempest|broadway|2015-06 reviews=10 outlets=10 \"The Tempest\" 2015-06-15..2015-07-08 on the-tempest-1995,the-tempest-off-broadway-2023\n  assassins|broadway|2017-07 reviews=6 outlets=4 \"Assassins\" 2017-07-13..2017-07-18 on assassins-chichester-festival-regional-2023,assassins-off-broadway-2021,assassins-regional-2019\n  chorusline|broadway|2018-11 reviews=4 outlets=4 \"A Chorus Line\" 2018-11-15..2018-11-16 on a-chorus-line-1975,a-chorus-line-2006,a-chorus-line-regional-2021\n  davidbyrnesamericanutopia|broadway|2020-10 reviews=4 outlets=4 \"David Byrne's American Utopia\" 2020-10-14..2021-01-02 on american-utopia-2021,american-utopia-regional-2019,american-utopia-2019\n  evita|broadway|2019-07 reviews=4 outlets=4 \"Evita\" 2019-07-31..2019-11-18 on evita-1979,evita-2012,evita-regional-2023\n  fairview|broadway|2019-06 reviews=4 outlets=4 \"Fairview\" 2019-06-15..2019-06-25 on fairview-off-broadway-2018\n  slaveplay|broadway|2021-09 reviews=4 outlets=4 \"Slave Play\" 2021-09-27..2021-10-06 on slave-play-2021,slave-play-2019\n  colorpurple|west-end|2021-02 reviews=4 outlets=4 \"The Color Purple\" 2021-02-18..2021-02-18 on the-color-purple-2005,the-color-purple-off-west-end-2013\n  prom|broadway|2020-12 reviews=4 outlets=4 \"The Prom\" 2020-12-01..2020-12-15 on the-prom-2018,the-prom-tour-2021\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T02:15:35.867Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-02T02:15:36.270Z"
   }
 ]
