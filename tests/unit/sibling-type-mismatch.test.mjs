@@ -188,3 +188,26 @@ test('the real importer save compares new rows and keeps ambiguous types for the
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('a type set by a data edit is never reopened by the sibling vote', () => {
+  const show = row('p', 'Company', { typeCheck: { result: 'set by a data edit' } });
+  assert.equal(S.selectTypeCandidates([show, peer('Company')]).length, 0);
+});
+
+test('an unresolved sibling lookup does not use up the ordinary synopsis check', () => {
+  const show = row('p', 'Company', { category: 'west-end', status: 'open', synopsis: 'x'.repeat(100) });
+  const [m] = S.findSiblingTypeMismatches([show, peer('Company')]);
+  const { typeCheck } = S.unresolvedSiblingType(m, '2027-01-01');
+  assert.equal(T.isTypeCandidate({ ...show, typeCheck }), true);
+});
+
+test('a citation with tracking parameters or a trailing slash still counts', () => {
+  const result = { text: JSON.stringify(web('musical')), citations: [{ url: 'https://theatre.example/production/?utm_source=openai' }] };
+  assert.deepEqual(S.parseSiblingWebReply(result), web('musical'));
+});
+
+test('a long sibling queue does not crowd ordinary shows out of a run', () => {
+  const rows = Array.from({ length: 9 }, (_, i) => [row(`p${i}`, `Title ${i}`), peer(`Title ${i}`, { id: `m${i}` })]).flat();
+  rows.push(row('new', 'Unrelated', { category: 'west-end', status: 'open', synopsis: 'x'.repeat(100) }));
+  assert.equal(S.selectTypeCandidates(rows)[6].show.id, 'new');
+});

@@ -2,7 +2,7 @@
 
 Read on 2027-01-01. Ten of the 24 flagged productions are musicals; fourteen should remain plays under the existing classification (pantomimes and plays with incidental songs count as plays). These are source checks by this worker, not a completed multi-model vote. The live model command was attempted and refused to settle anything because the required model keys are unavailable.
 
-The pending plan corrects ten types, distinguishes ten play adaptations by workKey, repairs the Riverside Alice synopsis, and replaces the Middlemarch news-graphic poster reference with its existing clean thumbnail. Four correctly keyed plays need no edit. No private data file is changed directly.
+The pending plan corrects ten types, distinguishes nine play adaptations by workKey, repairs the Riverside Alice synopsis, and replaces the Middlemarch news-graphic poster reference with its existing clean thumbnail. Five correctly keyed plays need no edit. No private data file is changed directly.
 
 | Production | Decision | Evidence |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The pending plan corrects ten types, distinguishes ten play adaptations by workK
 | london-road-regional-2023 | musical | [Source](https://stageandcinema.com/2023/03/29/london-road-shattered-globe/): Theater Wit production of Blythe and Cork verbatim musical. |
 | sylvia-2015 | retain play; set workKey | [Source](https://www.ibdb.com/broadway-production/sylvia-501241): Gurney play, distinct from the Pankhurst musical. |
 | aladdin-off-west-end-2027 | retain play; set workKey | [Source](https://lyric.co.uk/our-2027-panto-is-aladdin/): Lyric announces Nathan Bryon pantomime, distinct from the Disney musical. |
-| jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024 | retain play; set workKey | [Source](https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/): Gary McNair one-person play with Forbes Masson. |
+| jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024 | retain play; no edit (already keyed) | [Source](https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/): Gary McNair one-person play with Forbes Masson. |
 | the-little-mermaid-regional-2026 | retain play; set workKey | [Source](https://northcoastreptheatreschool.org/season-45/): Theatre School season describes a pantomime with Prince Finn and Octavia, not the Disney musical. |
 | beauty-and-the-beast-off-broadway-2014 | retain play; set workKey | [Source](https://www.improbable.co.uk/past-projects/beauty-and-the-beast): Improbable identifies the Fraser and Muz adult fairytale transfer to Abrons in 2014. |
 | the-secret-garden-off-west-end-2024 | retain play; set workKey | [Source](https://openairtheatre.com/production/the-secret-garden-2024): Holly Robinson and Anna Himali Howard adaptation, not the Simon and Norman musical. |

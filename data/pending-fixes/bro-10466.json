@@ -8,7 +8,7 @@
     "email": null
   },
   "plan": {
-    "summary": "Correct 10 musical types, distinguish 10 same-title plays, repair Alice synopsis and replace Middlemarch news poster reference from cited production sources",
+    "summary": "Correct 10 musical types, distinguish 9 same-title plays, repair Alice synopsis and replace Middlemarch news poster reference from cited production sources",
     "steps": [
       "BRO-10466 source check: Yard director identifies its first musical as Sondheim and Furth Company. https://www.whatsonstage.com/news/jay-miller-discusses-the-yards-first-musical-and-why-it-had-to-be-sondheim_1737324/",
       "BRO-10466 source check: Westchester listing identifies the Bock, Harnick and Masteroff musical. https://www.broadwayworld.com/los-angeles/regional/She-Loves-Me",
@@ -22,7 +22,6 @@
       "BRO-10466 source check: Theater Wit production of Blythe and Cork verbatim musical. https://stageandcinema.com/2023/03/29/london-road-shattered-globe/",
       "BRO-10466 retain play and distinguish this adaptation: Gurney play, distinct from the Pankhurst musical. https://www.ibdb.com/broadway-production/sylvia-501241",
       "BRO-10466 retain play and distinguish this adaptation: Lyric announces Nathan Bryon pantomime, distinct from the Disney musical. https://lyric.co.uk/our-2027-panto-is-aladdin/",
-      "BRO-10466 retain play and distinguish this adaptation: Gary McNair one-person play with Forbes Masson. https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/",
       "BRO-10466 retain play and distinguish this adaptation: Theatre School season describes a pantomime with Prince Finn and Octavia, not the Disney musical. https://northcoastreptheatreschool.org/season-45/",
       "BRO-10466 retain play and distinguish this adaptation: Improbable identifies the Fraser and Muz adult fairytale transfer to Abrons in 2014. https://www.improbable.co.uk/past-projects/beauty-and-the-beast",
       "BRO-10466 retain play and distinguish this adaptation: Holly Robinson and Anna Himali Howard adaptation, not the Simon and Norman musical. https://openairtheatre.com/production/the-secret-garden-2024",
@@ -142,15 +141,6 @@
         "oldValue": null,
         "newValue": "aladdin-nathan-bryon-pantomime",
         "description": "BRO-10466 retain play and distinguish this adaptation: Lyric announces Nathan Bryon pantomime, distinct from the Disney musical. https://lyric.co.uk/our-2027-panto-is-aladdin/"
-      },
-      {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024",
-        "field": "workKey",
-        "oldValue": null,
-        "newValue": "jekyll-and-hyde-gary-mcnair-play",
-        "description": "BRO-10466 retain play and distinguish this adaptation: Gary McNair one-person play with Forbes Masson. https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/"
       },
       {
         "type": "data-edit",

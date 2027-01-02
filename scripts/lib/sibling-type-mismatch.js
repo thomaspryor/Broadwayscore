@@ -6,6 +6,17 @@ const { createHash } = require('node:crypto');
 const { differentWorks } = require('./work-identity');
 const T = require('./show-type-settlement');
 
+const SIBLINGS_FIRST = 6;
+
+// Web-tool citations often add tracking parameters or a trailing slash to the address the reply names.
+function sourceKey(u) {
+  try {
+    const url = new URL(u);
+    for (const k of [...url.searchParams.keys()]) if (/^utm_/i.test(k)) url.searchParams.delete(k);
+    return `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/$/, '')}${url.search}`;
+  } catch { return null; }
+}
+
 function titleKey(title) {
   return String(title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/^mel brooks['’]?\s+/, '') // billed author of Young Frankenstein
@@ -56,16 +67,19 @@ function selectTypeCandidates(shows) {
   const mismatches = new Map(pendingSiblingTypeMismatches(shows).map(m => [m.show.id, m]));
   const attemptedAt = ({ show, mismatch }) => mismatch && show.typeCheck?.siblingAttemptKey === mismatch.key
     ? show.typeCheck.siblingAttemptAt || '' : '';
-  return shows.filter(s => T.isTypeCandidate(s, mismatches.get(s.id)))
+  const ordered = shows.filter(s => T.isTypeCandidate(s, mismatches.get(s.id)))
     .map(show => ({ show, mismatch: mismatches.get(show.id) || null }))
     .sort((a, b) => Number(!!b.mismatch) - Number(!!a.mismatch)
       || attemptedAt(a).localeCompare(attemptedAt(b))
       || String(b.show.openingDate || '9').localeCompare(String(a.show.openingDate || '9')));
+  // Only a few sibling rows go ahead of the ordinary batch: they are slow and may never resolve.
+  const siblings = ordered.filter(c => c.mismatch);
+  return [...siblings.slice(0, SIBLINGS_FIRST), ...ordered.filter(c => !c.mismatch), ...siblings.slice(SIBLINGS_FIRST)];
 }
 
 // Failed source lookups stay eligible, but must not consume every later run's budget ahead of unread rows.
 function unresolvedSiblingType(mismatch, at) {
-  return { show: mismatch.show, typeCheck: { ...mismatch.show.typeCheck, result: 'sibling check unresolved',
+  return { show: mismatch.show, typeCheck: { ...mismatch.show.typeCheck, result: mismatch.show.typeCheck?.result || 'sibling check unresolved',
     siblingAttemptKey: mismatch.key, siblingAttemptAt: at } };
 }
 
@@ -88,7 +102,7 @@ function parseSiblingWebReply(result) {
   let url;
   try { url = new URL(web.source); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol) || /(^|\.)broadwayscorecard\.com$/i.test(url.hostname)) return null;
-  if (!(result.citations || []).some(c => c.url === web.source)) return null;
+  if (!(result.citations || []).some(c => sourceKey(c.url) === sourceKey(web.source))) return null;
   return { kind: web.kind, source: web.source, evidence: web.evidence.slice(0, 1800) };
 }
 

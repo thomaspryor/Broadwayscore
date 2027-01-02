@@ -16,10 +16,11 @@ const RECENT_FROM = '2024-01-01';
 
 function isTypeCandidate(show, mismatch = null) {
   // A source-backed sibling check is independent of the old synopsis-only eligibility rules (BRO-10466).
-  if (show && mismatch?.show === show && mismatch.key
+  // A person's data edit is final: no model vote reopens it (BRO-10182).
+  if (show && mismatch?.show === show && mismatch.key && show.typeCheck?.result !== 'set by a data edit'
     && (mismatch.key !== show.typeCheck?.siblingKey || show.typeCheck?.siblingKind !== show.type)) return true;
   return !!show && SETTLED_CATEGORIES.has(show.category) && (show.type === 'play' || show.type === 'musical')
-    && !show.genre && !show.typeCheck
+    && !show.genre && (!show.typeCheck || show.typeCheck.result === 'sibling check unresolved')
     && String(show.synopsis || '').length > MIN_SYNOPSIS
     && (show.status !== 'closed' || String(show.openingDate || '') >= RECENT_FROM);
 }
