@@ -27,7 +27,7 @@ function sisterOutletHoldingUrl({ showDir, url, outletId, outlets }) {
     if (!file.endsWith('.json')) continue;
     let data;
     try { data = JSON.parse(fs.readFileSync(path.join(showDir, file), 'utf8')); } catch { continue; }
-    if (!data || !data.url || data.wrongProduction || data.wrongShow || data.duplicateOf) continue;
+    if (!data || !data.url || data.wrongProduction || data.wrongShow || data.wrongAttribution || data.duplicateOf) continue;
     if (!sameArticleUrl(data.url, url)) continue;
     const owner = data.outletId || file.split('--')[0];
     if (owner === outletId) return null;

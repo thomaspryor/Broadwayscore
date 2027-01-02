@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -37,12 +39,25 @@ test('left alone: own record exists, flagged record, other URL, unrelated outlet
     'times-uk--b.json': { ...sunday, outletId: 'times-uk' },
   }), null);
   assert.equal(ask({ 'sunday-times--a.json': { ...sunday, wrongProduction: true } }), null);
+  // wrongAttribution says "this article is not mine" (shadowlands-west-end-2026 Mail on Sunday).
+  assert.equal(ask({ 'sunday-times--a.json': { ...sunday, wrongAttribution: true } }), null);
   assert.equal(ask({ 'sunday-times--a.json': sunday }, 'times-uk', `${URL_}-other`), null);
   assert.equal(ask({ 'sunday-times--a.json': sunday }, 'guardian'), null);
 });
 
-test('ingest-review-from-url runs the check before it looks for an existing record', () => {
-  const src = fs.readFileSync(new URL('../../scripts/ingest-review-from-url.js', import.meta.url), 'utf8');
-  const check = src.indexOf('sisterOutletHoldingUrl({');
-  assert.ok(check > 0 && check < src.indexOf('const preExisting = findExistingReviewFile('));
+test('ingest-review-from-url updates the sister record instead of creating a second one', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sister-ingest-'));
+  const showDir = path.join(dataDir, 'anatomy-of-a-suicide-west-end-2017');
+  fs.mkdirSync(showDir);
+  fs.writeFileSync(path.join(showDir, 'sunday-times--maxie-szalwinska.json'), JSON.stringify(sunday));
+  const html = path.join(dataDir, 'page.html');
+  fs.writeFileSync(html, '<html><head><meta property="article:published_time" content="2017-06-18T00:00:00Z"></head>'
+    + '<body><h1>Anatomy of a Suicide</h1><p>' + 'Anatomy of a Suicide at the Royal Court. '.repeat(20) + '</p><span>★★★★★</span></body></html>');
+  const out = execFileSync(process.execPath, [
+    fileURLToPath(new URL('../../scripts/ingest-review-from-url.js', import.meta.url)),
+    '--show=anatomy-of-a-suicide-west-end-2017', `--url=${URL_}`, '--outlet=sunday-times',
+    '--critic=Jane Edwardes', `--data-dir=${dataDir}`, `--html-file=${html}`, '--dry-run',
+  ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000 });
+  assert.match(out, /Would update: .*sunday-times--maxie-szalwinska\.json/);
+  assert.doesNotMatch(out, /Would create/);
 });
