@@ -13,6 +13,9 @@
  * them. It picks the reviews worth asking about: a real stored article, dated inside this production's run, naming its
  * theatre or two of its cast. The held-out settler's model vote decides (class M).
  *
+ * A fifth (BRO-10532): the date guard. A date a little outside the run says nothing when the article names this
+ * production's own theatre, so those are voted on too (dateGuardCandidate).
+ *
  * Pure apart from reading the outlet registry once.
  */
 const { foldDiacritics } = require('./title-match');
@@ -94,12 +97,58 @@ function namesOwnRun(d, show) {
   return require('./own-show-text-evidence').ownShowTextEvidence(d && d.fullText, show).castHits.length >= MIN_CAST;
 }
 
+const HEAD_CHARS = 2500;
+const isDateGuardHold = (d) => !!(d && d.wrongProduction === true && /^Date guard:/.test(String(d.wrongProductionNote || '')));
+
+/** This production's theatre (never just its city) named near the top of the article. */
+function namesOwnHouse(d, show) {
+  const { namesPlace } = require('./regional-news-discovery');
+  return namesPlace(String((d && d.fullText) || '').slice(0, HEAD_CHARS), show, { houseOnly: true });
+}
+
+/** What still hides the record once a vote has lifted everything it may lift (settleRecord's chain); null = nothing. */
+function ruleLeftAfterRelease(d, show, filePath) {
+  const { releaseEdits, applyPlan } = require('./held-out-settlement');
+  let next = JSON.parse(JSON.stringify(d));
+  let rule = explainForVote(next, show, filePath);
+  for (let i = 0; rule && rule !== 'fabricatedEntry' && i < 4; i++) {
+    const edits = releaseEdits(rule, next);
+    if (!edits) break;
+    next = applyPlan(next, { edits });
+    const after = explainForVote(next, show, filePath);
+    if (after === rule) break;
+    rule = after;
+  }
+  return rule;
+}
+
+/**
+ * BRO-10532: may the vote be asked about a date-guard hold? A vote release counts as a human clear, so the guards that
+ * read the article for an earlier or other run (rebuild-only, explainExclusion never reports them) are asked first, and
+ * so is the data check's 180-day backstop, which a release would turn red.
+ */
+function dateGuardCandidate(d, show, filePath) {
+  if (!isDateGuardHold(d) || !namesOwnHouse(d, show)) return false;
+  const cleared = { ...d, wrongProduction: false, wrongProductionManualClear: true };
+  if (require('./date-plausibility').evaluateDatePlausibility({ review: cleared, show }).implausible) return false;
+  if (require('./prior-run-republish-guard').detectPriorRunRepublish({ text: d.fullText, show }).flag) return false;
+  if (require('./run-contamination').evaluateRepublishedReview({ fullText: d.fullText, show, publishDate: d.publishDate }).exclude) return false;
+  if (require('./other-production-signal').detectOtherProductionUrl(cleared, show)) return false;
+  return ruleLeftAfterRelease(d, show, filePath) === null;
+}
+
 /**
  * The blanket rule holding this review, when its text says it reviews this run; null otherwise.
  * @param {string|null} rule  explainWithMarketGate's answer
+ * @param {string} [filePath]
  */
-function ownRunHold(d, show, rule) {
+function ownRunHold(d, show, rule, filePath) {
   if (!d || !show || !rule) return null;
+  // A date-guard hold is outside the run by definition, so the run-window test below cannot apply to it.
+  if (rule === 'wrongProduction' && isDateGuardHold(d)) {
+    return String(d.fullText || '').length >= MIN_BODY && !require('./legacy-web-search').isUserVerifiedFabrication(d)
+      && dateGuardCandidate(d, show, filePath) ? 'dateGuard' : null;
+  }
   const kind = rule === 'wrongProduction' && /^Cross-market: /.test(String(d.wrongProductionNote || '')) ? 'crossMarket'
     : rule === 'wrongProduction' && d.wrongProductionReason === 'ambiguous-production' ? 'ambiguousProduction'
     : rule === 'crossMarket' || rule === 'directorMismatch' || rule === 'fabricatedEntry' ? rule : null;
@@ -112,4 +161,4 @@ function ownRunHold(d, show, rule) {
   return namesOwnRun(d, show) ? kind : null;
 }
 
-module.exports = { marketGateHolds, explainWithMarketGate, explainForVote, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };
+module.exports = { isDateGuardHold, namesOwnHouse, dateGuardCandidate, marketGateHolds, explainWithMarketGate, explainForVote, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };

@@ -305,7 +305,23 @@ function siblingProductions(show, allShows, max = 4) {
 
 /** The vote prompt: the coverage-holes question, with the other productions of the title listed. */
 function buildPrompt(show, d, siblings) {
-  return buildDisputePrompt(show, d, { siblings });
+  const base = buildDisputePrompt(show, d, { siblings });
+  if (!/^Date guard:/.test(String((d && d.wrongProductionNote) || ''))) return base;
+  const marker = 'PAGE TEXT:';
+  const at = base.indexOf(marker);
+  const sh = show || {};
+  // BRO-10532: held only because of its date. The run dates and what else plays the same house must be in front of the model.
+  const note = [
+    `This production's run: previews from ${sh.previewsStartDate || sh.previewDate || 'unknown'}, opened ${sh.openingDate || 'unknown'}, closed ${sh.closingDate || 'unknown'}.`,
+    'The page was held back because its publication date falls outside that run. Stored dates can be wrong (an archive',
+    'that re-dated its pages), and reviews can appear shortly after a run ends. Naming the same theatre is not enough.',
+    'Answer "review" only if the page assesses a performance of THIS run. Answer "not_review" for a preview written before',
+    'seeing it. Answer "other_production" for a stream or filmed version, a performance at another venue, or a later',
+    'return, revival or transfer of the same title (even at the same theatre: look for "returns", "back for", "last year",',
+    'a changed cast).',
+    '',
+  ].join('\n');
+  return at >= 0 ? `${base.slice(0, at)}${note}${base.slice(at)}` : `${base}\n\n${note}`;
 }
 
 /**

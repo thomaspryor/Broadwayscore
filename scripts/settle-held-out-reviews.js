@@ -6,11 +6,11 @@
  * automated; models settle disputes, nobody reads them by hand).
  *   X  contradicted cross-show URL flags   (audit-cross-show-url-flags.js)
  *   H  the held-out review queue           (audit-excluded-with-own-show-evidence.js --queue)
- *   M  own-run reviews a blanket rule hides (lib/own-run-holds.js, BRO-10085)
+ *   M  own-run reviews a blanket rule hides (lib/own-run-holds.js, BRO-10085; date-guard holds that name the theatre, BRO-10532)
  * Rules and verdicts: scripts/lib/held-out-settlement.js. Runs in enrich-reviews.yml every 6h, after the coverage-holes
  * settler and before the review-texts push.
  *
- *   node scripts/settle-held-out-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=2] [--recent-days=N] [--json=PATH]
+ *   node scripts/settle-held-out-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=2] [--recent-days=N] [--date-guard-only] [--json=PATH]
  *
  * Dry run by default (votes are still cast; nothing is written). Prints file names, rules, actions and vote counts
  * only, never review text (public CI logs). Exit 1 only when a write was refused or reverted; failed votes are counted
@@ -54,12 +54,36 @@ function collectRows({ only, recentDays }) {
     // Every age is queued (BRO-10475), so recent openings go first: an older backlog must not use up the run.
     .sort((p, q) => openedMs(showsById[q.show]) - openedMs(showsById[p.show]));
   for (const r of hRows) seen.add(r.file);
-  const mRows = collectOwnRunRows({ showsById, showDirs, reviewDir, only }).filter((r) => !seen.has(r.file));
+  const mRows = collectOwnRunRows({ shows, showsById, showDirs, reviewDir, only, liveUrls: readLiveUrls() }).filter((r) => !seen.has(r.file));
   return { rows: orderRows(xRows, hRows, mRows), shows, showsById, scanned: x.scanned, showDirs: showDirs.length };
 }
 
+/** canonical article link -> ids of the shows it is live on (reviews.json). */
+function readLiveUrls(file = path.join(ROOT, 'data', 'reviews.json')) {
+  const { canonicalArticleKey } = require('./lib/review-normalization');
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const live = new Map();
+  for (const r of Array.isArray(raw) ? raw : raw.reviews || []) {
+    const key = r.url ? canonicalArticleKey(r.url) : null;
+    if (key) live.set(key, [...(live.get(key) || []), r.showId]);
+  }
+  return live;
+}
+
+/**
+ * BRO-10532: a date-guard hold that is another listed run's review: the link is already live on another show, or a
+ * production of the same title was running when it was published.
+ */
+function belongsElsewhere(d, show, shows, liveUrls) {
+  const { canonicalArticleKey } = require('./lib/review-normalization');
+  const key = d.url ? canonicalArticleKey(d.url) : null;
+  if (key && (liveUrls.get(key) || []).some((id) => id !== show.id)) return true;
+  const { isReviewWithinOwnProductionWindow } = require('./lib/review-guards');
+  return S.siblingProductions(show, shows, Infinity).some((o) => isReviewWithinOwnProductionWindow(o, d.publishDate));
+}
+
 /** Class M (BRO-10085): every stored article a blanket rule hides although it names this run's theatre or cast. */
-function collectOwnRunRows({ showsById, showDirs, reviewDir, only }) {
+function collectOwnRunRows({ shows, showsById, showDirs, reviewDir, only, liveUrls = new Map() }) {
   const { ownRunHold, explainWithMarketGate } = require('./lib/own-run-holds');
   const { humanClearsWrongProduction } = require('./lib/review-guards');
   const { fabricatedFlagClearDecision } = require('./lib/gap-acceptance');
@@ -75,7 +99,8 @@ function collectOwnRunRows({ showsById, showDirs, reviewDir, only }) {
       if (!d || String(d.fullText || '').length < 1000 || humanClearsWrongProduction(d)) continue;
       if (S.CLASSES.some((c) => S.liveSettlement(d, c))) continue; // already voted on this text
       if (S.failureCount(d, 'M') >= S.MAX_FAILURES * 3) continue; // three days of failed votes on this text: stop paying for it
-      const hold = ownRunHold(d, show, explainWithMarketGate(d, show, file));
+      const hold = ownRunHold(d, show, explainWithMarketGate(d, show, file), file);
+      if (hold === 'dateGuard' && belongsElsewhere(d, show, shows, liveUrls)) continue;
       // An invented row also needs its byline proven, not only its production (the BRO-7171 identity gate).
       if (hold === 'fabricatedEntry' && !fabricatedFlagClearDecision({ filePath: file, preDiscovery: d, fetchedText: d.fullText, url: d.url, llmVerified: true }).clear) continue;
       if (hold) rows.push({ cls: 'M', show: id, file: `${id}/${f}`, settlerFailures: S.failureCount(d, 'M') });
@@ -92,6 +117,10 @@ function orderRows(...queues) {
   const all = queues.flatMap((rows, q) => rows.map((r, i) => ({ r, i, q })));
   return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.q - b.q)).map((e) => e.r);
 }
+
+const isDateGuardRow = (row) => {
+  try { return require('./lib/own-run-holds').isDateGuardHold(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'review-texts', row.file), 'utf8'))); } catch { return false; }
+};
 
 /** The file of this outlet that already shows d's link (BRO-9183), or null. `shown(rec, file)`: does the site include it? */
 function shownTwin(d, file, showDir, shown) {
@@ -114,6 +143,7 @@ async function main() {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 30);
+  const DATE_GUARD_ONLY = process.argv.includes('--date-guard-only');
   const MAX_USD = Number(arg('max-usd') || 2);
   const { explainForVote } = require('./lib/own-run-holds'); // explainExclusion plus the market gates of the rebuild and the data check
   const { hasValidScore } = require('./lib/review-guards');
@@ -122,7 +152,9 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
 
-  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || ALL_DAYS) });
+  const collected = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || ALL_DAYS) });
+  const { shows, showsById, scanned } = collected;
+  const rows = DATE_GUARD_ONLY ? collected.rows.filter((r) => isDateGuardRow(r)) : collected.rows;
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
   console.log(`[settle-held-out] ${rows.length} row(s) (cross-show ${rows.filter((r) => r.cls === 'X').length}, held-out ${rows.filter((r) => r.cls === 'H').length}, own-run ${rows.filter((r) => r.cls === 'M').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
@@ -176,7 +208,7 @@ async function main() {
   }
 }
 
-module.exports = { shownTwin, collectRows, collectOwnRunRows, orderRows };
+module.exports = { belongsElsewhere, readLiveUrls, shownTwin, collectRows, collectOwnRunRows, orderRows };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle-held-out] ${err.stack || err.message}`); process.exitCode = 1; });
