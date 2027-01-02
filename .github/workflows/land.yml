@@ -2286,7 +2286,7 @@ jobs:
     # continue-on-error may not absorb. Every step has its own limit and they
     # add up to less than this (ugc-preland-guard.test.mjs); a step timeout is
     # an ordinary failure. The run step also ends itself ~40 min after start.
-    timeout-minutes: 80
+    timeout-minutes: 85
     continue-on-error: ${{ needs.dispatch-guard.outputs.ugc_armed != 'true' }}
     steps:
       - name: Checkout the land branch
@@ -2360,7 +2360,8 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Setup Playwright
-        timeout-minutes: 5
+        # BRO-10452: the composite action needs up to 560s (two attempts + launch probe).
+        timeout-minutes: 10
         if: steps.rebase.outputs.relevant == 'true'
         uses: ./.github/actions/setup-playwright
 
