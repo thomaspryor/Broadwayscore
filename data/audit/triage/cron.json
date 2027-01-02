@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2027-01-02T08:25:12.425Z",
+  "lastChecked": "2027-01-02T09:56:25.342Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "23h ago, success (newest run failure — superseded, not a failure)"
+      "message": "1d ago, success (newest run failure — superseded, not a failure)"
     },
     {
       "name": "Cron: Rebuild Reviews",
@@ -19,7 +19,7 @@
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "2h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: LLM Ensemble Score",
@@ -34,7 +34,7 @@
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "0h ago, success (newest run in progress)"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Lottery/Rush",
@@ -44,17 +44,17 @@
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "2d ago, success"
+      "message": "3d ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
@@ -63,8 +63,8 @@
     },
     {
       "name": "Cron: NYT Critics Picks",
-      "status": "warn",
-      "message": "Last run still running (started 0h ago)"
+      "status": "pass",
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -79,12 +79,12 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "6h ago, success"
+      "message": "7h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "13h ago, ran (success; liveness-only check)"
+      "message": "15h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
@@ -94,12 +94,12 @@
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "3h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "1 of 135 exempt scheduled workflow(s) stopped starting: rebuild-fast.yml (last start 31h ago, limit 28h)."
+      "message": "1 of 135 exempt scheduled workflow(s) stopped starting: rebuild-fast.yml (last start 32h ago, limit 28h)."
     },
     {
       "name": "Cron: failing every scheduled run",
