@@ -57,3 +57,14 @@ test('BRO-9223: stars-only guard cannot be bypassed by shell characters, big sca
   }
   assert.equal(runScriptArgs({ script: 'ingest-manual-review.js', args: [...base, '--stars=8/10'].filter((a) => a !== '--stars=4/5') }).ok, true);
 });
+
+test('a script that writes only with --apply is refused without it: it would exit 0 having changed nothing (BRO-10533)', () => {
+  const args = '--from=a-2018/x--y.json --to-show=b-2018 --method=markers';
+  for (const a of [{ args }, { arguments: args.split(' ') }, {}]) {
+    const r = runScriptArgs({ script: 'copy-multishow-section.js', ...a });
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /--apply/);
+  }
+  assert.equal(runScriptArgs({ script: 'copy-multishow-section.js', args: `${args} --apply` }).ok, true);
+  assert.equal(runScriptArgs({ script: 'validate-data.js', args: '' }).ok, true, 'a script with no such switch is untouched');
+});

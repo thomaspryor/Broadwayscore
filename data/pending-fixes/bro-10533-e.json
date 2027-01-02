@@ -1,0 +1,32 @@
+{
+  "issueNumber": "bro-10533-e",
+  "planId": "28146f1a-78da-4f2b-b155-bbbeb35a23af",
+  "status": "pending",
+  "createdAt": "2027-01-02T08:07:40.456Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "File two Washington Post columns under both shows they review (the first run only printed its plan)",
+    "steps": [
+      "BRO-10533: the Washington Post column reviews My Fair Lady and Carousel together and is filed only under My Fair Lady; copy the Carousel section into its row (which held a made-up quote) and cut the other row to its own section.",
+      "BRO-10533: the Washington Post column reviews Gary and Burn This together and is filed only under Burn This; copy the Gary section into its row (which held a made-up quote) and cut the other row to its own section."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10533: the Washington Post column reviews My Fair Lady and Carousel together and is filed only under My Fair Lady; copy the Carousel section into its row (which held a made-up quote) and cut the other row to its own section.",
+        "script": "copy-multishow-section.js",
+        "args": "--from=my-fair-lady-2018/washpost--peter-marks.json --to-show=carousel-2018 --method=markers --expect-start=The_fablelike_Carousel_presents --expect-end=more_than_70_years_ago --own-start=In_this_regard_and --own-end=Eliza_s_journey_as_complete --apply"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10533: the Washington Post column reviews Gary and Burn This together and is filed only under Burn This; copy the Gary section into its row (which held a made-up quote) and cut the other row to its own section.",
+        "script": "copy-multishow-section.js",
+        "args": "--from=burn-this-2019/washpost--peter-marks.json --to-show=gary-a-sequel-to-titus-andronicus-2019 --method=markers --expect-start=To_dispense_first_with --expect-end=flat_notes_is_another --own-start=That_Adam_Driver_rises --own-end=every_time_he_entered --apply"
+      }
+    ]
+  }
+}

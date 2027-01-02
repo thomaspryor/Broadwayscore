@@ -14,7 +14,7 @@ export function copyPendingPlanChecks(root) {
     'commercial-record-checks', 'commercial-sources', 'cost-split', 'data-edit-action',
     'feedback-pipeline-fields', 'html-handoff', 'market-label', 'nonprofit-venues',
     'our-recoup-estimate', 'pending-fix-limits', 'pending-fix-plan-checks', 'plan-status',
-    'public-source-text', 'run-script-allowlist', 'synopsis-fact-check', 'synopsis-source', 'synopsis-identity', 'creative-roles',
+    'public-source-text', 'run-script-allowlist', 'run-script-args', 'synopsis-fact-check', 'synopsis-source', 'synopsis-identity', 'creative-roles',
     'synopsis-validation', 'title-match', 'url-slug', 'venue-metro',
   ]) fs.copyFileSync(path.join(source, `${name}.js`), path.join(target, `${name}.js`));
   fs.mkdirSync(path.join(root, 'data'), { recursive: true });

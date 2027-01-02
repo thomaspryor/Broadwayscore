@@ -11,6 +11,7 @@ const { MAX_PLAN_ACTIONS } = require('./pending-fix-limits.js');
 const { internalWordingIn, PUBLIC_TEXT_FIELDS } = require('./commercial-record-checks.js');
 const { planStatusAction, DONE_STATUSES } = require('./plan-status.js');
 const { runScriptAllowProblem } = require('./run-script-allowlist.js');
+const { runScriptArgs } = require('./run-script-args.js');
 
 const REVIEW_FILE_OPS = new Set(['delete', 'move', 'rename', 'restore']);
 const isPending = (plan) => Boolean(plan) && plan.status === 'pending';
@@ -67,7 +68,9 @@ function planShapeProblems(name, plan) {
     // "scripts/x.js" name landed and was refused only at apply time (BRO-6744).
     if (a && a.type === 'run-script') {
       const notAllowed = runScriptAllowProblem(a.script);
+      const args = notAllowed ? null : runScriptArgs(a);
       if (notAllowed) problems.push(`${name}: run-script ${notAllowed}`);
+      else if (!args.ok) problems.push(`${name}: run-script ${a.script}: ${args.reason}`);
     }
     // review-file-op paths are relative to the review-texts tree; the
     // data/review-texts/ prefix is refused as "Source not found" (BRO-5853).

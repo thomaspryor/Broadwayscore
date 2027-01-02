@@ -8,6 +8,9 @@
  */
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
 const SHELL_META = /[;&|`$(){}]/g;
 
 // BRO-9223: ingest-manual-review.js is allowlisted so a plan can add one review whose source cannot be
@@ -64,6 +67,21 @@ function splitArgs(s) {
   return out;
 }
 
+const WRITE_SWITCH = /^--(apply|write|delete|execute)(?:[-=]|$)/; // e.g. --apply-proposals=F --write
+
+/**
+ * Why a plan would run a dry run, or null. A script that writes only with --apply exits 0 without it, so the plan
+ * was recorded as applied and nothing changed (bro-8524-c, bro-10533-d: 3 of 1,164 run-script actions).
+ */
+function missingApplyProblem(script, argv, scriptsDir = path.join(__dirname, '..')) {
+  const name = bareScriptName(script);
+  if (typeof name !== 'string' || name.includes('..') || argv.some((a) => WRITE_SWITCH.test(a))) return null;
+  let src;
+  try { src = fs.readFileSync(path.join(scriptsDir, name), 'utf8'); } catch { return null; }
+  if (!/(?:includes|has)\(['"]--apply['"]\)/.test(src)) return null;
+  return `${name} only prints its plan without --apply; add --apply to args`;
+}
+
 /**
  * @param {{args?: string|string[], arguments?: string[]}} action
  * @returns {{ok: true, args: string, argv: string[]} | {ok: false, reason: string}}
@@ -74,7 +92,10 @@ function runScriptArgs(action) {
   // the silent dry run this exists to stop.
   if (present(action.args) && present(action.arguments)) return { ok: false, reason: 'run-script action sets both args and arguments; use args' };
   const given = present(action.args) ? action.args : action.arguments;
-  if (!present(given)) return { ok: true, args: '', argv: [] };
+  if (!present(given)) {
+    const dry = missingApplyProblem(action.script, []);
+    return dry ? { ok: false, reason: dry } : { ok: true, args: '', argv: [] };
+  }
   let list;
   if (typeof given === 'string') list = [given];
   else if (Array.isArray(given) && given.every((a) => typeof a === 'string')) list = given;
@@ -89,7 +110,9 @@ function runScriptArgs(action) {
   }
   const argv = splitArgs(args);
   if (!argv) return { ok: false, reason: 'run-script args have a quote that is never closed' };
+  const dry = missingApplyProblem(action.script, argv);
+  if (dry) return { ok: false, reason: dry };
   return { ok: true, args, argv };
 }
 
-module.exports = { runScriptArgs, splitArgs };
+module.exports = { missingApplyProblem, runScriptArgs, splitArgs };
