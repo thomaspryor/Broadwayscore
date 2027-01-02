@@ -187,6 +187,19 @@ test('a title other houses stage too: a page that opens at another house is refu
     assert.equal(settler.belongsElsewhere(held, show, [show], new Map([[canonicalArticleKey(held.url), ['kims-tour']]])), true);
   });
 
+  test('short house names, over-long pages and the queue wiring', () => {
+    assert.equal(hold({ ...held, fullText: `It returns to the Merrimack. ${body}` }), null);
+    assert.equal(hold({ ...held, fullText: `${body}${'x '.repeat(20000)}` }), null);
+    const fs = require('node:fs'); const path = require('node:path');
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'bro10532-'));
+    fs.mkdirSync(path.join(dir, show.id));
+    fs.writeFileSync(path.join(dir, show.id, 'a.json'), JSON.stringify(held));
+    const collect = (shows) => settler.collectOwnRunRows({ shows, showsById: { [show.id]: show }, showDirs: [show.id], reviewDir: dir }).map((r) => r.file);
+    assert.deepEqual(collect([show]), [`${show.id}/a.json`]);
+    assert.deepEqual(collect([show, { ...show, id: 'kims-2026', openingDate: '2025-11-01', previewsStartDate: '2025-11-01', closingDate: '2025-11-30' }]), []);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   test('the prompt gives the run dates, and a unanimous vote clears with the honoured marker', async () => {
     assert.match(S.buildPrompt(show, held, []), /closed 2025-10-19[\s\S]*PAGE TEXT:/);
     const vote = (verdict) => S.settleRecord({ cls: 'M' }, held, { show, filePath: 'x/a.json', explain: holds.explainForVote, voterCount: 2,

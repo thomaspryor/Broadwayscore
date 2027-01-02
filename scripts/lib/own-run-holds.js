@@ -109,7 +109,7 @@ function namesOwnHouse(d, show) {
 // Two things the vote let through by hand check (2027-01-02), so neither is its call: a filmed or streamed showing
 // (Bloody Difficult Women, an NT Live Seagull) and a later return run (Elephant at the Bush a year on).
 const SCREENED_RE = /\b(?:streaming|streamed|live[- ]?stream(?:ed|ing)?|nt live|watch online|broadcast team|filmed (?:at|production|performance))\b/i;
-const RETURN_RUN_RE = /\b(?:now returns|(?:initial|first|original) run (?:at|in)|originally (?:performed|staged|seen)\b[^.]{0,80}\blast year)/i;
+const RETURN_RUN_RE = /\b(?:now returns|sell[- ]?out run|second run|(?:initial|first|original) run (?:at|in)|originally (?:performed|staged|seen)\b[^.]{0,80}\blast year)/i;
 
 /** Does the top of the page (or its link) say it watched a screen, or a run that came back to this house? */
 function screenedOrReturnRun(d, show) {
@@ -118,11 +118,14 @@ function screenedOrReturnRun(d, show) {
   // "returns to <this theatre>" only: an actor returning to the West End says nothing about the run.
   const { housePhrases } = require('./regional-news-discovery');
   const words = normName(head);
-  return housePhrases(show && show.venue).some((p) => new RegExp(` return(?:s|ing) to (?:the )?${p} `).test(words));
+  // The short name too: "returns to the Bush".
+  const short = [normName(String((show && show.venue) || '').split(',')[0]).trim().replace(/^the /, '').split(' ')[0]]
+    .filter((t) => t.length >= 4 && !CITY_WORDS.has(t) && !['royal', 'theatre', 'theater', 'west', 'london'].includes(t));
+  return [...housePhrases(show && show.venue), ...short].some((p) => new RegExp(` (?:return(?:s|ing) to|back at) (?:the )?${p} `).test(words));
 }
 
-/** What still hides the record once a vote has lifted everything it may lift (settleRecord's chain); null = nothing. */
-function ruleLeftAfterRelease(d, show, filePath) {
+/** The record once a vote has lifted everything it may lift (settleRecord's chain), and what still hides it. */
+function simulateRelease(d, show, filePath) {
   const { releaseEdits, applyPlan } = require('./held-out-settlement');
   let next = JSON.parse(JSON.stringify(d));
   let rule = explainForVote(next, show, filePath);
@@ -134,7 +137,7 @@ function ruleLeftAfterRelease(d, show, filePath) {
     if (after === rule) break;
     rule = after;
   }
-  return rule;
+  return { rule, next };
 }
 
 /**
@@ -144,12 +147,15 @@ function ruleLeftAfterRelease(d, show, filePath) {
  */
 function dateGuardCandidate(d, show, filePath) {
   if (!isDateGuardHold(d) || !namesOwnHouse(d, show) || screenedOrReturnRun(d, show)) return false;
-  const cleared = { ...d, wrongProduction: false, wrongProductionManualClear: true };
-  if (require('./date-plausibility').evaluateDatePlausibility({ review: cleared, show }).implausible) return false;
+  // The voters must see the whole page: a streaming or return-run note past their cut would go unread.
+  if (String(d.fullText).length > require('./coverage-hole-settlement').MAX_TEXT_CHARS) return false;
   if (require('./prior-run-republish-guard').detectPriorRunRepublish({ text: d.fullText, show }).flag) return false;
   if (require('./run-contamination').evaluateRepublishedReview({ fullText: d.fullText, show, publishDate: d.publishDate }).exclude) return false;
-  if (require('./other-production-signal').detectOtherProductionUrl(cleared, show)) return false;
-  return ruleLeftAfterRelease(d, show, filePath) === null;
+  const { rule, next } = simulateRelease(d, show, filePath);
+  if (rule) return false;
+  // Judged on the released record: flags the vote also lifts would otherwise hide it from these two checks.
+  if (require('./date-plausibility').evaluateDatePlausibility({ review: next, show }).implausible) return false;
+  return !require('./other-production-signal').detectOtherProductionUrl(next, show);
 }
 
 /**

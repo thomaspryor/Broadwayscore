@@ -51,6 +51,8 @@ function collectRows({ only, recentDays }) {
   const seen = new Set(x.suspects.map((s) => s.file));
   const hRows = h.map((r) => ({ cls: 'H', show: r.showId, file: `${r.showId}/${r.file}`, settlerFailures: r.settlerFailures || 0 }))
     .filter((r) => !seen.has(r.file))
+    // A date-guard hold is asked only through class M, which has its own vetoes (BRO-10532).
+    .filter((r) => !isDateGuardRow(r, reviewDir))
     // Every age is queued (BRO-10475), so recent openings go first: an older backlog must not use up the run.
     .sort((p, q) => openedMs(showsById[q.show]) - openedMs(showsById[p.show]));
   for (const r of hRows) seen.add(r.file);
@@ -118,8 +120,8 @@ function orderRows(...queues) {
   return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.q - b.q)).map((e) => e.r);
 }
 
-const isDateGuardRow = (row) => {
-  try { return require('./lib/own-run-holds').isDateGuardHold(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'review-texts', row.file), 'utf8'))); } catch { return false; }
+const isDateGuardRow = (row, reviewDir = path.join(ROOT, 'data', 'review-texts')) => {
+  try { return require('./lib/own-run-holds').isDateGuardHold(JSON.parse(fs.readFileSync(path.join(reviewDir, row.file), 'utf8'))); } catch { return false; }
 };
 
 /** The file of this outlet that already shows d's link (BRO-9183), or null. `shown(rec, file)`: does the site include it? */
